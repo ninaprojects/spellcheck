@@ -1291,7 +1291,9 @@ function buildFeed(){
     items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read.${shrLink(s)}`});}}
   for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||!m.sh||!m.day||m.day<addDays(t,-13))continue;
     items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${esc(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
-  items.sort((a,b)=>b.at<a.at?-1:1);
+  // newest day first; within a day, posts with a real time go first, newest to oldest, then the old kind order
+  items.sort((a,b)=>{const da=String(a.at).slice(0,10),db=String(b.at).slice(0,10);if(da!==db)return db<da?-1:1;
+    const ma=+a.ms||0,mb=+b.ms||0;if(ma!==mb)return mb-ma;return b.at<a.at?-1:1;});
   return items.slice(0,25);
 }
 function streakAt(p,h,k){
