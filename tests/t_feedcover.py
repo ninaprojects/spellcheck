@@ -37,7 +37,7 @@ with sync_playwright() as pw:
         ck(f'{w} show has a cover and no by line',sh and sh['img'].endswith('show.jpg') and sh['sub']=='',sh)
         ck(f'{w} book with no author shows no by line',ob and ob['sub']=='' and not ob['img'],ob)
         ck(f'{w} older post reuses the current cover and name',os_ and os_['img'].endswith('old.jpg') and os_['sub']=='by Legacy Artist',os_)
-        sz=page.evaluate("[...document.querySelectorAll('.fimg')].map(i=>{const r=i.getBoundingClientRect();return [i.closest('.feed').innerText.slice(0,40),Math.round(r.width),Math.round(r.height)]})")
+        sz=page.evaluate("[...document.querySelectorAll('.fimg')].map(i=>{const r=i.getBoundingClientRect();return [i.closest('.feed').innerText.slice(0,90),Math.round(r.width),Math.round(r.height)]})")
         sq=[x for x in sz if 'Champagne' in x[0]]; pt=[x for x in sz if 'Come and Get It' in x[0] or 'Morning Show' in x[0]]
         ck(f'{w} song cover is square',sq and all(x[1]==x[2] for x in sq),sz)
         ck(f'{w} book and show covers are portrait',pt and all(x[2]>x[1] for x in pt),sz)
