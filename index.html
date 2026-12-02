@@ -193,7 +193,6 @@ nav a .pdot{position:absolute;top:12px;margin-left:18px}
 .go.an-bounce svg{animation:a-bounce .9s ease-in-out}.go.an-wiggle svg{animation:a-wiggle .9s ease-in-out}.go.an-pulse svg{animation:a-pulse .9s ease-in-out}.go.an-float svg{animation:a-float .9s ease-in-out}.go.an-shake svg{animation:a-shake .9s ease-in-out}.go.an-flip svg{animation:a-flip .9s ease-in-out}.go.an-pop svg{animation:a-pop .9s ease-in-out}.go.an-drip svg{animation:a-drip .9s ease-in-out}.go.an-stretch svg{animation:a-stretch .9s ease-in-out}
 .go.an-draw svg *{stroke-dasharray:1;animation:a-draw .9s ease-out}
 }
-.wipnote{margin:0 20px 6px;padding:10px 14px;background:var(--ytint);border:1px solid var(--yellow);border-radius:12px;font-size:13px;line-height:1.4}.wipnote a{color:inherit;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:3px}
 
 /* Sky: Today card (calm) and the Read your sky pop-out. Colours change only on event days. */
 .skylab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--plum);margin:0 0 6px}
@@ -550,8 +549,10 @@ function setRaw(path,value){ // tracked write for keys outside the h3 namespace 
   pending++;setSync('Saving');
   return db.ref(path).set(value).then(()=>{pending--;if(!pending)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');throw e;});
 }
+function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}}
 async function enableNotifs(quiet){
   if(!me||!db)return;
+  const wasOn=notifState()==='on';
   try{
     if(Notification.permission!=='granted'){
       if(quiet)return;
@@ -560,10 +561,16 @@ async function enableNotifs(quiet){
     }
     const reg=await navigator.serviceWorker.ready;
     const token=await firebase.messaging().getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
-    if(token){await setRaw('recalData/recal-fcm-token:'+me,token);try{localStorage.setItem('h3-notif-on:'+me,'1');}catch(e){}ui.notifMsg='';}
+    if(token){
+      const tp='recalData/recal-fcm-token:'+me;
+      if(quiet){ // silent refresh: write only when the saved address differs, and never touch the Saved pill
+        let cur=null;try{cur=(await db.ref(tp).once('value')).val();}catch(e){}
+        if(cur!==token)await db.ref(tp).set(token);
+      }else await setRaw(tp,token);
+      try{localStorage.setItem('h3-notif-on:'+me,'1');localStorage.setItem('h3-notif-at:'+me,String(Date.now()));}catch(e){}ui.notifMsg='';}
     else if(!quiet)ui.notifMsg='Could not get a device address. Try again in a moment.';
   }catch(e){console.error('notifications',e);if(!quiet)ui.notifMsg='Something went wrong turning notifications on. Try again.';}
-  render();
+  if(!(quiet&&wasOn))render(); // a silent refresh on a phone that was already on never redraws the page
 }
 function notifRowRight(){const st=notifState();return st==='on'?'<span class="done">On</span>':st==='ask'?'<span class="link" data-act="notifon" role="button">Turn on</span>':st==='ios'?'<span class="small">Add to Home Screen</span>':st==='blocked'?'<span class="small">Blocked</span>':'<span class="small">Not supported</span>';}
 function notifSub(){const st=notifState();return st==='on'?'Nudges and news from the coven land on this phone.':st==='ask'?'Get a nudge when a habit is waiting, and news from the coven.':st==='ios'?'On iPhone: tap Share in Safari, choose Add to Home Screen, then open Spell Check from there.':st==='blocked'?'Allow notifications for Spell Check in your phone or browser settings.':'This browser cannot show notifications.';}
@@ -776,7 +783,7 @@ function nav(){
   const t=ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
   return `<nav><a href="#today"${on('today','sky',...(ui.src==='habits'?[]:['habit','edit','add']))}>Today</a><a href="#coven"${on('coven','standings','person','photos','photo')}>Coven</a><a href="#habits"${on('habits',...(ui.src==='habits'?['habit','edit','add']:[]))}>Habits</a><a href="#me"${on('me','connections')}>Me${notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':''}</a></nav>`;
 }
-function topbar(){return `<div class="top"><div class="brand">Spell Check</div><a class="avatar" href="#me" aria-label="${esc(me)}" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(me)}</a></div><div class="wipnote" role="status"><b>In progress.</b> We are still polishing this one. Round 2 is safe and still here: <a href="old-app.html">open Round 2</a>.</div>`;}
+function topbar(){return `<div class="top"><div class="brand">Spell Check</div><a class="avatar" href="#me" aria-label="${esc(me)}" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(me)}</a></div>`;}
 function sub(back,right){return `<div class="top"><a class="link" href="${back[0]}">${back[1]}</a>${right||''}</div>`;}
 
 function viewGate(){
@@ -1366,7 +1373,6 @@ function viewMe(){
    ${ui.birthOpen?`<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 14px"><div class="field"><label for="bd-date">Date</label><input id="bd-date" type="date" value="${esc(bd.date||'')}" data-in="birth-date"></div>${bd.noTime?'':`<div class="field"><label for="bd-time">Time, if you know it</label><input id="bd-time" type="time" value="${esc(bd.time||'')}" data-in="birth-time"></div>`}<button type="button" class="mrow" id="bd-notime" data-act="notime" role="checkbox" aria-checked="${!!bd.noTime}" style="min-height:44px;padding:4px 0;justify-content:flex-start"><span aria-hidden="true" style="width:22px;height:22px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;${bd.noTime?'background:#FFC2DC;border-color:#FFC2DC':''}">${bd.noTime?'✓':''}</span><span>I don’t know my birth time</span></button><div class="field"><label for="bd-place">Place of birth</label>${bd.placeLat!=null?`<div class="placepill"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(bd.place)}</span><button type="button" class="link" data-act="placechange">Change</button></div>`:`<input id="bd-place" type="text" value="${esc(bd.place||'')}" placeholder="Start typing a city" data-in="place-search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bd-results"><div id="bd-results" class="placelist" role="listbox"></div>${bd.place?'<div class="small">Pick a city from the list so we know exactly where.</div>':''}`}</div><div id="bd-calc" class="small" aria-live="polite"></div></div>`:''}
    <div class="mrow"><div><div class="h2">Notifications${notifNeedsAction()?'<i class="pdot" aria-label="Off"></i>':''}</div><div class="small">${esc(notifSub())}</div>${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}</div>${notifRowRight()}</div>
    <a class="mrow" href="old-app.html"><div><div class="h2">Photos</div><div class="small">Your Round 2 photos live in the original Spell Check.</div></div><span class="link" aria-hidden="true">Open</span></a>
-   <a class="mrow" href="#connections"><div><div class="h2">Connections</div><div class="small">Oura, Strava and Apple Health.</div></div><span class="link" aria-hidden="true">Open</span></a>
   </div>
   <div class="small">Signed in as ${esc(me)}. <button class="link quiet" data-act="switch" style="display:inline-flex">Not you?</button></div>
   <div class="small">Your Round 2 habits, journal, and photos are still there. <a class="link" href="old-app.html" style="min-height:44px">Open Round 2</a></div>`;
@@ -2268,12 +2274,20 @@ function importFromRound2(){ // carry over what we can so nobody has to redo any
     if(ch){save('prof');render();}
   }).catch(e=>console.error(e));
 }
-if(me){startSyncOnce();try{if('Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('h3-notif-on:'+me)!=='1')setTimeout(()=>enableNotifs(true),1500);}catch(e){}}
+function refreshNotifToken(){ // keeps this phone's push address fresh. One address is stored per person, so only the installed Home Screen app refreshes it on its own; a browser tab saves it once, when this device was never set up
+  try{
+    if(!me||!('Notification' in window)||Notification.permission!=='granted')return;
+    if(localStorage.getItem('h3-notif-on:'+me)!=='1'){enableNotifs(true);return;}
+    const at=+localStorage.getItem('h3-notif-at:'+me)||0;
+    if(isStandalone()&&Date.now()-at>43200000)enableNotifs(true);
+  }catch(e){}
+}
+if(me){startSyncOnce();setTimeout(refreshNotifToken,1500);}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.error('SW',e)));}
 route();
 try{const q=new URLSearchParams(location.search);if(q.get('push')==='tea'&&me){const pk=q.get('post')||'';history.replaceState(null,'',location.pathname+'#coven');setTimeout(()=>openPostFromPush(pk),300);}}catch(e){}
 // midnight rollover and tab refocus
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();refreshNotifToken();}});
 setInterval(()=>{if(!document.hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render();},60000);
 
 </script>

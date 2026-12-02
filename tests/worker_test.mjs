@@ -25,7 +25,9 @@ let copyMode = 'ok', copyFetches = 0, prefetches = 0, prefetchDown = false;
 function resetWorld() {
   store = {}; pushes = [];
   for (const p of PEOPLE) store['recal-fcm-token:' + p] = 'token-' + p;
+  store['h3-push-state'] = JSON.stringify({ oneOff: { ninaTest: 'sent' } }); // the one-time test push to Nina is already used, so other tests see only their own pushes
 }
+const freshTestPush = () => { store['h3-push-state'] = JSON.stringify({}); };
 globalThis.fetch = async (url, opts = {}) => {
   url = String(url);
   if (url.startsWith('https://cast-and-check-default-rtdb.firebaseio.com/recalData.json?')) { // key range read (orderBy $key)
@@ -1369,6 +1371,41 @@ check('someone without notifications is skipped, the others still hear', sentTo(
   resetWorld(); put('recal-notif-prefs:Lauren', { activity: false }); await runH('2026-11-13T15:31:00Z');
   check('one-off Lauren: respects her Coven activity switch', !pushes.some(isIt), pushes);
   check('one-off Lauren: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
+}
+// ===== send log (Dec 2026): the last send result per person is saved in h3-push-state, so a rejected push is visible =====
+{
+  const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
+  resetWorld();
+  await runH('2026-11-13T15:31:00Z');
+  let sl = (JSON.parse(store['h3-push-state'] || '{}')).sendLog || {};
+  check('send log: a delivered push is recorded as ok with a time', sl.Lauren && sl.Lauren.ok === true && !!sl.Lauren.at, sl);
+  resetWorld();
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => String(url).includes('fcm.googleapis.com') ? new Response('{"error":"UNREGISTERED"}', { status: 404 }) : realFetch(url, opts);
+  await runH('2026-11-13T15:31:00Z');
+  globalThis.fetch = realFetch;
+  sl = (JSON.parse(store['h3-push-state'] || '{}')).sendLog || {};
+  check('send log: a rejected push is recorded as not ok with the reason', sl.Lauren && sl.Lauren.ok === false && /fcm 404/.test(sl.Lauren.err || ''), sl);
+  check('send log: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
+}
+// ===== one-time test push to Nina (Dec 2026) =====
+{
+  const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
+  const isIt = x => x.title === W.ONE_OFF_NINA_TEST.msg.title;
+  resetWorld(); freshTestPush();
+  await runH('2026-12-02T03:10:00Z');
+  check('test push: first run sends it to Nina only', pushes.filter(isIt).length === 1 && pushes.find(isIt).to === 'Nina', pushes);
+  const sl = (JSON.parse(store['h3-push-state'] || '{}')).sendLog || {};
+  check('test push: the result is recorded in the send log', sl.Nina && sl.Nina.job === 'oneOffNinaTest' && sl.Nina.ok === true, sl);
+  await runH('2026-12-02T03:15:00Z');
+  check('test push: never repeats', !pushes.some(isIt), pushes);
+  resetWorld(); freshTestPush(); put('recal-notif-prefs:Nina', { activity: false }); await runH('2026-12-02T03:10:00Z');
+  check('test push: respects her Coven activity switch', !pushes.some(isIt), pushes);
+  resetWorld(); freshTestPush(); delete store['recal-fcm-token:Nina']; await runH('2026-12-02T03:10:00Z');
+  check('test push: no address saved, nothing sent', !pushes.some(isIt), pushes);
+  resetWorld(); freshTestPush(); await runH('2026-12-02T03:10:00Z');
+  check('test push: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
+  check('test push: no em dashes', !/[–—]/.test(W.ONE_OFF_NINA_TEST.msg.title + W.ONE_OFF_NINA_TEST.msg.body));
 }
 console.log('\n' + results.length + ' checks, ' + results.filter(x => !x).length + ' failed');
 process.exit(results.every(Boolean) ? 0 : 1);
