@@ -1,1 +1,5 @@
 __pycache__/
+# Database backups hold private journals and photos. Never commit them (the repo is public).
+backups/
+recalData-*.json
+recalData-*.json.sha256

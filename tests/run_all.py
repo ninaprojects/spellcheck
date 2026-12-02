@@ -28,6 +28,12 @@ for name in ['t_habits.py', 't_show.py', 't_habits_tab.py','t_person.py', 't_cur
         ok = False
         if r.returncode != 0: print(r.stderr[-600:])
 # 3. The push Worker, end to end with a fake Firebase and a fake push service
+r = subprocess.run(['node', os.path.join(HERE, 'backup_test.mjs')], capture_output=True, text=True)
+bo = r.stdout.strip().splitlines()
+print('backup_test.mjs: ' + (bo[-1] if bo else r.stderr[-300:]))
+if r.returncode != 0:
+    ok = False
+    print('\n'.join(l for l in bo if l.startswith('FAIL')))
 r = subprocess.run(['node', os.path.join(HERE, 'worker_test.mjs')], capture_output=True, text=True)
 out = [l for l in r.stdout.splitlines() if l.startswith('PASS') or l.startswith('FAIL') or 'checks,' in l]
 print('worker_test.mjs: ' + (out[-1] if out else r.stderr[-300:]))
