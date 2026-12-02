@@ -16,7 +16,7 @@
 <meta property="og:description" content="Small habits, shared with the coven.">
 <meta property="og:image" content="https://ninaprojects.github.io/spellcheck/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+Display:wght@600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+Display:wght@600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
@@ -172,6 +172,26 @@ nav a .pdot{position:absolute;top:12px;margin-left:18px}
 .hhead{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
 .hhead .small{grid-column:1;margin-top:-2px}
 .hhead .link{grid-column:2;grid-row:1/3}
+/* header system (Dec 2026): per tab accent, serif page title that collapses on scroll */
+#app{--ac:var(--pink)}
+#app[data-tab=coven]{--ac:#8E78C8}#app[data-tab=habits]{--ac:#4FB5A5}#app[data-tab=me]{--ac:#D9B45A}
+nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
+.seg button.on{text-decoration-color:var(--ac)}
+.pghd{--p:0;position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -20px;padding:2px 20px 8px;border-bottom:1px solid transparent}
+.pghd.c{border-bottom-color:var(--line);padding-top:calc(6px + env(safe-area-inset-top))}
+.pgeb{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sec);height:calc(15px*(1 - var(--p)));opacity:calc(1 - var(--p));overflow:hidden}
+.pgtitle{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:calc(38px - 16px*var(--p));line-height:1.05}
+.pgrule{height:3px;width:34px;border-radius:2px;background:var(--ac);margin-top:4px;opacity:calc(1 - var(--p))}
+.pghd .strip{margin-top:8px}
+.pghd .strip .small{max-height:calc(44px*(1 - var(--p)));opacity:calc(1 - var(--p));overflow:hidden}
+.pghd .strip .avs .av{width:calc(36px - 8px*var(--p));height:calc(36px - 8px*var(--p))}
+.pghd.c .strip{margin-top:4px}
+.sh2{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.15}
+.strip .avs{gap:8px}.strip .avs .av{margin-right:0;overflow:visible;position:relative}
+.strip .avs .av img{border-radius:50%}
+.cbd{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#7CCBBE;color:#fff;font-size:10px;line-height:16px;text-align:center;border:1.5px solid var(--bg)}
+.pring{grid-column:2;grid-row:1/3;width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--pink) calc(var(--pc,0)*1%),var(--ptint) 0);display:flex;align-items:center;justify-content:center}
+.pring b{width:34px;height:34px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
 
 .hico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--bg);color:var(--text);border:1px solid #D9D3C7}
 .hico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
@@ -863,33 +883,37 @@ function birthHintCard(){
   if(birthHintOff()||bd.date||!(b.sun||b.moon||b.rising))return '';
   return `<div class="card" id="birthhint"><div class="h2">One more thing for your sky</div><div class="small">Add your birth date and place and we can read how today’s planets meet your whole chart. No birth time? That is fine.</div><div style="display:flex;gap:16px;align-items:center"><button type="button" class="link" data-act="birthgo">Add birth details</button><button type="button" class="link" data-act="birthhide">Not now</button></div></div>`;
 }
+function pageHead(eb,title,extra){return `<div class="pghd"><div class="pgeb">${esc(eb)}</div><div class="pgtitle">${esc(title)}</div><div class="pgrule"></div>${extra||''}</div>`;}
+function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
+let pheadTick=false;window.addEventListener('scroll',()=>{if(pheadTick)return;pheadTick=true;requestAnimationFrame(()=>{pheadTick=false;updatePhead();});},{passive:true});
+function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
 function viewToday(){
   const t=todayK();const hs=myHabits(me);
   const wk=weekStart(t);const ch=covenHabitFor(wk);
   const chId='_coven_'+wk;const chDone=val(me,chId,t)>=1;
   const ev=weekEvent(t);const spId='_spell_'+wk;const spDone=val(me,spId,t)>=1;
   const showed=PEOPLE.filter(p=>anyShared(p,t));
-  const members=PEOPLE.map(p=>{const d=(val(p,chId,t)>=1);return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><a class="av${d?' on':''}" href="${p===me?'#me':'#person/'+p}" aria-label="${p}'s profile" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(p)}</a><a class="small" href="${p===me?'#me':'#person/'+p}" style="text-decoration:none;color:inherit">${p}</a></div>`;}).join('');
   const pg=todayProgress();
-  const nDone=PEOPLE.filter(p=>val(p,chId,t)>=1).length;
+  const covDone=PEOPLE.filter(p=>val(p,chId,t)>=1);const nDone=covDone.length;
+  const covWait=PEOPLE.filter(p=>!covDone.includes(p));
+  const covLine=nDone===4?'All four are done today.':nDone===0?'Nobody is done yet. Be the first.':`${list(covDone)} ${nDone===1?'is':'are'} done. Waiting on ${list(covWait)}.`;
   const waiting=PEOPLE.filter(p=>!anyShared(p,t));
   const showedLine=showed.length===4?'All four showed up today.':showed.length===0?'Nobody has shown up yet today. Do one thing to go first.':(showed.includes(me)?`${showed.length} of 4 showed up. Waiting on ${list(waiting)}.`:`${showed.length} of 4 showed up. Do one thing today to join ${list(showed)}.`);
-  const strip=`<div class="strip" role="img" aria-label="${esc(showedLine)}"><div class="avs">${PEOPLE.map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+p}" aria-label="${p}'s profile" style="text-decoration:none;color:inherit">${avatarInner(p)}</a>`).join('')}</div><div class="small" style="flex:1">${esc(showedLine)}</div></div>`;
+  const strip=`<div class="strip" role="img" aria-label="${esc(showedLine+' '+nDone+' of 4 did this week\'s coven habit.')}"><div class="avs">${PEOPLE.map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+p}" aria-label="${p}'s profile" style="text-decoration:none;color:inherit">${avatarInner(p)}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}</div><div class="small" style="flex:1">${esc(showedLine)}</div></div>`;
   const phase=moonPhaseName(t);
   return topbar()+`<div class="body">
-  <div class="date">${longDate(t)}</div>
-  ${strip}
+  ${pageHead(longDate(t),'Today',strip)}
   ${skyCardToday(t,phase)}
   ${b3HintCard()}${birthHintCard()}
   ${brewCard(t)}
-  <div class="card"><div class="hhead"><div class="h2">Your habits</div>${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
+  <div class="card"><div class="hhead"><div class="h2 sh2">Your habits</div>${pg.n?`<div class="pring" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
    ${hs.length?hs.map(habitRow).join(''):`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="pill" href="#add" id="addhabit">Add a habit</a>
   </div>
   <div class="card bar"><div class="label">The coven, this week</div>
-   <div class="row"><div><div class="label">This week's habit</div><div class="h2">${esc(optName(ch))}</div></div><div class="small">${nDone} of 4 done today</div></div>
-   <div style="display:flex;justify-content:space-between">${members}</div>
+   <div class="row"><div><div class="label">This week's habit</div><div class="h2">${esc(optName(ch))}</div></div></div>
+   <div class="small">${esc(covLine)}</div>
    <button class="pill${chDone?' out':''}" aria-pressed="${chDone}" data-act="cov" data-id="${chId}">${chDone?'Done for today':'Mark done'}</button>
    ${ev?`<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><div><div class="label">Spell · ${esc(ev.name)} week</div><div class="h2" style="margin-top:4px">This week's spell</div><div class="small">Set one small intention under the ${esc(ev.name)}.</div></div><button class="check${spDone?' on':''}" aria-pressed="${spDone}" aria-label="Spell, mark done" data-act="cov" data-id="${spId}">${spDone?CHECK:''}</button></div>`:''}
   </div>
@@ -1299,11 +1323,12 @@ function viewCoven(){
   const gl=groupsList();
   const feed=buildFeed();
   return topbar()+`<div class="body">
+  ${pageHead('Your coven','Coven')}
   <div class="seg"><button class="on">The Tea</button><button data-go="standings">Standings</button><button data-go="photos">Photos</button></div>
   <div class="card bar"><div class="row"><div><div class="label">Next week's coven habit</div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="link" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
-  <div class="card bar"><div class="row"><div class="h2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
+  <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
    ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(owner.p)}</div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${owner.h.id}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
-  <div><div class="h2">Lately</div>${feed.length?feed.map(feedItem).join(''):'<div class="small" style="padding:10px 0">Quiet in here. Share a habit and finish it to get things going.</div>'}<div class="small" style="margin-top:8px">Habits only show up here when their owner shares them.</div></div>
+  <div><div class="h2 sh2">Lately</div>${feed.length?feed.map(feedItem).join(''):'<div class="small" style="padding:10px 0">Quiet in here. Share a habit and finish it to get things going.</div>'}<div class="small" style="margin-top:8px">Habits only show up here when their owner shares them.</div></div>
   </div>`+nav()+voteSheet;
 }
 
@@ -1380,7 +1405,7 @@ function overallPane(hs){
 function viewHabits(){
   const hs=myHabits(me),tab=ui.htab==='overall'?'overall':'habits';
   const seg=`<div class="seg" role="tablist" aria-label="Habits views"><button role="tab" class="${tab==='habits'?'on':''}" aria-selected="${tab==='habits'}" data-act="htab" data-id="habits">Your habits</button><button role="tab" class="${tab==='overall'?'on':''}" aria-selected="${tab==='overall'}" data-act="htab" data-id="overall">Overall</button></div>`;
-  return topbar()+`<div class="body"><div class="h1">Habits</div>${seg}${tab==='habits'?habitsPane(hs):overallPane(hs)}</div>`+nav();
+  return topbar()+`<div class="body">${pageHead("Yours","Habits")}${seg}${tab==='habits'?habitsPane(hs):overallPane(hs)}</div>`+nav();
 }
 
 function houseLine(sign,rising){const s=signOf(sign),r=signOf(rising);if(!s||!r)return '';const h=bcHouse(s[0],r[0]);return h?`<div class="b3h">${bcOrd(h)} house</div>`:'';}
@@ -1412,6 +1437,7 @@ function viewMe(){
   <div class="small">Signed in as ${esc(me)}. <button class="link quiet" data-act="switch" style="display:inline-flex">Not you?</button></div>
   <div class="small">Your Round 2 habits, journal, and photos are still there. <a class="link" href="old-app.html" style="min-height:44px">Open Round 2</a></div>`;
   return topbar()+`<div class="body">
+  ${pageHead('Just you','Me')}
   <div class="seg"><button class="${tab==='settings'?'':'on'}" data-go="me">Profile</button><button class="${tab==='settings'?'on':''}" data-go="me/settings">Settings${notifNeedsAction()?'<i class="pdot" aria-label="Needs attention"></i>':''}</button></div>
   ${tab==='settings'?settingsHtml:profileHtml}</div>`+nav();
 }
@@ -1877,7 +1903,7 @@ function render(){
       default:html=viewToday();
     }
   }
-  $app.innerHTML=html;$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);
+  $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);updatePhead();
   if(keep&&keep.id){const el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}}}
 }
 
