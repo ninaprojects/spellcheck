@@ -487,8 +487,8 @@ const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slic
 let me=null;
 let autoDetected=false;
 try{me=localStorage.getItem('h3-whoami');if(!me){const old=localStorage.getItem('recal-whoami');if(old&&PEOPLE.includes(old)){me=old;autoDetected=true;localStorage.setItem('h3-whoami',old);}}}catch(e){}
-const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{}}; // each: {Person: data}
-PEOPLE.forEach(p=>{D.habits[p]={};D.log[p]={};D.prof[p]={};D.vote[p]={};D.rx[p]={};D.qa[p]={};D.photo[p]={};D.cur[p]={};D.shr[p]=[];D.pic[p]={};D.cmt[p]={};});
+const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{}}; // each: {Person: data}
+PEOPLE.forEach(p=>{D.habits[p]={};D.log[p]={};D.prof[p]={};D.vote[p]={};D.rx[p]={};D.qa[p]={};D.photo[p]={};D.cur[p]={};D.shr[p]=[];D.pic[p]={};D.cmt[p]={};D.ts[p]={};});
 let loaded=false;
 const ui={picF:'all',curEdit:{},curQ:{},curRes:{},hist:{},shr:{url:'',label:'',err:''},shrDel:null,brewOpen:false,route:'today',arg:null,addPreset:null,voteOpen:true,standMode:'week',sky:null,setupStep:1,stepEdit:false,confirm:false,draft:null};
 
@@ -506,7 +506,7 @@ function save(kind){
   db.ref(keyFor(kind,me)).set(JSON.stringify(v)).then(()=>{pending--;if(!pending)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');console.error(e);});
 }
 function startSync(){
-  ['habits','log','prof','vote','rx','qa','photo','cur','shr','pic','cmt'].forEach(kind=>PEOPLE.forEach(p=>{
+  ['habits','log','prof','vote','rx','qa','photo','cur','shr','pic','cmt','ts'].forEach(kind=>PEOPLE.forEach(p=>{
     const c=cacheGet(kind,p);if(c)D[kind][p]=c;
     if(!db)return;
     db.ref(keyFor(kind,p)).on('value',s=>{
@@ -696,6 +696,26 @@ function setVal(hid,k,v){
   const l=D.log[me]||(D.log[me]={});(l[k]||(l[k]={}))[hid]=v;
   if(!v)delete l[k][hid];
   save('log');
+  stampDone(hid,k);
+}
+/* When a habit becomes done, remember the time (h3-ts-<Person>: {day:{habitId:ms}}) so The Tea can show it. Additive: the log itself is unchanged. Undoing clears it. Entries older than 60 days are dropped. */
+function stampDone(hid,k){
+  const f=findHabit(hid);if(!f||f.p!==me)return;
+  const t=D.ts[me]||(D.ts[me]={});let ch=false;
+  const done=isDone(me,f.h,k);
+  if(done&&!(t[k]&&t[k][hid])){(t[k]||(t[k]={}))[hid]=Date.now();ch=true;}
+  else if(!done&&t[k]&&t[k][hid]){delete t[k][hid];if(!Object.keys(t[k]).length)delete t[k];ch=true;}
+  if(ch){const old=addDays(todayK(),-60);Object.keys(t).forEach(d=>{if(d<old)delete t[d];});save('ts');}
+}
+const SHORT_DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],SHORT_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* Label under a Tea post: the day (Today, Yesterday, Mon Nov 30), plus the time when we know it and it falls on that same day. */
+function stampLabel(k,ms){
+  if(!k)return '';
+  const t=todayK();
+  const day=k===t?'Today':k===addDays(t,-1)?'Yesterday':SHORT_DOW[wd(k)]+' '+SHORT_MON[parse(k).getMonth()]+' '+parse(k).getDate();
+  if(!ms||!isFinite(ms))return day;
+  const d=new Date(ms);if(dkey(d)!==k)return day; // logged later for an earlier day: the time would mislead
+  const h=d.getHours();return day+', '+(h%12||12)+':'+pad(d.getMinutes())+(h<12?'am':'pm');
 }
 function newHabit(o){
   const id=uid();
@@ -1204,7 +1224,7 @@ function buildFeed(){
         if(!h.perWeek&&[7,14,30].includes(n)){text=fill(pick(L_MILE[n],p+id+n),{name:'\u0001',habit:h.name,n});bonus=pre&&BONUS[pre.id]?pick(BONUS[pre.id][n],id+n):'';}
         else if(h.perWeek)text=`\u0001 finished ${h.name}. ${weekCount(p,h,weekStart(k))} of ${h.perWeek} this week.`;
         else text=fill(pick(L_FINISH,p+id+k),{name:'\u0001',habit:h.name,n});
-        items.push({id:'f:'+p+':'+id+':'+k,at:k+'z',who:p,text:text,bonus});
+        items.push({id:'f:'+p+':'+id+':'+k,at:k+'z',who:p,text:text,bonus,ms:((D.ts[p]||{})[k]||{})[id]});
       }
     }
     for(const h of myHabits(p)){if(h.groupOwner&&h.groupOwner===p&&h.groupId===h.id&&h.shared)items.push({id:'g:'+h.id,at:(h.createdDay||t)+'g',who:p,text:fill(pick(L_GROUP,h.id),{name:'\u0001',habit:h.name}),join:h});}
@@ -1218,9 +1238,9 @@ function buildFeed(){
     items.push({id:'qa:'+k,at:k+'q',who:'',body});
   }
   for(const p of PEOPLE){const hs=((D.cur[p]||{}).hist)||[];for(const h of hs){const k=h&&h.at?dkey(new Date(h.at)):'';if(!k||k<addDays(t,-13)||!CUR_LINES[h.f]||!h.t)continue;
-    const id='cur:'+p+':'+h.at;items.push({id,at:k+'c',who:p,text:fill(pick(CUR_LINES[h.f],id),{name:'\u0001'})+': '+h.t});}}
+    const id='cur:'+p+':'+h.at;items.push({id,at:k+'c',who:p,ms:Date.parse(h.at),text:fill(pick(CUR_LINES[h.f],id),{name:'\u0001'})+': '+h.t});}}
   for(const p of PEOPLE){for(const s of shrOf(p)){const k=s.at?dkey(new Date(s.at)):'';if(!k||k<addDays(t,-13))continue;
-    items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read.${shrLink(s)}`});}}
+    items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read.${shrLink(s)}`});}}
   for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||!m.sh||!m.day||m.day<addDays(t,-13))continue;
     items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${esc(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
   items.sort((a,b)=>b.at<a.at?-1:1);
@@ -1247,7 +1267,7 @@ function feedItem(it){
     html=it.text.includes('\u0001')?esc(it.text).replace('\u0001',nm):nm+esc(it.text);}
   const joinable=it.join&&it.join.groupOwner!==me&&!myHabits(me).some(h=>h.groupId===it.join.groupId);
   const right=it.join?(joinable?`<button class="chip" data-act="join" data-id="${it.join.id}">Join</button>`:`<span class="done">${it.join.groupOwner===me?'Yours':'✓ In'}</span>`):`<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[it.id]||{})[g.k];const n=rxCount(it.id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(it.id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;
-  return `<div class="feed" data-key="${esc(it.id)}"><div>${html}${it.bonus?`<div class="bonus">${esc(it.bonus)}</div>`:''}</div><div class="rxrow">${right}${cmtLink(it.id,PEOPLE.includes(it.who)?it.who:(it.join&&it.join.groupOwner)||'')}</div>${cmtBlock(it.id)}</div>`;
+  return `<div class="feed" data-key="${esc(it.id)}"><div>${html}${it.bonus?`<div class="bonus">${esc(it.bonus)}</div>`:''}<div class="small fts">${esc(stampLabel(String(it.at).slice(0,10),it.ms))}</div></div><div class="rxrow">${right}${cmtLink(it.id,PEOPLE.includes(it.who)?it.who:(it.join&&it.join.groupOwner)||'')}</div>${cmtBlock(it.id)}</div>`;
 }
 function groupsList(){
   const g={};PEOPLE.forEach(p=>myHabits(p).forEach(h=>{if(h.groupId&&h.shared){(g[h.groupId]=g[h.groupId]||[]).push({p,h});}}));
