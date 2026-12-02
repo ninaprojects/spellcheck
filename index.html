@@ -320,6 +320,20 @@ nav a .pdot{position:absolute;top:12px;margin-left:18px}
 .pcell .who{position:absolute;left:5px;bottom:5px;font-size:10px;font-weight:600;background:rgba(255,255,255,.88);color:#1A1A1A;padding:2px 6px;border-radius:8px}
 .feedpic{display:block;width:100%;max-height:420px;object-fit:cover;margin-top:8px;background:var(--soft);min-height:160px}
 .pview{display:block;width:100%;max-height:70vh;object-fit:contain;background:var(--soft);min-height:200px}
+#votesheet{position:fixed;inset:0;z-index:60}
+#votesheet .scrim{position:absolute;inset:0;border:0;background:rgba(20,18,26,.5);width:100%}
+#votesheet .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 24px);max-width:456px;background:var(--bg);border-radius:18px;padding:16px 20px 18px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto}
+#votesheet .vq{font-size:24px;line-height:1.15;margin:2px 0}
+#votesheet .vlist{display:flex;flex-direction:column;margin:8px 0 4px}
+.vrow{min-height:56px;display:flex;align-items:center;gap:12px;padding:12px 8px;margin:0 -8px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:15px}
+.vrow:last-child{border-bottom:1px solid var(--line)}
+.vrow.on{background:var(--ptint)}
+.vmark{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ctl);flex:none;display:flex;align-items:center;justify-content:center}
+.vrow.on .vmark{background:var(--pink);border-color:var(--pink)}.vrow.on .vmark svg{width:13px;height:13px}.vrow.on .vmark svg path{stroke:#fff}
+.vtxt{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.vname{font-weight:600}.vdesc{font-size:13px;color:var(--sec);font-weight:400}
+.vdots{display:flex;flex:none}
+.vdot{width:22px;height:22px;border-radius:50%;background:var(--ptint);border:1.5px solid var(--bg);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-left:-6px;box-sizing:border-box}.vdot:first-child{margin-left:0}
 #picsheet{position:fixed;inset:0;z-index:60}
 #picsheet[hidden]{display:none}
 #picsheet .scrim{position:absolute;inset:0;border:0;background:rgba(20,18,26,.5);width:100%}
@@ -490,7 +504,7 @@ try{me=localStorage.getItem('h3-whoami');if(!me){const old=localStorage.getItem(
 const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{}}; // each: {Person: data}
 PEOPLE.forEach(p=>{D.habits[p]={};D.log[p]={};D.prof[p]={};D.vote[p]={};D.rx[p]={};D.qa[p]={};D.photo[p]={};D.cur[p]={};D.shr[p]=[];D.pic[p]={};D.cmt[p]={};D.ts[p]={};});
 let loaded=false;
-const ui={picF:'all',curEdit:{},curQ:{},curRes:{},hist:{},shr:{url:'',label:'',err:''},shrDel:null,brewOpen:false,route:'today',arg:null,addPreset:null,voteOpen:true,standMode:'week',sky:null,setupStep:1,stepEdit:false,confirm:false,draft:null};
+const ui={picF:'all',curEdit:{},curQ:{},curRes:{},hist:{},shr:{url:'',label:'',err:''},shrDel:null,brewOpen:false,route:'today',arg:null,addPreset:null,voteOpen:false,standMode:'week',sky:null,setupStep:1,stepEdit:false,confirm:false,draft:null};
 
 function keyFor(kind,p){return 'recalData/h3-'+kind+'-'+p;}
 function cacheGet(kind,p){try{const v=localStorage.getItem('h3c-'+kind+'-'+p);return v?JSON.parse(v):null;}catch(e){return null;}}
@@ -1275,21 +1289,22 @@ function groupsList(){
 }
 function viewCoven(){
   const t=todayK();const vw=votingWeek(t);const votes=votesFor(vw);const mine=votes[me];
-  const showOpts=ui.voteOpen||!mine;
+  const showOpts=!!ui.voteOpen;
   const tally=Object.keys(votes).length+' of 4 voted.';
   const opts=VOTE_OPTIONS.map(o=>{
     const vs=PEOPLE.filter(p=>votes[p]===o.id);
-    return `<button class="opt${mine===o.id?' on':''}" aria-pressed="${mine===o.id}" data-act="vote" data-id="${o.id}" style="gap:6px"><div class="row" style="width:100%"><span>${esc(o.name)}</span><span>${mine===o.id?CHECK:''}</span></div><span class="d">${esc(o.desc)}</span><span class="d">${vs.length?vs.map(initial).join(' ')+' · '+vs.length+(vs.length>1?' votes':' vote'):'No votes yet'}</span></button>`;
+    return `<button class="vrow${mine===o.id?' on':''}" role="radio" aria-checked="${mine===o.id}" data-act="vote" data-id="${o.id}"><span class="vmark">${mine===o.id?CHECK:''}</span><span class="vtxt"><span class="vname">${esc(o.name)}</span><span class="vdesc">${esc(o.desc)}</span></span>${vs.length?`<span class="vdots" aria-label="${vs.length} ${vs.length>1?'votes':'vote'}">${vs.map(x=>`<span class="vdot">${initial(x)}</span>`).join('')}</span>`:''}</button>`;
   }).join('');
+  const voteSheet=showOpts?`<div id="votesheet"><button class="scrim" data-act="votecancel" aria-label="Close"></button><div class="vs" role="dialog" aria-modal="true" aria-label="Next week's coven habit"><div class="label">Next week's coven habit</div><div class="serif vq">What are we doing next week?</div><div class="small">Pick one by Sunday, or we run it back like nothing happened.</div><div class="vlist" role="radiogroup">${opts}</div><div class="small">${tally}</div></div></div>`:'';
   const gl=groupsList();
   const feed=buildFeed();
   return topbar()+`<div class="body">
   <div class="seg"><button class="on">The Tea</button><button data-go="standings">Standings</button><button data-go="photos">Photos</button></div>
-  <div class="card bar">${showOpts?`<div class="label">Next week's coven habit</div><div class="h2">What are we doing next week?</div><div class="small">Pick one by Sunday, or we run it back like nothing happened.</div>${opts}<div class="small">${tally}</div>`:`<div class="row"><div><div class="label">Next week's coven habit</div><div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div></div><button class="link" data-act="reopen">Change vote</button></div>`}</div>
+  <div class="card bar"><div class="row"><div><div class="label">Next week's coven habit</div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="link" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
   <div class="card bar"><div class="row"><div class="h2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
    ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(owner.p)}</div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${owner.h.id}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
   <div><div class="h2">Lately</div>${feed.length?feed.map(feedItem).join(''):'<div class="small" style="padding:10px 0">Quiet in here. Share a habit and finish it to get things going.</div>'}<div class="small" style="margin-top:8px">Habits only show up here when their owner shares them.</div></div>
-  </div>`+nav();
+  </div>`+nav()+voteSheet;
 }
 
 function pointsFor(p,from,to){
@@ -2209,6 +2224,7 @@ document.addEventListener('click',e=>{
     case 'unarch':{const f=findHabit(id);f.h.archived=false;save('habits');break;}
     case 'vote':{const wk=votingWeek(t);(D.vote[me]||(D.vote[me]={}))[wk]=id;save('vote');ui.voteOpen=false;break;}
     case 'reopen':ui.voteOpen=true;break;
+    case 'votecancel':ui.voteOpen=false;break;
     case 'rx':{const r=(D.rx[me]||(D.rx[me]={}));const o=(r[id]||(r[id]={}));o[b.dataset.k]=!o[b.dataset.k];save('rx');break;}
     case 'join':{const src=findHabit(id);if(!src)return;if(myHabits(me).some(h=>h.groupId===src.h.groupId))return;newHabit({name:src.h.name,type:src.h.type,target:src.h.target||1,unit:src.h.unit||'',step:src.h.step||1,days:src.h.days.slice(),shared:true,preset:src.h.preset||null,groupId:src.h.groupId,groupOwner:src.h.groupOwner});break;}
     case 'stand':ui.standMode=b.dataset.v;break;
@@ -2277,7 +2293,7 @@ document.addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];pickDone();if(!f)return;
   try{const d=await squareJpeg(f,512);D.photo[me]={d,at:Date.now()};ui.photoErr='';save('photo');render();}catch(x){console.error(x);ui.photoErr='That photo would not load. Try a different one, or a screenshot of it.';render();}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.cmt){ui.cmt=null;ui.cmtText='';render();return;}if(e.key==='Escape'&&Loc.st){Loc.close();return;}if(e.key==='Escape'&&PicSheet.st){PicSheet.close();return;}if(e.key==='Escape'&&ui.route==='sky'){const bk=ui.skyBack;ui.skyBack=null;location.hash=bk||'#today';}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.voteOpen){ui.voteOpen=false;render();return;}if(e.key==='Escape'&&ui.cmt){ui.cmt=null;ui.cmtText='';render();return;}if(e.key==='Escape'&&Loc.st){Loc.close();return;}if(e.key==='Escape'&&PicSheet.st){PicSheet.close();return;}if(e.key==='Escape'&&ui.route==='sky'){const bk=ui.skyBack;ui.skyBack=null;location.hash=bk||'#today';}});
 window.addEventListener('hashchange',route);
 let synced=false;function startSyncOnce(){if(synced)return;synced=true;startSync();importFromRound2();}
 function importFromRound2(){ // carry over what we can so nobody has to redo anything
