@@ -38,7 +38,7 @@ with sync_playwright() as pw:
         navt=[x.strip() for x in page.locator('nav a').all_text_contents()]
         ck(f'{w} nav says Today, Coven, Habits, Me',[n for n in navt if n][:4]==['Today','Coven','Habits','Me'])
         page.click('nav a[href="#habits"]'); page.wait_for_selector('.seg')
-        ck(f'{w} Habits tab title',T(page,'.body .h1')=='Habits')
+        ck(f'{w} Habits tab title',T(page,'.body .pgtitle')=='Habits')
         ck(f'{w} Habits tab is highlighted',page.locator('nav a.on[href="#habits"]').count()==1)
         ck(f'{w} two views: Your habits, Overall',[x.strip() for x in page.locator('.seg button').all_text_contents()]==['Your habits','Overall'])
         ck(f'{w} Your habits is the first view',page.locator('.seg button.on').text_content().strip()=='Your habits')
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
         ck(f'{w} switching back works',page.locator('.hcard').count()==2)
         # old links
         page.goto('file://'+os.path.abspath(APP)+'#journey'); page.wait_for_selector('.seg')
-        ck(f'{w} old #journey link lands on Habits',T(page,'.body .h1')=='Habits' and page.evaluate("location.hash")=='#habits')
+        ck(f'{w} old #journey link lands on Habits',T(page,'.body .pgtitle')=='Habits' and page.evaluate("location.hash")=='#habits')
         # Me no longer holds archived
         page.goto('file://'+os.path.abspath(APP)+'#me'); page.wait_for_selector('.mehead')
         ck(f'{w} Me no longer lists archived habits',page.locator('#app .label:text-is("Archived")').count()==0)
