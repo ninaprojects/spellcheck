@@ -105,7 +105,7 @@ input[type=text],input[type=number]{font-size:16px;height:48px;border:1px solid 
 .brewmini .bmtop{display:flex;align-items:center;gap:10px}.brewmini .bmtop .label{flex:1;min-width:0}
 .brewmini .con .n{width:20px;height:20px;font-size:9px;border-width:1px}.brewmini .con .ln{width:6px}.brewmini .con .n.on{box-shadow:0 0 8px 1px rgba(255,201,79,.45)}
 .brewmini .bmans{font-size:16px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brewcard.brewtight{padding:14px;gap:8px}
+.brewopen .bmtop{display:flex;align-items:center;gap:10px}.brewopen .bmtop .label{flex:1;min-width:0}.brewopen .con .n{width:20px;height:20px;font-size:9px;border-width:1px}.brewopen .con .ln{width:6px}.brewopen .bmrow{display:flex;align-items:center;gap:14px}.brewopen .bmans2{flex:1;min-width:0;font-size:15px;line-height:1.35;color:#E8E0F5}.brewcard.brewtight{padding:14px;gap:8px}
 .brewmoon{position:absolute;right:-18px;top:-18px;width:92px;height:92px;border-radius:50%;pointer-events:none}
 .brewstar.sp{border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23FFFFFF' d='M18 1C19.5 11 25 16.5 35 18C25 19.5 19.5 25 18 35C16.5 25 11 19.5 1 18C11 16.5 16.5 11 18 1Z'/%3E%3C/svg%3E") center/contain no-repeat}.brewstar.sp.g{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23FFC94F' d='M18 1C19.5 11 25 16.5 35 18C25 19.5 19.5 25 18 35C16.5 25 11 19.5 1 18C11 16.5 16.5 11 18 1Z'/%3E%3C/svg%3E")}
 .brewstar{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6;pointer-events:none}
@@ -950,7 +950,11 @@ function brewCard(t){
   else if(mine){body=`<div style="font-size:16px;line-height:1.4">${esc(mine.t)}</div><div class="row">${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F">Edit</button><button class="link" data-act="brewfull" style="color:#CBBFE6;text-decoration-color:#CBBFE6">Hide</button></div>`;}
   else body=`<div class="row">${con}<button class="pill" data-act="brewopen" style="width:auto;padding:0 22px;min-height:44px;white-space:nowrap">Spill it</button></div>`;
   if(mine&&!ui.brewOpen&&!ui.brewFull){
-    return `<div class="card brewcard brewmini" data-act="brewfull" role="button" tabindex="0" aria-label="Today's brew, your answer. Tap to open"><div class="bmtop"><span class="label">Today's brew</span>${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F;min-height:32px">Edit</button></div><div class="bmans">${esc(mine.t)}</div></div>`;
+    return `<div class="card brewcard brewmini" data-act="brewfull" role="button" tabindex="0" aria-label="Today's brew, your answer. Tap to open"><div class="bmtop"><span class="label">Today's brew</span>${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F;min-height:32px">Edit</button></div><div class="bmans">${esc(q)}</div></div>`;
+  }
+  if(mine&&!ui.brewOpen){
+    const ms=moonSvg(t);
+    return `<div class="card brewcard brewtight brewopen"><div class="brewmoon" style="width:60px;height:60px;right:-14px;top:-14px;opacity:${(.35+.65*ms.ill).toFixed(2)}">${ms.svg}</div>${BREW_STARS}<div class="bmtop"><span class="label">Today's brew</span>${con}</div><div style="font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:17px;line-height:1.22;margin-right:36px">${esc(q)}</div><div class="bmrow"><div class="bmans2">${esc(mine.t)}</div><button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F;min-height:32px">Edit</button><button class="link" data-act="brewfull" style="color:#CBBFE6;text-decoration-color:#CBBFE6;min-height:32px">Hide</button></div></div>`;
   }
   const m=moonSvg(t);
   return `<div class="card brewcard${mine?'':' brewtight'}"><div class="brewmoon" style="opacity:${(.35+.65*m.ill).toFixed(2)};box-shadow:0 0 30px 8px rgba(255,201,79,${(.28*m.ill).toFixed(2)})">${m.svg}</div>${BREW_STARS}<div class="label">Today's brew</div><div class="skytag">${esc(skyTag(t))}</div><div style="font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:18px;line-height:1.22;margin-right:50px">${esc(q)}</div>${body}</div>`;
