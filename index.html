@@ -101,6 +101,20 @@ input[type=text],input[type=number]{font-size:16px;height:48px;border:1px solid 
 .warn{border:1px solid var(--yellow);background:var(--ytint);padding:12px;font-size:13px}
 .sky{background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.55) 0 1px,transparent 2px),radial-gradient(circle at 72% 30%,rgba(255,255,255,.45) 0 1px,transparent 2px),radial-gradient(circle at 44% 78%,rgba(255,255,255,.5) 0 1px,transparent 2px),radial-gradient(circle at 88% 70%,rgba(255,201,79,.7) 0 1.5px,transparent 2.5px),#1B1630;color:#fff;border:0;padding:18px;display:flex;flex-direction:column;gap:10px}
 .brewcard{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 85% 0%,#4a2f78 0,transparent 55%),radial-gradient(90% 60% at 0% 100%,#2c1f52 0,transparent 60%),#1B1630;color:#fff;border:0;padding:18px;display:flex;flex-direction:column;gap:10px}
+.brewcard.brewmini{padding:12px 14px;gap:6px;cursor:pointer;touch-action:manipulation}
+.brewmini .bmtop{display:flex;align-items:center;gap:10px}.brewmini .bmtop .label{flex:1;min-width:0}
+.brewmini .con .n{width:20px;height:20px;font-size:9px;border-width:1px}.brewmini .con .ln{width:6px}.brewmini .con .n.on{box-shadow:0 0 8px 1px rgba(255,201,79,.45)}
+.brewmini .bmans{font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:17px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#brewsheet{position:fixed;inset:0;z-index:60}#brewsheet .scrim{position:absolute;inset:0;border:0;background:rgba(20,18,26,.55);width:100%}
+#brewsheet .bs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 24px);max-width:456px;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 85% 0%,#4a2f78 0,transparent 55%),radial-gradient(90% 60% at 0% 100%,#2c1f52 0,transparent 60%),#1B1630;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-height:calc(100dvh - 120px);overflow-y:auto}
+#brewsheet .bs>*:not(.brewmoon):not(.brewstar){position:relative}#brewsheet .label{color:#CBBFE6}
+#brewsheet .bsq{font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:22px;line-height:1.2;margin-right:50px}
+#brewsheet .bslist{display:flex;flex-direction:column;margin-top:4px}
+#brewsheet .bsrow{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid rgba(203,191,230,.22);font-size:16px;line-height:1.35}
+#brewsheet .bsrow b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#CBBFE6;font-weight:600}
+#brewsheet .bsrow.wait{opacity:.55}
+#brewsheet .bsfoot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(203,191,230,.22);padding-top:12px}
+.brewcard.brewtight{padding:14px;gap:8px}
 .brewmoon{position:absolute;right:-18px;top:-18px;width:92px;height:92px;border-radius:50%;pointer-events:none}
 .brewstar.sp{border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23FFFFFF' d='M18 1C19.5 11 25 16.5 35 18C25 19.5 19.5 25 18 35C16.5 25 11 19.5 1 18C11 16.5 16.5 11 18 1Z'/%3E%3C/svg%3E") center/contain no-repeat}.brewstar.sp.g{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23FFC94F' d='M18 1C19.5 11 25 16.5 35 18C25 19.5 19.5 25 18 35C16.5 25 11 19.5 1 18C11 16.5 16.5 11 18 1Z'/%3E%3C/svg%3E")}
 .brewstar{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6;pointer-events:none}
@@ -531,7 +545,7 @@ try{me=localStorage.getItem('h3-whoami');if(!me){const old=localStorage.getItem(
 const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{}}; // each: {Person: data}
 PEOPLE.forEach(p=>{D.habits[p]={};D.log[p]={};D.prof[p]={};D.vote[p]={};D.rx[p]={};D.qa[p]={};D.photo[p]={};D.cur[p]={};D.shr[p]=[];D.pic[p]={};D.cmt[p]={};D.ts[p]={};});
 let loaded=false;
-const ui={picF:'all',curEdit:{},curQ:{},curRes:{},hist:{},shr:{url:'',label:'',err:''},shrDel:null,brewOpen:false,route:'today',arg:null,addPreset:null,voteOpen:false,standMode:'week',sky:null,setupStep:1,stepEdit:false,confirm:false,draft:null};
+const ui={picF:'all',curEdit:{},curQ:{},curRes:{},hist:{},shr:{url:'',label:'',err:''},shrDel:null,brewOpen:false,brewFull:false,route:'today',arg:null,addPreset:null,voteOpen:false,standMode:'week',sky:null,setupStep:1,stepEdit:false,confirm:false,draft:null};
 
 function keyFor(kind,p){return 'recalData/h3-'+kind+'-'+p;}
 function cacheGet(kind,p){try{const v=localStorage.getItem('h3c-'+kind+'-'+p);return v?JSON.parse(v):null;}catch(e){return null;}}
@@ -942,10 +956,16 @@ function brewCard(t){
   const con=`<div class="con" role="img" aria-label="${wait}">`+PEOPLE.map((p,i)=>`${i?`<span class="ln${brewAns(PEOPLE[i-1],t)&&brewAns(p,t)?' on':''}"></span>`:''}<span class="n${brewAns(p,t)?' on':''}${ui.starPop===p+t?' pop':''}">${initial(p)}</span>`).join('')+`</div>`;
   let body;
   if(ui.brewOpen){body=`<div class="field"><label for="bi" style="color:#CBBFE6">Your answer, 140 characters</label><input id="bi" type="text" maxlength="140" value="${esc(mine?mine.t:'')}" data-in="brew" autocomplete="off"></div><div style="display:flex;gap:16px;align-items:center"><button class="pill" data-act="brewsave" style="width:auto;padding:0 24px">Save</button><button class="link" data-act="brewclose" style="color:#CBBFE6;text-decoration-color:#CBBFE6">Cancel</button></div>`;}
-  else if(mine){body=`<div style="font-size:16px;line-height:1.4">${esc(mine.t)}</div><div class="row">${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F">Edit</button></div>`;}
+  else if(mine){body=`<div style="font-size:16px;line-height:1.4">${esc(mine.t)}</div><div class="row">${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F">Edit</button><button class="link" data-act="brewfull" style="color:#CBBFE6;text-decoration-color:#CBBFE6">Hide</button></div>`;}
   else body=`<div class="row">${con}<button class="pill" data-act="brewopen" style="width:auto;padding:0 22px;min-height:44px;white-space:nowrap">Spill it</button></div>`;
-  const m=moonSvg(t);
-  return `<div class="card brewcard"><div class="brewmoon" style="opacity:${(.35+.65*m.ill).toFixed(2)};box-shadow:0 0 30px 8px rgba(255,201,79,${(.28*m.ill).toFixed(2)})">${m.svg}</div>${BREW_STARS}<div class="label">Today's brew</div><div class="skytag">${esc(skyTag(t))}</div><div style="font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:20px;line-height:1.22;margin-right:50px">${esc(q)}</div>${body}</div>`;
+  if(mine&&!ui.brewOpen){
+    const ms=moonSvg(t);
+    const rows=PEOPLE.map(p=>{const a=brewAns(p,t);return a?`<div class="bsrow"><b>${esc(p)}</b><span>${esc(a.t)}</span></div>`:`<div class="bsrow wait"><b>${esc(p)}</b><span>Not yet</span></div>`;}).join('');
+    const sheet=ui.brewFull?`<div id="brewsheet"><button class="scrim" data-act="brewfull" aria-label="Close"></button><div class="bs" role="dialog" aria-modal="true" aria-label="Today's brew"><div class="brewmoon" style="opacity:${(.35+.65*ms.ill).toFixed(2)};box-shadow:0 0 30px 8px rgba(255,201,79,${(.28*ms.ill).toFixed(2)})">${ms.svg}</div>${BREW_STARS}<div class="label">Today's brew</div><div class="skytag">${esc(skyTag(t))}</div><div class="bsq">${esc(q)}</div><div class="bslist">${rows}</div><div class="bsfoot">${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F">Edit mine</button></div></div></div>`:'';
+    return `<div class="card brewcard brewmini" data-act="brewfull" role="button" tabindex="0" aria-label="Today's brew. Tap to open">${BREW_STARS}<div class="bmtop"><span class="label">Today's brew</span>${con}</div><div class="bmans">${esc(q)}</div></div>${sheet}`;
+  }
+    const m=moonSvg(t);
+  return `<div class="card brewcard${mine?'':' brewtight'}"><div class="brewmoon" style="opacity:${(.35+.65*m.ill).toFixed(2)};box-shadow:0 0 30px 8px rgba(255,201,79,${(.28*m.ill).toFixed(2)})">${m.svg}</div>${BREW_STARS}<div class="label">Today's brew</div><div class="skytag">${esc(skyTag(t))}</div><div style="font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:18px;line-height:1.22;margin-right:50px">${esc(q)}</div>${body}</div>`;
 }
 /* Moon sign at noon Pacific (20:00 UTC), from the main terms of the Moon's longitude. Checked against a published ingress table. */
 function moonLon(k){const [y,m0,d]=k.split('-').map(Number);let Y=y,m=m0;if(m<=2){Y--;m+=12;}const A=Math.floor(Y/100),B=2-A+Math.floor(A/4);const jd=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(m+1))+d+20/24+B-1524.5;const T=(jd-2451545)/36525,r=Math.PI/180,sn=x=>Math.sin(x*r);
@@ -2230,9 +2250,10 @@ document.addEventListener('click',e=>{
     case 'cov':setVal(id,t,val(me,id,t)>=1?0:1);break;
     case 'preset':{const p=ALLP.find(x=>x.id===id);const d=ui.draft;d.preset=id;d.icon=null;ui.iconGo=id;d.name=p.full;d.type=p.type;if(p.target){d.target=p.target;d.unit=p.unit;d.step=p.step;d.stepTouched=true;}else{d.target=1;}break;}
     case 'dtype':ui.draft.type=b.dataset.v;if(b.dataset.v==='number'&&ui.draft.target<2){ui.draft.target=100;ui.draft.unit='reps';ui.draft.step=10;}break;
-    case 'brewopen':ui.brewOpen=true;haptic('tap');break;
+    case 'brewopen':ui.brewOpen=true;ui.brewFull=false;haptic('tap');break;
     case 'brewclose':ui.brewOpen=false;break;
-    case 'brewsave':{const el=document.getElementById('bi');const v=(el?el.value:'').replace(/\s+/g,' ').trim().slice(0,140);if(v){(D.qa[me]||(D.qa[me]={}))[t]={t:v,at:Date.now()};save('qa');haptic('done');ui.starPop=me+t;setTimeout(()=>{ui.starPop=null;},900);}ui.brewOpen=false;break;}
+    case 'brewfull':ui.brewFull=!ui.brewFull;ui.brewOpen=false;break;
+    case 'brewsave':{const el=document.getElementById('bi');const v=(el?el.value:'').replace(/\s+/g,' ').trim().slice(0,140);if(v){(D.qa[me]||(D.qa[me]={}))[t]={t:v,at:Date.now()};save('qa');haptic('done');ui.starPop=me+t;setTimeout(()=>{ui.starPop=null;},900);}ui.brewOpen=false;ui.brewFull=false;break;}
     case 'dfreq':ui.draft.freq=b.dataset.v;break;
     case 'dweekup':ui.draft.perWeek=Math.min(7,(+ui.draft.perWeek||1)+1);break;
     case 'dweekdn':ui.draft.perWeek=Math.max(1,(+ui.draft.perWeek||1)-1);break;
@@ -2334,7 +2355,7 @@ document.addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];pickDone();if(!f)return;
   try{const d=await squareJpeg(f,512);D.photo[me]={d,at:Date.now()};ui.photoErr='';save('photo');render();}catch(x){console.error(x);ui.photoErr='That photo would not load. Try a different one, or a screenshot of it.';render();}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.voteOpen){ui.voteOpen=false;render();return;}if(e.key==='Escape'&&ui.cmt){ui.cmt=null;ui.cmtText='';render();return;}if(e.key==='Escape'&&Loc.st){Loc.close();return;}if(e.key==='Escape'&&PicSheet.st){PicSheet.close();return;}if(e.key==='Escape'&&ui.route==='sky'){const bk=ui.skyBack;ui.skyBack=null;location.hash=bk||'#today';}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.brewFull){ui.brewFull=false;render();return;}if(e.key==='Escape'&&ui.voteOpen){ui.voteOpen=false;render();return;}if(e.key==='Escape'&&ui.cmt){ui.cmt=null;ui.cmtText='';render();return;}if(e.key==='Escape'&&Loc.st){Loc.close();return;}if(e.key==='Escape'&&PicSheet.st){PicSheet.close();return;}if(e.key==='Escape'&&ui.route==='sky'){const bk=ui.skyBack;ui.skyBack=null;location.hash=bk||'#today';}});
 window.addEventListener('hashchange',route);
 let synced=false;function startSyncOnce(){if(synced)return;synced=true;startSync();importFromRound2();}
 function importFromRound2(){ // carry over what we can so nobody has to redo anything
