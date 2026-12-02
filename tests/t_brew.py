@@ -46,7 +46,7 @@ with sync_playwright() as pw:
             d=json.loads(saved) if saved else {}
             ck('B5 the answer is saved under her own record and today', d.get('2026-11-10',{}).get('t','').startswith('A 7am run'), saved)
             lbl=page.get_attribute('.brewcard .con','aria-label') or ''
-            ck('B6 after answering, the card shows her answer and 2 of 4 answered, no spoiler note', 'a 7am run' in page.inner_text('.brewcard').lower() and lbl.lower().startswith('2 of 4 answered') and 'no spoilers' not in lbl.lower(), lbl)
+            ck('B6 after answering, the card folds (answer hidden until opened) and 2 of 4 answered, no spoiler note', 'a 7am run' not in page.inner_text('.brewcard').lower() and page.locator('.brewmini').count()==1 and lbl.lower().startswith('2 of 4 answered') and 'no spoilers' not in lbl.lower(), lbl)
         ck(f'{w} no page errors', not errs, errs)
         ctx.close()
     # a later day still has a question
