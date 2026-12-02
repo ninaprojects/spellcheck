@@ -172,6 +172,13 @@ nav a .pdot{position:absolute;top:12px;margin-left:18px}
 .hhead{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
 .hhead .small{grid-column:1;margin-top:-2px}
 .hhead .link{grid-column:2;grid-row:1/3}
+/* habit icons outside Today (Dec 2026): small, large and a plain done state, no tap animation */
+.hico.sm{width:30px;height:30px}.hico.sm svg{width:17px;height:17px}
+.hico.lg{width:60px;height:60px}.hico.lg svg{width:32px;height:32px}
+.hico.dn{background:#E3F4F1;border-color:#7CCBBE;color:#1F8A7C}
+@media (prefers-color-scheme:dark){.hico.dn{background:#1C3A36;border-color:#3E8F82;color:#7FD6C8}}
+.fbody{display:flex;gap:10px;align-items:flex-start}.fbody>div:not(.hico){min-width:0;flex:1}
+.vrow .hico{flex:none}
 /* header system (Dec 2026): per tab accent, serif page title that collapses on scroll */
 #app{--ac:var(--pink)}
 #app[data-tab=coven]{--ac:#8E78C8}#app[data-tab=habits]{--ac:#4FB5A5}#app[data-tab=me]{--ac:#D9B45A}
@@ -831,6 +838,9 @@ function iconId(h){return HI[h.icon]?h.icon:HI[h.preset]?h.preset:suggestIcon(h.
 function iconSvg(id){return `<svg viewBox="0 0 24 24" aria-hidden="true">${HI[id]}</svg>`;}
 function iconEl(id,go){return `<div class="hico i-${id} an-${HI_AN[id]}${go?' go':''}" aria-hidden="true">${iconSvg(id)}</div>`;}
 function habitIcon(h,go){return iconEl(iconId(h),go);}
+function iconEx(id,cls){return `<div class="hico ${cls||''} i-${id}" aria-hidden="true">${iconSvg(id)}</div>`;}
+const VOTE_ICON={phone:'noscroll',walk:'outside',tidy:'tidy',water:'water'};
+function optIcon(id){return VOTE_ICON[id]||'star';}
 
 /* ---------- render ---------- */
 function nav(){
@@ -912,7 +922,7 @@ function viewToday(){
    <a class="pill" href="#add" id="addhabit">Add a habit</a>
   </div>
   <div class="card bar"><div class="label">The coven, this week</div>
-   <div class="row"><div><div class="label">This week's habit</div><div class="h2">${esc(optName(ch))}</div></div></div>
+   <div class="row"><div style="display:flex;align-items:center;gap:12px;min-width:0">${iconEx(optIcon(ch),chDone?'dn':'')}<div><div class="label">This week's habit</div><div class="h2">${esc(optName(ch))}</div></div></div></div>
    <div class="small">${esc(covLine)}</div>
    <button class="pill${chDone?' out':''}" aria-pressed="${chDone}" data-act="cov" data-id="${chId}">${chDone?'Done for today':'Mark done'}</button>
    ${ev?`<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><div><div class="label">Spell · ${esc(ev.name)} week</div><div class="h2" style="margin-top:4px">This week's spell</div><div class="small">Set one small intention under the ${esc(ev.name)}.</div></div><button class="check${spDone?' on':''}" aria-pressed="${spDone}" aria-label="Spell, mark done" data-act="cov" data-id="${spId}">${spDone?CHECK:''}</button></div>`:''}
@@ -1108,7 +1118,7 @@ function viewDetail(id){
   const sched=h.perWeek?`${h.perWeek} time${h.perWeek===1?'':'s'} a week, any days. ${weekCount(me,h,ws)} so far this week.`:restDays.length?`Counts ${DOW.filter((_,i)=>h.days[i]).map(x=>x.slice(0,3)).join(', ')}. ${restDays.join(', ')} ${restDays.length>1?'are rest days':'is a rest day'}.`:'Counts every day.';
   const sl=h.paused?`${s} ${U}s in a row, held safely while you are away.`:s===0?'Nothing yet. Today is a good day to start.':h.shared?`${s} ${U}${s===1?'':'s'} in a row. We noticed, and we are acting very normal about it.`:`${s} ${U}${s===1?'':'s'} in a row. Nobody knows but you.`;
   return sub([HOME(),'Back'],`<a class="link" href="#edit/${h.id}">Edit</a>`)+`<div class="body">
-  <div><div class="h1">${esc(h.name)}</div><div class="sec">${h.type==='number'?`${h.target} ${esc(h.unit)} a day`:'Yes or no'}</div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px">${iconEx(iconId(h),'lg'+(isDone(me,h,todayK())?' dn':''))}<div class="h1">${esc(h.name)}</div><div class="sec">${h.type==='number'?`${h.target} ${esc(h.unit)} a day`:'Yes or no'}</div></div>
   ${h.preset==='show'&&!h.paused?`<button class="pill" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}
   <div class="big"><b>${s}</b><div><div>${U}s in a row</div><div class="small">Longest: ${best} ${U}${best===1?'':'s'}</div></div></div>
   <div><div class="h2">${sl}</div><div class="small">${sched}</div></div>
@@ -1262,10 +1272,10 @@ function buildFeed(){
         if(!h.perWeek&&[7,14,30].includes(n)){text=fill(pick(L_MILE[n],p+id+n),{name:'\u0001',habit:h.name,n});bonus=pre&&BONUS[pre.id]?pick(BONUS[pre.id][n],id+n):'';}
         else if(h.perWeek)text=`\u0001 finished ${h.name}. ${weekCount(p,h,weekStart(k))} of ${h.perWeek} this week.`;
         else text=fill(pick(L_FINISH,p+id+k),{name:'\u0001',habit:h.name,n});
-        items.push({id:'f:'+p+':'+id+':'+k,at:k+'z',who:p,text:text,bonus,ms:((D.ts[p]||{})[k]||{})[id]});
+        items.push({id:'f:'+p+':'+id+':'+k,at:k+'z',who:p,text:text,bonus,ms:((D.ts[p]||{})[k]||{})[id],ico:iconId(h),dn:1});
       }
     }
-    for(const h of myHabits(p)){if(h.groupOwner&&h.groupOwner===p&&h.groupId===h.id&&h.shared)items.push({id:'g:'+h.id,at:(h.createdDay||t)+'g',who:p,text:fill(pick(L_GROUP,h.id),{name:'\u0001',habit:h.name}),join:h});}
+    for(const h of myHabits(p)){if(h.groupOwner&&h.groupOwner===p&&h.groupId===h.id&&h.shared)items.push({id:'g:'+h.id,at:(h.createdDay||t)+'g',who:p,text:fill(pick(L_GROUP,h.id),{name:'\u0001',habit:h.name}),join:h,ico:iconId(h)});}
   }
   for(let i=0;i<7;i++){
     const k=addDays(t,-i);const q=brewQ(k);if(!q)continue;
@@ -1305,7 +1315,8 @@ function feedItem(it){
     html=it.text.includes('\u0001')?esc(it.text).replace('\u0001',nm):nm+esc(it.text);}
   const joinable=it.join&&it.join.groupOwner!==me&&!myHabits(me).some(h=>h.groupId===it.join.groupId);
   const right=it.join?(joinable?`<button class="chip" data-act="join" data-id="${it.join.id}">Join</button>`:`<span class="done">${it.join.groupOwner===me?'Yours':'✓ In'}</span>`):`<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[it.id]||{})[g.k];const n=rxCount(it.id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(it.id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;
-  return `<div class="feed" data-key="${esc(it.id)}"><div>${html}${it.bonus?`<div class="bonus">${esc(it.bonus)}</div>`:''}<div class="small fts">${esc(stampLabel(String(it.at).slice(0,10),it.ms))}</div></div><div class="rxrow">${right}${cmtLink(it.id,PEOPLE.includes(it.who)?it.who:(it.join&&it.join.groupOwner)||'')}</div>${cmtBlock(it.id)}</div>`;
+  const inner=`${html}${it.bonus?`<div class="bonus">${esc(it.bonus)}</div>`:''}<div class="small fts">${esc(stampLabel(String(it.at).slice(0,10),it.ms))}</div>`;
+  return `<div class="feed" data-key="${esc(it.id)}">${it.ico?`<div class="fbody">${iconEx(it.ico,'sm'+(it.dn?' dn':''))}<div>${inner}</div></div>`:`<div>${inner}</div>`}<div class="rxrow">${right}${cmtLink(it.id,PEOPLE.includes(it.who)?it.who:(it.join&&it.join.groupOwner)||'')}</div>${cmtBlock(it.id)}</div>`;
 }
 function groupsList(){
   const g={};PEOPLE.forEach(p=>myHabits(p).forEach(h=>{if(h.groupId&&h.shared){(g[h.groupId]=g[h.groupId]||[]).push({p,h});}}));
@@ -1317,7 +1328,7 @@ function viewCoven(){
   const tally=Object.keys(votes).length+' of 4 voted.';
   const opts=VOTE_OPTIONS.map(o=>{
     const vs=PEOPLE.filter(p=>votes[p]===o.id);
-    return `<button class="vrow${mine===o.id?' on':''}" role="radio" aria-checked="${mine===o.id}" data-act="vote" data-id="${o.id}"><span class="vmark">${mine===o.id?CHECK:''}</span><span class="vtxt"><span class="vname">${esc(o.name)}</span><span class="vdesc">${esc(o.desc)}</span></span>${vs.length?`<span class="vdots" aria-label="${vs.length} ${vs.length>1?'votes':'vote'}">${vs.map(x=>`<span class="vdot">${initial(x)}</span>`).join('')}</span>`:''}</button>`;
+    return `<button class="vrow${mine===o.id?' on':''}" role="radio" aria-checked="${mine===o.id}" data-act="vote" data-id="${o.id}"><span class="vmark">${mine===o.id?CHECK:''}</span>${iconEx(optIcon(o.id),'sm')}<span class="vtxt"><span class="vname">${esc(o.name)}</span><span class="vdesc">${esc(o.desc)}</span></span>${vs.length?`<span class="vdots" aria-label="${vs.length} ${vs.length>1?'votes':'vote'}">${vs.map(x=>`<span class="vdot">${initial(x)}</span>`).join('')}</span>`:''}</button>`;
   }).join('');
   const voteSheet=showOpts?`<div id="votesheet"><button class="scrim" data-act="votecancel" aria-label="Close"></button><div class="vs" role="dialog" aria-modal="true" aria-label="Next week's coven habit"><div class="label">Next week's coven habit</div><div class="serif vq">What are we doing next week?</div><div class="small">Pick one by Sunday, or we run it back like nothing happened.</div><div class="vlist" role="radiogroup">${opts}</div><div class="small">${tally}</div></div></div>`:'';
   const gl=groupsList();
@@ -1327,7 +1338,7 @@ function viewCoven(){
   <div class="seg"><button class="on">The Tea</button><button data-go="standings">Standings</button><button data-go="photos">Photos</button></div>
   <div class="card bar"><div class="row"><div><div class="label">Next week's coven habit</div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="link" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
   <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
-   ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(owner.p)}</div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${owner.h.id}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
+   ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(owner.h)}<div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(owner.p)}</div></div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${owner.h.id}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
   <div><div class="h2 sh2">Lately</div>${feed.length?feed.map(feedItem).join(''):'<div class="small" style="padding:10px 0">Quiet in here. Share a habit and finish it to get things going.</div>'}<div class="small" style="margin-top:8px">Habits only show up here when their owner shares them.</div></div>
   </div>`+nav()+voteSheet;
 }
@@ -1373,7 +1384,7 @@ function habitsPane(hs){
   const arch=Object.values(D.habits[me]||{}).filter(h=>h.archived);
   return (hs.length?`<div class="card" style="padding:4px 16px">${hs.map(h=>habitCardRow(h)).join('')}</div>`:`<div class="card"><div class="small">No habits yet. Add one and it shows up here.</div></div>`)
    +`<a class="pill" href="#add" id="addhabit2">Add a habit</a>`
-   +(arch.length?`<div class="card"><div class="label">Archived</div>${arch.map(h=>`<div class="habit"><div><div class="h2">${esc(h.name)}</div><div class="small">${streak(me,h)} day streak saved</div></div><button class="chip" data-act="unarch" data-id="${h.id}">Bring back</button></div>`).join('')}</div>`:'');
+   +(arch.length?`<div class="card"><div class="label">Archived</div>${arch.map(h=>`<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h)}<div><div class="h2">${esc(h.name)}</div><div class="small">${streak(me,h)} day streak saved</div></div></div><button class="chip" data-act="unarch" data-id="${h.id}">Bring back</button></div>`).join('')}</div>`:'');
 }
 function overallPane(hs){
   if(!hs.length)return `<div class="card"><div class="small">Add a habit and your month builds here.</div></div>`;
