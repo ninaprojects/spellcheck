@@ -61,6 +61,8 @@ with sync_playwright() as pw:
         ck(f'{w} coven card names who is done',page.evaluate("document.querySelector('.card.bar').innerText.includes('Waiting on')||document.querySelector('.card.bar').innerText.includes('All four')"),
            page.evaluate("document.querySelector('.card.bar').innerText"))
         ck(f'{w} strip aria label mentions the coven habit',"coven habit" in page.evaluate("document.querySelector('.strip').getAttribute('aria-label')"))
+        page.evaluate("window.scrollTo(0,0)"); page.wait_for_timeout(300)
+        ck(f'{w} strip text is not clipped',page.evaluate("(()=>{const e=document.querySelector('.pghd .strip .small');return e.scrollHeight<=e.clientHeight+1})()"), page.evaluate("(()=>{const e=document.querySelector('.pghd .strip .small');return [e.scrollHeight,e.clientHeight]})()"))
         ck(f'{w} habits ring present',page.evaluate("!!document.querySelector('.hhead .pring')"))
         ck(f'{w} section header is serif',"Instrument Serif" in page.evaluate("getComputedStyle(document.querySelector('.sh2')).fontFamily"))
         ck(f'{w} no page errors',not errs,errs); ctx.close()
