@@ -1410,6 +1410,13 @@ export const ONE_OFF_LAUREN = {
   msg: { title: 'The universe filed a missing person report ✦', body: 'Your chart is the only one we can\u2019t find. Add your birth date and city in Spell Check and we\u2019ll call off the search party.' }
 };
 
+// One-time test push (Nina, Dec 1, 2026): proves her new phone address works. Plain on purpose, it is a test.
+// Goes out once, on the first Worker run after this version is deployed, to Nina only, under her Coven activity switch.
+export const ONE_OFF_NINA_TEST = {
+  person: 'Nina',
+  msg: { title: 'Test push from Spell Check', body: 'If you can read this, this phone is connected.' }
+};
+
 export async function habitsRun(env, now, opts = {}) {
   if (opts.fresh) resetRun(); // tests only. In production it shares the call counter of the run() just before it.
   const date = h3Date(now);
@@ -1433,8 +1440,16 @@ export async function habitsRun(env, now, opts = {}) {
         if (!token) token = await getAccessToken(env);
         await sendPush(env, token, tok, msg);
         sent.push({ owner: person, job, ...msg });
-      } catch (e) { console.error(job, 'send failed for', person, e && e.message); }
+        logSend(person, job, true);
+      } catch (e) { console.error(job, 'send failed for', person, e && e.message); logSend(person, job, false, e && e.message); }
     }
+  };
+  // Last send result per person, kept in the state this run already saves (no extra calls). A failed FCM send used to
+  // leave only a Cloudflare log line. Read it at h3-push-state > sendLog.
+  const logSend = (person, job, ok, err) => {
+    st.sendLog = st.sendLog || {};
+    st.sendLog[person] = Object.assign({ at: new Date().toISOString(), job, ok }, ok ? {} : { err: String(err || '').slice(0, 160) });
+    changed = true;
   };
   const saveState = async () => { await writeKey(H3_STATE_KEY, st, true); changed = false; };
   const setLastOf = p => { st.setLast = st.setLast || {}; return st.setLast[p] = st.setLast[p] || {}; };
@@ -1572,6 +1587,18 @@ export async function habitsRun(env, now, opts = {}) {
     st.oneOff.laurenBirth = 'sent';
     try { await saveState(); } catch (e) { delete st.oneOff.laurenBirth; console.error('oneOffLauren could not save state, not sending:', e && e.message); return; }
     await send([{ person: who, msg: { ...ONE_OFF_LAUREN.msg }, tok, job: 'oneOffLauren' }]);
+  });
+
+  await guard('oneOffNinaTest', async () => {
+    st.oneOff = st.oneOff || {};
+    if (st.oneOff.ninaTest) return;
+    const who = ONE_OFF_NINA_TEST.person;
+    if (!(await prefsOf(who)).activity) { console.log(who, 'has Coven activity off, test push skipped.'); st.oneOff.ninaTest = 'off'; changed = true; return; }
+    const tok = await readRaw('recal-fcm-token:' + who);
+    if (!tok) { console.log('No device token for', who, ', test push skipped.'); st.oneOff.ninaTest = 'no-token'; changed = true; return; }
+    st.oneOff.ninaTest = 'sent';
+    try { await saveState(); } catch (e) { delete st.oneOff.ninaTest; console.error('oneOffNinaTest could not save state, not sending:', e && e.message); return; }
+    await send([{ person: who, msg: { ...ONE_OFF_NINA_TEST.msg }, tok, job: 'oneOffNinaTest' }]);
   });
 
   if (fetched) await guard('h3social', async () => {
