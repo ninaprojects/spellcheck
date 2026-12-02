@@ -203,7 +203,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .pgeb{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sec);height:calc(15px*(1 - var(--p)));opacity:calc(1 - var(--p));overflow:hidden}
 .pgtitle{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:calc(38px - 16px*var(--p));line-height:1.05}
 .pgrule{height:3px;width:34px;border-radius:2px;background:var(--ac);margin-top:4px;opacity:calc(1 - var(--p))}
-.pghd .strip{margin-top:8px}
+.pghd .strip{margin-top:8px}.pghd.a .pgrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:4px}.pghd.a .strip{margin:0}.pghd.a .strip .avs{gap:8px}.pghd.a .strip .avs .av{width:calc(28px - 4px*var(--p));height:calc(28px - 4px*var(--p));font-size:11px}.pghd.a .strip .cbd{width:12px;height:12px;line-height:12px;font-size:8px;right:-3px;bottom:-3px;border-width:1px}
 .pghd .strip .small{max-height:calc(90px*(1 - var(--p)));opacity:calc(1 - var(--p));overflow:hidden}
 .pghd .strip .avs .av{width:calc(36px - 8px*var(--p));height:calc(36px - 8px*var(--p))}
 .pghd.c .strip{margin-top:4px}
@@ -907,7 +907,7 @@ function birthHintCard(){
   if(birthHintOff()||bd.date||!(b.sun||b.moon||b.rising))return '';
   return `<div class="card" id="birthhint"><div class="h2">One more thing for your sky</div><div class="small">Add your birth date and place and we can read how today’s planets meet your whole chart. No birth time? That is fine.</div><div style="display:flex;gap:16px;align-items:center"><button type="button" class="link" data-act="birthgo">Add birth details</button><button type="button" class="link" data-act="birthhide">Not now</button></div></div>`;
 }
-function pageHead(eb,title,extra){return `<div class="pghd"><div class="pgeb">${esc(eb)}</div><div class="pgtitle">${esc(title)}</div><div class="pgrule"></div>${extra||''}</div>`;}
+function pageHead(eb,title,extra){const st=!!extra&&extra.includes('class="strip"');return `<div class="pghd${st?' a':''}"><div class="pgeb">${esc(eb)}</div>${st?`<div class="pgrow"><div class="pgtitle">${esc(title)}</div>${extra}</div>`:`<div class="pgtitle">${esc(title)}</div>`}<div class="pgrule"></div>${st?'':(extra||'')}</div>`;}
 function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
 let pheadTick=false;window.addEventListener('scroll',()=>{if(pheadTick)return;pheadTick=true;requestAnimationFrame(()=>{pheadTick=false;updatePhead();});},{passive:true});
 function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
@@ -923,7 +923,7 @@ function viewToday(){
   const covLine=nDone===4?'All four are done today.':nDone===0?'Nobody is done yet. Be the first.':`${list(covDone)} ${nDone===1?'is':'are'} done. Waiting on ${list(covWait)}.`;
   const waiting=PEOPLE.filter(p=>!anyShared(p,t));
   const showedLine=showed.length===4?'All four showed up today.':showed.length===0?'Nobody has shown up yet today. Do one thing to go first.':(showed.includes(me)?`${showed.length} of 4 showed up. Waiting on ${list(waiting)}.`:`${showed.length} of 4 showed up. Do one thing today to join ${list(showed)}.`);
-  const strip=`<div class="strip" role="img" aria-label="${esc(showedLine+' '+nDone+' of 4 did this week\'s coven habit.')}"><div class="avs">${PEOPLE.map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+p}" aria-label="${p}'s profile" style="text-decoration:none;color:inherit">${avatarInner(p)}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}</div><div class="small" style="flex:1">${esc(showedLine)}</div></div>`;
+  const strip=`<div class="strip" role="img" aria-label="${esc(showedLine+' '+nDone+' of 4 did this week\'s coven habit.')}"><div class="avs">${PEOPLE.map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+p}" aria-label="${p}'s profile" style="text-decoration:none;color:inherit">${avatarInner(p)}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}</div></div>`;
   const phase=moonPhaseName(t);
   return topbar()+`<div class="body">
   ${pageHead(longDate(t),'Today',strip)}
