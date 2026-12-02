@@ -33,6 +33,7 @@ with sync_playwright() as pw:
         ck(f'{w} answered card is the slim row',pa.locator('.brewcard.brewmini').count()==1)
         ck(f'{w} slim row is short (two lines at most)',pa.evaluate(H)<=110,pa.evaluate(H))
         ck(f'{w} slim row shows at most two lines of the question, not the answer',pa.evaluate("(()=>{const e=document.querySelector('.bmans');return e.textContent.length>10&&!e.textContent.startsWith('A very long')&&e.getBoundingClientRect().height<=48})()"))
+        ck(f'{w} slim row question is in the serif',pa.evaluate("/Serif|Georgia/i.test(getComputedStyle(document.querySelector('.bmans')).fontFamily)"))
         ck(f'{w} no sideways scroll',pa.evaluate("document.documentElement.scrollWidth<=window.innerWidth"))
         pa.click('.brewmini .bmans'); pa.wait_for_selector('#brewsheet'); pa.wait_for_timeout(200)
         sh=pa.inner_text('#brewsheet')
