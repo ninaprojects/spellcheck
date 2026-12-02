@@ -322,8 +322,7 @@ nav a .pdot{position:absolute;top:12px;margin-left:18px}
 .pview{display:block;width:100%;max-height:70vh;object-fit:contain;background:var(--soft);min-height:200px}
 #votesheet{position:fixed;inset:0;z-index:60}
 #votesheet .scrim{position:absolute;inset:0;border:0;background:rgba(20,18,26,.5);width:100%}
-#votesheet .vs{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:var(--bg);border-radius:18px 18px 0 0;padding:12px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;max-height:92vh;overflow:auto}
-#votesheet .grab{width:36px;height:4px;border-radius:2px;background:var(--line2);align-self:center;margin-bottom:8px}
+#votesheet .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 24px);max-width:456px;background:var(--bg);border-radius:18px;padding:16px 20px 18px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto}
 #votesheet .vq{font-size:24px;line-height:1.15;margin:2px 0}
 #votesheet .vlist{display:flex;flex-direction:column;margin:8px 0 4px}
 .vrow{min-height:56px;display:flex;align-items:center;gap:12px;padding:12px 8px;margin:0 -8px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:15px}
@@ -1296,7 +1295,7 @@ function viewCoven(){
     const vs=PEOPLE.filter(p=>votes[p]===o.id);
     return `<button class="vrow${mine===o.id?' on':''}" role="radio" aria-checked="${mine===o.id}" data-act="vote" data-id="${o.id}"><span class="vmark">${mine===o.id?CHECK:''}</span><span class="vtxt"><span class="vname">${esc(o.name)}</span><span class="vdesc">${esc(o.desc)}</span></span>${vs.length?`<span class="vdots" aria-label="${vs.length} ${vs.length>1?'votes':'vote'}">${vs.map(x=>`<span class="vdot">${initial(x)}</span>`).join('')}</span>`:''}</button>`;
   }).join('');
-  const voteSheet=showOpts?`<div id="votesheet"><button class="scrim" data-act="votecancel" aria-label="Close"></button><div class="vs" role="dialog" aria-modal="true" aria-label="Next week's coven habit"><div class="grab"></div><div class="label">Next week's coven habit</div><div class="serif vq">What are we doing next week?</div><div class="small">Pick one by Sunday, or we run it back like nothing happened.</div><div class="vlist" role="radiogroup">${opts}</div><div class="small">${tally}</div></div></div>`:'';
+  const voteSheet=showOpts?`<div id="votesheet"><button class="scrim" data-act="votecancel" aria-label="Close"></button><div class="vs" role="dialog" aria-modal="true" aria-label="Next week's coven habit"><div class="label">Next week's coven habit</div><div class="serif vq">What are we doing next week?</div><div class="small">Pick one by Sunday, or we run it back like nothing happened.</div><div class="vlist" role="radiogroup">${opts}</div><div class="small">${tally}</div></div></div>`:'';
   const gl=groupsList();
   const feed=buildFeed();
   return topbar()+`<div class="body">

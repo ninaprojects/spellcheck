@@ -27,6 +27,7 @@ with sync_playwright() as pw:
         ck(f'{w} sheet has four options',page.locator('#votesheet .vrow').count()==4)
         ck(f'{w} rows are tappable size',page.evaluate("[...document.querySelectorAll('.vrow')].every(r=>r.getBoundingClientRect().height>=48)"))
         ck(f'{w} sheet fits the screen with no sideways scroll',page.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#votesheet .vs').getBoundingClientRect().right<=innerWidth+1"))
+        ck(f'{w} sheet is centered on the screen',page.evaluate("(()=>{const r=document.querySelector('#votesheet .vs').getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-innerHeight/2)<=4&&r.top>=40&&innerHeight-r.bottom>=40})()"))
         page.keyboard.press('Escape'); page.wait_for_timeout(100)
         ck(f'{w} Escape closes it',page.locator('#votesheet').count()==0)
         page.click('[data-act=reopen]'); page.wait_for_selector('#votesheet .vrow')
