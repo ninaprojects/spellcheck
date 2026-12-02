@@ -177,7 +177,7 @@ nav a .pdot{position:absolute;top:12px;margin-left:18px}
 .hico.lg{width:60px;height:60px}.hico.lg svg{width:32px;height:32px}
 .hico.dn{background:#E3F4F1;border-color:#7CCBBE;color:#1F8A7C}
 @media (prefers-color-scheme:dark){.hico.dn{background:#1C3A36;border-color:#3E8F82;color:#7FD6C8}}
-.fbody{display:flex;gap:10px;align-items:flex-start}.fbody.fcov{align-items:stretch}.fimg{width:52px;flex:none;align-self:stretch;object-fit:cover;background:var(--line);min-height:52px}.fsub{margin-top:2px}.fbody>div:not(.hico){min-width:0;flex:1}
+.fbody{display:flex;gap:10px;align-items:flex-start}.fimg{width:48px;height:72px;flex:none;object-fit:cover;background:var(--line)}.fimg.sq{width:56px;height:56px}.fsub{margin-top:2px}.fbody>div:not(.hico){min-width:0;flex:1}
 .vrow .hico{flex:none}
 /* header system (Dec 2026): per tab accent, serif page title that collapses on scroll */
 #app{--ac:var(--pink)}
@@ -1288,7 +1288,7 @@ function buildFeed(){
   for(const p of PEOPLE){const hs=((D.cur[p]||{}).hist)||[];for(const h of hs){const k=h&&h.at?dkey(new Date(h.at)):'';if(!k||k<addDays(t,-13)||!CUR_LINES[h.f]||!h.t)continue;
     const id='cur:'+p+':'+h.at;const now=((D.cur[p]||{})[h.f])||{};const same=now.t===h.t;
     const im=safeUrl(h.i||(same?now.i:'')),sb=String(h.s||(same?now.s:'')||'');
-    items.push({id,at:k+'c',who:p,ms:Date.parse(h.at),img:im||'',sub:(sb&&(h.f==='listening'||h.f==='reading')&&sb!=='Book')?'by '+sb:'',text:fill(pick(CUR_LINES[h.f],id),{name:'\u0001'})+': '+h.t});}}
+    items.push({id,at:k+'c',who:p,ms:Date.parse(h.at),img:im||'',sq:h.f==='listening',sub:(sb&&(h.f==='listening'||h.f==='reading')&&sb!=='Book')?'by '+sb:'',text:fill(pick(CUR_LINES[h.f],id),{name:'\u0001'})+': '+h.t});}}
   for(const p of PEOPLE){for(const s of shrOf(p)){const k=s.at?dkey(new Date(s.at)):'';if(!k||k<addDays(t,-13))continue;
     items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read.${shrLink(s)}`});}}
   for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||!m.sh||!m.day||m.day<addDays(t,-13))continue;
@@ -1320,7 +1320,7 @@ function feedItem(it){
   const joinable=it.join&&it.join.groupOwner!==me&&!myHabits(me).some(h=>h.groupId===it.join.groupId);
   const right=it.join?(joinable?`<button class="chip" data-act="join" data-id="${it.join.id}">Join</button>`:`<span class="done">${it.join.groupOwner===me?'Yours':'✓ In'}</span>`):`<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[it.id]||{})[g.k];const n=rxCount(it.id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(it.id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;
   const inner=`${html}${it.sub?`<div class="small fsub">${esc(it.sub)}</div>`:''}${it.bonus?`<div class="bonus">${esc(it.bonus)}</div>`:''}<div class="small fts">${esc(stampLabel(String(it.at).slice(0,10),it.ms))}</div>`;
-  return `<div class="feed" data-key="${esc(it.id)}">${it.img?`<div class="fbody fcov"><img class="fimg" src="${esc(it.img)}" alt=""><div>${inner}</div></div>`:it.ico?`<div class="fbody">${iconEx(it.ico,'sm'+(it.dn?' dn':''))}<div>${inner}</div></div>`:`<div>${inner}</div>`}<div class="rxrow">${right}${cmtLink(it.id,PEOPLE.includes(it.who)?it.who:(it.join&&it.join.groupOwner)||'')}</div>${cmtBlock(it.id)}</div>`;
+  return `<div class="feed" data-key="${esc(it.id)}">${it.img?`<div class="fbody fcov"><img class="fimg${it.sq?' sq':''}" src="${esc(it.img)}" alt=""><div>${inner}</div></div>`:it.ico?`<div class="fbody">${iconEx(it.ico,'sm'+(it.dn?' dn':''))}<div>${inner}</div></div>`:`<div>${inner}</div>`}<div class="rxrow">${right}${cmtLink(it.id,PEOPLE.includes(it.who)?it.who:(it.join&&it.join.groupOwner)||'')}</div>${cmtBlock(it.id)}</div>`;
 }
 function groupsList(){
   const g={};PEOPLE.forEach(p=>myHabits(p).forEach(h=>{if(h.groupId&&h.shared){(g[h.groupId]=g[h.groupId]||[]).push({p,h});}}));
