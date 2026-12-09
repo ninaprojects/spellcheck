@@ -1331,7 +1331,7 @@ function feedItem(it){
   let html;
   if(it.body)html=it.body;
   else{const nm=PEOPLE.includes(it.who)?`<a href="${it.who===me?'#me':'#person/'+it.who}" style="color:inherit;text-decoration:none"><b>${esc(it.who)}</b></a>`:'<b>'+esc(it.who)+'</b>';
-    html=it.text.includes('\u0001')?esc(it.text).replace('\u0001',nm):nm+esc(it.text);}
+    html=it.text.includes('\u0001')?esc(it.text).split('\u0001').join(nm):nm+esc(it.text);}
   const joinable=it.join&&it.join.groupOwner!==me&&!myHabits(me).some(h=>h.groupId===it.join.groupId);
   const right=it.join?(joinable?`<button class="chip" data-act="join" data-id="${it.join.id}">Join</button>`:`<span class="done">${it.join.groupOwner===me?'Yours':'✓ In'}</span>`):`<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[it.id]||{})[g.k];const n=rxCount(it.id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(it.id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;
   const inner=`${html}${it.sub?`<div class="small fsub">${esc(it.sub)}</div>`:''}${it.bonus?`<div class="bonus">${esc(it.bonus)}</div>`:''}<div class="small fts">${esc(stampLabel(String(it.at).slice(0,10),it.ms))}</div>`;
