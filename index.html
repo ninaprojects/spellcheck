@@ -251,6 +251,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .tc .para{font-size:14px;line-height:1.45;color:var(--ink2)}
 .tc .rxtag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--tag)}
 .tc .tlink{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:4px;color:var(--lk);min-height:44px;display:inline-flex;align-items:center;margin:-10px 0 -14px}
+.tc .b3slots{align-self:stretch;margin-top:4px;padding:8px 10px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.55);border:1px dashed var(--ol);border-radius:999px;font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}.b3dots{display:flex;gap:4px}.b3dots i{font-style:normal;width:22px;height:22px;border-radius:50%;border:1px dashed var(--ol);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ol);background:#fff}.tc .b3slots .b3k{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--lk);margin:0}.b3plus{width:20px;height:20px;border-radius:50%;background:#FFC2DC;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1}
 .skyscrim{position:fixed;inset:0;background:rgba(26,18,38,.58);z-index:60;border:0;padding:0;cursor:default}
 .skybox{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 40px);bottom:calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto;z-index:61;background:var(--bg);border:1px solid var(--plum);outline:1px solid rgba(107,78,138,.3);outline-offset:-5px;box-shadow:0 24px 60px rgba(10,5,20,.45);display:flex;flex-direction:column;overflow:hidden}
 .skybox .sbh{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px 10px 0}
@@ -890,16 +891,6 @@ function habitRow(h){
   return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${h.id}">${esc(h.name)}</button><div class="tags"><span>${line}</span>${tag}</div>${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
 }
 
-/* Big 3 card (approved Nov 13 2026): on Today while her Sun, Moon and Rising are all empty. "Not now" hides it for
-   3 days on this phone. Two approved lines rotate by day. */
-const B3_LINES=[['The stars are asking about you','Add your Big 3 and your daily sky and sky pushes switch on. We have so much to tell you.'],['Tell us your signs','Your Sun, Moon and Rising unlock your daily sky. We promise to be extremely weird about it.']];
-function b3HintOff(){try{const t=+localStorage.getItem('h3-b3hint:'+me)||0;return Date.now()-t<3*864e5;}catch(e){return false;}}
-function b3HintCard(){
-  const b=(D.prof[me]||{}).big3||{};
-  if(!me||b3HintOff()||(b.sun||b.moon||b.rising))return '';
-  const [h,body]=pick(B3_LINES,me+todayK());
-  return `<div class="card" id="b3hint"><div class="h2">${esc(h)}</div><div class="small">${esc(body)}</div><div style="display:flex;gap:16px;align-items:center"><button type="button" class="link" data-act="b3go">Add your Big 3</button><button type="button" class="link" data-act="b3hide">Not now</button></div></div>`;
-}
 function birthHintOff(){try{return localStorage.getItem('h3-birthhint:'+me)==='1';}catch(e){return false;}}
 function birthHintCard(){
   const pr=D.prof[me]||{};const b=pr.big3||{};const bd=pr.birth||{};
@@ -927,7 +918,7 @@ function viewToday(){
   return topbar()+`<div class="body">
   ${pageHead(longDate(t),'Today',strip)}
   ${skyCardToday(t,phase)}
-  ${b3HintCard()}${birthHintCard()}
+  ${birthHintCard()}
   ${brewCard(t)}
   <div class="card"><div class="hhead"><div class="h2 sh2">Your habits</div>${pg.n?`<div class="pring" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
@@ -1167,9 +1158,17 @@ function skyKind(k){const e=SKY_DAYS[k]||'';if(/eclipse/i.test(e))return 'teal';
 function skyTagToday(k){const e=SKY_DAYS[k];if(e)return e;const ev=moonEvents(k,k)[0];return ev?`${ev.name} in ${moonSign(k)}`:`Moon in ${moonSign(k)}`;}
 function skyMoonEl(k){const m=moonSvg(k);const wax=moonFrac(k)<.5;return `<span class="m ${wax?'l':'r'}" aria-hidden="true">${m.svg}</span>`;}
 function skyVibe(k){return fcPick(FC.TONE[moonSign(k)],k+'|tone');}
+/* Big 3 ask (Nina, Dec 8): while her Sun, Moon and Rising are all empty, the sky card carries one soft pill with three
+   empty sign slots. Approved words only: "Tell us your signs" shows, "Add your Big 3" is the screen reader label.
+   The whole pill is one button (b3go). It goes away once any of the three is set. */
+function b3Ask(){
+  const b=(D.prof[me]||{}).big3||{};
+  if(!me||b.sun||b.moon||b.rising)return '';
+  return `<button type="button" class="b3slots" id="b3ask" data-act="b3go" aria-label="Add your Big 3"><span class="b3k">Tell us your signs</span><span class="b3dots" aria-hidden="true"><i>&#9737;</i><i>&#9789;</i><i>&#8593;</i></span><span class="b3plus" aria-hidden="true">+</span></button>`;
+}
 function skyCardToday(t,phase){
   const kind=skyKind(t);const rx=!SKY_DAYS[t]&&t>='2026-11-05'&&t<='2026-11-12'?'Mercury and Venus backing up':'';
-  return `<div><div class="skylab">Your sky today</div><div class="tc ${kind}">${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a></div></div>`;
+  return `<div><div class="skylab">Your sky today</div><div class="tc ${kind}">${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a>${b3Ask()}</div></div>`;
 }
 const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
 function skyUpcoming(t){
@@ -2237,7 +2236,6 @@ document.addEventListener('click',e=>{
     case 'birthedit':ui.birthOpen=!ui.birthOpen;break;
     case 'moreplanets':ui.morePl=!ui.morePl;break;
     case 'b3use':{const pr=D.prof[me]||(D.prof[me]={});const c=birthChart(pr.birth);if(!c)return;const bg=pr.big3||(pr.big3={});if(c.sun.length===1)bg.sun=c.sun[0];if(c.moon.length===1)bg.moon=c.moon[0];if(c.rising)bg.rising=c.rising;save('prof');break;}
-    case 'b3hide':try{localStorage.setItem('h3-b3hint:'+me,String(Date.now()));}catch(x){}break;
     case 'b3go':{ui.b3edit=true;if(location.hash==='#me'){render();}else{location.hash='#me';}setTimeout(()=>{const x=document.getElementById('b-sun');if(x){x.scrollIntoView({block:'center'});x.focus({preventScroll:true});}},80);break;}
     case 'birthhide':try{localStorage.setItem('h3-birthhint:'+me,'1');}catch(x){}break;
     case 'notime':{const pr=D.prof[me]||(D.prof[me]={});const bd=pr.birth||(pr.birth={});bd.noTime=!bd.noTime;if(bd.noTime)delete bd.time;save('prof');break;}
