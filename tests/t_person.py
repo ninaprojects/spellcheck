@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         ck(f'{w} hides the private habit',('Secret thing' not in body))
         ck(f'{w} hides birth details',('Denver' not in body) and ('1990' not in body))
         ck(f'{w} no edit or photo change',page.locator('input[type=file]').count()==0 and 'Change photo' not in body)
-        tops=page.evaluate("(()=>{const f=t=>{const e=[...document.querySelectorAll('#app .label')].find(x=>x.textContent.trim()===t);return e?e.getBoundingClientRect().top:-1;};return {b3:document.querySelector('.b3').getBoundingClientRect().top,sky:document.querySelector('[data-act=personsky]').getBoundingClientRect().top,habits:f('Shared habits'),cur:f('Currently'),reads:f('Shared reads')};})()")
+        tops=page.evaluate("(()=>{const f=t=>{const e=[...document.querySelectorAll('#app .hsec')].find(x=>x.textContent.trim()===t);return e?e.getBoundingClientRect().top:-1;};return {b3:document.querySelector('.b3').getBoundingClientRect().top,sky:document.querySelector('[data-act=personsky]').getBoundingClientRect().top,habits:f('Shared habits'),cur:f('Currently'),reads:f('Shared reads')};})()")
         ck(f'{w} order: Big 3, sky, habits, Currently, reads',0<tops['b3']<tops['sky']<tops['habits']<tops['cur']<tops['reads'])
         ck(f'{w} habit name is not a link',page.locator('.hcard button.name').count()==0)
         ck(f'{w} no sideways scroll',page.evaluate('document.documentElement.scrollWidth<=innerWidth'))

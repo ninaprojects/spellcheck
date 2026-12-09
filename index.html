@@ -442,6 +442,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 @media (prefers-color-scheme:dark){.covsec>.label{color:#CBBFE6}.covsec .hico{background:rgba(203,191,230,.1);border-color:rgba(203,191,230,.35);color:#CBBFE6}.covsec .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
 .covsec .check.on{background:#EFEAF8;border-color:#B7A6DA}.covsec .check.on svg path{stroke:#6B4E8A}.covsec .habit:has(.check.on) .hico{background:rgba(107,78,138,.16);border-color:rgba(107,78,138,.6);color:#6B4E8A}.covsec .habit:has(.check.on) .hico.spl{background:#FFF3D6;border-color:#E9CE8C;color:#A06A00}
 @media (prefers-color-scheme:dark){.covsec .check.on{background:#2B2540;border-color:#8E78C8}.covsec .check.on svg path{stroke:#CBBFE6}.covsec .habit:has(.check.on) .hico{background:rgba(203,191,230,.18);border-color:rgba(203,191,230,.6);color:#CBBFE6}.covsec .habit:has(.check.on) .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
+.hsec{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.15;letter-spacing:0;text-transform:none;color:var(--text)}.skylab.hsec{color:var(--plum);margin:0 0 8px;font-size:22px;font-weight:400;letter-spacing:0;text-transform:none}
 </style>
 </head>
 <body>
@@ -1127,10 +1128,10 @@ function viewDetail(id){
   ${h.preset==='show'&&!h.paused?`<button class="pill" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}
   <div class="big"><b>${s}</b><div><div>${U}s in a row</div><div class="small">Longest: ${best} ${U}${best===1?'':'s'}</div></div></div>
   <div><div class="h2">${sl}</div><div class="small">${sched}</div></div>
-  <div class="card"><div class="label">Last five weeks</div><div class="heat">${['M','T','W','T','F','S','S'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>
+  <div class="card"><div class="hsec">Last five weeks</div><div class="heat">${['M','T','W','T','F','S','S'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>
    <div class="small" style="display:flex;gap:12px;flex-wrap:wrap"><span><i class="dot" style="background:var(--yellow);width:10px;height:10px"></i> Done</span><span><i class="dot" style="background:var(--soft);width:10px;height:10px"></i> Missed</span><span><i class="dot" style="border:1px solid var(--line2);width:10px;height:10px"></i> Rest day</span></div></div>
   <div><div class="label">Who can see it</div><div class="seg"><button class="${!h.shared?'on':''}" data-act="hshare" data-v="0" data-id="${h.id}">Just me</button><button class="${h.shared?'on':''}" data-act="hshare" data-v="1" data-id="${h.id}">The coven</button></div><div class="small" style="margin-top:6px">${shareLine(h.shared)}</div></div>
-  <div class="card"><div class="label">Pause</div><div class="small">${h.paused?`Paused since ${longDate(h.pausedAt)}. Your streak holds.`:'Pausing holds your streak for up to 14 days. We do not ask why.'}</div><button class="pill out" data-act="pause" data-id="${h.id}">${h.paused?'Resume now':'Pause this habit'}</button></div>
+  <div class="card"><div class="hsec">Pause</div><div class="small">${h.paused?`Paused since ${longDate(h.pausedAt)}. Your streak holds.`:'Pausing holds your streak for up to 14 days. We do not ask why.'}</div><button class="pill out" data-act="pause" data-id="${h.id}">${h.paused?'Resume now':'Pause this habit'}</button></div>
   </div>`+nav();
 }
 
@@ -1165,7 +1166,7 @@ function birthAsk(){
 }
 function skyCardToday(t,phase){
   const kind=skyKind(t);const rx=!SKY_DAYS[t]&&t>='2026-11-05'&&t<='2026-11-12'?'Mercury and Venus backing up':'';
-  return `<div><div class="skylab">Your sky today</div><div class="tc ${kind}">${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a>${birthAsk()}</div></div>`;
+  return `<div><div class="skylab hsec">Your sky today</div><div class="tc ${kind}">${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a>${birthAsk()}</div></div>`;
 }
 const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
 function skyUpcoming(t){
@@ -1220,8 +1221,8 @@ function skyPop(){
   }
   const up=skyUpcoming(t);
   return `<button class="skyscrim" data-act="skyclose" aria-label="Close"></button><div class="skybox" role="dialog" aria-modal="true" aria-label="Your sky"><div class="sbh"><div class="who">${PEOPLE.map(p=>`<button class="${who===p?'on':''}" data-act="skywho" data-p="${p}">${p}</button>`).join('')}</div><button class="link" data-act="skyclose">Close</button></div><div class="scroll">${card}
-   ${has||nd?`<div class="pchart"><div class="skylab">In your chart today</div>${prows}</div>`:''}
-   <div><div class="skylab">Coming up</div>${up.map(e=>`<div class="up">${esc(e.name)}<span>${fmtShort(e.k)}</span></div>`).join('')}</div>
+   ${has||nd?`<div class="pchart"><div class="skylab hsec">In your chart today</div>${prows}</div>`:''}
+   <div><div class="skylab hsec">Coming up</div>${up.map(e=>`<div class="up">${esc(e.name)}<span>${fmtShort(e.k)}</span></div>`).join('')}</div>
    ${has?'':`<div class="addbox">${own?'Your sky is built from your Sun, Moon and Rising. Add your birth details to see how today’s planets meet your chart.':esc(who)+' has not added her chart yet.'}${own?'<button type="button" class="link" data-act="birthgo">Add birth details</button>':''}</div>`}
   </div></div>`;
 }
@@ -1403,7 +1404,7 @@ function habitsPane(hs){
   const arch=Object.values(D.habits[me]||{}).filter(h=>h.archived);
   return (hs.length?`<div class="card" style="padding:4px 16px">${hs.map(h=>habitCardRow(h)).join('')}</div>`:`<div class="card"><div class="small">No habits yet. Add one and it shows up here.</div></div>`)
    +`<a class="pill" href="#add" id="addhabit2">Add a habit</a>`
-   +(arch.length?`<div class="card"><div class="label">Archived</div>${arch.map(h=>`<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h)}<div><div class="h2">${esc(h.name)}</div><div class="small">${streak(me,h)} day streak saved</div></div></div><button class="chip" data-act="unarch" data-id="${h.id}">Bring back</button></div>`).join('')}</div>`:'');
+   +(arch.length?`<div class="card"><div class="hsec">Archived</div>${arch.map(h=>`<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h)}<div><div class="h2">${esc(h.name)}</div><div class="small">${streak(me,h)} day streak saved</div></div></div><button class="chip" data-act="unarch" data-id="${h.id}">Bring back</button></div>`).join('')}</div>`:'');
 }
 function overallPane(hs){
   if(!hs.length)return `<div class="card"><div class="small">Add a habit and your month builds here.</div></div>`;
@@ -1428,9 +1429,9 @@ function overallPane(hs){
     return `<div class="orow"><div class="oh"><span class="h2" style="font-size:14px">${esc(h.name)}</span><span class="small">${sm}</span></div>${bar}</div>`;
   }).join('');
   return `<div class="stats3"><div class="stat"><b>${checkins}</b><span>check-ins this month</span></div><div class="stat"><b>${top.b}</b><span>longest streak</span><span class="sn">${esc(top.h.name)}</span></div><div class="stat"><b>${full}</b><span>days with every habit done</span></div></div>
-  <div class="card"><div class="label">${MON[m-1]}</div><div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<span class="dow" aria-hidden="true">${x}</span>`).join('')}${cells.join('')}</div>
+  <div class="card"><div class="hsec">${MON[m-1]}</div><div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<span class="dow" aria-hidden="true">${x}</span>`).join('')}${cells.join('')}</div>
   <div class="legend" aria-hidden="true">Fewer <i style="background:var(--line)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> More</div></div>
-  <div class="card"><div class="label">Since you started each one</div>${rows}</div>`;
+  <div class="card"><div class="hsec">Since you started each one</div>${rows}</div>`;
 }
 function viewHabits(){
   const hs=myHabits(me),tab=ui.htab==='overall'?'overall':'habits';
@@ -1453,7 +1454,7 @@ function viewMe(){
   const profileHtml=`  <div class="mehead"><label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label><input id="pf" class="vh" type="file" accept="image/*" aria-label="Change photo"><div class="h1">${esc(pr.name||me)}</div><label class="link" for="pf">Change photo</label>${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div>
   ${chartCard()}
   <div class="card">${b3html}</div>
-  <div><div class="label" style="margin:4px 0 8px">Shared habits</div>${myShared.length?`<div class="card" style="padding:4px 16px">${myShared.map(h=>habitCardRow(h,me)).join('')}</div>`:`<div class="card"><div class="small">Nothing shared yet. Share a habit from its page and it shows here and in The Tea.</div></div>`}</div>
+  <div><div class="hsec" style="margin:4px 0 8px">Shared habits</div>${myShared.length?`<div class="card" style="padding:4px 16px">${myShared.map(h=>habitCardRow(h,me)).join('')}</div>`:`<div class="card"><div class="small">Nothing shared yet. Share a habit from its page and it shows here and in The Tea.</div></div>`}</div>
   ${curCard(me)}
   ${shrCard(me)}`;
   const settingsHtml=`${chartCard()}
@@ -1482,7 +1483,7 @@ function viewPerson(p){
   <div class="mehead"><div class="phbig">${avatarInner(p)}</div><div class="h1">${esc(name)}</div></div>
   <div class="card">${b3html}</div>
   <button class="pill" data-act="personsky" data-p="${esc(p)}">See ${esc(name)}'s sky</button>
-  <div><div class="label" style="margin:4px 0 8px">Shared habits</div>${hs.length?`<div class="card" style="padding:4px 16px">${hs.map(h=>habitCardRow(h,p)).join('')}</div>`:`<div class="card"><div class="small">${esc(name)} has not shared any habits yet.</div></div>`}
+  <div><div class="hsec" style="margin:4px 0 8px">Shared habits</div>${hs.length?`<div class="card" style="padding:4px 16px">${hs.map(h=>habitCardRow(h,p)).join('')}</div>`:`<div class="card"><div class="small">${esc(name)} has not shared any habits yet.</div></div>`}
   <div class="small" style="margin-top:8px">Only habits ${esc(name)} has shared show up here. Private habits stay private.</div></div>
   ${curCard(p)}
   ${shrCard(p)}</div>`+nav();
@@ -1528,10 +1529,10 @@ function curRow(p,f,label,ph,own){
 function curCard(p){
   const own=p===me;const c=D.cur[p]||{};
   const any=CUR_F.some(x=>c[x[0]]&&c[x[0]].t);
-  if(!own&&!any)return `<div class="card"><div class="label">Currently</div><div class="small">${esc(nameOf(p))} has not shared what she is into yet.</div></div>`;
+  if(!own&&!any)return `<div class="card"><div class="hsec">Currently</div><div class="small">${esc(nameOf(p))} has not shared what she is into yet.</div></div>`;
   const hist=(c.hist||[]);
   const hb=hist.length?`<button type="button" class="link" data-act="histtoggle" data-p="${esc(p)}" aria-expanded="${!!ui.hist[p]}" style="align-self:flex-start">${ui.hist[p]?'Hide past updates':'See past updates'}</button>${ui.hist[p]?`<div class="hist">${hist.map(x=>{const l=(CUR_F.find(y=>y[0]===x.f)||[0,x.f])[1];return `<div><b>${esc(l)}</b> ${esc(x.t)} <span class="small">${esc(fmtShort(dkey(new Date(x.at))))}</span></div>`;}).join('')}</div>`:''}`:'';
-  return `<div class="card cur"><div class="label">Currently</div>${CUR_F.map(([f,l,k,ph])=>curRow(p,f,l,ph,own)).join('')}${hb}</div>`;
+  return `<div class="card cur"><div class="hsec">Currently</div>${CUR_F.map(([f,l,k,ph])=>curRow(p,f,l,ph,own)).join('')}${hb}</div>`;
 }
 function shrOf(p){return (Array.isArray(D.shr[p])?D.shr[p]:[]).filter(s=>s&&safeUrl(s.u)).slice().sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));}
 function shrLink(s){const u=safeUrl(s.u),d=domainOf(u);return `<a class="shr" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${esc((s.l||'').trim()||d)}</b><span>${esc(d)}${s.at?' · '+esc(fmtShort(dkey(new Date(s.at)))):''}</span></a>`;}
@@ -1539,7 +1540,7 @@ function shrCard(p){
   const own=p===me;const list=shrOf(p);
   const form=own?`<div style="display:flex;flex-direction:column;gap:10px"><div class="field"><label for="shr-url">A link to send the group</label><input id="shr-url" type="text" inputmode="url" autocomplete="off" placeholder="Paste a link" value="${esc(ui.shr.url)}" data-in="shr-url"></div><div class="field"><label for="shr-label">What is it? Optional</label><input id="shr-label" type="text" maxlength="120" placeholder="A title or a line about it" value="${esc(ui.shr.label)}" data-in="shr-label"></div>${ui.shr.err?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.shr.err)}</div>`:''}<button class="pill" data-act="shradd">Send to the group</button></div>`:'';
   const items=list.length?list.map(s=>own?`<div class="shrrow">${shrLink(s)}<button type="button" class="link" data-act="shrdel" data-id="${esc(s.id)}">${ui.shrDel===s.id?'Tap again to remove':'Remove'}</button></div>`:shrLink(s)).join(''):`<div class="small">${own?'Nothing shared yet.':esc(nameOf(p))+' has not shared any reads yet.'}</div>`;
-  return `<div class="card"><div class="label">Shared reads</div>${form}${items}</div>`;
+  return `<div class="card"><div class="hsec">Shared reads</div>${form}${items}</div>`;
 }
 /* ---------- Photos: add from OOTD or the Photos page, view in Coven ---------- */
 const PD=new Map();
@@ -1596,7 +1597,7 @@ function rxHtml(id){return `<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{}
 function viewPhotos(){
   const f=ui.picF==='mine'?'mine':'all';const list=picList(f);const months={};
   list.forEach(x=>{const k=(x.m.day||'').slice(0,7)||'0000-00';(months[k]=months[k]||[]).push(x);});
-  const body=list.length?Object.keys(months).sort().reverse().map(k=>`<div><div class="label" style="margin-bottom:6px">${esc(monthName(k))}</div><div class="pgrid">${months[k].map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.p+'.'+x.id)}" aria-label="Photo from ${esc(x.p)}"><img data-pic="${esc(x.p)}|${esc(x.id)}-t" alt="">${f==='all'?`<span class="who">${esc(x.p)}</span>`:''}</a>`).join('')}</div></div>`).join(''):`<div class="card"><div class="small">${f==='mine'?'You have not added a photo yet.':'No photos yet. Add the first one.'}</div></div>`;
+  const body=list.length?Object.keys(months).sort().reverse().map(k=>`<div><div class="hsec" style="margin-bottom:6px">${esc(monthName(k))}</div><div class="pgrid">${months[k].map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.p+'.'+x.id)}" aria-label="Photo from ${esc(x.p)}"><img data-pic="${esc(x.p)}|${esc(x.id)}-t" alt="">${f==='all'?`<span class="who">${esc(x.p)}</span>`:''}</a>`).join('')}</div></div>`).join(''):`<div class="card"><div class="small">${f==='mine'?'You have not added a photo yet.':'No photos yet. Add the first one.'}</div></div>`;
   return topbar()+`<div class="body">
   <div class="seg"><button data-go="coven">The Tea</button><button data-go="standings">Standings</button><button class="on">Photos</button></div>
   <button class="pill" data-act="picadd" data-id="">Add a photo</button>
