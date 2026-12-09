@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         ck(f'{w} strip shows',page.locator('.strip').count()==1)
         ck(f'{w} progress 0 of 2','0 of 2 done today' in page.inner_text('#app'))
         ck(f'{w} no all-done yet',page.locator('.alldone').count()==0)
-        ck(f'{w} every habit has an icon',page.locator('.habit .hico').count()==2)
+        ck(f'{w} every habit has an icon',page.locator('.habit .hico').count()-page.locator('.covsec .hico').count()==2)
         ck(f'{w} preset habit gets its own drawing',page.locator('.hico.i-move').count()==1 and page.locator('.hico.i-read').count()==1)
         ck(f'{w} custom habit named Read gets the read icon from its name',page.evaluate("suggestIcon('Read a chapter')==='read'&&suggestIcon('Pilates')==='stretch'&&suggestIcon('zzz qqq')==='star'"))
         ck(f'{w} every preset has a drawing and an animation',page.evaluate("ALLP.every(p=>HI[p.id]&&HI_AN[p.id])&&ALLP.length===15"))

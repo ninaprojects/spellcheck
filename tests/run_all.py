@@ -17,8 +17,7 @@ for i, js in enumerate(scripts):
         print(r.stderr[:400]); ok = False
 
 # 2. Browser tests against mocked Firebase, location lookups, and photo files
-for name in ['t_habits.py', 't_show.py', 't_habits_tab.py','t_person.py', 't_currently.py', 't_profilephoto.py', 't_photos.py', 't_photoloc.py', 't_comments.py', 't_sky.py', 't_skyrows.py', 't_birthplace.py', 't_birthauto.py', 't_fullchart.py', 't_chart.py', 't_main.py', 't_saved.py', 't_photo.py', 't_social.py', 't_zoom.py', 't_big3.py', 't_receipts.py', 't_pages.py', 't_question.py', 't_letters.py', 't_water.py', 't_brew.py', 't_pushsched.py', 't_big3card.py', 't_tokenrefresh.py', 't_teatime.py', 't_feedorder.py', 't_feedname.py', 't_feedcover.py', 't_brewmini.py', 't_votesheet.py', 't_header.py', 't_habicons.py', 'errs.py']:
-    r = subprocess.run([sys.executable, '-B', os.path.join(HERE, name)], capture_output=True, text=True)
+for name in ['t_habits.py', 't_show.py', 't_habits_tab.py','t_person.py', 't_currently.py', 't_profilephoto.py', 't_photos.py', 't_photoloc.py', 't_comments.py', 't_sky.py', 't_skyrows.py', 't_birthplace.py', 't_birthauto.py', 't_fullchart.py', 't_chart.py', 't_main.py', 't_saved.py', 't_photo.py', 't_social.py', 't_zoom.py', 't_big3.py', 't_receipts.py', 't_pages.py', 't_question.py', 't_letters.py', 't_water.py', 't_brew.py', 't_pushsched.py', 't_big3card.py', 't_tokenrefresh.py', 't_teatime.py', 't_feedorder.py', 't_feedname.py', 't_feedcover.py', 't_brewmini.py', 't_votesheet.py', 't_header.py', 't_habicons.py', 't_mergecard.py', 'errs.py']:
     out = r.stdout.strip().splitlines()
     fails = [l for l in out if l.startswith('FAIL')]
     summary = out[-1] if out else r.stderr[-300:]
