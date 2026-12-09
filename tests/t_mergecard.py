@@ -1,4 +1,4 @@
-"""Today habits card with the coven section merged in (Dec 2026, index.html): one card, "Your habits", the habit rows, a quiet
+"""Today habits card with the coven section merged in (Dec 2026, index.html): one card with two peer sections, YOUR HABITS (teal, with the ring) and THE COVEN, THIS WEEK (lavender), no card title, the habit rows, a quiet
 "Add a habit" link, then a hairline and "The coven, this week" with this week's habit and the spell as ordinary check-circle
 rows. Done uses the same circle everywhere. Teal means mine, lavender means ours: coven rows turn lavender when done, not teal. No "Not started yet" line. Coven label is lavender.
 Clock pinned to Nov 10 2026, Firebase blocked. Never touches the real database."""
@@ -27,8 +27,11 @@ with sync_playwright() as pw:
     b=pw.chromium.launch()
     for w in (360,390,430):
         ctx,p,errs=mk(b,w)
-        ck(f'{w} one card holds habits and coven',p.evaluate("(()=>{const c=document.querySelector('.covsec').closest('.card');return !!c&&!!c.querySelector('.hhead')&&c.querySelector('.hhead .h2').textContent.trim()==='Your habits'})()"))
+        ck(f'{w} one card holds habits and coven',p.evaluate("(()=>{const c=document.querySelector('.covsec').closest('.card');return !!c&&!!c.querySelector('.hhead')&&c.querySelector('.hhead .label.mine').textContent.trim()==='Your habits'})()"))
         ck(f'{w} the old separate coven card is gone',p.locator('.card.bar').count()==0)
+        ck(f'{w} both section labels are small caps and the same size',p.evaluate("(()=>{const a=getComputedStyle(document.querySelector('.hhead .label.mine')),b=getComputedStyle(document.querySelector('.covsec>.label'));return a.textTransform==='uppercase'&&b.textTransform==='uppercase'&&a.fontSize===b.fontSize})()"))
+        ck(f'{w} habits label is teal, coven label is lavender',p.evaluate("(()=>{return getComputedStyle(document.querySelector('.hhead .label.mine')).color==='rgb(23, 119, 106)'&&getComputedStyle(document.querySelector('.covsec>.label')).color==='rgb(107, 78, 138)'})()"))
+        ck(f'{w} no italic serif card title in the habits card',p.evaluate("!document.querySelector('.hhead .sh2')"))
         ck(f'{w} coven label text',p.locator('.covsec>.label').text_content().strip()=='The coven, this week')
         ck(f'{w} coven habit and spell are habit rows',p.locator('.covsec .habit').count()==2)
         ck(f'{w} no Done for today pill',p.locator('.covsec .pill').count()==0)

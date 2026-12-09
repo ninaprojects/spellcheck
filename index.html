@@ -442,6 +442,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 @media (prefers-color-scheme:dark){.covsec>.label{color:#CBBFE6}.covsec .hico{background:rgba(203,191,230,.1);border-color:rgba(203,191,230,.35);color:#CBBFE6}.covsec .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
 .covsec .check.on{background:#EFEAF8;border-color:#B7A6DA}.covsec .check.on svg path{stroke:#6B4E8A}.covsec .habit:has(.check.on) .hico{background:rgba(107,78,138,.16);border-color:rgba(107,78,138,.6);color:#6B4E8A}.covsec .habit:has(.check.on) .hico.spl{background:#FFF3D6;border-color:#E9CE8C;color:#A06A00}
 @media (prefers-color-scheme:dark){.covsec .check.on{background:#2B2540;border-color:#8E78C8}.covsec .check.on svg path{stroke:#CBBFE6}.covsec .habit:has(.check.on) .hico{background:rgba(203,191,230,.18);border-color:rgba(203,191,230,.6);color:#CBBFE6}.covsec .habit:has(.check.on) .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
+.hhead .label.mine{color:#17776A;align-self:end}.hhead .label.mine+.pring{align-self:center}@media (prefers-color-scheme:dark){.hhead .label.mine{color:#7FD6C8}}
 </style>
 </head>
 <body>
@@ -917,7 +918,7 @@ function viewToday(){
   ${pageHead(longDate(t),'Today',strip)}
   ${skyCardToday(t,phase)}
   ${brewCard(t)}
-  <div class="card"><div class="hhead"><div class="h2 sh2">Your habits</div>${pg.n?`<div class="pring" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
+  <div class="card"><div class="hhead"><div class="label mine">Your habits</div>${pg.n?`<div class="pring" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
    ${hs.length?hs.map(habitRow).join(''):`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
