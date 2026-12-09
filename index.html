@@ -32,7 +32,7 @@ button,a,.opt{touch-action:manipulation}
 #app{font-size:15px;width:100%;max-width:480px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative}
 button,input{font-family:inherit;color:inherit}
 button{cursor:pointer}
-.serif{font-family:'Noto Serif Display',Georgia,serif;font-weight:600}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
 .top{display:flex;align-items:center;justify-content:space-between;padding:calc(22px + env(safe-area-inset-top)) 20px 10px}
 .brand{font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:22px}
 .avatar{width:36px;height:36px;border-radius:50%;background:var(--ytint);border:2px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
@@ -41,7 +41,8 @@ button{cursor:pointer}
 .card{background:var(--bg);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px}
 .card.bar{border-top:4px solid var(--pink)}
 .label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sec)}
-.h1{font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:28px;line-height:1.15}
+.h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:34px;line-height:1.08}
+.center .h1{font-size:38px;line-height:1.05}
 .h2{font-size:16px;font-weight:600}
 .sec{color:var(--sec)}
 .small{font-size:13px;line-height:1.45;color:var(--sec)}
@@ -84,7 +85,7 @@ input[type=text],input[type=number]{font-size:16px;height:48px;border:1px solid 
 .heat div{aspect-ratio:1;border-radius:6px}
 .heat .hd{aspect-ratio:auto;text-align:center;font-size:11px;color:var(--sec)}
 .big{display:flex;align-items:baseline;gap:10px}
-.big b{font-family:'Noto Serif Display',Georgia,serif;font-size:56px;line-height:1}
+.big b{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:72px;line-height:.9}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
 .feed{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .feed b{font-weight:600}
@@ -104,11 +105,11 @@ input[type=text],input[type=number]{font-size:16px;height:48px;border:1px solid 
 .brewcard.brewmini{padding:12px 14px;gap:6px;cursor:pointer;touch-action:manipulation}
 .brewmini .bmtop{display:flex;align-items:center;gap:10px}.brewmini .bmtop .label{flex:1;min-width:0}
 .brewmini .con .n{width:20px;height:20px;font-size:9px;border-width:1px}.brewmini .con .ln{width:6px}.brewmini .con .n.on{box-shadow:0 0 8px 1px rgba(255,201,79,.45)}
-.brewmini .bmans{font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:17px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.brewmini .bmans{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:20px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #brewsheet{position:fixed;inset:0;z-index:60}#brewsheet .scrim{position:absolute;inset:0;border:0;background:rgba(20,18,26,.55);width:100%}
 #brewsheet .bs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 24px);max-width:456px;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 85% 0%,#4a2f78 0,transparent 55%),radial-gradient(90% 60% at 0% 100%,#2c1f52 0,transparent 60%),#1B1630;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-height:calc(100dvh - 120px);overflow-y:auto}
 #brewsheet .bs>*:not(.brewmoon):not(.brewstar){position:relative}#brewsheet .label{color:#CBBFE6}
-#brewsheet .bsq{font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:22px;line-height:1.2;margin-right:50px}
+#brewsheet .bsq{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:27px;line-height:1.15;margin-right:50px}
 #brewsheet .bslist{display:flex;flex-direction:column;margin-top:4px}
 #brewsheet .bsrow{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid rgba(203,191,230,.22);font-size:16px;line-height:1.35}
 #brewsheet .bsrow b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#CBBFE6;font-weight:600}
@@ -286,7 +287,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .sh-scr.on{display:flex}
 .sh-row{display:flex;align-items:center}
 .sh-mid{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;margin:auto 0}
-.sh-mid .h1{font-size:30px}
+.sh-mid .h1{font-size:38px;line-height:1.05}
 .sh-body{margin:0;font-size:16px;line-height:1.5;color:var(--text);max-width:320px}
 .sh-mid .small{max-width:320px;margin:0}
 .sh-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--sec);text-align:left}
@@ -365,7 +366,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 #votesheet{position:fixed;inset:0;z-index:60}
 #votesheet .scrim{position:absolute;inset:0;border:0;background:rgba(20,18,26,.5);width:100%}
 #votesheet .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 24px);max-width:456px;background:var(--bg);border-radius:18px;padding:16px 20px 18px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto}
-#votesheet .vq{font-size:24px;line-height:1.15;margin:2px 0}
+#votesheet .vq{font-size:28px;line-height:1.1;margin:2px 0}
 #votesheet .vlist{display:flex;flex-direction:column;margin:8px 0 4px}
 .vrow{min-height:56px;display:flex;align-items:center;gap:12px;padding:12px 8px;margin:0 -8px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:15px}
 .vrow:last-child{border-bottom:1px solid var(--line)}
@@ -952,7 +953,7 @@ function brewCard(t){
     return `<div class="card brewcard brewmini" data-act="brewfull" role="button" tabindex="0" aria-label="Today's brew. Tap to open">${BREW_STARS}<div class="bmtop"><span class="label">Today's brew</span>${con}</div><div class="bmans">${esc(q)}</div></div>${sheet}`;
   }
     const m=moonSvg(t);
-  return `<div class="card brewcard${mine?'':' brewtight'}"><div class="brewmoon" style="opacity:${(.35+.65*m.ill).toFixed(2)};box-shadow:0 0 30px 8px rgba(255,201,79,${(.28*m.ill).toFixed(2)})">${m.svg}</div>${BREW_STARS}<div class="label">Today's brew</div><div style="font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:18px;line-height:1.22;margin-right:50px">${esc(q)}</div>${body}</div>`;
+  return `<div class="card brewcard${mine?'':' brewtight'}"><div class="brewmoon" style="opacity:${(.35+.65*m.ill).toFixed(2)};box-shadow:0 0 30px 8px rgba(255,201,79,${(.28*m.ill).toFixed(2)})">${m.svg}</div>${BREW_STARS}<div class="label">Today's brew</div><div class="bq" style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:23px;line-height:1.18;margin-right:50px;margin-bottom:4px">${esc(q)}</div>${body}</div>`;
 }
 /* Moon sign at noon Pacific (20:00 UTC), from the main terms of the Moon's longitude. Checked against a published ingress table. */
 function moonLon(k){const [y,m0,d]=k.split('-').map(Number);let Y=y,m=m0;if(m<=2){Y--;m+=12;}const A=Math.floor(Y/100),B=2-A+Math.floor(A/4);const jd=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(m+1))+d+20/24+B-1524.5;const T=(jd-2451545)/36525,r=Math.PI/180,sn=x=>Math.sin(x*r);
@@ -1141,7 +1142,7 @@ function viewEdit(id){
   const h=f.h;const d=ui.draft&&ui.draft._id===id?ui.draft:(ui.draft={_id:id,name:h.name,target:h.target,days:h.days.slice(),step:h.step,perWeek:h.perWeek||0});
   const steps=[1,2,5,8,10,25,50,100];
   return `<div class="top"><a class="link quiet" href="#habit/${id}" data-act="cancel">Cancel</a><button class="link" data-act="saveedit" data-id="${id}">Save</button></div><div class="body">
-  <div class="h1" style="font-size:24px">Edit habit</div>
+  <div class="h1">Edit habit</div>
   <div class="field"><label for="en">Name</label><input id="en" type="text" value="${esc(d.name)}" data-in="name"></div>
   ${h.type==='number'?`<div class="field"><label for="et">Daily target</label><input id="et" type="number" inputmode="numeric" value="${d.target}" data-in="target"><div class="small">New target starts today. Past days keep the target they had.</div></div>`:''}
   ${h.perWeek?`<div><div class="label">Times a week</div><div class="row" style="justify-content:flex-start;gap:16px;margin-top:6px"><button class="step" aria-label="Fewer times" data-act="eweekdn">−</button><b style="font-size:20px">${d.perWeek}</b><button class="step" aria-label="More times" data-act="eweekup">+</button></div><div class="small">Any days you like. Your streak counts weeks you hit it.</div></div>`:`<div><div class="label">Which days count</div><div class="days" style="margin-top:8px">${['M','T','W','T','F','S','S'].map((l,i)=>`<button class="${d.days[i]?'on':''}" aria-pressed="${!!d.days[i]}" aria-label="${DOW[i]}" data-act="dday" data-i="${i}">${l}</button>`).join('')}</div><div class="small" style="margin-top:6px">Your streak counts the schedule you have now.</div></div>`}
@@ -1843,7 +1844,7 @@ const PicSheet={st:null,
   }
 };
 function viewConnections(){
-  return sub(['#me/settings','Back'])+`<div class="body"><div><div class="h1" style="font-size:26px">Connections</div><div class="sec" style="margin-top:6px">Connect an app and it can tick habits for you. You pick which habit each one counts toward.</div></div>
+  return sub(['#me/settings','Back'])+`<div class="body"><div><div class="h1">Connections</div><div class="sec" style="margin-top:6px">Connect an app and it can tick habits for you. You pick which habit each one counts toward.</div></div>
   ${['Oura','Strava'].map(n=>`<div class="card"><div class="row"><div class="h2">${n}</div><span class="chip on" style="border-color:var(--line2);color:var(--sec)">Soon</span></div><div class="small">${n==='Oura'?'Sleep and activity from your ring can tick habits like Sleep 8 hours.':'A logged workout can tick habits like Move 30 min.'} Not switched on yet, so tick by hand for now.</div></div>`).join('')}
   <div class="card"><div class="row"><div class="h2">Apple Health</div><span class="chip on" style="border-color:var(--line2);color:var(--sec)">Incoming</span></div>
    <div class="small">Apple does not let apps like this one read Health directly, so this one is still being worked out.</div>
