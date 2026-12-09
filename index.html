@@ -450,6 +450,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 @media (prefers-color-scheme:dark){.covsec>.label{color:#CBBFE6}.covsec .hico{background:rgba(203,191,230,.1);border-color:rgba(203,191,230,.35);color:#CBBFE6}.covsec .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
 .covsec .check.on{background:#EFEAF8;border-color:#B7A6DA}.covsec .check.on svg path{stroke:#6B4E8A}.covsec .habit:has(.check.on) .hico{background:rgba(107,78,138,.16);border-color:rgba(107,78,138,.6);color:#6B4E8A}.covsec .habit:has(.check.on) .hico.spl{background:#FFF3D6;border-color:#E9CE8C;color:#A06A00}
 @media (prefers-color-scheme:dark){.covsec .check.on{background:#2B2540;border-color:#8E78C8}.covsec .check.on svg path{stroke:#CBBFE6}.covsec .habit:has(.check.on) .hico{background:rgba(203,191,230,.18);border-color:rgba(203,191,230,.6);color:#CBBFE6}.covsec .habit:has(.check.on) .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
+.ftitle{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:38px;line-height:1.05}
 .hsec{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.15;letter-spacing:0;text-transform:none;color:var(--text)}.skylab.hsec{color:var(--plum);margin:0 0 8px;font-size:22px;font-weight:400;letter-spacing:0;text-transform:none}
 .hhead .label.mine{color:#17776A;align-self:end}.hhead .label.mine+.pring{align-self:center}@media (prefers-color-scheme:dark){.hhead .label.mine{color:#7FD6C8}}
 </style>
@@ -880,7 +881,7 @@ function sub(back,right){return `<div class="top"><a class="link" href="${back[0
 
 function viewGate(){
   return `<div class="center"><div class="brand">Spell Check</div>
-  <div class="h1">Welcome back. Which witch are you?</div>
+  <div class="h1 ftitle">Welcome back. Which witch are you?</div>
   <div class="sec" style="font-size:16px;line-height:1.45">Pick your name. Round 2 stays right where it is, in the original Spell Check.</div>
   <div style="display:flex;flex-direction:column;gap:8px">${PEOPLE.map(p=>`<button class="opt" data-act="who" data-p="${p}" style="min-height:52px;font-size:16px">${p}</button>`).join('')}</div>
   <div class="small">Private by default. You choose what the coven sees, one habit at a time.</div></div>`;
@@ -1863,10 +1864,10 @@ function viewSetup(){
   const s=ui.setupStep;const pr=D.prof[me]||{};const b=pr.big3||{};
   const bars=[1,2,3,4].map(i=>`<div style="flex:1;height:4px;background:${i<=s?'var(--pink)':'var(--line)'}"></div>`).join('');
   let main='',btns='';
-  if(s===1){main=`<div class="h1">Welcome in.</div><div class="sec">What should we call you?</div><div class="field"><label for="sn">Your name</label><input id="sn" type="text" value="${esc(pr.name||me)}" data-in="sname"></div><div class="small">No photo yet? Your initial works until you add one.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip the photo</button>`;}
-  if(s===2){main=`<div class="h1">Your big 3.</div><div class="sec">Your Sun, Moon, and Rising signs shape your daily sky.</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['sun','moon','rising'].map(k=>`<div class="field"><label for="b-${k}">${k[0].toUpperCase()+k.slice(1)}</label><input id="b-${k}" type="text" value="${esc(b[k]||'')}" placeholder="Sign" data-in="big-${k}"></div>`).join('')}</div><div class="small">No chart yet? Skip it. You will get the general sky until you add yours.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip for now</button>`;}
-  if(s===3){const st=notifState();main=`<div class="h1">Never miss a day.</div><div class="sec">Turn on notifications for habit nudges, the daily brew, and live updates on everything the coven gets up to. Nosy is a love language.</div>${st==='ios'?`<div class="card"><div class="label">On iPhone, do this first</div><div style="font-size:14px;line-height:1.6">1. Tap Share in Safari.<br>2. Choose Add to Home Screen.<br>3. Open Spell Check from your Home Screen.</div></div>`:st==='on'?`<div class="card"><div class="h2">Notifications are on.</div></div>`:st==='blocked'?`<div class="small">Notifications are blocked for this site. You can allow them in your phone or browser settings.</div>`:''}${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}`;btns=(st==='ask'?`<button class="pill" data-act="notifon">Turn on notifications</button><button class="link quiet" data-act="snext">Not now</button>`:`<button class="pill" data-act="snext">Next</button>`);}
-  if(s===4){main=`<div class="h1">One last thing.</div><div class="sec">Pick a habit to start with. You can add more any time.</div>`;btns=`<a class="pill" href="#add" data-act="sdone">Add your first habit</a><a class="link quiet" href="#today" data-act="sdone">Skip, take me to Today</a>`;}
+  if(s===1){main=`<div class="h1 ftitle">Welcome in.</div><div class="sec">What should we call you?</div><div class="field"><label for="sn">Your name</label><input id="sn" type="text" value="${esc(pr.name||me)}" data-in="sname"></div><div class="small">No photo yet? Your initial works until you add one.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip the photo</button>`;}
+  if(s===2){main=`<div class="h1 ftitle">Your big 3.</div><div class="sec">Your Sun, Moon, and Rising signs shape your daily sky.</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['sun','moon','rising'].map(k=>`<div class="field"><label for="b-${k}">${k[0].toUpperCase()+k.slice(1)}</label><input id="b-${k}" type="text" value="${esc(b[k]||'')}" placeholder="Sign" data-in="big-${k}"></div>`).join('')}</div><div class="small">No chart yet? Skip it. You will get the general sky until you add yours.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip for now</button>`;}
+  if(s===3){const st=notifState();main=`<div class="h1 ftitle">Never miss a day.</div><div class="sec">Turn on notifications for habit nudges, the daily brew, and live updates on everything the coven gets up to. Nosy is a love language.</div>${st==='ios'?`<div class="card"><div class="label">On iPhone, do this first</div><div style="font-size:14px;line-height:1.6">1. Tap Share in Safari.<br>2. Choose Add to Home Screen.<br>3. Open Spell Check from your Home Screen.</div></div>`:st==='on'?`<div class="card"><div class="h2">Notifications are on.</div></div>`:st==='blocked'?`<div class="small">Notifications are blocked for this site. You can allow them in your phone or browser settings.</div>`:''}${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}`;btns=(st==='ask'?`<button class="pill" data-act="notifon">Turn on notifications</button><button class="link quiet" data-act="snext">Not now</button>`:`<button class="pill" data-act="snext">Next</button>`);}
+  if(s===4){main=`<div class="h1 ftitle">One last thing.</div><div class="sec">Pick a habit to start with. You can add more any time.</div>`;btns=`<a class="pill" href="#add" data-act="sdone">Add your first habit</a><a class="link quiet" href="#today" data-act="sdone">Skip, take me to Today</a>`;}
   return `<div class="top"><div class="brand">Spell Check</div><div class="small">Step ${s} of 4</div></div><div style="display:flex;gap:6px;padding:0 20px">${bars}</div><div class="center">${main}</div><div style="padding:0 28px 34px;display:flex;flex-direction:column;gap:10px">${btns}</div>`;
 }
 
@@ -2011,7 +2012,7 @@ function viewSignin(){
   const dots=`<div class="si-dots" aria-hidden="true"><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i><i style="background:#7CCBBE"></i></div>`;
   const s=SI.step;
   if(s==='phone'||s==='code'){
-    const main=`${dots}<div class="h1">${SI.linking?'Add your phone.':'Come on in.'}</div><div class="sec" style="font-size:16px;line-height:1.45">${SI.linking?'Then you can sign in with Google or your phone, and it is the same you.':'We saved you a spot. Good things happen in groups.'}</div>`;
+    const main=`${dots}<div class="h1 ftitle">${SI.linking?'Add your phone.':'Come on in.'}</div><div class="sec" style="font-size:16px;line-height:1.45">${SI.linking?'Then you can sign in with Google or your phone, and it is the same you.':'We saved you a spot. Good things happen in groups.'}</div>`;
     const bottom=s==='phone'
       ?`<div class="field"><label for="si-phone">Your phone number</label><input id="si-phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(312) 555-0142" value="${esc(SI.phone)}" data-sin="phone"></div>${err}${b('send','Send code')}<div class="small">We text you a six digit code. Message and data rates may apply.</div>${lk('start',SI.linking?'Not now':'Other ways to sign in')}${recap}`
       :`<div class="field"><label for="si-code">Six digit code</label><input id="si-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" value="${esc(SI.code)}" data-sin="code" style="letter-spacing:.2em"></div>${err}${b('confirm','Confirm')}<div class="small">Sent to ${esc(siFmt(SI.phone))}.</div>${lk('newnum','Use a different number')}${recap}`;
@@ -2020,24 +2021,24 @@ function viewSignin(){
   if(s==='claim'&&SI.user){
     const names=PEOPLE.map(p=>{const taken=SI.claims[p]&&SI.claims[p]!==SI.user.uid;const on=SI.who===p;
       return `<button type="button" class="opt${on?' on':''}" data-si="pick:${p}" aria-pressed="${on}"${taken?' disabled':''} style="min-height:52px;font-size:16px;flex-direction:row;justify-content:space-between;align-items:center">${p}${taken?'<span class="small">Taken</span>':''}</button>`;}).join('');
-    const main=`<div class="h1">Welcome back. Which witch are you?</div><div class="sec" style="font-size:16px;line-height:1.45">Pick your name and everything you've logged comes with you. Each name can be claimed once.</div><div style="display:flex;flex-direction:column;gap:8px">${names}</div>${lk('new','Someone new')}`;
+    const main=`<div class="h1 ftitle">Welcome back. Which witch are you?</div><div class="sec" style="font-size:16px;line-height:1.45">Pick your name and everything you've logged comes with you. Each name can be claimed once.</div><div style="display:flex;flex-direction:column;gap:8px">${names}</div>${lk('new','Someone new')}`;
     const bottom=SI.asking&&SI.who
       ?`<div class="si-ask"><div class="h2">Claim ${esc(SI.who)}?</div><div style="font-size:14px;line-height:1.45">Your habits, check-ins, and photos will be tied to this sign in.</div><div style="display:flex;gap:18px;align-items:center">${b('claim',"Yes, that's me",'link')}<button type="button" class="link quiet" data-si="noask">Go back</button></div></div>${err}`
       :`${err}${b('ask',"That's me")}<div class="small">Round 2 also stays saved as a read-only archive.</div>`;
     return shell(main,bottom);
   }
   if(s==='new'&&SI.user){
-    const main=`<div class="h1">Welcome in.</div><div class="sec" style="font-size:16px;line-height:1.45">What should we call you?</div><div class="field"><label for="si-name">Your name</label><input id="si-name" type="text" autocomplete="given-name" value="${esc(SI.name)}" data-sin="name" maxlength="40"></div>`;
+    const main=`<div class="h1 ftitle">Welcome in.</div><div class="sec" style="font-size:16px;line-height:1.45">What should we call you?</div><div class="field"><label for="si-name">Your name</label><input id="si-name" type="text" autocomplete="given-name" value="${esc(SI.name)}" data-sin="name" maxlength="40"></div>`;
     return shell(main,`${err}${b('newsave','Save my name')}${lk('start','Go back')}`);
   }
   if(s==='done'&&SI.user&&SI.rec){
     const nm=SI.rec.person||SI.rec.name||'';const g=siHas(SI.user,'google.com'),ph=siHas(SI.user,'phone');
     const add=!g?b('addgoogle','Add Google too','pill si-ghost'):!ph?b('addphone','Add your phone too','pill si-ghost'):'';
-    const main=`${dots}<div class="h1">You're in, ${esc(nm)}.</div><div class="sec" style="font-size:16px;line-height:1.45">Nothing changes yet. Keep using Spell Check the way you do now. We'll tell you when everyone moves over.</div>${add?`<div class="small">Add a second way in, in case you ever lose access to one.</div>`:''}`;
+    const main=`${dots}<div class="h1 ftitle">You're in, ${esc(nm)}.</div><div class="sec" style="font-size:16px;line-height:1.45">Nothing changes yet. Keep using Spell Check the way you do now. We'll tell you when everyone moves over.</div>${add?`<div class="small">Add a second way in, in case you ever lose access to one.</div>`:''}`;
     return shell(main,`${err}${add}${lk('out','Sign out')}`);
   }
   const loading=!SI.err&&!SI.user&&!_siWatch;
-  const main=`${dots}<div class="h1">Come on in.</div><div class="sec" style="font-size:16px;line-height:1.45">We saved you a spot. Good things happen in groups.</div>`;
+  const main=`${dots}<div class="h1 ftitle">Come on in.</div><div class="sec" style="font-size:16px;line-height:1.45">We saved you a spot. Good things happen in groups.</div>`;
   return shell(main,`<div class="label">Sign in with</div>${err}${b('google','Google','pill si-ghost')}${b('phone','Phone #','pill si-ghost')}${loading?'<div class="small">One second...</div>':''}${foot}`);
 }
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-si]');if(!t||t.disabled)return;e.preventDefault();siAct(t.dataset.si);});

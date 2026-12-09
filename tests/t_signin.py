@@ -84,7 +84,12 @@ with sync_playwright() as pw:
         ck(f'{w} hidden page opens',T(p,'.si .h1')=='Come on in.')
         btns=[x.strip() for x in p.locator('.si [data-si]').all_text_contents()]
         ck(f'{w} two ways in, Google and phone, no email {btns}',btns==['Google','Phone #'])
+        ck(f'{w} sign-in title uses the page title serif',p.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.si .h1'));return c.fontFamily.startsWith('\"Instrument Serif\"')&&c.fontWeight==='400'})()"))
+        ck(f'{w} wordmark stays Noto Serif Display',p.evaluate("getComputedStyle(document.querySelector('.si .brand')).fontFamily").startswith('"Noto Serif Display"'))
         ck(f'{w} footer says your group',"what your group sees" in p.locator('.si').text_content())
+        p.evaluate("location.hash='#setup'"); p.wait_for_timeout(300)
+        ck(f'{w} setup title uses the page title serif',p.evaluate("getComputedStyle(document.querySelector('.h1')).fontFamily").startswith('"Instrument Serif"'))
+        ck(f'{w} name picker title uses the page title serif',p.evaluate("viewGate().includes('<div class=\"h1 ftitle\">Welcome back. Which witch are you?')"))
         p.context.close()
         # phone flow and claiming a name, with Kellye already taken
         p,errs=new_page(b,w,{'claims/Kellye':'someoneElse'})
