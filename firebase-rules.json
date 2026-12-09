@@ -4,6 +4,22 @@
       ".read": true,
       ".write": true
     },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChild('at') && (newData.hasChild('person') || newData.hasChild('name'))",
+        "person": { ".validate": "newData.isString() && root.child('claims').child(newData.val()).val() === auth.uid" },
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" }
+      }
+    },
+    "claims": {
+      ".read": "auth != null",
+      "$person": {
+        ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
+        ".validate": "$person === 'Nina' || $person === 'Kellye' || $person === 'Lauren' || $person === 'Carolina'"
+      }
+    },
     "$other": {
       ".read": false,
       ".write": false

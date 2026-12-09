@@ -45,6 +45,13 @@ button{cursor:pointer}
 .center .h1{font-size:38px;line-height:1.05}
 .h2{font-size:16px;font-weight:600}
 .sec{color:var(--sec)}
+.si{min-height:100vh;display:flex;flex-direction:column}.si .center{padding:0 28px}.si-bot{padding:0 28px 34px;display:flex;flex-direction:column;gap:10px}
+.si-dots{display:flex;gap:10px;margin-bottom:10px}.si-dots i{width:12px;height:12px;border-radius:50%;display:block}
+.pill.si-ghost{background:var(--surface);border:1px solid var(--text)}
+.si-ask{border:1px solid var(--pink);background:var(--ptint);padding:16px;display:flex;flex-direction:column;gap:10px}
+.si input[type=tel]{font-size:16px;height:48px;border:1px solid var(--ctl);border-radius:12px;padding:0 14px;background:var(--surface);width:100%}
+.si .pill[disabled]{opacity:.5}.si .opt[disabled]{opacity:.55}
+body:has(.si) .grecaptcha-badge{visibility:hidden}
 .small{font-size:13px;line-height:1.45;color:var(--sec)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .link{min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:4px;color:var(--text)}
@@ -443,6 +450,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 @media (prefers-color-scheme:dark){.covsec>.label{color:#CBBFE6}.covsec .hico{background:rgba(203,191,230,.1);border-color:rgba(203,191,230,.35);color:#CBBFE6}.covsec .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
 .covsec .check.on{background:#EFEAF8;border-color:#B7A6DA}.covsec .check.on svg path{stroke:#6B4E8A}.covsec .habit:has(.check.on) .hico{background:rgba(107,78,138,.16);border-color:rgba(107,78,138,.6);color:#6B4E8A}.covsec .habit:has(.check.on) .hico.spl{background:#FFF3D6;border-color:#E9CE8C;color:#A06A00}
 @media (prefers-color-scheme:dark){.covsec .check.on{background:#2B2540;border-color:#8E78C8}.covsec .check.on svg path{stroke:#CBBFE6}.covsec .habit:has(.check.on) .hico{background:rgba(203,191,230,.18);border-color:rgba(203,191,230,.6);color:#CBBFE6}.covsec .habit:has(.check.on) .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
+.ftitle{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:38px;line-height:1.05}
 .hsec{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.15;letter-spacing:0;text-transform:none;color:var(--text)}.skylab.hsec{color:var(--plum);margin:0 0 8px;font-size:22px;font-weight:400;letter-spacing:0;text-transform:none}
 .hhead .label.mine{color:#17776A;align-self:end}.hhead .label.mine+.pring{align-self:center}@media (prefers-color-scheme:dark){.hhead .label.mine{color:#7FD6C8}}
 </style>
@@ -873,7 +881,7 @@ function sub(back,right){return `<div class="top"><a class="link" href="${back[0
 
 function viewGate(){
   return `<div class="center"><div class="brand">Spell Check</div>
-  <div class="h1">Welcome back. Which witch are you?</div>
+  <div class="h1 ftitle">Welcome back. Which witch are you?</div>
   <div class="sec" style="font-size:16px;line-height:1.45">Pick your name. Round 2 stays right where it is, in the original Spell Check.</div>
   <div style="display:flex;flex-direction:column;gap:8px">${PEOPLE.map(p=>`<button class="opt" data-act="who" data-p="${p}" style="min-height:52px;font-size:16px">${p}</button>`).join('')}</div>
   <div class="small">Private by default. You choose what the coven sees, one habit at a time.</div></div>`;
@@ -1856,10 +1864,10 @@ function viewSetup(){
   const s=ui.setupStep;const pr=D.prof[me]||{};const b=pr.big3||{};
   const bars=[1,2,3,4].map(i=>`<div style="flex:1;height:4px;background:${i<=s?'var(--pink)':'var(--line)'}"></div>`).join('');
   let main='',btns='';
-  if(s===1){main=`<div class="h1">Welcome in.</div><div class="sec">What should we call you?</div><div class="field"><label for="sn">Your name</label><input id="sn" type="text" value="${esc(pr.name||me)}" data-in="sname"></div><div class="small">No photo yet? Your initial works until you add one.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip the photo</button>`;}
-  if(s===2){main=`<div class="h1">Your big 3.</div><div class="sec">Your Sun, Moon, and Rising signs shape your daily sky.</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['sun','moon','rising'].map(k=>`<div class="field"><label for="b-${k}">${k[0].toUpperCase()+k.slice(1)}</label><input id="b-${k}" type="text" value="${esc(b[k]||'')}" placeholder="Sign" data-in="big-${k}"></div>`).join('')}</div><div class="small">No chart yet? Skip it. You will get the general sky until you add yours.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip for now</button>`;}
-  if(s===3){const st=notifState();main=`<div class="h1">Never miss a day.</div><div class="sec">Turn on notifications for habit nudges, the daily brew, and live updates on everything the coven gets up to. Nosy is a love language.</div>${st==='ios'?`<div class="card"><div class="label">On iPhone, do this first</div><div style="font-size:14px;line-height:1.6">1. Tap Share in Safari.<br>2. Choose Add to Home Screen.<br>3. Open Spell Check from your Home Screen.</div></div>`:st==='on'?`<div class="card"><div class="h2">Notifications are on.</div></div>`:st==='blocked'?`<div class="small">Notifications are blocked for this site. You can allow them in your phone or browser settings.</div>`:''}${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}`;btns=(st==='ask'?`<button class="pill" data-act="notifon">Turn on notifications</button><button class="link quiet" data-act="snext">Not now</button>`:`<button class="pill" data-act="snext">Next</button>`);}
-  if(s===4){main=`<div class="h1">One last thing.</div><div class="sec">Pick a habit to start with. You can add more any time.</div>`;btns=`<a class="pill" href="#add" data-act="sdone">Add your first habit</a><a class="link quiet" href="#today" data-act="sdone">Skip, take me to Today</a>`;}
+  if(s===1){main=`<div class="h1 ftitle">Welcome in.</div><div class="sec">What should we call you?</div><div class="field"><label for="sn">Your name</label><input id="sn" type="text" value="${esc(pr.name||me)}" data-in="sname"></div><div class="small">No photo yet? Your initial works until you add one.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip the photo</button>`;}
+  if(s===2){main=`<div class="h1 ftitle">Your big 3.</div><div class="sec">Your Sun, Moon, and Rising signs shape your daily sky.</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['sun','moon','rising'].map(k=>`<div class="field"><label for="b-${k}">${k[0].toUpperCase()+k.slice(1)}</label><input id="b-${k}" type="text" value="${esc(b[k]||'')}" placeholder="Sign" data-in="big-${k}"></div>`).join('')}</div><div class="small">No chart yet? Skip it. You will get the general sky until you add yours.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip for now</button>`;}
+  if(s===3){const st=notifState();main=`<div class="h1 ftitle">Never miss a day.</div><div class="sec">Turn on notifications for habit nudges, the daily brew, and live updates on everything the coven gets up to. Nosy is a love language.</div>${st==='ios'?`<div class="card"><div class="label">On iPhone, do this first</div><div style="font-size:14px;line-height:1.6">1. Tap Share in Safari.<br>2. Choose Add to Home Screen.<br>3. Open Spell Check from your Home Screen.</div></div>`:st==='on'?`<div class="card"><div class="h2">Notifications are on.</div></div>`:st==='blocked'?`<div class="small">Notifications are blocked for this site. You can allow them in your phone or browser settings.</div>`:''}${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}`;btns=(st==='ask'?`<button class="pill" data-act="notifon">Turn on notifications</button><button class="link quiet" data-act="snext">Not now</button>`:`<button class="pill" data-act="snext">Next</button>`);}
+  if(s===4){main=`<div class="h1 ftitle">One last thing.</div><div class="sec">Pick a habit to start with. You can add more any time.</div>`;btns=`<a class="pill" href="#add" data-act="sdone">Add your first habit</a><a class="link quiet" href="#today" data-act="sdone">Skip, take me to Today</a>`;}
   return `<div class="top"><div class="brand">Spell Check</div><div class="small">Step ${s} of 4</div></div><div style="display:flex;gap:6px;padding:0 20px">${bars}</div><div class="center">${main}</div><div style="padding:0 28px 34px;display:flex;flex-direction:column;gap:10px">${btns}</div>`;
 }
 
@@ -1910,12 +1918,141 @@ function writeSched(){
     db.ref(keyFor('sched',me)).set(s).then(()=>{_schedLast=s;}).catch(e=>console.error(e));
   }catch(e){console.error('sched',e);}
 }
+/* ---------- Sign-in (two groups, step 2b, Dec 2026). Hidden at #signin until the coven moves to accounts (step 6).
+   Firebase sign-in loads only when this page opens, so nobody else pays for it. It writes only users/<uid> and
+   claims/<Person>, never recalData. Google uses the popup (tested in the iPhone Home Screen app, Dec 8). ---------- */
+const SI={step:'start',phone:'',code:'',err:'',busy:false,who:null,asking:false,user:null,rec:null,claims:{},conf:null,ver:null,linking:false,name:''};
+const SI_TEXT={
+  'auth/invalid-phone-number':"That number doesn't look right. Check it and try again.",
+  'auth/missing-phone-number':'Type your phone number first.',
+  'auth/invalid-verification-code':"That code didn't match. Check the text and try again.",
+  'auth/code-expired':'That code expired. Send a new one.',
+  'auth/too-many-requests':'Too many tries. Wait a few minutes and try again.',
+  'auth/network-request-failed':"No connection. Try again when you're back online.",
+  'auth/credential-already-in-use':'That one is already tied to another account. Ask Nina to sort it out.',
+  'auth/provider-already-linked':'That one is already on your account.',
+  'auth/popup-blocked':'The Google window was blocked. Try again.',
+  'auth/operation-not-allowed':"That way of signing in isn't switched on yet."
+};
+function siErr(e){const c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';return SI_TEXT[c]||'Something went wrong. Try again.';}
+function siFmt(v){let d=String(v||'').replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);d=d.slice(0,10);if(!d)return '';if(d.length<4)return '('+d;if(d.length<7)return '('+d.slice(0,3)+') '+d.slice(3);return '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);}
+function siE164(v){let d=String(v||'').replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);return d.length===10?'+1'+d:null;}
+let _siAuth=null,_siWatch=false;
+function siLoad(){
+  if(_siAuth)return _siAuth;
+  _siAuth=new Promise((res,rej)=>{
+    if(window.firebase&&firebase.auth){try{res(firebase.auth());}catch(e){rej(e);}return;}
+    const s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js';
+    s.onload=()=>{try{res(firebase.auth());}catch(e){rej(e);}};s.onerror=()=>rej(new Error('load'));document.head.appendChild(s);
+  });
+  _siAuth.then(a=>{if(_siWatch)return;_siWatch=true;a.onAuthStateChanged(u=>{SI.user=u||null;if(u)siAfter(u);else{SI.rec=null;if(SI.step!=='phone'&&SI.step!=='code')SI.step='start';siDraw();}});},()=>{_siAuth=null;SI.err="Sign-in couldn't load. Check your connection and try again.";siDraw();});
+  return _siAuth;
+}
+function siDraw(){if(ui.route==='signin')render();}
+function siHas(u,p){return !!(u&&(u.providerData||[]).some(x=>x.providerId===p));}
+async function siAfter(u){
+  try{
+    const [r,c]=await Promise.all([db.ref('users/'+u.uid).once('value'),db.ref('claims').once('value')]);
+    SI.rec=r.val();SI.claims=c.val()||{};
+    SI.step=SI.rec&&(SI.rec.person||SI.rec.name)?'done':(SI.step==='new'?'new':'claim');
+  }catch(e){SI.err="We couldn't reach your account. Check your connection and try again.";}
+  SI.busy=false;siDraw();
+}
+function siRecap(id){
+  try{if(SI.ver){SI.ver.clear();SI.ver=null;}}catch(e){}
+  SI.ver=new firebase.auth.RecaptchaVerifier(id,{size:'invisible'});return SI.ver;
+}
+async function siAct(a){
+  SI.err='';
+  if(a==='google'){SI.busy=true;siDraw();try{const au=await siLoad();const p=new firebase.auth.GoogleAuthProvider();
+      if(SI.linking&&au.currentUser){await au.currentUser.linkWithPopup(p);SI.linking=false;await au.currentUser.reload();SI.user=au.currentUser;await siSaveHow();}
+      else await au.signInWithPopup(p);}catch(e){SI.err=siErr(e);}SI.busy=false;siDraw();return;}
+  if(a==='phone'){SI.step='phone';SI.code='';siDraw();setTimeout(()=>{const i=document.getElementById('si-phone');if(i)i.focus();},50);return;}
+  if(a==='addphone'){SI.linking=true;SI.step='phone';SI.code='';siDraw();return;}
+  if(a==='addgoogle'){SI.linking=true;return siAct('google');}
+  if(a==='start'){SI.linking=false;SI.step=SI.user?(SI.rec?'done':'claim'):'start';siDraw();return;}
+  if(a==='send'){const n=siE164(SI.phone);if(!n){SI.err='Type a 10 digit US or Canada number.';siDraw();return;}
+    SI.busy=true;siDraw();
+    try{const au=await siLoad();const v=siRecap('si-recap');
+      SI.conf=SI.linking&&au.currentUser?await au.currentUser.linkWithPhoneNumber(n,v):await au.signInWithPhoneNumber(n,v);
+      SI.step='code';SI.code='';}catch(e){SI.err=siErr(e);try{SI.ver&&SI.ver.clear();}catch(x){}SI.ver=null;}
+    SI.busy=false;siDraw();setTimeout(()=>{const i=document.getElementById('si-code');if(i)i.focus();},50);return;}
+  if(a==='confirm'){const c=SI.code.replace(/\D/g,'');if(c.length!==6){SI.err='The code is six digits.';siDraw();return;}
+    SI.busy=true;siDraw();
+    try{await SI.conf.confirm(c);if(SI.linking){SI.linking=false;const au=await siLoad();await au.currentUser.reload();SI.user=au.currentUser;await siSaveHow();SI.step='done';}}
+    catch(e){SI.err=siErr(e);}SI.busy=false;siDraw();return;}
+  if(a==='newnum'){SI.step='phone';SI.code='';siDraw();return;}
+  if(a.startsWith('pick:')){SI.who=a.slice(5);SI.asking=false;siDraw();return;}
+  if(a==='ask'){if(SI.who)SI.asking=true;siDraw();return;}
+  if(a==='noask'){SI.asking=false;siDraw();return;}
+  if(a==='claim'){const p=SI.who,u=SI.user;if(!p||!u||!PEOPLE.includes(p))return;SI.busy=true;siDraw();
+    try{await db.ref('claims/'+p).set(u.uid);}
+    catch(e){SI.busy=false;SI.asking=false;SI.err=`Someone already claimed ${p}. If that was a mistake, ask Nina.`;try{SI.claims=(await db.ref('claims').once('value')).val()||{};}catch(x){}siDraw();return;}
+    try{SI.rec={person:p,at:Date.now(),how:siHow(u)};await db.ref('users/'+u.uid).set(SI.rec);SI.step='done';}
+    catch(e){SI.err="Your name is saved, but your account didn't finish. Try again.";}
+    SI.busy=false;SI.asking=false;siDraw();return;}
+  if(a==='new'){SI.step='new';siDraw();return;}
+  if(a==='newsave'){const n=SI.name.trim().slice(0,40);if(!n){SI.err='Type the name you go by.';siDraw();return;}
+    SI.busy=true;siDraw();
+    try{SI.rec={name:n,at:Date.now(),how:siHow(SI.user)};await db.ref('users/'+SI.user.uid).set(SI.rec);SI.step='done';}
+    catch(e){SI.err="That didn't save. Check your connection and try again.";}
+    SI.busy=false;siDraw();return;}
+  if(a==='out'){try{const au=await siLoad();await au.signOut();}catch(e){}SI.step='start';SI.who=null;SI.rec=null;siDraw();return;}
+}
+function siHow(u){return (u&&u.providerData||[]).map(x=>x.providerId==='google.com'?'google':x.providerId).join(',');}
+async function siSaveHow(){try{if(SI.rec&&SI.user){SI.rec.how=siHow(SI.user);await db.ref('users/'+SI.user.uid).set(SI.rec);}}catch(e){}}
+function viewSignin(){
+  if(!_siAuth&&!SI.err)siLoad();
+  const b=(a,t,cls)=>`<button type="button" class="${cls||'pill'}" data-si="${a}"${SI.busy?' disabled':''}>${t}</button>`;
+  const lk=(a,t)=>`<button type="button" class="link" data-si="${a}" style="align-self:flex-start">${t}</button>`;
+  const err=SI.err?`<div class="small" role="alert" style="color:var(--text)">${esc(SI.err)}</div>`:'';
+  const recap=`<div id="si-recap"></div><div class="small" style="font-size:11px">Protected by reCAPTCHA. Google's <a class="quiet" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a class="quiet" href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a> apply.</div>`;
+  const foot=`<div class="small">Private by default. You choose what your group sees, one habit at a time.</div>`;
+  const shell=(main,bottom)=>`<div class="si"><div class="top"><div class="brand">Spell Check</div></div><div class="center">${main}</div><div class="si-bot">${bottom}</div></div>`;
+  const dots=`<div class="si-dots" aria-hidden="true"><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i><i style="background:#7CCBBE"></i></div>`;
+  const s=SI.step;
+  if(s==='phone'||s==='code'){
+    const main=`${dots}<div class="h1 ftitle">${SI.linking?'Add your phone.':'Come on in.'}</div><div class="sec" style="font-size:16px;line-height:1.45">${SI.linking?'Then you can sign in with Google or your phone, and it is the same you.':'We saved you a spot. Good things happen in groups.'}</div>`;
+    const bottom=s==='phone'
+      ?`<div class="field"><label for="si-phone">Your phone number</label><input id="si-phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(312) 555-0142" value="${esc(SI.phone)}" data-sin="phone"></div>${err}${b('send','Send code')}<div class="small">We text you a six digit code. Message and data rates may apply.</div>${lk('start',SI.linking?'Not now':'Other ways to sign in')}${recap}`
+      :`<div class="field"><label for="si-code">Six digit code</label><input id="si-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" value="${esc(SI.code)}" data-sin="code" style="letter-spacing:.2em"></div>${err}${b('confirm','Confirm')}<div class="small">Sent to ${esc(siFmt(SI.phone))}.</div>${lk('newnum','Use a different number')}${recap}`;
+    return shell(main,bottom);
+  }
+  if(s==='claim'&&SI.user){
+    const names=PEOPLE.map(p=>{const taken=SI.claims[p]&&SI.claims[p]!==SI.user.uid;const on=SI.who===p;
+      return `<button type="button" class="opt${on?' on':''}" data-si="pick:${p}" aria-pressed="${on}"${taken?' disabled':''} style="min-height:52px;font-size:16px;flex-direction:row;justify-content:space-between;align-items:center">${p}${taken?'<span class="small">Taken</span>':''}</button>`;}).join('');
+    const main=`<div class="h1 ftitle">Welcome back. Which witch are you?</div><div class="sec" style="font-size:16px;line-height:1.45">Pick your name and everything you've logged comes with you. Each name can be claimed once.</div><div style="display:flex;flex-direction:column;gap:8px">${names}</div>${lk('new','Someone new')}`;
+    const bottom=SI.asking&&SI.who
+      ?`<div class="si-ask"><div class="h2">Claim ${esc(SI.who)}?</div><div style="font-size:14px;line-height:1.45">Your habits, check-ins, and photos will be tied to this sign in.</div><div style="display:flex;gap:18px;align-items:center">${b('claim',"Yes, that's me",'link')}<button type="button" class="link quiet" data-si="noask">Go back</button></div></div>${err}`
+      :`${err}${b('ask',"That's me")}<div class="small">Round 2 also stays saved as a read-only archive.</div>`;
+    return shell(main,bottom);
+  }
+  if(s==='new'&&SI.user){
+    const main=`<div class="h1 ftitle">Welcome in.</div><div class="sec" style="font-size:16px;line-height:1.45">What should we call you?</div><div class="field"><label for="si-name">Your name</label><input id="si-name" type="text" autocomplete="given-name" value="${esc(SI.name)}" data-sin="name" maxlength="40"></div>`;
+    return shell(main,`${err}${b('newsave','Save my name')}${lk('start','Go back')}`);
+  }
+  if(s==='done'&&SI.user&&SI.rec){
+    const nm=SI.rec.person||SI.rec.name||'';const g=siHas(SI.user,'google.com'),ph=siHas(SI.user,'phone');
+    const add=!g?b('addgoogle','Add Google too','pill si-ghost'):!ph?b('addphone','Add your phone too','pill si-ghost'):'';
+    const main=`${dots}<div class="h1 ftitle">You're in, ${esc(nm)}.</div><div class="sec" style="font-size:16px;line-height:1.45">Nothing changes yet. Keep using Spell Check the way you do now. We'll tell you when everyone moves over.</div>${add?`<div class="small">Add a second way in, in case you ever lose access to one.</div>`:''}`;
+    return shell(main,`${err}${add}${lk('out','Sign out')}`);
+  }
+  const loading=!SI.err&&!SI.user&&!_siWatch;
+  const main=`${dots}<div class="h1 ftitle">Come on in.</div><div class="sec" style="font-size:16px;line-height:1.45">We saved you a spot. Good things happen in groups.</div>`;
+  return shell(main,`<div class="label">Sign in with</div>${err}${b('google','Google','pill si-ghost')}${b('phone','Phone #','pill si-ghost')}${loading?'<div class="small">One second...</div>':''}${foot}`);
+}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-si]');if(!t||t.disabled)return;e.preventDefault();siAct(t.dataset.si);});
+document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.sin;if(!k)return;
+  if(k==='phone'){const f=siFmt(e.target.value);SI.phone=f;if(e.target.value!==f){e.target.value=f;try{e.target.setSelectionRange(f.length,f.length);}catch(x){}}}
+  else if(k==='code'){SI.code=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value!==SI.code)e.target.value=SI.code;}
+  else if(k==='name')SI.name=e.target.value;});
 function render(){
   setTimeout(writeSched,0);
   if(ui.picking&&Date.now()-ui.picking<120000){ui.dirty=true;return;}
   const act=document.activeElement;const keep=act&&act.dataset&&act.dataset.in?{id:act.id,s:act.selectionStart}:null;
   let html;
-  if(!me)html=viewGate();
+  if(ui.route==='signin')html=viewSignin();
+  else if(!me)html=viewGate();
   else{
     const needSetup=!(D.prof[me]||{}).setup&&loaded&&ui.route!=='setup'&&!ui.skipSetup;
     if(needSetup&&(ui.route==='today')){ui.route='setup';}
