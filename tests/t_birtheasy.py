@@ -1,4 +1,4 @@
-"""Easy birth details: pop-out button opens the form, one-time Today card, no-birth-time tick."""
+"""Easy birth details: pop-out button opens the form, pill in the sky card, no-birth-time tick."""
 import os, json, datetime
 from playwright.sync_api import sync_playwright
 APP=os.path.abspath(os.environ.get('SPELLCHECK_HABITS', os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html')))
@@ -20,15 +20,12 @@ def mk(b,birth,w=390,hash='#today',big=True):
 with sync_playwright() as pw:
     b=pw.chromium.launch()
     p,errs=mk(b,None)
-    ck('card shows with Big 3 and no birth date',p.locator('#birthhint').count()==1)
-    p.click('#birthhint [data-act=birthgo]');p.wait_for_selector('#bd-date')
-    ck('card button lands on Me with the form open',p.evaluate('location.hash')=='#me/settings' and p.locator('#bd-date').count()==1)
-    p,errs=mk(b,None);p.click('#birthhint [data-act=birthhide]');p.wait_for_timeout(200)
-    ck('Not now hides it',p.locator('#birthhint').count()==0)
-    p.reload();p.wait_for_timeout(300)
-    ck('stays hidden after reload',p.locator('#birthhint').count()==0)
+    ck('pill shows in the sky card with Big 3 and no birth date',p.locator('.tc #birthask').count()==1)
+    ck('the old standalone card is gone',p.locator('#birthhint').count()==0)
+    p.click('#birthask');p.wait_for_selector('#bd-date')
+    ck('pill lands on Me with the form open',p.evaluate('location.hash')=='#me/settings' and p.locator('#bd-date').count()==1)
     p,errs=mk(b,{'date':'1991-02-14'})
-    ck('no card once date is added',p.locator('#birthhint').count()==0)
+    ck('no pill once date is added',p.locator('#birthask').count()==0)
     p,errs=mk(b,None,hash='#sky',big=False);p.wait_for_selector('.skybox .addbox [data-act=birthgo]')
     ck('pop-out has the button',True)
     p.click('.skybox .addbox [data-act=birthgo]');p.wait_for_selector('#bd-date')

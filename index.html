@@ -251,7 +251,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .tc .para{font-size:14px;line-height:1.45;color:var(--ink2)}
 .tc .rxtag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--tag)}
 .tc .tlink{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:4px;color:var(--lk);min-height:44px;display:inline-flex;align-items:center;margin:-10px 0 -14px}
-.tc .b3slots{align-self:stretch;margin-top:4px;padding:8px 10px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.55);border:1px dashed var(--ol);border-radius:999px;font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}.b3dots{display:flex;gap:4px}.b3dots i{font-style:normal;width:22px;height:22px;border-radius:50%;border:1px dashed var(--ol);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ol);background:#fff}.tc .b3slots .b3k{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--lk);margin:0}.b3plus{width:20px;height:20px;border-radius:50%;background:#FFC2DC;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1}
+.tc .b3slots{align-self:stretch;margin-top:4px;padding:8px 10px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.55);border:1px dashed var(--ol);border-radius:999px;font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}.b3dots{display:flex;gap:4px}.b3dots i{font-style:normal;width:22px;height:22px;border-radius:50%;border:1px dashed var(--ol);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ol);background:#fff}.tc .b3slots .b3k{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--lk);margin:0}.b3dots .sl{display:flex}.b3dots .sbadge{width:24px;height:24px;font-size:13px;background:#fff;border-color:var(--ol);box-shadow:none}.b3dots .sbadge svg{width:15px;height:15px}.b3plus{width:20px;height:20px;border-radius:50%;background:#FFC2DC;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1}
 .skyscrim{position:fixed;inset:0;background:rgba(26,18,38,.58);z-index:60;border:0;padding:0;cursor:default}
 .skybox{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 40px);bottom:calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto;z-index:61;background:var(--bg);border:1px solid var(--plum);outline:1px solid rgba(107,78,138,.3);outline-offset:-5px;box-shadow:0 24px 60px rgba(10,5,20,.45);display:flex;flex-direction:column;overflow:hidden}
 .skybox .sbh{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px 10px 0}
@@ -891,12 +891,6 @@ function habitRow(h){
   return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${h.id}">${esc(h.name)}</button><div class="tags"><span>${line}</span>${tag}</div>${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
 }
 
-function birthHintOff(){try{return localStorage.getItem('h3-birthhint:'+me)==='1';}catch(e){return false;}}
-function birthHintCard(){
-  const pr=D.prof[me]||{};const b=pr.big3||{};const bd=pr.birth||{};
-  if(birthHintOff()||bd.date||!(b.sun||b.moon||b.rising))return '';
-  return `<div class="card" id="birthhint"><div class="h2">One more thing for your sky</div><div class="small">Add your birth date and place and we can read how today’s planets meet your whole chart. No birth time? That is fine.</div><div style="display:flex;gap:16px;align-items:center"><button type="button" class="link" data-act="birthgo">Add birth details</button><button type="button" class="link" data-act="birthhide">Not now</button></div></div>`;
-}
 function pageHead(eb,title,extra){const st=!!extra&&extra.includes('class="strip"');return `<div class="pghd${st?' a':''}"><div class="pgeb">${esc(eb)}</div>${st?`<div class="pgrow"><div class="pgtitle">${esc(title)}</div>${extra}</div>`:`<div class="pgtitle">${esc(title)}</div>`}<div class="pgrule"></div>${st?'':(extra||'')}</div>`;}
 function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
 let pheadTick=false;window.addEventListener('scroll',()=>{if(pheadTick)return;pheadTick=true;requestAnimationFrame(()=>{pheadTick=false;updatePhead();});},{passive:true});
@@ -918,7 +912,6 @@ function viewToday(){
   return topbar()+`<div class="body">
   ${pageHead(longDate(t),'Today',strip)}
   ${skyCardToday(t,phase)}
-  ${birthHintCard()}
   ${brewCard(t)}
   <div class="card"><div class="hhead"><div class="h2 sh2">Your habits</div>${pg.n?`<div class="pring" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
@@ -1158,17 +1151,19 @@ function skyKind(k){const e=SKY_DAYS[k]||'';if(/eclipse/i.test(e))return 'teal';
 function skyTagToday(k){const e=SKY_DAYS[k];if(e)return e;const ev=moonEvents(k,k)[0];return ev?`${ev.name} in ${moonSign(k)}`:`Moon in ${moonSign(k)}`;}
 function skyMoonEl(k){const m=moonSvg(k);const wax=moonFrac(k)<.5;return `<span class="m ${wax?'l':'r'}" aria-hidden="true">${m.svg}</span>`;}
 function skyVibe(k){return fcPick(FC.TONE[moonSign(k)],k+'|tone');}
-/* Big 3 ask (Nina, Dec 8): while her Sun, Moon and Rising are all empty, the sky card carries one soft pill with three
-   empty sign slots. Approved words only: "Tell us your signs" shows, "Add your Big 3" is the screen reader label.
-   The whole pill is one button (b3go). It goes away once any of the three is set. */
-function b3Ask(){
-  const b=(D.prof[me]||{}).big3||{};
-  if(!me||b.sun||b.moon||b.rising)return '';
-  return `<button type="button" class="b3slots" id="b3ask" data-act="b3go" aria-label="Add your Big 3"><span class="b3k">Tell us your signs</span><span class="b3dots" aria-hidden="true"><i>&#9737;</i><i>&#9789;</i><i>&#8593;</i></span><span class="b3plus" aria-hidden="true">+</span></button>`;
+/* One ask in the sky card (Nina, Dec 8): while there is no birth date, the sky card carries one pill with three sign slots.
+   The words are the approved link text "Add birth details". The three signs fill in from the birth details (birthCalcUpdate
+   fills only empty Big 3 fields), so there is no separate Big 3 ask. Slots show any sign she has already set. Gone once a
+   birth date is saved. The whole pill is one button (birthgo). */
+function birthAsk(){
+  const pr=D.prof[me]||{};const b=pr.big3||{};const bd=pr.birth||{};
+  if(!me||bd.date)return '';
+  const slot=k=>signOf(b[k])?`<span class="sl on">${signBadge(b[k])}</span>`:'<i>'+({sun:'&#9737;',moon:'&#9789;',rising:'&#8593;'}[k])+'</i>';
+  return `<button type="button" class="b3slots" id="birthask" data-act="birthgo" aria-label="Add birth details"><span class="b3k">Add birth details</span><span class="b3dots" aria-hidden="true">${slot('sun')}${slot('moon')}${slot('rising')}</span><span class="b3plus" aria-hidden="true">+</span></button>`;
 }
 function skyCardToday(t,phase){
   const kind=skyKind(t);const rx=!SKY_DAYS[t]&&t>='2026-11-05'&&t<='2026-11-12'?'Mercury and Venus backing up':'';
-  return `<div><div class="skylab">Your sky today</div><div class="tc ${kind}">${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a>${b3Ask()}</div></div>`;
+  return `<div><div class="skylab">Your sky today</div><div class="tc ${kind}">${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a>${birthAsk()}</div></div>`;
 }
 const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
 function skyUpcoming(t){
@@ -2236,8 +2231,6 @@ document.addEventListener('click',e=>{
     case 'birthedit':ui.birthOpen=!ui.birthOpen;break;
     case 'moreplanets':ui.morePl=!ui.morePl;break;
     case 'b3use':{const pr=D.prof[me]||(D.prof[me]={});const c=birthChart(pr.birth);if(!c)return;const bg=pr.big3||(pr.big3={});if(c.sun.length===1)bg.sun=c.sun[0];if(c.moon.length===1)bg.moon=c.moon[0];if(c.rising)bg.rising=c.rising;save('prof');break;}
-    case 'b3go':{ui.b3edit=true;if(location.hash==='#me'){render();}else{location.hash='#me';}setTimeout(()=>{const x=document.getElementById('b-sun');if(x){x.scrollIntoView({block:'center'});x.focus({preventScroll:true});}},80);break;}
-    case 'birthhide':try{localStorage.setItem('h3-birthhint:'+me,'1');}catch(x){}break;
     case 'notime':{const pr=D.prof[me]||(D.prof[me]={});const bd=pr.birth||(pr.birth={});bd.noTime=!bd.noTime;if(bd.noTime)delete bd.time;save('prof');break;}
     case 'birthgo':{ui.birthOpen=true;if(location.hash==='#me/settings'){render();}else{location.hash='#me/settings';}setTimeout(()=>{const x=document.getElementById('bd-date');if(x){x.scrollIntoView({block:'center'});x.focus({preventScroll:true});}},80);return;}
     case 'placepick':{const p=(ui.placeRes||[])[+id];if(!p)return;const pr=D.prof[me]||(D.prof[me]={});const bd=pr.birth||(pr.birth={});bd.place=p.label;bd.placeLat=Math.round(p.lat*100)/100;bd.placeLon=Math.round(p.lon*100)/100;bd.placeTz=p.tz;ui.placeRes=[];save('prof');break;}
