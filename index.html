@@ -438,6 +438,10 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 @media (prefers-color-scheme:dark){
  .pc-sun{color:#F2CC6A}.pc-merc{color:#9DB4FF}.pc-ven{color:#F29BD3}.pc-mars{color:#FFB07F}.pc-air{color:#7FD0E3}
  .pt-sun{background:#3A3120}.pt-merc{background:#222B48}.pt-ven{background:#40243A}.pt-mars{background:#40291B}.pt-air{background:#1B3238}}
+.addlnk{align-self:flex-start;margin:2px 0 0}.covsec{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}.covsec>.label{color:#6B4E8A;margin-bottom:2px}.name2{font-size:16px;font-weight:600}.covsec .hico{background:rgba(107,78,138,.08);border-color:rgba(107,78,138,.35);color:#6B4E8A}.covsec .hico.spl{background:#FFF3D6;border-color:#E9CE8C;color:#A06A00;display:flex;align-items:center;justify-content:center;font-size:20px}.showlink{margin-bottom:-10px}
+@media (prefers-color-scheme:dark){.covsec>.label{color:#CBBFE6}.covsec .hico{background:rgba(203,191,230,.1);border-color:rgba(203,191,230,.35);color:#CBBFE6}.covsec .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
+.covsec .check.on{background:#EFEAF8;border-color:#B7A6DA}.covsec .check.on svg path{stroke:#6B4E8A}.covsec .habit:has(.check.on) .hico{background:rgba(107,78,138,.16);border-color:rgba(107,78,138,.6);color:#6B4E8A}.covsec .habit:has(.check.on) .hico.spl{background:#FFF3D6;border-color:#E9CE8C;color:#A06A00}
+@media (prefers-color-scheme:dark){.covsec .check.on{background:#2B2540;border-color:#8E78C8}.covsec .check.on svg path{stroke:#CBBFE6}.covsec .habit:has(.check.on) .hico{background:rgba(203,191,230,.18);border-color:rgba(203,191,230,.6);color:#CBBFE6}.covsec .habit:has(.check.on) .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
 </style>
 </head>
 <body>
@@ -879,7 +883,7 @@ function habitRow(h){
   let line='';
   if(h.perWeek){const c=weekCount(p,h,weekStart(t));line=(h.type==='number'?`${v} of ${h.target} ${esc(h.unit)} today · `:'')+`${c} of ${h.perWeek} this week`+(s?` · ${s} week${s===1?'':'s'} in a row`:'');}
   else if(h.type==='number')line=`${v} of ${h.target} ${esc(h.unit)} today`+(s?` · ${s} day${s===1?'':'s'} in a row`:'');
-  else line=s?`${s} day${s===1?'':'s'} in a row`:'Not started yet';
+  else line=s?`${s} day${s===1?'':'s'} in a row`:'';
   const tag=h.shared?'<span>Shared</span>':'';
   let ctl='';
   if(paused)ctl=`<span class="done" style="color:var(--sec)">Paused</span>`;
@@ -888,7 +892,7 @@ function habitRow(h){
     ctl=`<div style="display:flex;gap:8px;align-items:center"><button class="step" aria-label="Remove ${h.step} ${esc(h.unit)}" data-act="sub" data-id="${h.id}">−</button>`+(done?`<span class="done">Done</span>`:`<button class="step" aria-label="Add ${h.step} ${esc(h.unit)}" data-act="add" data-id="${h.id}">+${h.step}</button>`)+`</div>`;
   } else ctl=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${h.id}">${done?CHECK:''}</button>`;
   const bar=h.type==='number'?`<div class="bar6"><div style="width:${Math.min(100,Math.round(v/h.target*100))}%"></div></div>`:'';
-  return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${h.id}">${esc(h.name)}</button><div class="tags"><span>${line}</span>${tag}</div>${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
+  return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${h.id}">${esc(h.name)}</button><div class="tags">${line?`<span>${line}</span>`:''}${tag}</div>${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
 }
 
 function pageHead(eb,title,extra){const st=!!extra&&extra.includes('class="strip"');return `<div class="pghd${st?' a':''}"><div class="pgeb">${esc(eb)}</div>${st?`<div class="pgrow"><div class="pgtitle">${esc(title)}</div>${extra}</div>`:`<div class="pgtitle">${esc(title)}</div>`}<div class="pgrule"></div>${st?'':(extra||'')}</div>`;}
@@ -916,13 +920,11 @@ function viewToday(){
   <div class="card"><div class="hhead"><div class="h2 sh2">Your habits</div>${pg.n?`<div class="pring" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
    ${hs.length?hs.map(habitRow).join(''):`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
-   <a class="pill" href="#add" id="addhabit">Add a habit</a>
-  </div>
-  <div class="card bar"><div class="label">The coven, this week</div>
-   <div class="row"><div style="display:flex;align-items:center;gap:12px;min-width:0">${iconEx(optIcon(ch),chDone?'dn':'')}<div><div class="label">This week's habit</div><div class="h2">${esc(optName(ch))}</div></div></div></div>
-   <div class="small">${esc(covLine)}</div>
-   <button class="pill${chDone?' out':''}" aria-pressed="${chDone}" data-act="cov" data-id="${chId}">${chDone?'Done for today':'Mark done'}</button>
-   ${ev?`<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><div><div class="label">Spell · ${esc(ev.name)} week</div><div class="h2" style="margin-top:4px">This week's spell</div><div class="small">Set one small intention under the ${esc(ev.name)}.</div></div><button class="check${spDone?' on':''}" aria-pressed="${spDone}" aria-label="Spell, mark done" data-act="cov" data-id="${spId}">${spDone?CHECK:''}</button></div>`:''}
+   <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
+   <div class="covsec"><div class="label">The coven, this week</div>
+    <div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${iconEx(optIcon(ch),chDone?'dn':'')}<div style="min-width:0"><div class="name2">${esc(optName(ch))}</div><div class="small">${esc(covLine)}</div></div></div><button class="check${chDone?' on':''}" aria-pressed="${chDone}" aria-label="${esc(optName(ch))}, mark done" data-act="cov" data-id="${chId}">${chDone?CHECK:''}</button></div>
+    ${ev?`<div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="hico spl" aria-hidden="true">&#9790;</div><div style="min-width:0"><div class="name2">This week's spell</div><div class="small">Set one small intention under the ${esc(ev.name)}.</div></div></div><button class="check${spDone?' on':''}" aria-pressed="${spDone}" aria-label="Spell, mark done" data-act="cov" data-id="${spId}">${spDone?CHECK:''}</button></div>`:''}
+   </div>
   </div>
   <a class="link" href="#me" style="align-self:flex-start">Share what you are into</a>
   </div>`+nav();

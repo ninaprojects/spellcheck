@@ -29,8 +29,8 @@ with sync_playwright() as pw:
         U='file://'+os.path.abspath(APP)
         def go(h,sel):
             page.goto(U+h); page.wait_for_selector(sel); page.wait_for_timeout(350)
-        go('#today','.card.bar')
-        ck(f'{w} coven habit card has an icon',page.evaluate("!!document.querySelector('.card.bar .hico')"))
+        go('#today','.covsec')
+        ck(f'{w} coven habit row has an icon',page.evaluate("!!document.querySelector('.covsec .hico')"))
         ck(f'{w} no sideways scroll on Today',page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         go('#habits','.pgtitle')
         ck(f'{w} archived row has an icon',page.evaluate("[...document.querySelectorAll('.card')].filter(c=>c.innerText.includes('Old one')).every(c=>!!c.querySelector('.hico'))"))

@@ -47,7 +47,7 @@ with sync_playwright() as pw:
         # Today strip: one status row, coven card has no duplicate faces
         page.goto('file://'+os.path.abspath(APP)+'#today'); page.wait_for_selector('.strip')
         ck(f'{w} strip lives inside the pinned header',page.evaluate("!!document.querySelector('.pghd .strip')"))
-        ck(f'{w} coven card has no avatar row',page.evaluate("[...document.querySelectorAll('.card.bar')].every(c=>!c.querySelector('.av'))"))
+        ck(f'{w} coven section has no avatar row',page.evaluate("[...document.querySelectorAll('.covsec')].every(c=>!c.querySelector('.av'))"))
         page.evaluate("localStorage.clear()")
         ctx.close()
         ctx=b.new_context(viewport={'width':w,'height':700}); page=ctx.new_page()
@@ -58,8 +58,8 @@ with sync_playwright() as pw:
         page.click('[data-act=cov]'); page.wait_for_timeout(300)
         ck(f'{w} marking the coven habit adds your check',page.evaluate("document.querySelectorAll('.strip .cbd').length")>=1,
            page.evaluate("document.querySelectorAll('.strip .cbd').length"))
-        ck(f'{w} coven card names who is done',page.evaluate("document.querySelector('.card.bar').innerText.includes('Waiting on')||document.querySelector('.card.bar').innerText.includes('All four')"),
-           page.evaluate("document.querySelector('.card.bar').innerText"))
+        ck(f'{w} coven section names who is done',page.evaluate("document.querySelector('.covsec').innerText.includes('Waiting on')||document.querySelector('.covsec').innerText.includes('All four')"),
+           page.evaluate("document.querySelector('.covsec').innerText"))
         ck(f'{w} strip aria label mentions the coven habit',"coven habit" in page.evaluate("document.querySelector('.strip').getAttribute('aria-label')"))
         page.evaluate("window.scrollTo(0,0)"); page.wait_for_timeout(300)
         ck(f'{w} Today header is compact at the top',page.evaluate("Math.round(document.querySelector('.pghd').getBoundingClientRect().height)")<=80,page.evaluate("Math.round(document.querySelector('.pghd').getBoundingClientRect().height)"))
