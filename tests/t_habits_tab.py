@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         ck(f'{w} seven day bars',page.locator('.hcard').nth(0).locator('.d7 i').count()==7 and page.locator('.hcard').nth(0).locator('.d7 i.on').count()==6)
         ck(f'{w} habits have their icons',page.locator('.hcard .hico.i-move').count()==1 and page.locator('.hcard .hico.i-journal').count()==1)
         ck(f'{w} Add a habit button',T(page,'#addhabit2')=='Add a habit' and page.evaluate("document.getElementById('addhabit2').getBoundingClientRect().height")>=44)
-        ck(f'{w} archived habits live here',page.locator('.card:has(.label:text-is("Archived")) .chip').count()==1)
+        ck(f'{w} archived habits live here',page.locator('.card:has(.hsec:text-is("Archived")) .chip').count()==1)
         ck(f'{w} no sideways scroll',page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         # open a habit, back returns here, tab stays highlighted
         page.click('.hcard .name >> nth=0'); page.wait_for_selector('.big')
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
         stats=[x.strip() for x in page.locator('.stat b').all_text_contents()]
         ck(f'{w} Overall headline numbers {stats}',stats==['18','8','9'])
         ck(f'{w} longest streak names the habit',T(page,'.stat .sn')=='Journal 15 min')
-        ck(f'{w} calendar month name',T(page,'.card:has(.cal) .label')=='November')
+        ck(f'{w} calendar month name',T(page,'.card:has(.cal) .hsec')=='November')
         ck(f'{w} calendar starts on the right weekday (Nov 1 is a Sunday, Monday first)',page.locator('.cal i.e').count()==6)
         ck(f'{w} calendar has 30 days',page.locator('.cal i:not(.e)').count()==30)
         ck(f'{w} full days are darkest, partial days lighter',page.locator('.cal i.l4').count()==9 and page.locator('.cal i.l2').count()==2)
@@ -83,7 +83,7 @@ with sync_playwright() as pw:
         ck(f'{w} old #journey link lands on Habits',T(page,'.body .pgtitle')=='Habits' and page.evaluate("location.hash")=='#habits')
         # Me no longer holds archived
         page.goto('file://'+os.path.abspath(APP)+'#me'); page.wait_for_selector('.mehead')
-        ck(f'{w} Me no longer lists archived habits',page.locator('#app .label:text-is("Archived")').count()==0)
+        ck(f'{w} Me no longer lists archived habits',page.locator('#app .hsec:text-is("Archived")').count()==0)
         # Bring back works from Habits
         page.goto('file://'+os.path.abspath(APP)+'#habits'); page.wait_for_selector('.seg')
         page.click('.chip[data-act=unarch]'); page.wait_for_timeout(200)
