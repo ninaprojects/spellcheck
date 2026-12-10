@@ -1,5 +1,5 @@
 {
-  "_note": "Approved push wording. The push Worker fetches this file from GitHub Pages. Edit through a pull request only. Titles end with the star (reactions may end with their own symbol), no em dashes, no links. Placeholders: {name} is the person getting the push, {who} the friend it is about, plus {habit}, {n}, {n1}, {post}, {q}, {sky}, {answer}, {label}, {value}. A line can have several titles (titles, the first also kept in title for older Worker versions) that rotate. Lines with the same set are kept apart. rare: N means about 1 in N sends. only: tag means only people tracking that habit. Groups: A habits morning, J journaling morning, C small ritual, E evening nudge, BT brew titles, V Sunday vote, R Monday result, B sky titles, IN friend showed up, ALL all four showed up, RX reactions (tag is the reaction), QA brew answers, SR shared reads, CU Currently (tag is the field), GH new group habit, CM coven milestone (must match L_MILE in index.html), MP private milestone, ST streak at risk, CB comeback, RC Sunday recap (tag: regular, perfect or quiet week). GH, CM and CU must stay word for word and in the same order as L_GROUP, L_MILE and CUR_LINES in index.html (with {who} for {name}); tests check this. Source of truth for wording: the Spell Check copy library.",
+  "_note": "Approved push wording. The push Worker fetches this file from GitHub Pages. Edit through a pull request only. Titles end with the star (reactions may end with their own symbol), no em dashes, no links. Placeholders: {name} is the person getting the push, {who} the friend it is about, plus {habit}, {n}, {n1}, {post}, {q}, {sky}, {answer}, {label}, {value}, {where}. A line can have several titles (titles, the first also kept in title for older Worker versions) that rotate. Lines with the same set are kept apart. rare: N means about 1 in N sends. only: tag means only people tracking that habit. Groups: A habits morning, J journaling morning, C small ritual, E evening nudge, BT brew titles, V Sunday vote, R Monday result, B sky titles, IN friend showed up, ALL all four showed up, RX reactions (tag is the reaction), QA brew answers, SR shared reads, CU Currently (tag is the field), GH new group habit, CM coven milestone (must match L_MILE in index.html), MP private milestone, ST streak at risk, CB comeback, RC Sunday recap (tag: regular, perfect or quiet week), TG tagged (where is a photo, a comment, her brew answer or a read). GH, CM and CU must stay word for word and in the same order as L_GROUP, L_MILE and CUR_LINES in index.html (with {who} for {name}); tests check this. Source of truth for wording: the Spell Check copy library.",
   "A": [
     {
       "id": "A1",
@@ -1148,6 +1148,28 @@
       "tags": [
         "quiet"
       ]
+    }
+  ],
+  "TG": [
+    {
+      "id": "TG1",
+      "title": "Who gon' check me, boo? ✦",
+      "body": "{who} did. She tagged you in {where}."
+    },
+    {
+      "id": "TG2",
+      "title": "You've been summoned ✦",
+      "body": "{who} tagged you in {where}. Go see what she said."
+    },
+    {
+      "id": "TG3",
+      "title": "Main character alert ✦",
+      "body": "{who} tagged you in {where}. All eyes on you, babe."
+    },
+    {
+      "id": "TG4",
+      "title": "Your name came up ✦",
+      "body": "{who} tagged you in {where}. It's giving trouble, the good kind."
     }
   ]
 }
