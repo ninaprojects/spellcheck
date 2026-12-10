@@ -1,0 +1,128 @@
+// Two groups, step 3 (Dec 2026): checks firebase-rules.json with targaryen, a local copy of
+// Firebase's rule language. Nothing here touches the real database.
+const path = require('path');
+const targaryen = require('targaryen');
+const rules = require(path.join(__dirname, '..', '..', 'firebase-rules.json'));
+let fails = 0, checks = 0;
+const ck = (name, ok, extra) => { checks++; if (!ok) { fails++; console.log('FAIL ' + name + (extra ? ' ' + extra : '')); } };
+const NOW = 1765300000000;
+const N = 'uNina', L = 'uLauren', E = 'uErin', O = 'uOlivia', X = 'uStranger', K = 'uKellye';
+const base = {
+  admins: { [N]: true },
+  users: {
+    [N]: { person: 'Nina', at: NOW, shared: { post1: 'hi' }, personal: { letter: 'private' } },
+    [E]: { name: 'Erin', at: NOW },
+    [X]: { name: 'Stranger', at: NOW, shared: { p: 'x' } }
+  },
+  claims: { Nina: N },
+  recalData: { 'h3-habits-Nina': '{}' }
+};
+const raw = (data) => (data && data.snapshot ? data.snapshot('/').val() : data);
+const db = (data, uid) => targaryen.database(rules, raw(data)).as(uid ? { uid } : null);
+const can = (r) => r.allowed;
+const create = (uid, gid, name, code) => ({
+  ['groups/' + gid + '/info']: { name, by: uid, at: NOW },
+  ['codes/' + code]: { g: gid, n: name },
+  ['groups/' + gid + '/members/' + uid]: { seat: '1', code, at: NOW },
+  ['groups/' + gid + '/seats/1']: uid
+});
+const join = (uid, gid, code, seat, friendsWith = []) => {
+  const p = {
+    ['groups/' + gid + '/members/' + uid]: { seat: String(seat), code, at: NOW },
+    ['groups/' + gid + '/seats/' + seat]: uid
+  };
+  for (const f of friendsWith) {
+    p['friends/' + uid + '/' + f] = { via: gid, at: NOW };
+    p['friends/' + f + '/' + uid] = { via: gid, at: NOW };
+  }
+  return p;
+};
+
+// Old data is untouched by the new rules
+ck('recalData still public read', can(db(base).read('recalData')));
+ck('recalData still public write', can(db(base).write('recalData/h3-test', 'x')));
+
+// Creating a group
+let r = db(base, N).update('/', create(N, 'test-one', 'Test one', 'ABCD2345'));
+ck('Nina (admin) can create a group with code, member and seat', can(r), r.info);
+let d1 = r.newDatabase;
+r = db(base, E).update('/', create(E, 'erin-grp', 'Erin group', 'EEEE2345'));
+ck('a non-admin cannot create a group', !can(r));
+ck('bad group id is refused', !can(db(base, N).update('/', create(N, 'Bad Id!', 'x', 'ABCD2346'))));
+ck('bad code shape is refused', !can(db(base, N).update('/', create(N, 'test-two', 'x', 'abc'))));
+ck('creator cannot reuse a code that exists', !can(db(d1, N).update('/', create(N, 'test-two', 'x', 'ABCD2345'))));
+ck('creator can rename the group', can(db(d1, N).write('groups/test-one/info/name', 'Renamed')));
+ck('creator cannot hand the group to someone else', !can(db(d1, N).write('groups/test-one/info', { name: 'x', by: E, at: NOW })));
+ck('a stranger cannot rename the group', !can(db(d1, X).write('groups/test-one/info/name', 'mine')));
+
+// Reading
+ck('member reads the group', can(db(d1, N).read('groups/test-one')));
+ck('non-member cannot read the group', !can(db(d1, E).read('groups/test-one')));
+ck('signed-out cannot read the group', !can(db(d1).read('groups/test-one')));
+ck('signed-in person with a code can read what it opens', can(db(d1, E).read('codes/ABCD2345')));
+ck('nobody can list all codes', !can(db(d1, E).read('codes')));
+ck('signed-out cannot read a code', !can(db(d1).read('codes/ABCD2345')));
+ck('signed-in person can count seats before joining', can(db(d1, E).read('groups/test-one/seats')));
+
+// Joining
+r = db(d1, E).update('/', join(E, 'test-one', 'ABCD2345', 2, [N]));
+ck('Erin joins with a valid code, a free seat, and friends Nina', can(r), r.info);
+let d2 = r.newDatabase;
+ck('Erin now reads the group', can(db(d2, E).read('groups/test-one')));
+ck('wrong code is refused', !can(db(d1, E).update('/', join(E, 'test-one', 'ZZZZ2345', 2))));
+r = db(d1, N).update('/', create(N, 'test-two', 'Test two', 'QQQQ2345'));
+ck('Nina makes a second test group', can(r), r.info);
+ck('a code for another group is refused', !can(db(r.newDatabase, E).update('/', join(E, 'test-one', 'QQQQ2345', 2))));
+ck('a taken seat is refused', !can(db(d2, X).update('/', join(X, 'test-one', 'ABCD2345', 2))));
+ck('seat 9 does not exist', !can(db(d1, E).update('/', join(E, 'test-one', 'ABCD2345', 9))));
+ck('cannot take a seat for someone else', !can(db(d1, X).update('/', { 'groups/test-one/seats/3': E, 'groups/test-one/members/uErin': { seat: '3', code: 'ABCD2345', at: NOW } })));
+ck('a second seat for the same person is refused', !can(db(d2, E).write('groups/test-one/seats/3', E)));
+ck('a seat without a member entry is refused', !can(db(d1, E).write('groups/test-one/seats/3', E)));
+ck('a member entry without a seat is refused', !can(db(d1, E).write('groups/test-one/members/' + E, { seat: '3', code: 'ABCD2345', at: NOW })));
+ck('joining twice is refused', !can(db(d2, E).update('/', join(E, 'test-one', 'ABCD2345', 4))));
+
+// The cap of 8
+let full = d1;
+['u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8'].forEach((u, i) => { const res = db(full, u).update('/', join(u, 'test-one', 'ABCD2345', i + 2)); if (!res.allowed) ck('fill seat ' + (i + 2), false, res.info); full = res.newDatabase; });
+ck('the group is full at 8', Object.keys(full.snapshot('groups/test-one/seats').val() || {}).length === 8);
+let ninth = false; for (let s = 1; s <= 9; s++) { if (db(full, 'u9').update('/', join('u9', 'test-one', 'ABCD2345', s)).allowed) ninth = true; }
+ck('a ninth person cannot get in through any seat', !ninth);
+
+// Leaving
+r = db(d2, E).update('/', { ['groups/test-one/members/' + E]: null, 'groups/test-one/seats/2': null });
+ck('Erin can leave (member entry and seat)', can(r), r.info);
+ck('Erin cannot remove Nina', !can(db(d2, E).update('/', { ['groups/test-one/members/' + N]: null, 'groups/test-one/seats/1': null })));
+
+// Group data and group habits
+ck('member writes her own group data', can(db(d2, E).write('groups/test-one/data/' + E + '/vote', 'walk')));
+ck('member cannot write someone else\'s group data', !can(db(d2, E).write('groups/test-one/data/' + N + '/vote', 'walk')));
+ck('non-member cannot write group data', !can(db(d2, X).write('groups/test-one/data/' + X + '/vote', 'walk')));
+r = db(d2, E).write('groups/test-one/habits/h1', { name: 'Walk', by: E, at: NOW });
+ck('member starts a group habit', can(r), r.info);
+ck('another member cannot edit it', !can(db(r.newDatabase, N).write('groups/test-one/habits/h1', { name: 'Run', by: N, at: NOW })));
+ck('unknown keys inside a group are refused', !can(db(d2, N).write('groups/test-one/whatever', 1)));
+
+// Friends and shared posts
+ck('Nina can read Erin as a friend entry', can(db(d2, N).read('friends/' + E + '/' + N)));
+ck('Erin reads Nina\'s shared posts', can(db(d2, E).read('users/' + N + '/shared')));
+ck('Erin cannot read Nina\'s personal habits', !can(db(d2, E).read('users/' + N + '/personal')));
+ck('Erin cannot read Nina\'s whole record', !can(db(d2, E).read('users/' + N)));
+ck('a stranger cannot read Nina\'s shared posts', !can(db(d2, X).read('users/' + N + '/shared')));
+ck('a stranger cannot make himself a friend', !can(db(d2, X).write('friends/' + X + '/' + N, { via: 'test-one', at: NOW })));
+ck('a friend entry needs both people in the group', !can(db(d1, E).write('friends/' + E + '/' + N, { via: 'test-one', at: NOW })));
+ck('either friend can remove the friendship', can(db(d2, N).write('friends/' + E + '/' + N, null)));
+ck('Nina writes her own shared posts', can(db(d2, N).write('users/' + N + '/shared/p2', 'hello')));
+ck('Erin cannot write into Nina\'s shared posts', !can(db(d2, E).write('users/' + N + '/shared/p2', 'hello')));
+
+// Admin list
+ck('Nina reads her own admin flag', can(db(base, N).read('admins/' + N)));
+ck('nobody can make themselves an admin', !can(db(base, E).write('admins/' + E, true)));
+ck('Nina cannot change admins from the app', !can(db(base, N).write('admins/' + E, true)));
+
+// Sign-in records from step 2b still behave
+ck('claim a free name', can(db(base, L).write('claims/Lauren', L)));
+ck('cannot take a claimed name', !can(db(base, E).write('claims/Nina', E)));
+ck('unknown root paths stay closed', !can(db(base, N).write('somewhere', 1)) && !can(db(base, N).read('somewhere')));
+
+console.log('rules_test.js: ' + checks + ' checks, ' + fails + ' failed');
+process.exit(fails ? 1 : 0);
