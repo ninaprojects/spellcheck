@@ -42,6 +42,18 @@ for l in out:
 if r.returncode != 0:
     ok = False
 
+# 3a. Database rules (two groups, step 3): firebase-rules.json checked locally with targaryen
+RD = os.path.join(HERE, 'rules')
+if not os.path.isdir(os.path.join(RD, 'node_modules', 'targaryen')):
+    subprocess.run(['npm', 'install', '--silent', '--prefix', RD], capture_output=True, text=True)
+r = subprocess.run(['node', os.path.join(RD, 'rules_test.js')], capture_output=True, text=True)
+ro = r.stdout.strip().splitlines()
+print('rules_test.js: ' + (ro[-1] if ro else r.stderr[-300:]))
+for line in ro:
+    if line.startswith('FAIL'): print('   ' + line)
+if r.returncode != 0:
+    ok = False
+
 # 3b. The birth chart calculation against Swiss Ephemeris answers
 r = subprocess.run(['node', os.path.join(HERE, 'birthcalc_test.mjs')], capture_output=True, text=True)
 print('birthcalc_test.mjs: ' + (r.stdout.strip().splitlines() or [r.stderr[-300:]])[-1])

@@ -1,0 +1,6 @@
+{
+  "name": "spellcheck-rules-test",
+  "private": true,
+  "description": "Checks firebase-rules.json without touching the real database. Run: npm install --prefix tests/rules && node tests/rules/rules_test.js",
+  "devDependencies": { "targaryen": "3.1.0" }
+}
