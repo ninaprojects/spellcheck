@@ -1159,7 +1159,7 @@
     {
       "id": "TG2",
       "title": "You've been summoned ✦",
-      "body": "{who} tagged you in {where}. Go see what she said."
+      "body": "{who} tagged you in {where}. Go see for yourself."
     },
     {
       "id": "TG3",
