@@ -1735,12 +1735,13 @@ async function socialEvents(st, date, now, prefsOf) {
   }
 
   // Tags (Dec 9, 2026): a photo, brew answer or shared read with tg:[names] pushes each tagged person once, under her
+  // (a photo's ta is when its tags were last edited, so a tag added days later still counts as fresh)
   // Reactions and comments switch. Keys are kind|author|item|person, so a name added later pushes only her. The first run
   // after this shipped only records what exists. A tagged friend gets the tag push in place of the plain answer or read push.
   // Comment tags go out with the comments job.
   const liveTg = new Map();
   for (const p of PEOPLE) {
-    for (const [id, m] of Object.entries(picBy[p] || {})) if (m && m.sh && Array.isArray(m.tg)) for (const x of m.tg) liveTg.set('pic|' + p + '|' + id + '|' + x, { p, x, at: +m.at || 0, where: 'a photo', target: 'post:' + safeKey('pic:' + p + ':' + id) });
+    for (const [id, m] of Object.entries(picBy[p] || {})) if (m && m.sh && Array.isArray(m.tg)) for (const x of m.tg) liveTg.set('pic|' + p + '|' + id + '|' + x, { p, x, at: Math.max(+m.at || 0, +m.ta || 0), where: 'a photo', target: 'post:' + safeKey('pic:' + p + ':' + id) });
     for (const [k, a] of Object.entries(qaBy[p] || {})) if (a && Array.isArray(a.tg)) for (const x of a.tg) liveTg.set('qa|' + p + '|' + k + '|' + x, { p, x, at: +a.at || 0, where: 'her brew answer', target: 'post:' + safeKey('qa:' + k), qa: k });
     for (const s of shrBy[p]) if (s && s.id && Array.isArray(s.tg)) for (const x of s.tg) liveTg.set('sh|' + p + '|' + s.id + '|' + x, { p, x, at: Date.parse(s.at) || 0, where: 'a read', target: 'post:' + safeKey('sh:' + p + ':' + s.id), shid: p + '|' + s.id });
   }

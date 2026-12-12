@@ -1248,6 +1248,15 @@ check('someone without notifications is skipped, the others still hear', sentTo(
     put('h3-pic-Lauren', { l9: { day: TUE, hid: '', cap: '', at: tagT, sh: true, tg: ['Nina'] } });
     await runH(plus(TUE_2PM, 1060));
     check('tags: the first run of the new Worker only records tags that already exist', !pushes.some(x => /tagged you/.test(x.body)), pushes); }
+  { const old = tagT - 3 * 86400000;
+    put('h3-pic-Kellye', { k8: { day: TUE, hid: '', cap: '', at: old, sh: true } });
+    await runH(plus(TUE_2PM, 1070));
+    put('h3-pic-Kellye', { k8: { day: TUE, hid: '', cap: '', at: old, sh: true, tg: ['Lauren'], ta: tagT } });
+    await runH(plus(TUE_2PM, 1080));
+    check('tags: a tag added later to an old photo still pushes', pushes.some(x => x.to === 'Lauren' && /tagged you in a photo/.test(x.body)), pushes);
+    put('h3-pic-Kellye', { k8: { day: TUE, hid: '', cap: '', at: old, sh: true, tg: ['Lauren', 'Nina'] } });
+    await runH(plus(TUE_2PM, 1090));
+    check('tags: an old photo with no tag time stays quiet', !pushes.some(x => x.to === 'Nina' && /tagged you/.test(x.body)), pushes); }
   check('tags: TG lines have no em dashes and titles end with the star', COPY.TG.length === 17 && COPY.TG.every(l => !/[–—]/.test(l.title + l.body) && /✦$/.test(l.title)), COPY.TG);
 
   // milestones: private line to her, Tea line to the coven (shared habits only)

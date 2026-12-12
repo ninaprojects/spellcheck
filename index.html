@@ -87,7 +87,8 @@ input[type=text],input[type=number]{font-size:16px;height:48px;border:1px solid 
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .days button{min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font-weight:600;font-size:14px;color:var(--sec)}
-.days button.on{background:var(--ytint);border-color:var(--yellow);color:var(--text)}
+.days button.on{background:#E3F4F1;border-color:#7CCBBE;color:#1F8A7C}
+@media (prefers-color-scheme:dark){.days button.on{background:#1C3A36;border-color:#3E8F82;color:#7FD6C8}}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .heat div{aspect-ratio:1;border-radius:6px}
 .heat .hd{aspect-ratio:auto;text-align:center;font-size:11px;color:var(--sec)}
@@ -382,6 +383,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .atlist button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;background:none;border:0;font-size:15px;font-weight:600;color:var(--text);text-align:left;touch-action:manipulation}
 .atlist .av{width:32px;height:32px;font-size:13px;overflow:hidden}
 .atlist .av img{width:100%;height:100%;object-fit:cover}
+.supic{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 4px}
 .pcell .who{position:absolute;left:5px;bottom:5px;font-size:10px;font-weight:600;background:rgba(255,255,255,.88);color:#1A1A1A;padding:2px 6px;border-radius:8px}
 .feedpic{display:block;width:100%;max-height:420px;object-fit:cover;margin-top:8px;background:var(--soft);min-height:160px}
 .pview{display:block;width:100%;max-height:70vh;object-fit:contain;background:var(--soft);min-height:200px}
@@ -1138,7 +1140,7 @@ function viewDetail(id){
   const ws=weekStart(t);const start=addDays(ws,-28);
   let cells='';
   for(let i=0;i<35;i++){
-    const k=addDays(start,i);let st='background:var(--yellow)',lb='Done';
+    const k=addDays(start,i);let st='background:var(--h3)',lb='Done';
     if(k===t){st='background:var(--surface);border:2px solid var(--text)';lb='Today';}
     else if(k>t){st='background:var(--surface);border:1px dashed var(--line2)';lb='Coming up';}
     else if(!counts(h,k)){st='background:var(--surface);border:1px solid var(--line)';lb='Rest day';}
@@ -1155,9 +1157,9 @@ function viewDetail(id){
   <div class="big"><b>${s}</b><div><div>${U}s in a row</div><div class="small">Longest: ${best} ${U}${best===1?'':'s'}</div></div></div>
   <div><div class="h2">${sl}</div><div class="small">${sched}</div></div>
   <div class="card"><div class="hsec">Last five weeks</div><div class="heat">${['M','T','W','T','F','S','S'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>
-   <div class="small" style="display:flex;gap:12px;flex-wrap:wrap"><span><i class="dot" style="background:var(--yellow);width:10px;height:10px"></i> Done</span><span><i class="dot" style="background:var(--soft);width:10px;height:10px"></i> Missed</span><span><i class="dot" style="border:1px solid var(--line2);width:10px;height:10px"></i> Rest day</span></div></div>
+   <div class="small" style="display:flex;gap:12px;flex-wrap:wrap"><span><i class="dot" style="background:var(--h3);width:10px;height:10px"></i> Done</span><span><i class="dot" style="background:var(--soft);width:10px;height:10px"></i> Missed</span><span><i class="dot" style="border:1px solid var(--line2);width:10px;height:10px"></i> Rest day</span></div></div>
   <div><div class="label">Who can see it</div><div class="seg"><button class="${!h.shared?'on':''}" data-act="hshare" data-v="0" data-id="${h.id}">Just me</button><button class="${h.shared?'on':''}" data-act="hshare" data-v="1" data-id="${h.id}">The coven</button></div><div class="small" style="margin-top:6px">${shareLine(h.shared)}</div></div>
-  <div class="card"><div class="hsec">Pause</div><div class="small">${h.paused?`Paused since ${longDate(h.pausedAt)}. Your streak holds.`:'Pausing holds your streak for up to 14 days. We do not ask why.'}</div><button class="pill out" data-act="pause" data-id="${h.id}">${h.paused?'Resume now':'Pause this habit'}</button></div>
+  <div class="card"><div class="hsec">Pause</div><div class="small">${h.paused?`Paused since ${longDate(h.pausedAt)}. Your streak holds.`:'Pausing holds your streak for up to 14 days. We do not ask why.'}</div><button class="link" data-act="pause" data-id="${h.id}" style="align-self:flex-start">${h.paused?'Resume now':'Pause this habit'}</button></div>
   </div>`+nav();
 }
 
@@ -1171,7 +1173,7 @@ function viewEdit(id){
   ${h.type==='number'?`<div class="field"><label for="et">Daily target</label><input id="et" type="number" inputmode="numeric" value="${d.target}" data-in="target"><div class="small">New target starts today. Past days keep the target they had.</div></div>`:''}
   ${h.perWeek?`<div><div class="label">Times a week</div><div class="row" style="justify-content:flex-start;gap:16px;margin-top:6px"><button class="step" aria-label="Fewer times" data-act="eweekdn">−</button><b style="font-size:20px">${d.perWeek}</b><button class="step" aria-label="More times" data-act="eweekup">+</button></div><div class="small">Any days you like. Your streak counts weeks you hit it.</div></div>`:`<div><div class="label">Which days count</div><div class="days" style="margin-top:8px">${['M','T','W','T','F','S','S'].map((l,i)=>`<button class="${d.days[i]?'on':''}" aria-pressed="${!!d.days[i]}" aria-label="${DOW[i]}" data-act="dday" data-i="${i}">${l}</button>`).join('')}</div><div class="small" style="margin-top:6px">Your streak counts the schedule you have now.</div></div>`}
   ${h.type==='number'?`<div><div class="label">Step size</div><div class="row" style="justify-content:flex-start;gap:16px;margin-top:6px"><button class="step" aria-label="Smaller step" data-act="stepdn">−</button><b style="font-size:20px">${d.step}</b><button class="step" aria-label="Bigger step" data-act="stepup">+</button></div><div class="small">Each tap on Today adds ${d.step}.</div></div>`:''}
-  <div class="card">${!ui.confirm?`<div class="small">Archiving takes it off Today. Your history and streak stay saved, and you can bring it back any time.</div><button class="pill out" data-act="askarch">Archive this habit</button>`:`<div class="h2">Archive ${esc(h.name)}?</div><div class="small">It leaves Today. Your ${streak(me,h)} day streak and every day you logged stay saved under Me. Bring it back whenever you like.</div><div class="row" style="justify-content:flex-start;gap:18px"><button class="link" data-act="archive" data-id="${id}">Archive</button><button class="link quiet" data-act="keep">Keep it</button></div>`}</div>
+  ${!ui.confirm?`<button class="link" data-act="askarch" style="align-self:flex-start">Archive this habit</button>`:`<div style="display:flex;flex-direction:column;gap:6px"><div class="h2">Archive ${esc(h.name)}?</div><div class="small">Your streak stays saved, no hard feelings.</div><div class="row" style="justify-content:flex-start;gap:18px"><button class="link" data-act="archive" data-id="${id}">Archive</button><button class="link quiet" data-act="keep">Keep it</button></div></div>`}
   </div>`;
 }
 
@@ -1607,8 +1609,10 @@ const TAGX={
   ps:{text:()=>PicSheet.st?PicSheet.st.cap:'',setText:v=>{if(PicSheet.st)PicSheet.st.cap=v;},list:()=>PicSheet.st?(PicSheet.st.tg||(PicSheet.st.tg=[])):[],input:'ps-cap'},
   shr:{text:()=>ui.shr.label||'',setText:v=>{ui.shr.label=v;},list:()=>ui.shr.tg||(ui.shr.tg=[]),input:'shr-label'},
   cmt:{text:()=>ui.cmtText||'',setText:v=>{ui.cmtText=v;},list:null,input:'cmt-in'},
-  brew:{text:()=>ui.brewText||'',setText:v=>{ui.brewText=v;},list:null,input:'bi'}
+  brew:{text:()=>ui.brewText||'',setText:v=>{ui.brewText=v;},list:null,input:'bi'},
+  pv:{text:()=>{const m=pvPic();return m?m.cap||'':'';},setText:v=>{const m=pvPic();if(m)m.cap=v;},list:()=>{const m=pvPic();return m?(m.tg||(m.tg=[])):[];},input:null}
 };
+function pvPic(){const id=ui.pvTag;return id&&D.pic[me]?D.pic[me][id]||null:null;}
 function tagSel(ctx){const x=TAGX[ctx];return tagsOf({tg:x.list?x.list():[]},x.text(),me);}
 function tagRow(ctx,label,dark){const sel=tagSel(ctx);return `<div class="tagrow${dark?' dk':''}" data-tagctx="${ctx}"><div class="label"${dark?' style="color:#CBBFE6"':''}>${esc(label)}</div><div class="tags">${tagWho().map(p=>`<button type="button" class="tg${sel.includes(p)?' on':''}" data-act="tagtog" data-ctx="${ctx}" data-p="${esc(p)}" aria-pressed="${sel.includes(p)}" aria-label="Tag ${esc(p)}"><span class="av">${avatarInner(p)}</span>${esc(p)}</button>`).join('')}</div></div>`;}
 function atBox(ctx){return `<div class="atlist" id="at-${ctx}" role="listbox" aria-label="People to tag" hidden></div>`;}
@@ -1687,7 +1691,7 @@ function viewPhoto(arg){
   return sub(['#photos','Back'])+`<div class="body">
   <img class="pview" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}">
   <div><div class="h2">${esc(p)}</div><div class="small">${esc(fmtShort(m.day))}</div></div>
-  ${m.cap?`<div style="font-size:15px;line-height:1.45;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${picTags(p,m).length?`<div class="small">With ${namesHtml(picTags(p,m))}</div>`:''}
+  ${m.cap?`<div style="font-size:15px;line-height:1.45;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${picTags(p,m).length||(own&&m.sh)?`<div class="small">${picTags(p,m).length?`With ${namesHtml(picTags(p,m))}`:''}${own&&m.sh&&ui.pvTag!==id?` <button class="link" data-act="pvtag" data-id="${esc(id)}" style="display:inline-flex;min-height:44px;${picTags(p,m).length?'margin-left:8px':''}">${picTags(p,m).length?'Edit tags':'Tag someone'}</button>`:''}</div>`:''}${own&&m.sh&&ui.pvTag===id?`<div style="display:flex;flex-direction:column;gap:8px">${tagRow('pv','Who is in it?')}<button class="link" data-act="pvtag" data-id="${esc(id)}" style="align-self:flex-start">Done</button></div>`:''}
   ${Loc.row(m.loc||'','viewer',own)}
   <div class="rxrow">${rxHtml(eid)}${cmtLink(eid,p)}</div>${cmtBlock(eid)}
   ${own?`<button class="link" data-act="picdel" data-id="${esc(id)}" style="align-self:flex-start">${ui.picDel===id?'Tap again to delete':'Delete'}</button>`:''}
@@ -1930,7 +1934,7 @@ function viewSetup(){
   const s=ui.setupStep;const pr=D.prof[me]||{};const b=pr.big3||{};
   const bars=[1,2,3,4].map(i=>`<div style="flex:1;height:4px;background:${i<=s?'var(--pink)':'var(--line)'}"></div>`).join('');
   let main='',btns='';
-  if(s===1){main=`<div class="h1 ftitle">Welcome in.</div><div class="sec">What should we call you?</div><div class="field"><label for="sn">Your name</label><input id="sn" type="text" value="${esc(pr.name||me)}" data-in="sname"></div><div class="small">No photo yet? Your initial works until you add one.</div>`;btns=`<button class="pill" data-act="snext">Next</button>`;}
+  if(s===1){main=`<div class="h1 ftitle">Welcome in.</div><div class="sec">What should we call you?</div><div class="supic"><label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label><label class="link" for="pf">${(D.photo[me]||{}).d?'Change photo':'Add a photo'}</label><input id="pf" class="vh" type="file" accept="image/*" aria-label="Add a photo">${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div><div class="field"><label for="sn">Your name</label><input id="sn" type="text" value="${esc(pr.name||me)}" data-in="sname"></div>${(D.photo[me]||{}).d?'':'<div class="small">No photo yet? Your initial works until you add one.</div>'}`;btns=`<button class="pill" data-act="snext">Next</button>${(D.photo[me]||{}).d?'':'<button class="link quiet" data-act="snext">Skip the photo</button>'}`;}
   if(s===2){main=`<div class="h1 ftitle">Your big 3.</div><div class="sec">Your Sun, Moon, and Rising signs shape your daily sky.</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['sun','moon','rising'].map(k=>`<div class="field"><label for="b-${k}">${k[0].toUpperCase()+k.slice(1)}</label><input id="b-${k}" type="text" value="${esc(b[k]||'')}" placeholder="Sign" data-in="big-${k}"></div>`).join('')}</div><div class="small">No chart yet? Skip it. You will get the general sky until you add yours.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip for now</button>`;}
   if(s===3){const st=notifState();main=`<div class="h1 ftitle">Never miss a day.</div><div class="sec">Turn on notifications for habit nudges, the daily brew, and live updates on everything the coven gets up to. Nosy is a love language.</div>${st==='ios'?`<div class="card"><div class="label">On iPhone, do this first</div><div style="font-size:14px;line-height:1.6">1. Tap Share in Safari.<br>2. Choose Add to Home Screen.<br>3. Open Spell Check from your Home Screen.</div></div>`:st==='on'?`<div class="card"><div class="h2">Notifications are on.</div></div>`:st==='blocked'?`<div class="small">Notifications are blocked for this site. You can allow them in your phone or browser settings.</div>`:''}${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}`;btns=(st==='ask'?`<button class="pill" data-act="notifon">Turn on notifications</button><button class="link quiet" data-act="snext">Not now</button>`:`<button class="pill" data-act="snext">Next</button>`);}
   if(s===4){main=`<div class="h1 ftitle">One last thing.</div><div class="sec">Pick a habit to start with. You can add more any time.</div>`;btns=`<a class="pill" href="#add" data-act="sdone">Add your first habit</a><a class="link quiet" href="#today" data-act="sdone">Skip, take me to Today</a>`;}
@@ -2512,7 +2516,8 @@ document.addEventListener('click',e=>{
     case 'cmtdel':{const mine=D.cmt[me]||{};const l=mine[id];if(Array.isArray(l)){mine[id]=l.filter(c=>c&&c.id!==b.dataset.c);if(!mine[id].length)delete mine[id];save('cmt');}break;}
     case 'pscancel':PicSheet.close();return;
     case 'pssave':PicSheet.save();return;
-    case 'tagtog':tagToggle(b.dataset.ctx,b.dataset.p);return;
+    case 'tagtog':tagToggle(b.dataset.ctx,b.dataset.p);if(b.dataset.ctx==='pv'){const m=pvPic();if(m){if(!m.tg||!m.tg.length)delete m.tg;m.ta=Date.now();save('pic');}render();}return;
+    case 'pvtag':ui.pvTag=ui.pvTag===id?null:id;break;
     case 'atpick':atPick(b.dataset.ctx,b.dataset.p);return;
     case 'skywho':ui.sky=b.dataset.p;break;
     case 'personsky':ui.sky=b.dataset.p;ui.skyBack='#person/'+encodeURIComponent(b.dataset.p);location.hash='#sky';return;
