@@ -23,11 +23,11 @@ SPELL="document.querySelector('.covsec [data-id^=\"_spell_\"]')"
 def log(p): return p.evaluate("JSON.parse(JSON.stringify(D.log.Nina||{}))")
 with sync_playwright() as pw:
     b=pw.chromium.launch()
-    # find a week that has a spell (a New or Full Moon), starting from Nov 10 2026
+    # every week has a spell now; start from Nov 10 2026
     day=datetime.datetime(2026,11,10,13,0,0); info=None
     for i in range(0,60,7):
         ctx,p,errs=mk(b,day+datetime.timedelta(days=i),{})
-        info=p.evaluate("(()=>{const t=todayK();return {t,wk:weekStart(t),ev:!!weekEvent(t),has:!!"+SPELL+"}})()")
+        info=p.evaluate("(()=>{const t=todayK();return {t,wk:weekStart(t),ev:!!weekSpell(t),has:!!"+SPELL+"}})()")
         ctx.close()
         if info['ev'] and info['has']: break
     ck('found a week with a spell',info and info['has'],info)
