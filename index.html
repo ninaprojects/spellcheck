@@ -38,8 +38,7 @@ button{cursor:pointer}
 .avatar{width:36px;height:36px;border-radius:50%;background:var(--ytint);border:2px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
 .body{flex:1;padding:6px 20px 110px;display:flex;flex-direction:column;gap:16px}
 .date{font-size:13px;color:var(--sec)}
-.card{background:var(--bg);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px}
-.card.bar{border-top:4px solid var(--pink)}
+.card{background:transparent;border:0;padding:12px 0;display:flex;flex-direction:column;gap:10px}
 .label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sec)}
 .h1{font-family:'Noto Serif Display',Georgia,serif;font-weight:600;font-size:28px;line-height:1.15}
 .h2{font-size:16px;font-weight:600}
@@ -49,6 +48,7 @@ button{cursor:pointer}
 .link{min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:4px;color:var(--text)}
 .link.quiet{color:var(--sec);text-decoration:none}
 .pill{min-height:52px;border:0;border-radius:999px;background:var(--ptint);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%}
+.pill.vote{width:auto;min-height:40px;padding:0 20px;flex:none}
 .pill.out{background:var(--surface);border:1px solid var(--text)}
 .pill[disabled]{opacity:.45}
 .chip{min-height:36px;border:1px solid var(--pink);background:var(--ptint);border-radius:999px;padding:0 14px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
@@ -79,7 +79,8 @@ input[type=text],input[type=number]{font-size:16px;height:48px;border:1px solid 
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .days button{min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font-weight:600;font-size:14px;color:var(--sec)}
-.days button.on{background:var(--ytint);border-color:var(--yellow);color:var(--text)}
+.days button.on{background:#E3F4F1;border-color:#7CCBBE;color:var(--text)}
+@media (prefers-color-scheme:dark){.days button.on{background:#1C3A36;border-color:#3E8F82}}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .heat div{aspect-ratio:1;border-radius:6px}
 .heat .hd{aspect-ratio:auto;text-align:center;font-size:11px;color:var(--sec)}
@@ -211,10 +212,12 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .strip .avs{gap:8px}.strip .avs .av{margin-right:0;overflow:visible;position:relative}
 .strip .avs .av img{border-radius:50%}
 .cbd{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#7CCBBE;color:#fff;font-size:10px;line-height:16px;text-align:center;border:1.5px solid var(--bg)}
-.pring{grid-column:2;grid-row:1/3;width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--pink) calc(var(--pc,0)*1%),var(--ptint) 0);display:flex;align-items:center;justify-content:center}
-.pring b{width:34px;height:34px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.pring{grid-column:2;grid-row:1/3;width:84px;height:84px;border-radius:50%;background:conic-gradient(#4FB5A5 calc(var(--pc,0)*1%),#E3F4F1 0);display:flex;align-items:center;justify-content:center}
+.pring b{width:68px;height:68px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',Georgia,serif;font-size:26px;font-weight:400}
+.pring.fin{background:#D9B45A}
+@media (prefers-color-scheme:dark){.pring{background:conic-gradient(#4FB5A5 calc(var(--pc,0)*1%),#1C3A36 0)}.pring.fin{background:#D9B45A}}
 
-.hico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--bg);color:var(--text);border:1px solid #D9D3C7}
+.hico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--bg);color:var(--text);border:1px solid var(--line2)}
 .hico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}
 .habit:has(.check.on) .hico,.opt.on .hico{background:#E3F4F1;border-color:#7CCBBE;color:#1F8A7C}
 @media (prefers-color-scheme:dark){.hico{border-color:var(--line2)}.habit:has(.check.on) .hico,.opt.on .hico{background:#1C3A36;border-color:#3E8F82;color:#7FD6C8}}
@@ -335,7 +338,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .cal i{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-style:normal;background:var(--line)}.cal i span{font-size:11px;color:var(--text)}
 .cal i.e{background:none}.cal i.f{background:none;border:1px dashed var(--line)}.cal i.f span{color:var(--sec)}.cal i.n{background:none;border:1px solid var(--line)}
 .cal i.l1{background:var(--h1)}.cal i.l2{background:var(--h2)}.cal i.l3{background:var(--h3)}.cal i.l4{background:var(--h4)}
-.cal i.today{outline:2px solid var(--pink);outline-offset:1px}
+.cal i.today{outline:2px solid #4FB5A5;outline-offset:1px}
 .legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sec)}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
 .orow{display:flex;flex-direction:column;gap:6px}.oh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:#7CCBBE;border-radius:4px}
@@ -438,12 +441,12 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 @media (prefers-color-scheme:dark){
  .pc-sun{color:#F2CC6A}.pc-merc{color:#9DB4FF}.pc-ven{color:#F29BD3}.pc-mars{color:#FFB07F}.pc-air{color:#7FD0E3}
  .pt-sun{background:#3A3120}.pt-merc{background:#222B48}.pt-ven{background:#40243A}.pt-mars{background:#40291B}.pt-air{background:#1B3238}}
-.addlnk{align-self:flex-start;margin:2px 0 0}.covsec{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}.covsec>.label{color:#6B4E8A;margin-bottom:2px}.name2{font-size:16px;font-weight:600}.covsec .hico{background:rgba(107,78,138,.08);border-color:rgba(107,78,138,.35);color:#6B4E8A}.covsec .hico.spl{background:#FFF3D6;border-color:#E9CE8C;color:#A06A00;display:flex;align-items:center;justify-content:center;font-size:20px}.showlink{margin-bottom:-10px}
-@media (prefers-color-scheme:dark){.covsec>.label{color:#CBBFE6}.covsec .hico{background:rgba(203,191,230,.1);border-color:rgba(203,191,230,.35);color:#CBBFE6}.covsec .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
+.addlnk{align-self:flex-start;margin:2px 0 0}.covsec{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}.cvhd{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;margin-bottom:4px}.cring{width:56px;height:56px;border-radius:50%;background:conic-gradient(#8E78C8 calc(var(--pc,0)*1%),#EFEAF8 0);display:flex;align-items:center;justify-content:center;flex:none}.cring b{width:46px;height:46px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:19px}@media (prefers-color-scheme:dark){.cring{background:conic-gradient(#B7A6DA calc(var(--pc,0)*1%),rgba(203,191,230,.18) 0)}}.card>.row:first-child:has(>.sh2){margin:-10px 0}.covsec{margin-top:-4px!important;padding-top:20px!important}.lately>.sh2+.feed{padding-top:0}.name2{font-size:16px;font-weight:600}.covsec .hico{background:rgba(107,78,138,.08);border-color:rgba(107,78,138,.35);color:#6B4E8A}.covsec .hico.spl{background:#FFF3D6;border-color:#E9CE8C;color:#A06A00;display:flex;align-items:center;justify-content:center;font-size:20px}.showlink{margin-bottom:-10px}
+@media (prefers-color-scheme:dark){.covsec .hico{background:rgba(203,191,230,.1);border-color:rgba(203,191,230,.35);color:#CBBFE6}.covsec .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
 .covsec .check.on{background:#EFEAF8;border-color:#B7A6DA}.covsec .check.on svg path{stroke:#6B4E8A}.covsec .habit:has(.check.on) .hico{background:rgba(107,78,138,.16);border-color:rgba(107,78,138,.6);color:#6B4E8A}.covsec .habit:has(.check.on) .hico.spl{background:#FFF3D6;border-color:#E9CE8C;color:#A06A00}
 @media (prefers-color-scheme:dark){.covsec .check.on{background:#2B2540;border-color:#8E78C8}.covsec .check.on svg path{stroke:#CBBFE6}.covsec .habit:has(.check.on) .hico{background:rgba(203,191,230,.18);border-color:rgba(203,191,230,.6);color:#CBBFE6}.covsec .habit:has(.check.on) .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
 .hsec{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.15;letter-spacing:0;text-transform:none;color:var(--text)}.skylab.hsec{color:var(--plum);margin:0 0 8px;font-size:22px;font-weight:400;letter-spacing:0;text-transform:none}
-.hhead .label.mine{color:#17776A;align-self:end}.hhead .label.mine+.pring{align-self:center}@media (prefers-color-scheme:dark){.hhead .label.mine{color:#7FD6C8}}
+.hhead .sh2.mine{align-self:end}.hhead .sh2.mine+.pring{align-self:center}
 </style>
 </head>
 <body>
@@ -919,11 +922,11 @@ function viewToday(){
   ${pageHead(longDate(t),'Today',strip)}
   ${skyCardToday(t,phase)}
   ${brewCard(t)}
-  <div class="card"><div class="hhead"><div class="label mine">Your habits</div>${pg.n?`<div class="pring" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
+  <div class="card"><div class="hhead"><div class="h2 sh2 mine">Your habits</div>${pg.n?`<div class="pring${pg.n&&pg.d===pg.n?' fin':''}" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
    ${hs.length?hs.map(habitRow).join(''):`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
-   <div class="covsec"><div class="label">The coven, this week</div>
+   <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=1+(ev?1:0),cn=(chDone?1:0)+(ev&&spDone?1:0);return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
     <div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${iconEx(optIcon(ch),chDone?'dn':'')}<div style="min-width:0"><div class="name2">${esc(optName(ch))}</div><div class="small">${esc(covLine)}</div></div></div><button class="check${chDone?' on':''}" aria-pressed="${chDone}" aria-label="${esc(optName(ch))}, mark done" data-act="cov" data-id="${chId}">${chDone?CHECK:''}</button></div>
     ${ev?`<div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="hico spl" aria-hidden="true">&#9790;</div><div style="min-width:0"><div class="name2">This week's spell</div><div class="small">Set one small intention under the ${esc(ev.name)}.</div></div></div><button class="check${spDone?' on':''}" aria-pressed="${spDone}" aria-label="Spell, mark done" data-act="cov" data-id="${spId}">${spDone?CHECK:''}</button></div>`:''}
    </div>
@@ -1130,7 +1133,7 @@ function viewDetail(id){
   <div class="big"><b>${s}</b><div><div>${U}s in a row</div><div class="small">Longest: ${best} ${U}${best===1?'':'s'}</div></div></div>
   <div><div class="h2">${sl}</div><div class="small">${sched}</div></div>
   <div class="card"><div class="hsec">Last five weeks</div><div class="heat">${['M','T','W','T','F','S','S'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>
-   <div class="small" style="display:flex;gap:12px;flex-wrap:wrap"><span><i class="dot" style="background:var(--yellow);width:10px;height:10px"></i> Done</span><span><i class="dot" style="background:var(--soft);width:10px;height:10px"></i> Missed</span><span><i class="dot" style="border:1px solid var(--line2);width:10px;height:10px"></i> Rest day</span></div></div>
+   <div class="small" style="display:flex;gap:12px;flex-wrap:wrap"><span><i class="dot" style="background:#7CCBBE;width:10px;height:10px"></i> Done</span><span><i class="dot" style="background:var(--soft);width:10px;height:10px"></i> Missed</span><span><i class="dot" style="border:1px solid var(--line2);width:10px;height:10px"></i> Rest day</span></div></div>
   <div><div class="label">Who can see it</div><div class="seg"><button class="${!h.shared?'on':''}" data-act="hshare" data-v="0" data-id="${h.id}">Just me</button><button class="${h.shared?'on':''}" data-act="hshare" data-v="1" data-id="${h.id}">The coven</button></div><div class="small" style="margin-top:6px">${shareLine(h.shared)}</div></div>
   <div class="card"><div class="hsec">Pause</div><div class="small">${h.paused?`Paused since ${longDate(h.pausedAt)}. Your streak holds.`:'Pausing holds your streak for up to 14 days. We do not ask why.'}</div><button class="pill out" data-act="pause" data-id="${h.id}">${h.paused?'Resume now':'Pause this habit'}</button></div>
   </div>`+nav();
@@ -1357,10 +1360,10 @@ function viewCoven(){
   return topbar()+`<div class="body">
   ${pageHead('Your coven','Coven')}
   <div class="seg"><button class="on">The Tea</button><button data-go="standings">Standings</button><button data-go="photos">Photos</button></div>
-  <div class="card bar"><div class="row"><div><div class="label">Next week's coven habit</div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="link" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
+  <div class="card bar vcard"><div class="h2 sh2">Next week's coven habit</div><div class="row"><div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="pill vote" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
   <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
    ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(owner.h)}<div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(owner.p)}</div></div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${owner.h.id}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
-  <div><div class="h2 sh2">Lately</div>${feed.length?feed.map(feedItem).join(''):'<div class="small" style="padding:10px 0">Quiet in here. Share a habit and finish it to get things going.</div>'}<div class="small" style="margin-top:8px">Habits only show up here when their owner shares them.</div></div>
+  <div class="card lately"><div class="h2 sh2">Lately</div>${feed.length?feed.map(feedItem).join(''):'<div class="small" style="padding:10px 0">Quiet in here. Share a habit and finish it to get things going.</div>'}<div class="small" style="margin-top:8px">Habits only show up here when their owner shares them.</div></div>
   </div>`+nav()+voteSheet;
 }
 

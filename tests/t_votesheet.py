@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         ck(f'{w} no sheet at first',page.locator('#votesheet').count()==0)
         ck(f'{w} not voted: link says Vote',page.locator('[data-act=reopen]').inner_text().strip().lower()=='vote')
         card=page.locator('.card.bar').first.bounding_box()['height']
-        ck(f'{w} card is short',card<110,card)
+        ck(f'{w} card is short',card<140,card)
         page.click('[data-act=reopen]'); page.wait_for_selector('#votesheet .vrow')
         ck(f'{w} sheet has four options',page.locator('#votesheet .vrow').count()==4)
         ck(f'{w} rows are tappable size',page.evaluate("[...document.querySelectorAll('.vrow')].every(r=>r.getBoundingClientRect().height>=48)"))

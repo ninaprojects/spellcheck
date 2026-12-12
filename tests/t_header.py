@@ -69,6 +69,6 @@ with sync_playwright() as pw:
         ck(f'{w} check badge is small',page.evaluate("(()=>{const c=document.querySelector('.pghd .strip .cbd');return !c||c.getBoundingClientRect().width<=13})()"))
         ck(f'{w} no sideways scroll on Today',page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         ck(f'{w} habits ring present',page.evaluate("!!document.querySelector('.hhead .pring')"))
-        ck(f'{w} habits section label is small caps teal, not a card title',page.evaluate("(()=>{const e=document.querySelector('.hhead .label.mine'),c=getComputedStyle(e);return c.textTransform==='uppercase'&&c.color==='rgb(23, 119, 106)'})()"))
+        ck(f'{w} habits section is an italic serif header',page.evaluate("(()=>{const e=document.querySelector('.hhead .sh2.mine'),c=getComputedStyle(e);return !!e&&c.fontStyle==='italic'&&c.textTransform==='none'})()"))
         ck(f'{w} no page errors',not errs,errs); ctx.close()
 print(f'{checks} checks, {fails} failed'); raise SystemExit(1 if fails else 0)
