@@ -78,6 +78,8 @@ with sync_playwright() as pw:
     for w, scheme in ((360, 'light'), (430, 'dark')):
         ctx, p, errs = open_app(b, w, color_scheme=scheme); to_sky(p)
         ck(f'{w} {scheme}: no sideways scroll', p.evaluate("document.querySelector('.skybox .scroll').scrollWidth<=document.querySelector('.skybox .scroll').clientWidth"))
+        sh = p.evaluate("getComputedStyle(document.querySelector('.lsky')).boxShadow")
+        ck(f'{w} {scheme}: faint outline in dark mode only', ('rgba' in sh) == (scheme == 'dark'), sh)
         ck(f'{w} {scheme}: no errors', not errs, errs); ctx.close()
     b.close()
 print(f't_livesky.py: {checks} checks, {fails} failed')
