@@ -176,6 +176,7 @@ input[type=date],input[type=time]{font-size:16px;height:48px;border:1px solid va
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit}
 .mrow:last-child{border-bottom:0}
 .pdot{width:9px;height:9px;border-radius:50%;background:var(--pink);display:inline-block;margin-left:6px;vertical-align:1px}
+.claimcard{border-bottom:1px solid var(--line);padding-bottom:18px}.claimcard .claimtx{font-size:15px;line-height:1.45}.claimcard .pill{width:100%;text-decoration:none;color:inherit}
 nav a{position:relative}
 nav a .pdot{position:absolute;top:12px;margin-left:18px}
 @media (prefers-color-scheme:dark){.skycard{background:linear-gradient(135deg,#3B3120,#3C2133);border-color:#B79CE0;color:#EAD7B0}.skycard .h2{color:#EAD7B0}.skycard .small,.skycard .link{color:#EAD7B0}.skycard .label{color:#FFC94F}.skycard.full{background:linear-gradient(135deg,#252B4A,#2B2550);border-color:#8C9BE8}.skycard.full .label{color:#C5CCF5}.sbadge{color:#1A1A1A}.alldone{color:var(--text)}}
@@ -471,6 +472,70 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 @media (prefers-color-scheme:dark){.covsec .check.on{background:#2B2540;border-color:#8E78C8}.covsec .check.on svg path{stroke:#CBBFE6}.covsec .habit:has(.check.on) .hico{background:rgba(203,191,230,.18);border-color:rgba(203,191,230,.6);color:#CBBFE6}.covsec .habit:has(.check.on) .hico.spl{background:rgba(255,201,79,.12);border-color:rgba(233,206,140,.4);color:#E9CE8C}}
 .ftitle{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:38px;line-height:1.05}
 .hsec{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.15;letter-spacing:0;text-transform:none;color:var(--text)}.skylab.hsec{color:var(--plum);margin:0 0 8px;font-size:22px;font-weight:400;letter-spacing:0;text-transform:none}
+.hhead .label.mine{color:#17776A;align-self:end}.hhead .label.mine+.pring{align-self:center}@media (prefers-color-scheme:dark){.hhead .label.mine{color:#7FD6C8}}
+/* ---------- Vibe check: lavender is the coven's colour ---------- */
+:root{--lav:#8E78C8;--lavt:#EFEAF8;--lavi:#6B4E8A;--lavd:#3C2A57;--lavh:#DDD2F3}
+@media (prefers-color-scheme:dark){:root{--lavt:#2C2440;--lavi:#B79CE0;--lavd:#E9E0FA;--lavh:#4A3A70}}
+.viberow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+.vcol{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+.vbub{position:relative;display:block;width:100%;box-sizing:border-box;background:var(--lavt);border:0;border-radius:16px;padding:9px 7px;text-align:center;font:italic 15px/1.12 'Instrument Serif',Georgia,serif;color:var(--lavd);margin-bottom:4px;overflow-wrap:anywhere}
+.vbub>span:first-of-type{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vbub::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--lavt)}
+.vbub.vnew{background:var(--surface);border:1.5px dashed var(--lav);color:var(--lavi)}.vbub.vnew::after{border-top-color:var(--lav)}
+.vheart{display:block;font:600 11px Inter,sans-serif;color:var(--lavi);margin-top:3px}
+.vtwin .vbub{background:linear-gradient(105deg,var(--lavh),var(--ptint));font-size:17px;padding:13px 10px;cursor:pointer}.vtwin .vbub::after{display:none}
+.vtag{position:absolute;right:8px;top:-9px;font:italic 14px 'Instrument Serif',Georgia,serif;color:var(--lavi)}
+.vpair{display:grid;gap:8px;width:100%}
+.viberow .vface{width:56px;height:56px;font-size:17px;flex:none;position:relative}
+.vnm{font:500 11px Inter,sans-serif;letter-spacing:.04em;color:var(--sec)}
+@media (prefers-reduced-motion:no-preference){.vbub.pop{animation:vpop .35s cubic-bezier(.3,1.6,.5,1)}@keyframes vpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+ .vbs.in{animation:vup .22s ease-out}@keyframes vup{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}}
+.strip .avs .av .vdot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;box-sizing:content-box;border-radius:50%;background:var(--lav);border:2px solid var(--bg)}
+#vibesheet{position:fixed;inset:0;z-index:60}#vibesheet .scrim{position:absolute;inset:0;border:0;width:100%;background:rgba(38,26,54,.45)}
+.vbs{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;box-sizing:border-box;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 24px calc(22px + env(safe-area-inset-bottom));max-height:92vh;max-height:92dvh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.vbs>*{flex:none}
+.vgrab{width:40px;height:4px;border-radius:4px;background:var(--line2);margin-bottom:6px}
+.vlab{color:var(--lavi)}
+.vsay{font:400 36px/1.1 'Instrument Serif',Georgia,serif;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.vhi{font-style:italic;background:linear-gradient(transparent 64%,var(--lavh) 64%,var(--lavh) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.vblank{display:inline-block;width:160px;height:28px;border-bottom:2px solid var(--lav)}
+.vhop{display:flex;justify-content:center;align-items:center;gap:8px;min-height:52px}
+.vhopb{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;text-decoration:none;color:inherit;cursor:pointer}
+.vhopb .av{width:36px;height:36px;font-size:12px;opacity:.6;overflow:hidden}.vhopb.none .av{opacity:.3}
+.vhopb.sel .av{opacity:1;width:44px;height:44px;border-color:var(--lav);box-shadow:0 0 0 4px var(--lavt)}
+.vtwinbtn{display:inline-flex;align-items:center;min-height:52px;border:0;border-radius:999px;background:var(--lavt);color:var(--lavd);padding:5px 22px 5px 8px;font:italic 22px 'Instrument Serif',Georgia,serif;cursor:pointer;margin-top:4px}
+.vtwinbtn .av{width:40px;height:40px;font-size:14px;overflow:hidden}.vtwinbtn .vplus{margin-left:-10px;margin-right:12px;border:2px dashed var(--lav);color:var(--lavi);font:400 22px Inter,sans-serif}
+.vrx{display:flex;justify-content:center;margin-top:4px}.vrx .rx{justify-content:center}
+.vwhos{display:flex;justify-content:center;gap:22px;margin:6px 0 4px}
+.vwho{position:relative}.vwho .av{font-size:14px;overflow:hidden}
+.vwho b{position:absolute;right:-9px;bottom:-5px;min-width:22px;height:22px;border-radius:999px;background:var(--ptint);border:2px solid var(--bg);font:400 11px/22px Inter,sans-serif;padding:0 3px}
+.vthoughts{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left}
+.vthought{display:flex;gap:9px;align-items:flex-end}.vthought .av{width:28px;height:28px;font-size:11px;flex:none;overflow:hidden}
+.vsaid{background:var(--soft);border-radius:16px 16px 16px 4px;padding:9px 13px;font-size:14px;overflow-wrap:anywhere;min-width:0}
+.vreply,.vown{display:flex;align-items:center;gap:10px;width:100%}
+.vreply input,.vown input{flex:1;min-width:0;border-radius:999px;border:1px solid var(--line2);padding:13px 18px;font:400 16px Inter,sans-serif;background:var(--surface);color:var(--text)}
+.vreply [hidden]{display:none}.vreply input::placeholder{font-size:14px}
+.vcount{font-size:11px;color:var(--sec);min-width:36px}
+.vlinks{display:flex;justify-content:center;gap:28px}
+.vpick{width:100%}.vpick[hidden]{display:none}
+.vtabs{display:flex;justify-content:center;gap:6px}.vtabs button{background:none;border:0;border-bottom:2px solid transparent;min-height:44px;padding:0 9px;font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sec);cursor:pointer}
+.vtabs button.on{color:var(--lavd);border-bottom-color:var(--lav)}
+.vlines{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.vline{border:2px solid transparent;border-radius:999px;background:var(--lavt);color:var(--lavd);min-height:46px;padding:8px 16px;font:italic 18px 'Instrument Serif',Georgia,serif;cursor:pointer}
+.vline.on{border-color:var(--lav)}
+.vbs .pill{width:100%;flex:none}.vbs .pill:disabled{opacity:.45}
+.vburst{position:relative;width:220px;display:flex;justify-content:center}.vburst i{position:absolute;font-style:normal;color:var(--lav);font-size:18px}
+.vburst i:nth-child(1){left:6px;top:4px}.vburst i:nth-child(2){right:10px;top:0}.vburst i:nth-child(3){left:34px;bottom:0;font-size:11px}.vburst i:nth-child(4){right:36px;bottom:2px;font-size:12px}
+.vduo{display:flex}.vduo .av{width:52px;height:52px;overflow:hidden}.vduo .av+.av{margin-left:-12px}
+.vring{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center}.vring .av{width:72px;height:72px;font-size:24px;border:4px solid var(--bg);overflow:hidden}
+.vpost{display:flex;gap:12px;align-items:flex-start}.vpost~.fts{margin-left:52px}.vpost>.av{width:40px;height:40px;font-size:13px;flex:none;overflow:hidden}
+.vq{font:400 23px/1.15 'Instrument Serif',Georgia,serif;overflow-wrap:anywhere;margin-top:2px}
+.vsub{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding:13px 14px;background:var(--lavt);border-radius:14px}
+.vsub .h2{font-size:15px}.vsub .small{color:var(--lavi)}
+.vsw{width:46px;height:44px;border:0;background:none;padding:0;position:relative;flex:none;cursor:pointer}
+.vsw::before{content:'';position:absolute;left:0;top:8px;width:46px;height:28px;border-radius:999px;background:var(--line2)}
+.vsw b{position:absolute;top:11px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.vsw[aria-checked=true]::before{background:var(--lav)}.vsw[aria-checked=true] b{left:21px}
 .hhead .sh2.mine{align-self:end}.hhead .sh2.mine+.pring{align-self:center}
 /* See-through progress rings (Dec 12 2026): the ring is drawn on a masked layer, so its centre shows whatever is behind it. */
 .pring,.cring{position:relative;background:none!important}
@@ -618,8 +683,8 @@ const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slic
 /* ---------- state ---------- */
 let me=null;
 try{me=localStorage.getItem('h3-whoami');}catch(e){}
-const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{}}; // each: {Person: data}
-const KINDS=['habits','log','prof','vote','rx','qa','photo','cur','shr','pic','cmt','ts'];
+const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{},vibe:{}}; // each: {Person: data}
+const KINDS=['habits','log','prof','vote','rx','qa','photo','cur','shr','pic','cmt','ts','vibe'];
 function setPeople(list){PEOPLE=list;_mentRe=null;PEOPLE.forEach(p=>KINDS.forEach(k=>{if(!D[k][p])D[k][p]=k==='shr'?[]:{};}));}
 let _mentRe=null; // @name matcher, rebuilt when the people change
 setPeople(PEOPLE);
@@ -693,6 +758,7 @@ function applyRemote(kind,p,raw){
   renderSoft();
 }
 function startSync(){
+  vibePrefSync();
   KINDS.forEach(kind=>PEOPLE.forEach(p=>{
     const c=cacheGet(kind,p);if(c)D[kind][p]=c;
     if(!db)return;
@@ -1064,7 +1130,7 @@ function optIcon(id){return VOTE_ICON[id]||'star';}
 /* ---------- render ---------- */
 function nav(){
   const t=ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
-  return `<nav><a href="#today"${on('today','sky',...(ui.src==='habits'?[]:['habit','edit','add']))}>Today</a><a href="#coven"${on('coven','standings','person','photos','photo')}>Coven</a><a href="#habits"${on('habits',...(ui.src==='habits'?['habit','edit','add']:[]))}>Habits</a><a href="#me"${on('me','connections')}>Me${notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':''}</a></nav>`;
+  return `<nav><a href="#today"${on('today','sky',...(ui.src==='habits'?[]:['habit','edit','add']))}>Today</a><a href="#coven"${on('coven','standings','person','photos','photo')}>Coven</a><a href="#habits"${on('habits',...(ui.src==='habits'?['habit','edit','add']:[]))}>Habits</a><a href="#me"${on('me','connections')}>Me${notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':''}</a></nav>`;
 }
 function topbar(){return `<div class="top"><div class="brand">Spell Check</div><a class="avatar" href="#me" aria-label="${esc(me)}" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(me)}</a></div>`;}
 function sub(back,right){return `<div class="top"><a class="link" href="${back[0]}">${back[1]}</a>${right||''}</div>`;}
@@ -1113,10 +1179,11 @@ function viewToday(){
   const covLine=nDone===4?'All four are done today.':nDone===0?'Nobody is done yet. Be the first.':`${list(covDone)} ${nDone===1?'is':'are'} done. Waiting on ${list(covWait)}.`;
   const waiting=PEOPLE.filter(p=>!anyShared(p,t));
   const showedLine=showed.length===4?'All four showed up today.':showed.length===0?'Nobody has shown up yet today. Do one thing to go first.':(showed.includes(me)?`${showed.length} of 4 showed up. Waiting on ${list(waiting)}.`:`${showed.length} of 4 showed up. Do one thing today to join ${list(showed)}.`);
-  const strip=`<div class="strip" role="img" aria-label="${esc(showedLine+' '+nDone+' of 4 did this week\'s coven habit.')}"><div class="avs">${PEOPLE.map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+p}" aria-label="${p}'s profile" style="text-decoration:none;color:inherit">${avatarInner(p)}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}</div></div>`;
+  const strip=`<div class="strip" role="img" aria-label="${esc(showedLine+' '+nDone+' of 4 did this week\'s coven habit.')}"><div class="avs">${PEOPLE.map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+p}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${p}" aria-label="${p}'s vibe"`:` aria-label="${p}'s profile"`} style="text-decoration:none;color:inherit">${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}</div></div>`;
   const phase=moonPhaseName(t);
   return topbar()+`<div class="body">
   ${pageHead(longDate(t),'Today',strip)}
+  ${claimCard()}
   ${skyCardToday(t,phase)}
   ${brewCard(t)}
   <div class="card"><div class="hhead"><div class="h2 sh2 mine">Your habits</div>${pg.n?`<div class="pring${pg.n&&pg.d===pg.n?' fin':''}" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
@@ -1451,6 +1518,122 @@ function birthCalcUpdate(){
 const __renderOrig=render;render=function(){__renderOrig.apply(this,arguments);birthCalcUpdate();};
 function viewSky(){return viewToday()+skyPop();}
 
+/* ---------- Vibe check (Dec 12, 2026): a 24 hour status. Each person writes only h3-vibe-<Person>:
+   {l:[{id,t,c,n,at,tw?,x?}]}, newest last. t the words, c the vibe (cozy, thriving...), n first posted (ms), at last
+   changed, tw the friend she twinned (the push Worker reads it), x cleared. Add fields only, never rename. ---------- */
+const VIBE_MAX=40,VIBE_LIFE=864e5,VIBE_QUIET=30*60000;
+const VIBES=[['cozy','Cozy',['horizontal','lying down for legal reasons','in bed and not taking questions']],
+  ['thriving','Thriving',['one iced coffee from greatness','unhinged but hydrated','at home pretending it\'s a spa']],
+  ['chaos','Chaos',['in her villain era','one text away from a bad idea','one "per my last email" from jail']],
+  ['spicy','Spicy',['sore and not saying from what','glowing, and it\'s not skincare','between the sheets, professionally']]];
+const NUMW={2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight'};
+function vibeList(p){const l=(D.vibe[p]||{}).l;return Array.isArray(l)?l.filter(e=>e&&e.id&&e.t):[];}
+function vibeOf(p){const l=vibeList(p),e=l[l.length-1];return e&&!e.x&&Date.now()-(+e.at||0)<VIBE_LIFE?e:null;}
+function myVibeToday(){const e=vibeOf(me);return e&&dkey(new Date(+e.at))===todayK()?e:null;}
+function vibeShown(p){return p===me?myVibeToday():vibeOf(p);}
+function vibeKey(t){return String(t||'').trim().toLowerCase().replace(/[\s.!?…]+$/,'').replace(/\s+/g,' ');}
+function vibePost(p,e){return 'vb:'+p+':'+e.id;}
+function vibeTwins(p){const e=vibeShown(p);if(!e)return [p];const k=vibeKey(e.t);return PEOPLE.filter(x=>{const v=vibeShown(x);return v&&vibeKey(v.t)===k;});}
+function vibeSay(who,t){const many=who.length>1;const names=who.length<3?who.join(' and '):who.slice(0,-1).join(', ')+' and '+who[who.length-1];
+  return `${esc(names)} ${many?'are':'is'} <span class="vhi">${esc(t)}${/[.!?…]$/.test(t)?'':'.'}</span>`;}
+function vibeFace(p,cls){return `<span class="av${cls||''}">${avatarInner(p)}</span>`;}
+function vibeSetList(l){D.vibe[me]={l:l.slice(-20)};save('vibe');}
+/* A change within 30 minutes replaces her last post quietly, unless someone already reacted or replied. */
+function vibePut(t,c,tw){
+  t=String(t||'').replace(/\s+/g,' ').trim().slice(0,VIBE_MAX);if(!t||!me)return;
+  const now=Date.now(),l=vibeList(me).map(e=>Object.assign({},e)),last=l[l.length-1];
+  const touched=last&&(cmtsFor(vibePost(me,last)).length||PEOPLE.some(x=>Object.values((D.rx[x]||{})[vibePost(me,last)]||{}).some(Boolean)));
+  if(last&&!last.x&&now-(+last.n||0)<VIBE_QUIET&&!touched){Object.assign(last,{t,c:c||'',at:now});if(tw)last.tw=tw;else delete last.tw;}
+  else{const e={id:'v'+now.toString(36),t,c:c||'',n:now,at:now};if(tw)e.tw=tw;l.push(e);}
+  vibeSetList(l);
+}
+function vibeClear(){const l=vibeList(me).map(e=>Object.assign({},e)),e=l[l.length-1];if(!e)return;e.x=1;vibeSetList(l);}
+function vibeCat(){try{const c=localStorage.getItem('h3-vibe-cat');if(VIBES.some(v=>v[0]===c))return c;}catch(e){}return 'cozy';}
+function vibeCompose(){return {mode:'compose',cat:vibeCat(),text:'',typed:false};}
+function vibeOpen(p){if(p!==me)return {mode:'view',who:p,reply:''};return myVibeToday()?{mode:'mine'}:vibeCompose();}
+function vibeRow(){
+  const t=todayK(),seen=[],groups=[];
+  PEOPLE.forEach(p=>{if(seen.includes(p))return;const g=vibeTwins(p);g.forEach(x=>seen.push(x));groups.push(g);});
+  const face=p=>`${vibeFace(p,' vface'+(anyShared(p,t)?' on':''))}<span class="vnm">${p===me?'You':esc(p)}</span>`;
+  const tap=(p,inner,cls,label)=>p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(label)}">${inner}</button>`:`<a class="${cls}" href="#person/${p}" aria-label="${esc(p)}'s profile">${inner}</a>`;
+  const hearts=(p,e)=>{const n=rxCount(vibePost(p,e),'heart');return n?`<span class="vheart">&#9825; ${n}</span>`:'';};
+  const pop=e=>ui.enter||Date.now()-(+e.at)<6000?' pop':'';
+  return `<div class="viberow">${groups.map(g=>{const p=g[0],e=vibeShown(p);
+    if(g.length>1)return `<div class="vcol vtwin" style="grid-column:span ${Math.min(4,g.length)}"><button type="button" class="vbub${pop(e)}" data-act="vibeopen" data-p="${esc(g.find(x=>x!==me)||me)}"><i class="vtag">&#10022; ${g.length===2?'twins':g.length===3?'triplets':g.length===4?'quads':'hive mind'}</i><span>${esc(e.t)}</span></button><div class="vpair" style="grid-template-columns:repeat(${Math.min(4,g.length)},1fr)">${g.map(x=>tap(x,face(x),'vcol',x+"'s vibe")).join('')}</div></div>`;
+    const bub=e?`<span class="vbub${pop(e)}"><span>${esc(e.t)}</span>${hearts(p,e)}</span>`:p===me?`<span class="vbub vnew"><span>${esc(me)} is&hellip;&nbsp;?</span></span>`:'';
+    return tap(p,bub+face(p),'vcol',p===me?(e?'Your vibe':'Post your vibe'):p+(e?' is '+e.t:''));}).join('')}</div>`;
+}
+function vibeRxFaces(id){const l=[];PEOPLE.forEach(p=>{if(p===me)return;const o=(D.rx[p]||{})[id]||{};const g=GL.filter(x=>o[x.k]).map(x=>x.g).join('');if(g)l.push(`<span class="vwho" aria-label="${esc(p)} reacted">${vibeFace(p)}<b>${g}</b></span>`);});return l.length?`<div class="vwhos">${l.join('')}</div>`:'';}
+function vibeThoughts(id){const l=cmtsFor(id);return l.length?`<div class="vthoughts">${l.map(c=>`<div class="vthought">${vibeFace(c.p)}<span class="vsaid"><b class="vh">${esc(c.p)}</b>${mentionHtml(c.t)}</span></div>`).join('')}</div>`:'';}
+function vibeHop(sel){return `<div class="vhop">${PEOPLE.map(p=>{const cls='vhopb'+(p===sel?' sel':vibeShown(p)?'':' none');const f=vibeFace(p);return p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(p)}'s vibe">${f}</button>`:`<a class="${cls}" href="#person/${p}" aria-label="${esc(p)}'s profile">${f}</a>`;}).join('')}</div>`;}
+function vibeLeft(e){const ms=Math.max(0,VIBE_LIFE-(Date.now()-(+e.at)));const h=Math.ceil(ms/36e5);if(ms<36e5){const m=Math.max(1,Math.ceil(ms/6e4));return `${m} minute${m===1?'':'s'} left of this behavior.`;}return `${h} hour${h===1?'':'s'} left of this behavior.`;}
+function vibeSheet(){
+  const v=ui.vibe;if(!v||!me||ui.route==='signin'||ui.route==='setup')return '';
+  const fresh=!v.seen;v.seen=1;
+  let body='';
+  if(v.mode==='view'){
+    const p=v.who,e=vibeOf(p);if(!e){ui.vibe=null;return '';}
+    const id=vibePost(p,e),mine=myVibeToday(),can=!mine||vibeKey(mine.t)!==vibeKey(e.t);
+    body=`${vibeHop(p)}<div class="label vlab">Vibe check</div><div class="vsay">${vibeSay([p],e.t)}</div><div class="small">${esc(stampLabel(dkey(new Date(+e.at)),+e.at))}</div>
+    ${can?`<button type="button" class="vtwinbtn" data-act="vibetwin" data-p="${esc(p)}">${vibeFace(p)}<span class="av vplus" aria-hidden="true">+</span><span>Twin it</span></button>`:''}
+    <div class="vrx">${rxHtml(id)}</div>${vibeThoughts(id)}
+    <div class="vreply"><label class="vh" for="vibe-reply">Say something nice, or at least funny</label><input id="vibe-reply" class="cmt-input" type="text" maxlength="${CMT_MAX}" autocomplete="off" enterkeyhint="send" placeholder="Say something nice, or at least funny" value="${esc(v.reply||'')}" data-in="vibereply"><button type="button" class="link" data-act="vibereply"${v.reply?'':' hidden'}>Post</button></div>
+    <a class="link" href="#person/${p}">See ${esc(p)}'s profile</a>`;
+  }else if(v.mode==='twinned'){
+    const g=vibeTwins(me),e=vibeShown(me);if(!e||g.length<2){ui.vibe=null;return '';}
+    const who=g.filter(x=>x!==me).concat(me);
+    body=`<div class="vburst" aria-hidden="true"><i>&#10022;</i><i>&#10022;</i><i>&#10022;</i><i>&#10022;</i><div class="vduo">${who.map(x=>vibeFace(x)).join('')}</div></div><div class="label vlab">Twinning</div><div class="vsay">${vibeSay(who,e.t)}</div><div class="small">Same brain, ${NUMW[g.length]||g.length} hotties.</div><button type="button" class="link" data-act="vibeundo">Undo</button>`;
+  }else if(v.mode==='mine'){
+    const e=myVibeToday();if(!e){ui.vibe=null;return '';}
+    const id=vibePost(me,e),deg=Math.round(360*Math.max(0,VIBE_LIFE-(Date.now()-(+e.at)))/VIBE_LIFE);
+    body=`<div class="vring" style="background:conic-gradient(var(--lav) 0 ${deg}deg,var(--lavt) ${deg}deg)">${vibeFace(me)}</div><div class="label vlab">Your vibe check</div><div class="vsay">${vibeSay([me],e.t)}</div><div class="small">${vibeLeft(e)}</div>${vibeRxFaces(id)}${vibeThoughts(id)}
+    <div class="vlinks"><button type="button" class="link" data-act="vibenew">New vibe</button><button type="button" class="link" data-act="vibeclear">Clear my vibe</button></div>`;
+  }else{
+    const cat=VIBES.find(x=>x[0]===v.cat)||VIBES[0],t=v.text.trim(),typing=v.typed&&!!t;
+    body=`<div class="label vlab">Vibe check</div><div class="vsay vfill" aria-live="polite">${t?vibeSay([me],t):esc(me)+' is <span class="vblank"></span>'}</div>
+    <div class="vpick"${typing?' hidden':''}><div class="vtabs">${VIBES.map(x=>`<button type="button" class="${x[0]===cat[0]?'on':''}" aria-pressed="${x[0]===cat[0]}" data-act="vibecat" data-id="${x[0]}">${x[1]}</button>`).join('')}</div>
+    <div class="vlines">${cat[2].map((l,i)=>`<button type="button" class="vline${!v.typed&&v.text===l?' on':''}" data-act="vibeline" data-id="${i}">${esc(l)}</button>`).join('')}</div></div>
+    <div class="vown"><label class="vh" for="vibe-in">Or write your own</label><input id="vibe-in" class="cmt-input" type="text" maxlength="${VIBE_MAX}" autocomplete="off" enterkeyhint="done" placeholder="or write your own" value="${esc(v.typed?v.text:'')}" data-in="vibe"><span class="vcount">${v.typed?v.text.length:0}/${VIBE_MAX}</span></div>
+    <button type="button" class="pill" data-act="vibepost"${t?'':' disabled'}>Post my vibe</button><div class="small">Up for 24 hours.</div>${vibeOf(me)?'<button type="button" class="link" data-act="vibeclear">Clear my vibe</button>':''}`;
+  }
+  return `<div id="vibesheet"><button type="button" class="scrim" data-act="vibeclose" aria-label="Close"></button><div class="vbs${fresh?' in':''}" role="dialog" aria-modal="true" aria-label="Vibe check"><div class="vgrab" aria-hidden="true"></div>${body}</div></div>`;
+}
+/* Typing updates the sentence in place, so the keyboard stays up. */
+function vibeTyped(val){const v=ui.vibe;if(!v||v.mode!=='compose')return;v.text=val;v.typed=!!val;
+  const q=s=>document.querySelector('#vibesheet '+s),t=val.trim();
+  q('.vfill').innerHTML=t?vibeSay([me],t):esc(me)+' is <span class="vblank"></span>';
+  q('.vpick').hidden=!!t;q('.vcount').textContent=val.length+'/'+VIBE_MAX;q('[data-act=vibepost]').disabled=!t;
+  document.querySelectorAll('#vibesheet .vline.on').forEach(b=>b.classList.remove('on'));}
+function vibeReply(){const v=ui.vibe;if(!v||v.mode!=='view')return;const e=vibeOf(v.who);const inp=document.getElementById('vibe-reply');const t=String(inp?inp.value:v.reply||'').trim().slice(0,CMT_MAX);if(!e||!t)return;
+  if(inp)inp.blur();v.reply='';const id=vibePost(v.who,e),mine=D.cmt[me]||(D.cmt[me]={});const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,at:Date.now(),o:v.who};const tg=tagsOf(null,t,me);if(tg.length)c.tg=tg;(mine[id]||(mine[id]=[])).push(c);save('cmt');render();}
+function vibeAct(a,b){
+  const v=ui.vibe;
+  if(a==='vibeopen'){ui.vibe=vibeOpen(b.dataset.p);ui.cmt=null;haptic('tap');}
+  else if(a==='vibeclose'){ui.vibe=null;}
+  else if(a==='vibecat'&&v){v.cat=b.dataset.id;try{localStorage.setItem('h3-vibe-cat',v.cat);}catch(e){}}
+  else if(a==='vibeline'&&v){const c=VIBES.find(x=>x[0]===v.cat)||VIBES[0];v.text=c[2][+b.dataset.id];v.typed=false;haptic('tap');}
+  else if(a==='vibepost'&&v){if(!v.text.trim())return;vibePut(v.text,v.typed?'':v.cat);ui.vibe=null;haptic('done');}
+  else if(a==='vibenew'){ui.vibe=vibeCompose();}
+  else if(a==='vibeclear'){vibeClear();ui.vibe=null;}
+  else if(a==='vibetwin'){const p=b.dataset.p,e=vibeOf(p);if(!e)return;const before=vibeList(me);vibePut(e.t,e.c,p);ui.vibe={mode:'twinned',who:p,before};haptic('done');}
+  else if(a==='vibeundo'&&v){vibeSetList(v.before||[]);ui.vibe={mode:'view',who:v.who,reply:''};}
+  else if(a==='vibereply'){vibeReply();return;}
+  else if(a==='vibepref'){vibePrefSet(!vibePrefOn());}
+  render();
+}
+/* The Vibe checks push switch lives with the other notification switches (recal-notif-prefs:<Person>, shared with Round 2). */
+let VPREF=null,VPREFP='';
+function vibePrefOn(){if(VPREF&&VPREFP===me)return VPREF.vibe!==false;const c=cacheGet('notifpref',me);return !c||c.vibe!==false;}
+function vibePrefPath(){return 'recalData/recal-notif-prefs:'+me;}
+function vibeParse(v){try{return (typeof v==='string'?JSON.parse(v):v)||{};}catch(e){return {};}}
+function vibePrefSync(){if(!db||!me)return;db.ref(vibePrefPath()).on('value',s=>{if(s.ref&&s.ref.key&&s.ref.key!=='recal-notif-prefs:'+me)return;VPREF=vibeParse(s.val());VPREFP=me;cacheSet('notifpref',me,VPREF);renderSoft();},e=>console.error(e));}
+function vibePrefSet(on){
+  VPREF=Object.assign({},(VPREFP===me&&VPREF)||cacheGet('notifpref',me)||{},{vibe:on});VPREFP=me;cacheSet('notifpref',me,VPREF);
+  if(!db)return;pending++;setSync('Saving');
+  const ref=db.ref(vibePrefPath());
+  ref.once('value').then(s=>ref.set(JSON.stringify(Object.assign(vibeParse(s.val()),{vibe:on})))).then(()=>{pending--;if(!pending)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');console.error(e);});
+}
+
 /* ---------- feed ---------- */
 function buildFeed(){
   const items=[];const t=todayK();
@@ -1498,6 +1681,8 @@ function buildFeed(){
   for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||!m.sh||!m.day||m.day<addDays(t,-13))continue;
     const pms=+m.at||0;
     items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
+  for(const p of PEOPLE){for(const e of vibeList(p)){if(e.x)continue;const k=dkey(new Date(+e.at));if(k<addDays(t,-13))continue;
+    items.push({id:vibePost(p,e),at:k+'v',who:p,ms:+e.at,body:`<div class="vpost">${vibeFace(p)}<div><div class="label vlab">Vibe check</div><div class="vq">${vibeSay([p],e.t)}</div></div></div>`});}}
   // newest day first; within a day, posts with a real time go first, newest to oldest, then the old kind order
   items.sort((a,b)=>{const da=String(a.at).slice(0,10),db=String(b.at).slice(0,10);if(da!==db)return db<da?-1:1;
     const ma=+a.ms||0,mb=+b.ms||0;if(ma!==mb)return mb-ma;return b.at<a.at?-1:1;});
@@ -1544,6 +1729,7 @@ function viewCoven(){
   const feed=buildFeed();
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
+  ${vibeRow()}
   <div class="seg"><button class="on">The Tea</button><button data-go="standings">Standings</button><button data-go="photos">Photos</button></div>
   <div class="card bar vcard"><div class="h2 sh2">Next week's coven habit</div><div class="row"><div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="pill vote" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
   <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
@@ -1572,6 +1758,7 @@ function viewStandings(){
   const cap=rows[0].pts===0?'Nobody has scored yet. Somebody has to go first.':gap===0?`${rows[0].p} and ${rows[1].p} are tied. Nobody is keeping score. Everybody is keeping score.`:`${rows[0].p} leads by ${gap}. Nobody is keeping score. Everybody is keeping score.`;
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
+  ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button class="on">Standings</button><button data-go="photos">Photos</button></div>
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
   <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av on" href="${r.p===me?'#me':'#person/'+r.p}" aria-label="${r.p}'s profile" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+r.p}" style="text-decoration:none;color:inherit;display:block">${r.p}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
@@ -1654,6 +1841,7 @@ function viewMe(){
    <button class="mrow" data-act="birthedit" aria-expanded="${!!ui.birthOpen}"><div><div class="h2">Birth details</div><div class="small">${esc(birthSum||'Date, time and place. Makes your sky more yours.')}</div></div><span class="link" aria-hidden="true">${ui.birthOpen?'Close':(birthSum?'Edit':'Add')}</span></button>
    ${ui.birthOpen?`<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 14px"><div class="field"><label for="bd-date">Date</label><input id="bd-date" type="date" value="${esc(bd.date||'')}" data-in="birth-date"></div>${bd.noTime?'':`<div class="field"><label for="bd-time">Time, if you know it</label><input id="bd-time" type="time" value="${esc(bd.time||'')}" data-in="birth-time"></div>`}<button type="button" class="mrow" id="bd-notime" data-act="notime" role="checkbox" aria-checked="${!!bd.noTime}" style="min-height:44px;padding:4px 0;justify-content:flex-start"><span aria-hidden="true" style="width:22px;height:22px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;${bd.noTime?'background:#FFC2DC;border-color:#FFC2DC':''}">${bd.noTime?'✓':''}</span><span>I don’t know my birth time</span></button><div class="field"><label for="bd-place">Place of birth</label>${bd.placeLat!=null?`<div class="placepill"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(bd.place)}</span><button type="button" class="link" data-act="placechange">Change</button></div>`:`<input id="bd-place" type="text" value="${esc(bd.place||'')}" placeholder="Start typing a city" data-in="place-search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bd-results"><div id="bd-results" class="placelist" role="listbox"></div>${bd.place?'<div class="small">Pick a city from the list so we know exactly where.</div>':''}`}</div><div id="bd-calc" class="small" aria-live="polite"></div></div>`:''}
    <div class="mrow"><div><div class="h2">Notifications${notifNeedsAction()?'<i class="pdot" aria-label="Off"></i>':''}</div><div class="small">${esc(notifSub())}</div>${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}</div>${notifRowRight()}</div>
+   <div class="vsub"><div><div class="h2">Vibe checks</div><div class="small">Nosy mode. Know the second she posts.</div></div><button type="button" class="vsw" role="switch" aria-checked="${vibePrefOn()}" aria-label="Vibe checks" data-act="vibepref"><b></b></button></div>
   </div>
   <div class="small">Signed in as ${esc(me)}. <button class="link quiet" data-act="switch" style="display:inline-flex">Not you?</button></div>
   <div class="small">Your Round 2 habits, journal, and photos are still there. <a class="link" href="old-app.html" style="min-height:44px">Open Round 2</a></div>`;
@@ -1828,7 +2016,7 @@ function cmtPost(){
 }
 function renderSoft(){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('cmt-input')){ui.dirty=true;return;}render();}
 document.addEventListener('focusout',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('cmt-input'))setTimeout(()=>{const a=document.activeElement;if(ui.dirty&&!(a&&a.classList&&a.classList.contains('cmt-input'))&&!ui.picking){ui.dirty=false;render();}},250);});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='cmt-in'){e.preventDefault();cmtPost();}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='cmt-in'){e.preventDefault();cmtPost();}if(e.key==='Enter'&&e.target&&e.target.id==='vibe-reply'){e.preventDefault();vibeReply();}if(e.key==='Enter'&&e.target&&e.target.id==='vibe-in'){e.preventDefault();e.target.blur();}});
 /* A push about one post opens it: a photo opens its viewer, anything else scrolls to it in The Tea. */
 function openPostFromPush(key){
   key=String(key||'');
@@ -1848,6 +2036,7 @@ function viewPhotos(){
   const body=list.length?Object.keys(months).sort().reverse().map(k=>`<div><div class="hsec" style="margin-bottom:6px">${esc(monthName(k))}</div><div class="pgrid">${months[k].map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.p+'.'+x.id)}" aria-label="Photo from ${esc(x.p)}"><img data-pic="${esc(x.p)}|${esc(x.id)}-t" alt="">${f==='all'?`<span class="who">${esc(x.p)}</span>`:''}</a>`).join('')}</div></div>`).join(''):`<div class="card"><div class="small">${f==='mine'?'You have not added a photo yet.':'No photos yet. Add the first one.'}</div></div>`;
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
+  ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button data-go="standings">Standings</button><button class="on">Photos</button></div>
   <button class="pill" data-act="picadd" data-id="">Add a photo</button>
   <div class="seg"><button class="${f==='all'?'on':''}" data-act="picf" data-v="all">Everyone</button><button class="${f==='mine'?'on':''}" data-act="picf" data-v="mine">Mine</button></div>
@@ -2123,7 +2312,7 @@ function route(){
   if(ui.route!=='sky'){if(prev==='sky'&&ui.skyBack)ui.sky=null;ui.skyBack=null;}
   if(ui.route==='today'||ui.route==='habits')ui.src=ui.route;
   if(prev!==ui.route){ui.confirm=false;if(ui.route!=='add'&&ui.route!=='edit'&&ui.route!=='setup')ui.draft=null;if(ui.route==='edit'&&ui.draft&&ui.draft._id!==a)ui.draft=null;}
-  if(prev!==ui.route||ui.lastHash!==prevHash){ui.cmt=null;ui.cmtText='';}
+  if(prev!==ui.route||ui.lastHash!==prevHash){ui.cmt=null;ui.cmtText='';ui.vibe=null;}
   ui.enter=prev!==ui.route;render();window.scrollTo(0,0);
 }
 
@@ -2157,6 +2346,46 @@ function writeSched(){
     if(!DATA_NEW)db.ref(keyFor('sched',me)).set(s).then(()=>{_schedLast=s;}).catch(e=>console.error(e));
     else db.ref().update({[keyFor('sched',me)]:s,[newPath('sched',me)]:s}).then(()=>{_schedLast=s;}).catch(e=>console.error(e));
   }catch(e){console.error('sched',e);}
+}
+/* ---------- Claim your name (step 6 prep, Dec 2026, copy approved by Nina Dec 12, decisions in the project doc
+   claude/claim-card-dec12.md). Each coven member claims her name once at #signin. Until this phone knows she has
+   (h3-claimed:<Name> in localStorage), Today shows a card she cannot dismiss and the Me tab a pink dot. The card never
+   loads sign-in itself: tapping it opens #signin, which marks the phone and joins her to the coven on her join ticket.
+   The four lines rotate, one per day, in a stable order per person. ---------- */
+const CLAIM_LINES=[
+ ['Claim your name, {name}',"Two minutes and it's yours for good. Then the coven moves somewhere private, and you're coming with us."],
+ ['Make it official, {name}','Sign in once so your name, your streaks and your tea stay yours when we move somewhere private.'],
+ ['One tiny favor, witch','Sign in and claim {name}. Two minutes, zero homework, and this card finally leaves you alone.'],
+ ['We need you to commit','Not like that. Just sign in and claim your name. Two minutes, no feelings required.']
+];
+function claimedHere(p){try{return localStorage.getItem('h3-claimed:'+p)==='1';}catch(e){return false;}}
+function markClaimed(p){try{localStorage.setItem('h3-claimed:'+p,'1');}catch(e){}}
+function needsClaim(){return !!me&&COVEN.includes(me)&&!DATA_NEW&&!claimedHere(me);}
+function claimLine(k){const day=Math.round(parse(k).getTime()/864e5);return CLAIM_LINES[(day+hash(me))%CLAIM_LINES.length];}
+function claimCard(){
+  if(!needsClaim())return '';
+  const [t,b]=claimLine(todayK()).map(x=>fill(x,{name:me}));
+  return `<div class="card claimcard"><div class="h2 sh2">${esc(t)}<i class="pdot" aria-hidden="true"></i></div><div class="sec claimtx">${esc(b)}</div><a class="pill" href="#signin" id="claimgo">Claim my name</a></div>`;
+}
+/* Joins a group on this person's join ticket: staged/<Person> = {g, code, seat}, readable only by whoever holds
+   claims/<Person>, written by an admin for a group she made. One write: her member entry and seat, the group on her account,
+   friends both ways with everyone already seated, and the ticket removed. A seat held by someone else leaves the
+   ticket in place for Nina to sort out. */
+async function joinFromTicket(u,p){
+  try{
+    if(!db||!u||!p)return false;
+    const t=(await db.ref('staged/'+p).once('value')).val();
+    if(!t||!t.g||!t.code||!t.seat)return false;
+    const g=t.g,seat=String(t.seat),at=Date.now(),up={};
+    const seats=(await db.ref('groups/'+g+'/seats').once('value')).val()||{};
+    if(seats[seat]&&seats[seat]!==u.uid)return false;
+    if(seats[seat]!==u.uid){up['groups/'+g+'/members/'+u.uid]={seat,code:t.code,at};up['groups/'+g+'/seats/'+seat]=u.uid;}
+    up['users/'+u.uid+'/groups/'+g]=at;
+    for(const k in seats){const o=seats[k];if(!o||o===u.uid)continue;up['friends/'+u.uid+'/'+o]={via:g,at};up['friends/'+o+'/'+u.uid]={via:g,at};}
+    up['staged/'+p]=null;
+    await db.ref().update(up);
+    return true;
+  }catch(e){console.error('join',e);return false;}
 }
 /* ---------- Sign-in (two groups, step 2b, Dec 2026). Hidden at #signin until the coven moves to accounts (step 6).
    Firebase sign-in loads only when this page opens, so nobody else pays for it. It writes only users/<uid> and
@@ -2195,6 +2424,7 @@ async function siAfter(u){
     const [r,c]=await Promise.all([db.ref('users/'+u.uid).once('value'),db.ref('claims').once('value')]);
     SI.rec=r.val();SI.claims=c.val()||{};
     SI.step=SI.rec&&(SI.rec.person||SI.rec.name)?'done':(SI.step==='new'?'new':'claim');
+    if(SI.rec&&SI.rec.person){markClaimed(SI.rec.person);joinFromTicket(u,SI.rec.person);}
   }catch(e){SI.err="We couldn't reach your account. Check your connection and try again.";}
   SI.busy=false;siDraw();
 }
@@ -2228,7 +2458,7 @@ async function siAct(a){
   if(a==='claim'){const p=SI.who,u=SI.user;if(!p||!u||!COVEN.includes(p))return;SI.busy=true;siDraw();
     try{await db.ref('claims/'+p).set(u.uid);}
     catch(e){SI.busy=false;SI.asking=false;SI.err=`Someone already claimed ${p}. If that was a mistake, ask Nina.`;try{SI.claims=(await db.ref('claims').once('value')).val()||{};}catch(x){}siDraw();return;}
-    try{SI.rec={person:p,at:Date.now(),how:siHow(u)};await db.ref('users/'+u.uid).update(SI.rec);SI.step='done';}
+    try{SI.rec={person:p,at:Date.now(),how:siHow(u)};await db.ref('users/'+u.uid).update(SI.rec);SI.step='done';markClaimed(p);await joinFromTicket(u,p);}
     catch(e){SI.err="Your name is saved, but your account didn't finish. Try again.";}
     SI.busy=false;SI.asking=false;siDraw();return;}
   if(a==='new'){SI.step='new';siDraw();return;}
@@ -2248,7 +2478,9 @@ function viewSignin(){
   const err=SI.err?`<div class="small" role="alert" style="color:var(--text)">${esc(SI.err)}</div>`:'';
   const recap=`<div id="si-recap"></div><div class="small" style="font-size:11px">Protected by reCAPTCHA. Google's <a class="quiet" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a class="quiet" href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a> apply.</div>`;
   const foot=`<div class="small">Private by default. You choose what your group sees, one habit at a time.</div>`;
-  const shell=(main,bottom)=>`<div class="si"><div class="top"><div class="brand">Spell Check</div></div><div class="center">${main}</div><div class="si-bot">${bottom}</div></div>`;
+  // Opened from the app (someone already uses this phone): a way back, since the Home Screen app has no back button.
+  const back=me?`<a class="link" href="#today" id="siback">Back to Spell Check</a>`:'';
+  const shell=(main,bottom)=>`<div class="si"><div class="top"><div class="brand">Spell Check</div>${back}</div><div class="center">${main}</div><div class="si-bot">${bottom}</div></div>`;
   const dots=`<div class="si-dots" aria-hidden="true"><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i><i style="background:#7CCBBE"></i></div>`;
   const s=SI.step;
   if(s==='phone'||s==='code'){
@@ -2313,6 +2545,7 @@ function render(){
       default:html=viewToday();
     }
   }
+  if(me)html+=vibeSheet();
   $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);updatePhead();
   if(keep&&keep.id){const el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}}}
 }
@@ -2599,6 +2832,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   const t=todayK();
+  if(a.startsWith('vibe')){e.preventDefault();vibeAct(a,b);return;}
   switch(a){
     case 'who':me=b.dataset.p;try{localStorage.setItem('h3-whoami',me);}catch(x){}startSyncOnce();ui.route='today';render();return;
     case 'switch':try{localStorage.removeItem('h3-whoami');}catch(x){}me=null;render();return;
@@ -2708,6 +2942,8 @@ document.addEventListener('input',e=>{
   if(i.startsWith('cur-')){const f=i.slice(4),row=CUR_F.find(x=>x[0]===f);if(!row)return;ui.curQ[f]=v;clearTimeout(window.__ct);window.__ct=setTimeout(async()=>{const q=(ui.curQ[f]||'').trim();if(!q){ui.curRes[f]=null;curPaint(f);return;}ui.curRes[f]='loading';curPaint(f);const r=await mediaSearch(row[2],q);if((ui.curQ[f]||'').trim()!==q)return;ui.curRes[f]=r;curPaint(f);},400);curPaint(f);return;}
   if(i==='shr-url'){ui.shr.url=v;ui.shr.err='';return;}
   if(i==='shr-label'){ui.shr.label=v;tagSync('shr');atSuggest('shr',e.target);return;}
+  if(i==='vibe'){vibeTyped(v);return;}
+  if(i==='vibereply'){if(ui.vibe)ui.vibe.reply=v;const b=document.querySelector('#vibesheet [data-act=vibereply]');if(b)b.hidden=!v.trim();return;}
   if(i==='cmt'){ui.cmtText=v;tagSync('cmt');atSuggest('cmt',e.target);return;}
   if(i==='loc-typed'){if(Loc.st)Loc.st.typed=v;return;}
   if(i==='ps-cap'){if(PicSheet.st)PicSheet.st.cap=v;tagSync('ps');atSuggest('ps',e.target);return;}
