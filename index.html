@@ -800,8 +800,11 @@ function stampLabel(k,ms){
   const t=todayK();
   const day=k===t?'Today':k===addDays(t,-1)?'Yesterday':SHORT_DOW[wd(k)]+' '+SHORT_MON[parse(k).getMonth()]+' '+parse(k).getDate();
   if(!ms||!isFinite(ms))return day;
-  const d=new Date(ms);if(dkey(d)!==k)return day; // logged later for an earlier day: the time would mislead
-  const h=d.getHours();return day+', '+(h%12||12)+':'+pad(d.getMinutes())+(h<12?'am':'pm');
+  const d=new Date(ms),h=d.getHours(),tm=(h%12||12)+':'+pad(d.getMinutes())+(h<12?'am':'pm'),dk=dkey(d);
+  if(dk===k)return day+', '+tm;
+  if(dk<k||ms>Date.now())return day;
+  // logged later for an earlier day: say when it was added, so the time does not mislead
+  return day+', added '+(dk===t?'today':dk===addDays(t,-1)?'yesterday':SHORT_MON[d.getMonth()]+' '+d.getDate())+' '+tm;
 }
 function newHabit(o){
   const id=uid();
@@ -1297,8 +1300,9 @@ function buildFeed(){
   const wk=weekStart(t);
   // vote result for this week
   const pw=wk;const w=winnerFor(pw);
-  if(w)items.push({id:'vote:'+wk,at:wk+'a',who:'The coven',text:` has spoken. This week is ${optName(w)}.`});
-  else if(Object.keys(votesFor(pw)).length===0&&wk>weekStart(SEASON_START)&&!w)items.push({id:'novote:'+wk,at:wk+'a',who:'The coven',text:` Nobody voted, so we are running it back. This week is ${optName(covenHabitFor(wk))} again.`});
+  const wkms=new Date(...wk.split('-').map((n,i)=>+n-(i===1?1:0))).getTime(); // the result takes effect as the week starts
+  if(w)items.push({id:'vote:'+wk,at:wk+'a',ms:wkms,who:'The coven',text:` has spoken. This week is ${optName(w)}.`});
+  else if(Object.keys(votesFor(pw)).length===0&&wk>weekStart(SEASON_START)&&!w)items.push({id:'novote:'+wk,at:wk+'a',ms:wkms,who:'The coven',text:` Nobody voted, so we are running it back. This week is ${optName(covenHabitFor(wk))} again.`});
   for(const p of PEOPLE){
     const logs=D.log[p]||{};
     for(const k of Object.keys(logs).sort().slice(-14)){
@@ -1317,7 +1321,7 @@ function buildFeed(){
         items.push({id:'f:'+p+':'+id+':'+k,at:k+'z',who:p,text:text,bonus,ms:((D.ts[p]||{})[k]||{})[id],ico:iconId(h),dn:1});
       }
     }
-    for(const h of myHabits(p)){if(h.groupOwner&&h.groupOwner===p&&h.groupId===h.id&&h.shared)items.push({id:'g:'+h.id,at:(h.createdDay||t)+'g',who:p,text:fill(pick(L_GROUP,h.id),{name:'\u0001',habit:h.name}),join:h,ico:iconId(h)});}
+    for(const h of myHabits(p)){if(h.groupOwner&&h.groupOwner===p&&h.groupId===h.id&&h.shared)items.push({id:'g:'+h.id,at:(h.createdDay||t)+'g',ms:+h.created>1e12?+h.created:undefined,who:p,text:fill(pick(L_GROUP,h.id),{name:'\u0001',habit:h.name}),join:h,ico:iconId(h)});}
   }
   for(let i=0;i<7;i++){
     const k=addDays(t,-i);const q=brewQ(k);if(!q)continue;
@@ -1325,7 +1329,8 @@ function buildFeed(){
     let body;
     if(brewRevealed(k))body=`<div class="label" style="margin-bottom:4px">Brew${k===t?', today':', '+longDate(k)}</div><div style="font-weight:600;margin-bottom:6px">${esc(q)}</div>`+ans.map(p=>`<div style="margin-top:4px"><b>${esc(p)}</b> ${mentionHtml(brewAns(p,k).t)}</div>`).join('');
     else body=ans.map(p=>`<div style="margin-top:4px">${esc(fill(BREW_LINE,{name:p}))}</div>`).join('');
-    const qms=Math.max(0,...ans.map(p=>+brewAns(p,k).at||0).filter(x=>x&&dkey(new Date(x))===k));
+    const qat=ans.map(p=>+brewAns(p,k).at||0).filter(Boolean),qon=qat.filter(x=>dkey(new Date(x))===k);
+    const qms=Math.max(0,...(qon.length?qon:qat));
     items.push({id:'qa:'+k,at:k+'q',who:'',ms:qms||undefined,body});
   }
   for(const p of PEOPLE){const hs=((D.cur[p]||{}).hist)||[];for(const h of hs){const k=h&&h.at?dkey(new Date(h.at)):'';if(!k||k<addDays(t,-13)||!CUR_LINES[h.f]||!h.t)continue;
@@ -1336,7 +1341,7 @@ function buildFeed(){
     items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read${tagsOf(s,s.l,p).length?' with '+namesHtml(tagsOf(s,s.l,p)):''}.${shrLink(s)}`});}}
   for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||!m.sh||!m.day||m.day<addDays(t,-13))continue;
     const pms=+m.at||0;
-    items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
+    items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:pms||undefined,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
   // newest day first; within a day, posts with a real time go first, newest to oldest, then the old kind order
   items.sort((a,b)=>{const da=String(a.at).slice(0,10),db=String(b.at).slice(0,10);if(da!==db)return db<da?-1:1;
     const ma=+a.ms||0,mb=+b.ms||0;if(ma!==mb)return mb-ma;return b.at<a.at?-1:1;});
@@ -1412,7 +1417,7 @@ function viewStandings(){
   return topbar()+`<div class="body">
   <div class="seg"><button data-go="coven">The Tea</button><button class="on">Standings</button><button data-go="photos">Photos</button></div>
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
-  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${i+1}</div><a class="av on" href="${r.p===me?'#me':'#person/'+r.p}" aria-label="${r.p}'s profile" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+r.p}" style="text-decoration:none;color:inherit;display:block">${r.p}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
+  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av on" href="${r.p===me?'#me':'#person/'+r.p}" aria-label="${r.p}'s profile" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+r.p}" style="text-decoration:none;color:inherit;display:block">${r.p}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
   <div class="h2" style="font-size:15px">${cap}</div>
   <div class="small">Points are just for fun. Showed up counts any day you did one thing. Only shared habits, the coven habit and the spell count, so private habits stay private.</div></div>`+nav();
 }
@@ -1492,7 +1497,6 @@ function viewMe(){
    <button class="mrow" data-act="birthedit" aria-expanded="${!!ui.birthOpen}"><div><div class="h2">Birth details</div><div class="small">${esc(birthSum||'Date, time and place. Makes your sky more yours.')}</div></div><span class="link" aria-hidden="true">${ui.birthOpen?'Close':(birthSum?'Edit':'Add')}</span></button>
    ${ui.birthOpen?`<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 14px"><div class="field"><label for="bd-date">Date</label><input id="bd-date" type="date" value="${esc(bd.date||'')}" data-in="birth-date"></div>${bd.noTime?'':`<div class="field"><label for="bd-time">Time, if you know it</label><input id="bd-time" type="time" value="${esc(bd.time||'')}" data-in="birth-time"></div>`}<button type="button" class="mrow" id="bd-notime" data-act="notime" role="checkbox" aria-checked="${!!bd.noTime}" style="min-height:44px;padding:4px 0;justify-content:flex-start"><span aria-hidden="true" style="width:22px;height:22px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;${bd.noTime?'background:#FFC2DC;border-color:#FFC2DC':''}">${bd.noTime?'✓':''}</span><span>I don’t know my birth time</span></button><div class="field"><label for="bd-place">Place of birth</label>${bd.placeLat!=null?`<div class="placepill"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(bd.place)}</span><button type="button" class="link" data-act="placechange">Change</button></div>`:`<input id="bd-place" type="text" value="${esc(bd.place||'')}" placeholder="Start typing a city" data-in="place-search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bd-results"><div id="bd-results" class="placelist" role="listbox"></div>${bd.place?'<div class="small">Pick a city from the list so we know exactly where.</div>':''}`}</div><div id="bd-calc" class="small" aria-live="polite"></div></div>`:''}
    <div class="mrow"><div><div class="h2">Notifications${notifNeedsAction()?'<i class="pdot" aria-label="Off"></i>':''}</div><div class="small">${esc(notifSub())}</div>${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}</div>${notifRowRight()}</div>
-   <a class="mrow" href="old-app.html"><div><div class="h2">Photos</div><div class="small">Your Round 2 photos live in the original Spell Check.</div></div><span class="link" aria-hidden="true">Open</span></a>
   </div>
   <div class="small">Signed in as ${esc(me)}. <button class="link quiet" data-act="switch" style="display:inline-flex">Not you?</button></div>
   <div class="small">Your Round 2 habits, journal, and photos are still there. <a class="link" href="old-app.html" style="min-height:44px">Open Round 2</a></div>`;
@@ -1930,7 +1934,7 @@ function viewSetup(){
   const s=ui.setupStep;const pr=D.prof[me]||{};const b=pr.big3||{};
   const bars=[1,2,3,4].map(i=>`<div style="flex:1;height:4px;background:${i<=s?'var(--pink)':'var(--line)'}"></div>`).join('');
   let main='',btns='';
-  if(s===1){main=`<div class="h1 ftitle">Welcome in.</div><div class="sec">What should we call you?</div><div class="field"><label for="sn">Your name</label><input id="sn" type="text" value="${esc(pr.name||me)}" data-in="sname"></div><div class="small">No photo yet? Your initial works until you add one.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip the photo</button>`;}
+  if(s===1){main=`<div class="h1 ftitle">Welcome in.</div><div class="sec">What should we call you?</div><div class="field"><label for="sn">Your name</label><input id="sn" type="text" value="${esc(pr.name||me)}" data-in="sname"></div><div class="small">No photo yet? Your initial works until you add one.</div>`;btns=`<button class="pill" data-act="snext">Next</button>`;}
   if(s===2){main=`<div class="h1 ftitle">Your big 3.</div><div class="sec">Your Sun, Moon, and Rising signs shape your daily sky.</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['sun','moon','rising'].map(k=>`<div class="field"><label for="b-${k}">${k[0].toUpperCase()+k.slice(1)}</label><input id="b-${k}" type="text" value="${esc(b[k]||'')}" placeholder="Sign" data-in="big-${k}"></div>`).join('')}</div><div class="small">No chart yet? Skip it. You will get the general sky until you add yours.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip for now</button>`;}
   if(s===3){const st=notifState();main=`<div class="h1 ftitle">Never miss a day.</div><div class="sec">Turn on notifications for habit nudges, the daily brew, and live updates on everything the coven gets up to. Nosy is a love language.</div>${st==='ios'?`<div class="card"><div class="label">On iPhone, do this first</div><div style="font-size:14px;line-height:1.6">1. Tap Share in Safari.<br>2. Choose Add to Home Screen.<br>3. Open Spell Check from your Home Screen.</div></div>`:st==='on'?`<div class="card"><div class="h2">Notifications are on.</div></div>`:st==='blocked'?`<div class="small">Notifications are blocked for this site. You can allow them in your phone or browser settings.</div>`:''}${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}`;btns=(st==='ask'?`<button class="pill" data-act="notifon">Turn on notifications</button><button class="link quiet" data-act="snext">Not now</button>`:`<button class="pill" data-act="snext">Next</button>`);}
   if(s===4){main=`<div class="h1 ftitle">One last thing.</div><div class="sec">Pick a habit to start with. You can add more any time.</div>`;btns=`<a class="pill" href="#add" data-act="sdone">Add your first habit</a><a class="link quiet" href="#today" data-act="sdone">Skip, take me to Today</a>`;}

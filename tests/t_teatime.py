@@ -38,7 +38,7 @@ with sync_playwright() as pw:
         ck(f'{w} older post shows weekday and date','Tue Nov 10' in labs,labs)
         ck(f'{w} no label wider than the card',page.evaluate("[...document.querySelectorAll('.fts')].every(e=>e.scrollWidth<=e.parentElement.clientWidth)"))
         ck(f'{w} stampLabel edge cases',page.evaluate("""(()=>{const t=todayK();const late=new Date(2026,10,12,23,50).getTime();
-          return stampLabel(t,Date.now()).startsWith('Today, ')&&stampLabel(addDays(t,-1),Date.now())==='Yesterday'&&stampLabel('2026-11-12',late)==='Yesterday, 11:50pm'&&stampLabel('',1)===''&&stampLabel(t,NaN)==='Today'&&stampLabel(t,new Date(2026,11,12,0,5).getTime())==='Today'})()"""))
+          return stampLabel(t,Date.now()).startsWith('Today, ')&&stampLabel(addDays(t,-1),Date.now())==='Yesterday, added today 3:42pm'&&stampLabel(addDays(t,-3),new Date(2026,10,12,9,2).getTime())==='Tue Nov 10, added yesterday 9:02am'&&stampLabel('2026-11-12',late)==='Yesterday, 11:50pm'&&stampLabel('',1)===''&&stampLabel(t,NaN)==='Today'&&stampLabel(t,new Date(2026,11,12,0,5).getTime())==='Today'})()"""))
         page.goto('file://'+os.path.abspath(APP)+'#today'); page.wait_for_selector('.strip')
         page.click('[data-act=tog][data-id=a]'); page.wait_for_timeout(300)
         ts=page.evaluate("JSON.parse(localStorage.getItem('h3c-ts-Nina')||'{}')")
@@ -54,5 +54,12 @@ with sync_playwright() as pw:
         page.click('[data-id^="_spell_"]'); page.wait_for_timeout(300)
         ts=page.evaluate("JSON.parse(localStorage.getItem('h3c-ts-Nina')||'{}')")
         ck(f'{w} undoing the spell clears the time',not ts.get('2026-11-13'),ts)
+        ck(f'{w} group habit, vote and brew posts carry a time',page.evaluate("""(()=>{const wk=weekStart(todayK());
+          D.habits.Kellye.g={id:'g',groupId:'g',groupOwner:'Kellye',name:'Walk',type:'yesno',days:[1,1,1,1,1,1,1],shared:true,created:new Date(2026,10,11,9,5).getTime(),createdDay:'2026-11-11'};
+          D.vote.Kellye[wk]='phone';const it=buildFeed();const L=i=>i&&stampLabel(String(i.at).slice(0,10),i.ms);
+          return L(it.find(i=>i.id==='g:g'))==='Wed Nov 11, 9:05am'&&L(it.find(i=>i.id==='vote:'+wk))==='Mon Nov 9, 12:00am'})()"""))
+        ck(f'{w} ties share a rank',page.evaluate("""(()=>{const d=document.createElement('div');d.innerHTML=viewStandings();
+          const r=[...d.querySelectorAll('.rank')].map(e=>[+e.firstElementChild.textContent,e.lastElementChild.firstElementChild.textContent]);
+          return r.length===4&&r.every(x=>x[0]===r.findIndex(y=>y[1]===x[1])+1)&&new Set(r.map(x=>x[0])).size<4})()"""))
         ck(f'{w} no page errors',not errs,errs); ctx.close()
 print(f'{checks} checks, {fails} failed'); raise SystemExit(1 if fails else 0)
