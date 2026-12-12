@@ -22,7 +22,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
 <style>
 :root{--surface:#FFFFFF;--soft:#ECE8E0;--sky-line:#E1D6EE;--bg:#FFFEFD;--text:#1A1A1A;--sec:#767066;--yellow:#FFC94F;--ytint:#FFF3D6;--pink:#FF6FA8;--ptint:#FFEEF5;--blue:#4FA8FF;--line:#E9E4DA;--line2:#D8D2C6;--plum:#6B4E8A;--ctl:#8C8578}
-@media (prefers-color-scheme:dark){:root{--bg:#15131A;--surface:#201D29;--text:#F2EFEA;--sec:#A8A2B5;--line:#34303F;--line2:#463F55;--ctl:#8F889C;--ytint:#3B3120;--ptint:#3C2133;--plum:#B79CE0;--soft:#34303F;--sky-line:#463F55;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root{--bg:#1A1420;--surface:#251E2D;--text:#F4EEE8;--sec:#ABA1B3;--line:#322939;--line2:#4A3F55;--ctl:#857A90;--ytint:#3B3120;--ptint:rgba(244,184,210,.14);--plum:#B79CE0;--soft:#34303F;--sky-line:#463F55;color-scheme:dark}
 .check.on{background:#1C3A36;border-color:#3E8F82}.check.on svg path{stroke:#7FD6C8}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -456,6 +456,20 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .ftitle{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:38px;line-height:1.05}
 .hsec{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.15;letter-spacing:0;text-transform:none;color:var(--text)}.skylab.hsec{color:var(--plum);margin:0 0 8px;font-size:22px;font-weight:400;letter-spacing:0;text-transform:none}
 .hhead .sh2.mine{align-self:end}.hhead .sh2.mine+.pring{align-self:center}
+/* Dark mode (Dec 12 2026). Last in the sheet on purpose so it wins over the light rules above.
+   Plum-tinted off-black base, warm off-white text, lighter desaturated accents, hollow controls, pills as soft pink with dark text. */
+@media (prefers-color-scheme:dark){
+.check{background:transparent}
+.check.on{background:#1C3A36;border-color:#3E8F82}.check.on svg path{stroke:#7FD6C8}
+.covsec .check.on{background:#2E2645;border-color:#8E78C8}.covsec .check.on svg path{stroke:#CBBFE6}
+.pill:not(.out):not(.brewcard .pill):not(.sky .pill){background:#F4B8D2;color:#1A1420}
+.pill.out{background:transparent;border-color:var(--line2);color:var(--text)}
+.avatar,.av.on,.mini,.phbig{background:var(--surface)}
+.tc:not(.full):not(.new):not(.retro):not(.teal){--bg1:#2C2244;--bg2:#3D2545;--bd:#8E78C8;--ol:rgba(183,156,224,.35)}
+.skycard{background:linear-gradient(135deg,#2C2244,#3D2545)}
+.tc .b3slots{background:rgba(255,255,255,.06)}
+.b3dots i,.b3dots .sbadge{background:transparent}
+}
 </style>
 </head>
 <body>

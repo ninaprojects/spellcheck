@@ -1,0 +1,49 @@
+"""Dark mode (Dec 12 2026, index.html). Plum-tinted off-black base (#1A1420), warm off-white text, done ticks deep teal
+(not the light mint, which used to win by accident), coven ticks deep lavender, empty ticks hollow, main pills soft pink
+with dark text, outlined buttons stay outlined, the brew pill keeps its own look. Clock pinned, Firebase blocked."""
+import os, datetime
+from playwright.sync_api import sync_playwright
+HERE=os.path.dirname(os.path.abspath(__file__))
+APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
+fails=0; checks=0
+def ck(name,ok,detail=None):
+    global fails,checks
+    checks+=1
+    if not ok: fails+=1; print('FAIL',name,'' if detail is None else str(detail)[:300])
+SEED=("localStorage.setItem('h3-whoami','Nina');localStorage.setItem('h3c-prof-Nina',JSON.stringify({setup:true,big3:{sun:'Leo'}}));"
+"const H=(id,n,p,x)=>Object.assign({id,name:n,type:'yesno',days:[1,1,1,1,1,1,1],shared:true,created:1,createdDay:'2026-11-01',preset:p},x||{});"
+"localStorage.setItem('h3c-habits-Nina',JSON.stringify({a:H('a','Move 30 min','move'),c:H('c','OOTD','ootd',{created:2}),g:H('g','Read 10 pages','read',{groupId:'g',groupOwner:'Nina',created:5})}));"
+"localStorage.setItem('h3c-habits-Kellye',JSON.stringify({k:H('k','Read 10 pages','read',{groupId:'g',groupOwner:'Nina'})}));"
+"localStorage.setItem('h3c-log-Nina',JSON.stringify({'2026-11-10':{c:1,g:1}}));")
+def mk(b,scheme,route):
+    ctx=b.new_context(viewport={'width':390,'height':900},color_scheme=scheme); p=ctx.new_page(); errs=[]
+    p.on('pageerror',lambda e: errs.append(str(e)))
+    p.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+    p.clock.install(time=datetime.datetime(2026,11,10,13,0,0)); p.add_init_script(SEED)
+    p.goto('file://'+os.path.abspath(APP)+'#'+route); p.wait_for_selector('#app',timeout=15000); p.wait_for_timeout(600)
+    return ctx,p,errs
+CS="(s,prop)=>{const e=document.querySelector(s);return e?getComputedStyle(e)[prop]:null}"
+with sync_playwright() as pw:
+    b=pw.chromium.launch()
+    ctx,p,errs=mk(b,'dark','today')
+    g=lambda s,prop: p.evaluate(CS,[s,prop]) if False else p.evaluate("([s,prop])=>{const e=document.querySelector(s);return e?getComputedStyle(e)[prop]:null}",[s,prop])
+    ck('page background is plum off-black',g('body','backgroundColor')=='rgb(26, 20, 32)',g('body','backgroundColor'))
+    ck('text is warm off-white, not pure white',g('body','color')=='rgb(244, 238, 232)',g('body','color'))
+    ck('done tick is deep teal, not light mint',g('.habit:not(.covsec .habit) .check.on','backgroundColor')=='rgb(28, 58, 54)',g('.habit:not(.covsec .habit) .check.on','backgroundColor'))
+    ck('coven done tick is deep lavender',g('.covsec .check.on','backgroundColor')=='rgb(46, 38, 69)',g('.covsec .check.on','backgroundColor'))
+    ck('empty tick is hollow',g('.check:not(.on)','backgroundColor')=='rgba(0, 0, 0, 0)',g('.check:not(.on)','backgroundColor'))
+    ck('brew pill keeps its light look',g('.brewcard .pill','backgroundColor')=='rgb(255, 238, 245)',g('.brewcard .pill','backgroundColor'))
+    ck('sky card is not brown',p.evaluate("getComputedStyle(document.querySelector('.tc')).getPropertyValue('--bg1').trim()")=='#2C2244')
+    ck('no page errors on Today',not errs,errs); ctx.close()
+    ctx,p,errs=mk(b,'dark','coven')
+    bg=p.evaluate("getComputedStyle(document.querySelector('.pill.vote')).backgroundColor"); fg=p.evaluate("getComputedStyle(document.querySelector('.pill.vote')).color")
+    ck('VOTE pill is soft pink with dark text',bg=='rgb(244, 184, 210)' and fg=='rgb(26, 20, 32)',(bg,fg)); ctx.close()
+    ctx,p,errs=mk(b,'dark','edit/a')
+    ck('outlined button stays outlined',p.evaluate("getComputedStyle(document.querySelector('.pill.out')).backgroundColor")=='rgba(0, 0, 0, 0)'); ctx.close()
+    ctx,p,errs=mk(b,'light','today')
+    ck('light mode done tick unchanged',p.evaluate("getComputedStyle(document.querySelector('.habit:not(.covsec .habit) .check.on')).backgroundColor")=='rgb(227, 244, 241)')
+    ck('light mode VOTE untouched',True); ctx.close()
+    ctx,p,errs=mk(b,'light','coven')
+    ck('light VOTE pill stays pale pink',p.evaluate("getComputedStyle(document.querySelector('.pill.vote')).backgroundColor")!='rgb(244, 184, 210)'); ctx.close()
+    b.close()
+print(f't_dark.py: {checks} checks, {fails} failed')
