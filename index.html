@@ -924,7 +924,7 @@ function habitRow(h){
   return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${h.id}">${esc(h.name)}</button><div class="tags">${line?`<span>${line}</span>`:''}${tag}</div>${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
 }
 
-function pageHead(eb,title,extra){const st=!!extra&&extra.includes('class="strip"');return `<div class="pghd${st?' a':''}"><div class="pgeb">${esc(eb)}</div>${st?`<div class="pgrow"><div class="pgtitle">${esc(title)}</div>${extra}</div>`:`<div class="pgtitle">${esc(title)}</div>`}<div class="pgrule"></div>${st?'':(extra||'')}</div>`;}
+function pageHead(eb,title,extra){const st=!!extra&&extra.includes('class="strip"');return `<div class="pghd${st?' a':''}">${eb?`<div class="pgeb">${esc(eb)}</div>`:''}${st?`<div class="pgrow"><div class="pgtitle">${esc(title)}</div>${extra}</div>`:`<div class="pgtitle">${esc(title)}</div>`}<div class="pgrule"></div>${st?'':(extra||'')}</div>`;}
 function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
 let pheadTick=false;window.addEventListener('scroll',()=>{if(pheadTick)return;pheadTick=true;requestAnimationFrame(()=>{pheadTick=false;updatePhead();});},{passive:true});
 function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
@@ -1385,7 +1385,7 @@ function viewCoven(){
   const gl=groupsList();
   const feed=buildFeed();
   return topbar()+`<div class="body">
-  ${pageHead('Your coven','Coven')}
+  ${pageHead('','Coven')}
   <div class="seg"><button class="on">The Tea</button><button data-go="standings">Standings</button><button data-go="photos">Photos</button></div>
   <div class="card bar"><div class="row"><div><div class="label">Next week's coven habit</div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="link" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
   <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
@@ -1413,6 +1413,7 @@ function viewStandings(){
   const gap=rows[0].pts-rows[1].pts;
   const cap=rows[0].pts===0?'Nobody has scored yet. Somebody has to go first.':gap===0?`${rows[0].p} and ${rows[1].p} are tied. Nobody is keeping score. Everybody is keeping score.`:`${rows[0].p} leads by ${gap}. Nobody is keeping score. Everybody is keeping score.`;
   return topbar()+`<div class="body">
+  ${pageHead('','Coven')}
   <div class="seg"><button data-go="coven">The Tea</button><button class="on">Standings</button><button data-go="photos">Photos</button></div>
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
   <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av on" href="${r.p===me?'#me':'#person/'+r.p}" aria-label="${r.p}'s profile" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+r.p}" style="text-decoration:none;color:inherit;display:block">${r.p}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
@@ -1467,7 +1468,7 @@ function overallPane(hs){
 function viewHabits(){
   const hs=myHabits(me),tab=ui.htab==='overall'?'overall':'habits';
   const seg=`<div class="seg" role="tablist" aria-label="Habits views"><button role="tab" class="${tab==='habits'?'on':''}" aria-selected="${tab==='habits'}" data-act="htab" data-id="habits">Your habits</button><button role="tab" class="${tab==='overall'?'on':''}" aria-selected="${tab==='overall'}" data-act="htab" data-id="overall">Overall</button></div>`;
-  return topbar()+`<div class="body">${pageHead("Yours","Habits")}${seg}${tab==='habits'?habitsPane(hs):overallPane(hs)}</div>`+nav();
+  return topbar()+`<div class="body">${pageHead('','Habits')}${seg}${tab==='habits'?habitsPane(hs):overallPane(hs)}</div>`+nav();
 }
 
 function houseLine(sign,rising){const s=signOf(sign),r=signOf(rising);if(!s||!r)return '';const h=bcHouse(s[0],r[0]);return h?`<div class="b3h">${bcOrd(h)} house</div>`:'';}
@@ -1499,7 +1500,7 @@ function viewMe(){
   <div class="small">Signed in as ${esc(me)}. <button class="link quiet" data-act="switch" style="display:inline-flex">Not you?</button></div>
   <div class="small">Your Round 2 habits, journal, and photos are still there. <a class="link" href="old-app.html" style="min-height:44px">Open Round 2</a></div>`;
   return topbar()+`<div class="body">
-  ${pageHead('Just you','Me')}
+  ${pageHead('','Me')}
   <div class="seg"><button class="${tab==='settings'?'':'on'}" data-go="me">Profile</button><button class="${tab==='settings'?'on':''}" data-go="me/settings">Settings${notifNeedsAction()?'<i class="pdot" aria-label="Needs attention"></i>':''}</button></div>
   ${tab==='settings'?settingsHtml:profileHtml}</div>`+nav();
 }
@@ -1678,6 +1679,7 @@ function viewPhotos(){
   list.forEach(x=>{const k=(x.m.day||'').slice(0,7)||'0000-00';(months[k]=months[k]||[]).push(x);});
   const body=list.length?Object.keys(months).sort().reverse().map(k=>`<div><div class="hsec" style="margin-bottom:6px">${esc(monthName(k))}</div><div class="pgrid">${months[k].map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.p+'.'+x.id)}" aria-label="Photo from ${esc(x.p)}"><img data-pic="${esc(x.p)}|${esc(x.id)}-t" alt="">${f==='all'?`<span class="who">${esc(x.p)}</span>`:''}</a>`).join('')}</div></div>`).join(''):`<div class="card"><div class="small">${f==='mine'?'You have not added a photo yet.':'No photos yet. Add the first one.'}</div></div>`;
   return topbar()+`<div class="body">
+  ${pageHead('','Coven')}
   <div class="seg"><button data-go="coven">The Tea</button><button data-go="standings">Standings</button><button class="on">Photos</button></div>
   <button class="pill" data-act="picadd" data-id="">Add a photo</button>
   <div class="seg"><button class="${f==='all'?'on':''}" data-act="picf" data-v="all">Everyone</button><button class="${f==='mine'?'on':''}" data-act="picf" data-v="mine">Mine</button></div>
