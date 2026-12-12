@@ -51,6 +51,10 @@ window.__authCalls = 0;
         if(path.indexOf('users/')===0){ if(!user || path!=='users/'+user.uid) return Promise.reject(new Error('PERMISSION_DENIED'));
           if(v.person && S['claims/'+v.person]!==user.uid) return Promise.reject(new Error('PERMISSION_DENIED')); }
         S[path]=v; return Promise.resolve(); },
+      update(o){ window.__SETS=(window.__SETS||[]); window.__SETS.push(path); // the app updates the account record, never overwrites it
+        if(path.indexOf('users/')===0){ if(!user || path!=='users/'+user.uid) return Promise.reject(new Error('PERMISSION_DENIED'));
+          if(o.person && S['claims/'+o.person]!==user.uid) return Promise.reject(new Error('PERMISSION_DENIED')); }
+        S[path]=Object.assign({}, S[path]||{}, o); return Promise.resolve(); },
       remove(){ delete S[path]; return Promise.resolve(); }
     }; } }; },
     messaging(){ return { getToken(){ return Promise.resolve(null); }, onMessage(){} }; }
@@ -118,7 +122,9 @@ with sync_playwright() as pw:
         ck(f'{w} user record saved',(S.get('users/uP') or {}).get('person')=='Nina' and (S.get('users/uP') or {}).get('how')=='phone',S.get('users/uP'))
         ck(f'{w} never writes recalData',not any(x.startswith('recalData') for x in p.evaluate('window.__SETS||[]')))
         ck(f'{w} offers Google as a second way in',p.locator('[data-si=addgoogle]').count()==1)
+        p.evaluate("window.__S['users/uP']=Object.assign({},window.__S['users/uP'],{shared:{name:'Nina'}})")  # data saved under the account must survive a second sign-in method
         p.click('[data-si=addgoogle]'); p.wait_for_timeout(300)
+        ck(f'{w} linking keeps the rest of the account record',((p.evaluate('window.__S')['users/uP'] or {}).get('shared') or {}).get('name')=='Nina')
         ck(f'{w} Google linked to the same account',p.locator('[data-si=addgoogle]').count()==0 and (p.evaluate('window.__S')['users/uP'] or {}).get('how')=='phone,google')
         ck(f'{w} text boxes are 16px or larger',p.evaluate("[...document.querySelectorAll('input')].every(i=>parseFloat(getComputedStyle(i).fontSize)>=16)"))
         ck(f'{w} no sideways scroll',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
