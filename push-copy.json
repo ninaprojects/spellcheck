@@ -1,5 +1,5 @@
 {
-  "_note": "Approved push wording. The push Worker fetches this file from GitHub Pages. Edit through a pull request only. Titles end with the star (reactions may end with their own symbol), no em dashes, no links. Placeholders: {name} is the person getting the push, {who} the friend it is about, plus {habit}, {n}, {n1}, {post}, {q}, {sky}, {answer}, {label}, {value}, {where}. A line can have several titles (titles, the first also kept in title for older Worker versions) that rotate. Lines with the same set are kept apart. rare: N means about 1 in N sends. only: tag means only people tracking that habit. Groups: A habits morning, J journaling morning, C small ritual, E evening nudge, BT brew titles, V Sunday vote, R Monday result, B sky titles, IN friend showed up, ALL all four showed up, RX reactions (tag is the reaction), QA brew answers, SR shared reads, CU Currently (tag is the field), GH new group habit, CM coven milestone (must match L_MILE in index.html), MP private milestone, ST streak at risk, CB comeback, RC Sunday recap (tag: regular, perfect or quiet week), TG tagged (where is a photo, a comment, her brew answer or a read). GH, CM and CU must stay word for word and in the same order as L_GROUP, L_MILE and CUR_LINES in index.html (with {who} for {name}); tests check this. Source of truth for wording: the Spell Check copy library.",
+  "_note": "Approved push wording. The push Worker fetches this file from GitHub Pages. Edit through a pull request only. Titles end with the star (reactions may end with their own symbol), no em dashes, no links. Placeholders: {name} is the person getting the push, {who} the friend it is about, plus {habit}, {n}, {n1}, {post}, {q}, {sky}, {answer}, {label}, {value}, {where}. A line can have several titles (titles, the first also kept in title for older Worker versions) that rotate. Lines with the same set are kept apart. rare: N means about 1 in N sends. only: tag means only people tracking that habit. Groups: A habits morning, J journaling morning, C small ritual, E evening nudge, BT brew titles, V Sunday vote, R Monday result, B sky titles, IN friend showed up, ALL all four showed up, RX reactions (tag is the reaction), QA brew answers, SR shared reads, CU Currently (tag is the field), GH new group habit, CM coven milestone (must match L_MILE in index.html), MP private milestone, ST streak at risk, CB comeback, RC Sunday recap (tag: regular, perfect or quiet week), TG tagged (where is a photo, a comment, her brew answer or a read). VB vibe check ({vibe} is her words), Matching vibes: VY to the friend who was twinned, VA to everyone else when two match, V3, V4 and V5 when three, four or five or more match ({who} just matched, {twin} she copied, {n} how many). In those five groups titles and bodies rotate on their own, so any title can sit over any body. GH, CM and CU must stay word for word and in the same order as L_GROUP, L_MILE and CUR_LINES in index.html (with {who} for {name}); tests check this. Source of truth for wording: the Spell Check copy library.",
   "A": [
     {
       "id": "A1",
@@ -1235,6 +1235,463 @@
       "id": "TG17",
       "title": "Oh, it's about you ✦",
       "body": "{who} tagged you in {where}. Yes, you."
+    }
+  ],
+  "VB": [
+    {
+      "id": "VB1",
+      "title": "Fresh tea on {who} ✦",
+      "body": "She is {vibe}. Go be nosy."
+    },
+    {
+      "id": "VB2",
+      "title": "{who}'s aura just shifted ✦",
+      "body": "She is now {vibe}. We felt it."
+    },
+    {
+      "id": "VB3",
+      "title": "Check on your girl ✦",
+      "body": "{who} is {vibe}."
+    },
+    {
+      "id": "VB4",
+      "title": "{who} is… ✦",
+      "body": "…{vibe}."
+    },
+    {
+      "id": "VB5",
+      "title": "{who} couldn't keep it in ✦",
+      "body": "She is {vibe}."
+    },
+    {
+      "id": "VB6",
+      "title": "The coven has been informed ✦",
+      "body": "{who} is {vibe}."
+    }
+  ],
+  "VY": [
+    {
+      "id": "VY-1",
+      "title": "You and {who} are twinning ✦",
+      "body": "Same brain, two hotties."
+    },
+    {
+      "id": "VY-2",
+      "title": "{who} stole your vibe ✦",
+      "body": "Not one original thought between you."
+    },
+    {
+      "id": "VY-3",
+      "title": "Copycat alert: {who} ✦",
+      "body": "She saw yours and said mine now."
+    },
+    {
+      "id": "VY-4",
+      "title": "{who} is wearing your vibe ✦",
+      "body": "Separated at birth, clearly."
+    },
+    {
+      "id": "VY-5",
+      "title": "{who} wants to be you ✦",
+      "body": "Imitation is flattery. Accept it."
+    },
+    {
+      "id": "VY-6",
+      "title": "{who} is inside your head ✦",
+      "body": "Great minds, questionable choices."
+    },
+    {
+      "id": "VY-7",
+      "title": "{who} got all up in your vibe ✦",
+      "body": "Time for matching tattoos."
+    },
+    {
+      "id": "VY-8",
+      "title": "You and {who} are twinning ✦",
+      "body": "She liked it so much she tried it on."
+    },
+    {
+      "id": "VY-9",
+      "title": "{who} stole your vibe ✦",
+      "body": "Get a room."
+    }
+  ],
+  "VA": [
+    {
+      "id": "VA-1",
+      "title": "{who} and {twin} are twinning ✦",
+      "body": "Same brain, two hotties."
+    },
+    {
+      "id": "VA-2",
+      "title": "{who} and {twin} share a brain ✦",
+      "body": "Not one original thought between them."
+    },
+    {
+      "id": "VA-3",
+      "title": "Twin alert: {who} and {twin} ✦",
+      "body": "Separated at birth, clearly."
+    },
+    {
+      "id": "VA-4",
+      "title": "{who} copied {twin} ✦",
+      "body": "Great minds, questionable choices."
+    },
+    {
+      "id": "VA-5",
+      "title": "{who} and {twin} are in cahoots ✦",
+      "body": "Matching tattoos when?"
+    },
+    {
+      "id": "VA-6",
+      "title": "Get a load of {who} and {twin} ✦",
+      "body": "The rest of us are just watching."
+    },
+    {
+      "id": "VA-7",
+      "title": "{who} and {twin}, one wavelength ✦",
+      "body": "Somebody check on them."
+    },
+    {
+      "id": "VA-8",
+      "title": "{who} and {twin} need a room ✦",
+      "body": "The group chat will be discussing this."
+    },
+    {
+      "id": "VA-9",
+      "title": "{who} and {twin} have merged ✦",
+      "body": "Nobody else stood a chance."
+    },
+    {
+      "id": "VA-10",
+      "title": "Breaking: {who} and {twin} match ✦",
+      "body": "Get a room."
+    },
+    {
+      "id": "VA-11",
+      "title": "{who} and {twin} are one person now ✦",
+      "body": "Same brain, two hotties."
+    },
+    {
+      "id": "VA-12",
+      "title": "Look at {who} and {twin} ✦",
+      "body": "Not one original thought between them."
+    },
+    {
+      "id": "VA-13",
+      "title": "{who} and {twin}: suspicious ✦",
+      "body": "Separated at birth, clearly."
+    },
+    {
+      "id": "VA-14",
+      "title": "{who} got into {twin}'s vibe ✦",
+      "body": "Great minds, questionable choices."
+    }
+  ],
+  "V3": [
+    {
+      "id": "V3-1",
+      "title": "Three's company ✦",
+      "body": "{who} pulled up a chair."
+    },
+    {
+      "id": "V3-2",
+      "title": "Table for three ✦",
+      "body": "{who} heard there was a thing and let herself in."
+    },
+    {
+      "id": "V3-3",
+      "title": "Plot twist: now it's three ✦",
+      "body": "{who} moved in. Rent's now split three ways."
+    },
+    {
+      "id": "V3-4",
+      "title": "{who} makes three ✦",
+      "body": "{who} has a key now."
+    },
+    {
+      "id": "V3-5",
+      "title": "Triple threat ✦",
+      "body": "{who} couldn't be left out. Respect."
+    },
+    {
+      "id": "V3-6",
+      "title": "The trio has assembled ✦",
+      "body": "{who}'s in. Let the misunderstandings begin."
+    },
+    {
+      "id": "V3-7",
+      "title": "Now it's a throuple ✦",
+      "body": "{who} brought the quorum. Motion carried."
+    },
+    {
+      "id": "V3-8",
+      "title": "Three's company ✦",
+      "body": "{who} joined. Hope the walls are thick."
+    },
+    {
+      "id": "V3-9",
+      "title": "Table for three ✦",
+      "body": "{who} copied the homework and changed nothing."
+    },
+    {
+      "id": "V3-10",
+      "title": "Plot twist: now it's three ✦",
+      "body": "{who} matched. There goes the neighborhood."
+    },
+    {
+      "id": "V3-11",
+      "title": "{who} makes three ✦",
+      "body": "{who} walked in mid-sentence and agreed."
+    },
+    {
+      "id": "V3-12",
+      "title": "Triple threat ✦",
+      "body": "Nobody asked {who}. {who} is here anyway."
+    },
+    {
+      "id": "V3-13",
+      "title": "The trio has assembled ✦",
+      "body": "{who} brought wine. She can stay."
+    },
+    {
+      "id": "V3-14",
+      "title": "Now it's a throuple ✦",
+      "body": "{who}'s in. Hide the good snacks."
+    },
+    {
+      "id": "V3-15",
+      "title": "Three's company ✦",
+      "body": "{who} slid in. There's room."
+    },
+    {
+      "id": "V3-16",
+      "title": "Table for three ✦",
+      "body": "{who}'s in. Somebody dim the lights."
+    }
+  ],
+  "V4": [
+    {
+      "id": "V4-1",
+      "title": "Four's a coven ✦",
+      "body": "{who} completed the square."
+    },
+    {
+      "id": "V4-2",
+      "title": "Table for four ✦",
+      "body": "{who} pulled up a fourth chair."
+    },
+    {
+      "id": "V4-3",
+      "title": "{who} makes four ✦",
+      "body": "{who} walked in and the candles lit themselves."
+    },
+    {
+      "id": "V4-4",
+      "title": "Double, double ✦",
+      "body": "{who} arrived. The prophecy is complete."
+    },
+    {
+      "id": "V4-5",
+      "title": "Call the corners ✦",
+      "body": "{who} turned this into a group project."
+    },
+    {
+      "id": "V4-6",
+      "title": "The quartet has assembled ✦",
+      "body": "{who} saw a crowd and joined it."
+    },
+    {
+      "id": "V4-7",
+      "title": "Now it's a polycule ✦",
+      "body": "{who} slid in. The bed is officially full."
+    },
+    {
+      "id": "V4-8",
+      "title": "Call it a cult ✦",
+      "body": "{who}'s in. Nobody knows whose leg that is."
+    },
+    {
+      "id": "V4-9",
+      "title": "This is a movement now ✦",
+      "body": "{who} pulled up a chair."
+    },
+    {
+      "id": "V4-10",
+      "title": "Resistance is futile ✦",
+      "body": "{who} heard there was a thing and let herself in."
+    },
+    {
+      "id": "V4-11",
+      "title": "Four's a coven ✦",
+      "body": "{who} has a key now."
+    },
+    {
+      "id": "V4-12",
+      "title": "Table for four ✦",
+      "body": "{who} couldn't be left out. Respect."
+    },
+    {
+      "id": "V4-13",
+      "title": "{who} makes four ✦",
+      "body": "{who}'s in. Let the misunderstandings begin."
+    },
+    {
+      "id": "V4-14",
+      "title": "Double, double ✦",
+      "body": "{who} brought the quorum. Motion carried."
+    },
+    {
+      "id": "V4-15",
+      "title": "Call the corners ✦",
+      "body": "{who} joined. Hope the walls are thick."
+    },
+    {
+      "id": "V4-16",
+      "title": "The quartet has assembled ✦",
+      "body": "{who} copied the homework and changed nothing."
+    },
+    {
+      "id": "V4-17",
+      "title": "Now it's a polycule ✦",
+      "body": "{who} matched. There goes the neighborhood."
+    },
+    {
+      "id": "V4-18",
+      "title": "Call it a cult ✦",
+      "body": "{who} walked in mid-sentence and agreed."
+    },
+    {
+      "id": "V4-19",
+      "title": "This is a movement now ✦",
+      "body": "Nobody asked {who}. {who} is here anyway."
+    },
+    {
+      "id": "V4-20",
+      "title": "Resistance is futile ✦",
+      "body": "{who} brought wine. She can stay."
+    },
+    {
+      "id": "V4-21",
+      "title": "Four's a coven ✦",
+      "body": "{who}'s in. Hide the good snacks."
+    },
+    {
+      "id": "V4-22",
+      "title": "Table for four ✦",
+      "body": "{who} slid in. There's room."
+    },
+    {
+      "id": "V4-23",
+      "title": "{who} makes four ✦",
+      "body": "{who}'s in. Somebody dim the lights."
+    }
+  ],
+  "V5": [
+    {
+      "id": "V5-1",
+      "title": "Welcome to the hive mind ✦",
+      "body": "{who} pulled up a chair."
+    },
+    {
+      "id": "V5-2",
+      "title": "{who} makes {n} ✦",
+      "body": "{who} heard there was a thing and let herself in."
+    },
+    {
+      "id": "V5-3",
+      "title": "This is a movement now ✦",
+      "body": "{who} has a key now."
+    },
+    {
+      "id": "V5-4",
+      "title": "Group brain achieved ✦",
+      "body": "{who} couldn't be left out. Respect."
+    },
+    {
+      "id": "V5-5",
+      "title": "We've lost count ✦",
+      "body": "{who}'s in. Let the misunderstandings begin."
+    },
+    {
+      "id": "V5-6",
+      "title": "Call it a cult ✦",
+      "body": "{who} brought the quorum. Motion carried."
+    },
+    {
+      "id": "V5-7",
+      "title": "Resistance is futile ✦",
+      "body": "{who} joined. Hope the walls are thick."
+    },
+    {
+      "id": "V5-8",
+      "title": "This is officially a group activity ✦",
+      "body": "{who} copied the homework and changed nothing."
+    },
+    {
+      "id": "V5-9",
+      "title": "Welcome to the hive mind ✦",
+      "body": "{who} matched. There goes the neighborhood."
+    },
+    {
+      "id": "V5-10",
+      "title": "{who} makes {n} ✦",
+      "body": "{who} walked in mid-sentence and agreed."
+    },
+    {
+      "id": "V5-11",
+      "title": "This is a movement now ✦",
+      "body": "Nobody asked {who}. {who} is here anyway."
+    },
+    {
+      "id": "V5-12",
+      "title": "Group brain achieved ✦",
+      "body": "{who} brought wine. She can stay."
+    },
+    {
+      "id": "V5-13",
+      "title": "We've lost count ✦",
+      "body": "{who}'s in. Hide the good snacks."
+    },
+    {
+      "id": "V5-14",
+      "title": "Call it a cult ✦",
+      "body": "{who} slid in. There's room."
+    },
+    {
+      "id": "V5-15",
+      "title": "Resistance is futile ✦",
+      "body": "{who}'s in. Somebody dim the lights."
+    },
+    {
+      "id": "V5-16",
+      "title": "This is officially a group activity ✦",
+      "body": "{who} walked in and the candles lit themselves."
+    },
+    {
+      "id": "V5-17",
+      "title": "Welcome to the hive mind ✦",
+      "body": "{who} arrived. The prophecy is complete."
+    },
+    {
+      "id": "V5-18",
+      "title": "{who} makes {n} ✦",
+      "body": "{who} turned this into a group project."
+    },
+    {
+      "id": "V5-19",
+      "title": "This is a movement now ✦",
+      "body": "{who} saw a crowd and joined it."
+    },
+    {
+      "id": "V5-20",
+      "title": "Group brain achieved ✦",
+      "body": "{who} slid in. The bed is officially full."
+    },
+    {
+      "id": "V5-21",
+      "title": "We've lost count ✦",
+      "body": "{who}'s in. Nobody knows whose leg that is."
     }
   ]
 }

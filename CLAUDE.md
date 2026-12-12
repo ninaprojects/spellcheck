@@ -28,6 +28,8 @@ The two earlier rounds are read-only archives. The README's History section cove
 - `workers/media/`: the media Worker source (`spellcheck-media-worker.js`) and its README. A copy of what is deployed.
 - `tests/`: the test suite. Run `python3 tests/run_all.py`. See `tests/README.md`.
 
+- VIBE CHECK (Dec 12, 2026, `index.html` and the push Worker): a 24 hour status in `h3-vibe-<Person>` `{l:[{id,t,c,n,at,tw?,x?}]}` (only add fields). Bubbles sit above the Coven sub-nav on all three Coven views, matching words fuse into one "twins" bubble, Today shows only a lavender dot on a friend's circle, and each vibe is a Tea post `vb:<Person>:<id>`. Your own row asks again after midnight; friends see yours for 24 hours. A change within 30 minutes replaces the post unless someone already reacted or replied. Twin it copies a friend's words (`tw`). The Worker waits 2 minutes, then sends VB from `push-copy.json`, or for a match made with Twin it sends the VY and VA groups (two matching) or V3, V4, V5 (three, four, five or more) instead. In those five groups titles and bodies rotate separately (`pickPair`). Switch: `vibe` in `recal-notif-prefs:<Person>`. Lavender is the coven colour. Tests: `t_vibe.py` and the vibe block in `worker_test.mjs`.
+
 ## Data layer
 
 - Firebase Realtime Database, project `cast-and-check`, Blaze plan (pay as you go). Nina switched it on Dec 8, 2026 for phone sign-in, with a $5 a month budget alert at 50, 90 and 100 percent and no spend cap. Config is baked into `index.html` and `sw.js` and is not a secret.
