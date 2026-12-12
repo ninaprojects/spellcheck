@@ -13,13 +13,20 @@ The file here, `spellcheck-media-worker.js`, is a copy of what is deployed. If t
 
 ## Endpoints
 
-All three are GET requests with a `?q=` search text. They return `{ "result": { title, subtitle, url, image } }`, or `{ "result": null }` when nothing matches.
+All three are GET requests with a `?q=` search text (100 characters at most). They return `{ "result": { title, subtitle, url, image } }`, or `{ "result": null }` when nothing matches. Add `&list=1` for up to 5 matches as `{ "results": [...] }`, which is what the Currently picker uses.
 
-- `/spotify?q=` returns the best matching track.
-- `/tmdb?q=` returns the best matching movie or TV show.
-- `/googlebooks?q=` returns the best matching book.
+- `/spotify?q=` searches tracks.
+- `/tmdb?q=` searches movies and TV shows.
+- `/googlebooks?q=` searches books.
 
-The app calls these from `fetchMediaMatch` in `index.html`, using the kind for each field: Reading uses `googlebooks`, Watching uses `tmdb`, Listening uses `spotify`.
+The app calls these from `index.html` (`MEDIA_BASE`): Reading uses `googlebooks`, Watching uses `tmdb`, Listening uses `spotify`. The Round 2 archive calls them the same way.
+
+## Lockdown (Dec 2026)
+
+- **App only.** It answers only requests whose `Origin` is `https://ninaprojects.github.io` (`ALLOWED_ORIGINS`). Anything else gets 403 with no CORS header, including an address typed into a browser tab, which sends no Origin. To check it by hand, search from the app.
+- **Limit.** 30 searches a minute per internet address (`RATE_LIMIT`), then 429 until the minute is up. The app says "Search is not available right now" and still lets her use what she typed. The count lives in memory, so each Cloudflare instance counts on its own: blunt, but free and with no setup. A real rate limit binding needs a wrangler setup, which this Worker does not have.
+- **Cache.** Answers are remembered for a day (`CACHE_SECONDS`), in memory and in Cloudflare's cache where it works, so a repeat search never reaches Spotify, TMDb or Google twice and does not count toward the limit. Failed searches are not cached.
+- **What it does not stop:** a script can fake the Origin header. The limit and the cache are what keep that slow. The quotas are free, so the worst case is the Currently search failing for a while, not a bill.
 
 ## Secrets
 
@@ -34,23 +41,11 @@ Never put any of these in this repo. The repo is public. The code only refers to
 
 If `GOOGLE_BOOKS_API_KEY` is missing, book search still works but shares Google's lower, shared rate limit, which caused 429 errors before.
 
-## Known risk: the endpoints are public
-
-The Worker allows requests from anywhere (`Access-Control-Allow-Origin: *`) and has no rate limit. The address is in this public repo, so anyone who finds it can use up the Spotify, TMDb, and Google Books quotas. It is unlikely, but possible.
-
-Cheap fixes, when we choose to do them:
-
-1. Only answer requests whose `Origin` is `https://ninaprojects.github.io`.
-2. Add a Cloudflare rate limit on the Worker.
-3. Cache results for repeat searches, so the same title never hits the services twice.
-
-Any change here must be tested from the real app before it ships. The app does not send credentials, so an Origin check must still allow the app's own address.
-
 ## How to change it
 
 1. Edit `spellcheck-media-worker.js` in this repo.
 2. In Cloudflare, open the Worker, click Edit code, select everything, paste the new file, and click Deploy.
-3. Test by searching for a book, a movie, and a song in a profile's Currently fields.
+3. Test by searching for a book, a movie, and a song in the Currently fields on Me. Run `node tests/media_worker_test.mjs` before deploying.
 
 Tell Nina before deploying.
 

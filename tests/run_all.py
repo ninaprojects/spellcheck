@@ -42,6 +42,15 @@ for l in out:
 if r.returncode != 0:
     ok = False
 
+# 3. The media search Worker, against fake Spotify, TMDb and Google Books services
+r = subprocess.run(['node', os.path.join(HERE, 'media_worker_test.mjs')], capture_output=True, text=True)
+mo = r.stdout.strip().splitlines()
+print('media_worker_test.mjs: ' + (mo[-1] if mo else r.stderr[-300:]))
+for line in mo:
+    if line.startswith('FAIL'): print('   ' + line)
+if r.returncode != 0:
+    ok = False
+
 # 3a. Database rules (two groups, step 3): firebase-rules.json checked locally with targaryen
 RD = os.path.join(HERE, 'rules')
 if not os.path.isdir(os.path.join(RD, 'node_modules', 'targaryen')):

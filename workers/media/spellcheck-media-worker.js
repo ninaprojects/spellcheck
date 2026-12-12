@@ -13,21 +13,60 @@
 //   SPOTIFY_CLIENT_SECRET
 //   TMDB_API_KEY
 //   GOOGLE_BOOKS_API_KEY
+//
+// Lockdown (Dec 2026): it only answers the app's own address, each address on
+// the internet gets a limited number of searches a minute, and repeat searches
+// are answered from a cache so they never reach Spotify, TMDb or Google twice.
+// A script can fake the Origin header, so the Origin check stops other websites,
+// and the limit and the cache stop anyone from running the quotas down fast.
 
-function corsHeaders() {
+const ALLOWED_ORIGINS = ["https://ninaprojects.github.io"];
+const MAX_QUERY = 100;            // characters; longer searches are refused
+const RATE_LIMIT = 30;            // searches a minute per address, per Cloudflare instance
+const RATE_WINDOW_MS = 60 * 1000;
+const CACHE_SECONDS = 24 * 60 * 60;
+const MEMO_MAX = 500;             // remembered answers per instance
+
+function corsHeaders(origin) {
   return {
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin",
   };
 }
 
-function jsonResponse(data, status = 200) {
+function jsonResponse(data, status = 200, origin = ALLOWED_ORIGINS[0]) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", ...corsHeaders() },
+    headers: { "Content-Type": "application/json", ...corsHeaders(origin) },
   });
 }
+
+// Searches per address in the current minute. Kept in memory, so each Cloudflare
+// instance counts on its own: a blunt limit, but it costs nothing and needs no setup.
+const hits = new Map();
+function overLimit(ip, now = Date.now()) {
+  if (hits.size > 5000) hits.clear();
+  const h = hits.get(ip);
+  if (!h || now - h.start >= RATE_WINDOW_MS) { hits.set(ip, { start: now, n: 1 }); return false; }
+  h.n += 1;
+  return h.n > RATE_LIMIT;
+}
+
+// Answers remembered in memory for a day, plus Cloudflare's cache where it is available.
+const memo = new Map();
+function memoGet(key, now = Date.now()) {
+  const m = memo.get(key);
+  if (!m) return null;
+  if (now - m.at > CACHE_SECONDS * 1000) { memo.delete(key); return null; }
+  return m.body;
+}
+function memoSet(key, body, now = Date.now()) {
+  if (memo.size >= MEMO_MAX) memo.delete(memo.keys().next().value);
+  memo.set(key, { at: now, body });
+}
+const edgeCache = () => (typeof caches !== "undefined" && caches.default) ? caches.default : null;
 
 // Cached in module scope, so it survives across requests on a warm
 // isolate and avoids re-authenticating with Spotify every single call.
@@ -124,31 +163,77 @@ const LIST_SIZE = 5;
 const SEARCHES = { "/spotify": searchSpotifyList, "/tmdb": searchTmdbList, "/googlebooks": searchGoogleBooksList };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const origin = request.headers.get("Origin") || "";
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders() });
+    // Only the app may use this. Browsers always send Origin on the app's searches.
+    if (!ALLOWED_ORIGINS.includes(origin)) {
+      return new Response(JSON.stringify({ error: "Not allowed" }), { status: 403, headers: { "Content-Type": "application/json" } });
     }
 
-    const query = url.searchParams.get("q");
-    if (!query || !query.trim()) {
-      return jsonResponse({ error: "Missing q parameter" }, 400);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders(origin) });
+    }
+    if (request.method !== "GET") {
+      return jsonResponse({ error: "Method not allowed" }, 405, origin);
+    }
+
+    const query = (url.searchParams.get("q") || "").trim();
+    if (!query) {
+      return jsonResponse({ error: "Missing q parameter" }, 400, origin);
+    }
+    if (query.length > MAX_QUERY) {
+      return jsonResponse({ error: "Search is too long" }, 400, origin);
+    }
+
+    const search = SEARCHES[url.pathname];
+    if (!search) {
+      return jsonResponse({ error: "Unknown endpoint" }, 404, origin);
+    }
+    const list = url.searchParams.get("list") === "1";
+
+    // Repeat searches come from the cache and do not count toward the limit.
+    const key = url.pathname + "|" + (list ? "list" : "one") + "|" + query.toLowerCase();
+    const cacheReq = new Request("https://media-cache.spellcheck.invalid/" + encodeURIComponent(key));
+    const remembered = memoGet(key);
+    if (remembered) return jsonResponse(remembered, 200, origin);
+    const cache = edgeCache();
+    if (cache) {
+      try {
+        const hit = await cache.match(cacheReq);
+        if (hit) {
+          const body = await hit.json();
+          memoSet(key, body);
+          return jsonResponse(body, 200, origin);
+        }
+      } catch (e) { /* the cache is a bonus, never a reason to fail */ }
+    }
+
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (overLimit(ip)) {
+      return jsonResponse({ error: "Too many searches, try again in a minute" }, 429, origin);
     }
 
     try {
-      const search = SEARCHES[url.pathname];
-      if (search) {
-        if (url.searchParams.get("list") === "1") {
-          return jsonResponse({ results: await search(query.trim(), env, LIST_SIZE) });
-        }
+      let body;
+      if (list) {
+        body = { results: await search(query, env, LIST_SIZE) };
+      } else {
         // The original single-match answer, exactly as before.
-        const first = (await search(query.trim(), env, 1))[0];
-        return jsonResponse({ result: first || null });
+        const first = (await search(query, env, 1))[0];
+        body = { result: first || null };
       }
-      return jsonResponse({ error: "Unknown endpoint" }, 404);
+      memoSet(key, body);
+      if (cache) {
+        const put = cache.put(cacheReq, new Response(JSON.stringify(body), {
+          headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${CACHE_SECONDS}` },
+        })).catch(() => {});
+        if (ctx && ctx.waitUntil) ctx.waitUntil(put);
+      }
+      return jsonResponse(body, 200, origin);
     } catch (err) {
-      return jsonResponse({ error: err.message }, 500);
+      return jsonResponse({ error: err.message }, 500, origin);
     }
   },
 };
