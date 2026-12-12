@@ -1,6 +1,6 @@
 """Today habits card with the coven section merged in (Dec 2026, index.html): one card with two peer sections, YOUR HABITS (teal, with the ring) and THE COVEN, THIS WEEK (lavender), no card title, the habit rows, a quiet
 "Add a habit" link, then a hairline and "The coven, this week" with this week's habit and the spell as ordinary check-circle
-rows. Done uses the same circle everywhere. Teal means mine, lavender means ours: coven rows turn lavender when done, not teal. No "Not started yet" line. Coven label is lavender.
+rows. Done uses the same circle everywhere. Teal means mine, lavender means ours: coven rows turn lavender when done, not teal. No "Not started yet" line. Since Dec 9 2026 both sections are italic serif headers (Your habits, The coven, this week).
 Clock pinned to Nov 10 2026, Firebase blocked. Never touches the real database."""
 import os, json, datetime
 from playwright.sync_api import sync_playwright
@@ -27,12 +27,12 @@ with sync_playwright() as pw:
     b=pw.chromium.launch()
     for w in (360,390,430):
         ctx,p,errs=mk(b,w)
-        ck(f'{w} one card holds habits and coven',p.evaluate("(()=>{const c=document.querySelector('.covsec').closest('.card');return !!c&&!!c.querySelector('.hhead')&&c.querySelector('.hhead .label.mine').textContent.trim()==='Your habits'})()"))
+        ck(f'{w} one card holds habits and coven',p.evaluate("(()=>{const c=document.querySelector('.covsec').closest('.card');return !!c&&!!c.querySelector('.hhead')&&c.querySelector('.hhead .sh2.mine').textContent.trim()==='Your habits'})()"))
         ck(f'{w} the old separate coven card is gone',p.locator('.card.bar').count()==0)
-        ck(f'{w} both section labels are small caps and the same size',p.evaluate("(()=>{const a=getComputedStyle(document.querySelector('.hhead .label.mine')),b=getComputedStyle(document.querySelector('.covsec>.label'));return a.textTransform==='uppercase'&&b.textTransform==='uppercase'&&a.fontSize===b.fontSize})()"))
-        ck(f'{w} habits label is teal, coven label is lavender',p.evaluate("(()=>{return getComputedStyle(document.querySelector('.hhead .label.mine')).color==='rgb(23, 119, 106)'&&getComputedStyle(document.querySelector('.covsec>.label')).color==='rgb(107, 78, 138)'})()"))
-        ck(f'{w} no italic serif card title in the habits card',p.evaluate("!document.querySelector('.hhead .sh2')"))
-        ck(f'{w} coven label text',p.locator('.covsec>.label').text_content().strip()=='The coven, this week')
+        ck(f'{w} both section headers are italic serif and the same size',p.evaluate("(()=>{const a=getComputedStyle(document.querySelector('.hhead .sh2.mine')),b=getComputedStyle(document.querySelector('.covsec .cvhd>.sh2'));return a.fontStyle==='italic'&&b.fontStyle==='italic'&&a.fontSize===b.fontSize})()"))
+        ck(f'{w} section headers share the ink colour',p.evaluate("(()=>getComputedStyle(document.querySelector('.hhead .sh2.mine')).color===getComputedStyle(document.querySelector('.covsec .cvhd>.sh2')).color)()"))
+        ck(f'{w} the habits card has one header per section, no extra card title',p.evaluate("document.querySelectorAll('.hhead .sh2').length===1"))
+        ck(f'{w} coven label text',p.locator('.covsec .cvhd>.sh2').text_content().strip()=='The coven, this week')
         ck(f'{w} coven habit and spell are habit rows',p.locator('.covsec .habit').count()==2)
         ck(f'{w} no Done for today pill',p.locator('.covsec .pill').count()==0)
         ck(f'{w} no Not started yet line',p.locator('.body').first.text_content().find('Not started yet')<0)
@@ -40,13 +40,17 @@ with sync_playwright() as pw:
         ck(f'{w} Add a habit opens the New habit screen',(p.click('#addhabit'),p.wait_for_timeout(300),p.evaluate("location.hash")=='#add')[2])
         ctx.close()
         ctx,p,errs=mk(b,w)
-        lab=p.evaluate("getComputedStyle(document.querySelector('.covsec>.label')).color")
-        ck(f'{w} coven label is lavender',lab=='rgb(107, 78, 138)',lab)
+        lab=p.evaluate("getComputedStyle(document.querySelector('.covsec .cvhd>.sh2')).fontStyle")
+        ck(f'{w} coven section header is italic',lab=='italic',lab)
         ck(f'{w} coven icon not done is lavender',p.evaluate("getComputedStyle(document.querySelector('.covsec .habit .hico')).color")=='rgb(107, 78, 138)')
+        ck(f'{w} coven wheel starts at 0 of 2, lavender',p.evaluate("(()=>{const r=document.querySelector('.covsec .cvhd .cring');return !!r&&r.textContent.trim()==='0/2'&&r.getAttribute('aria-label')==='0 of 2 done'&&getComputedStyle(r,'::before').backgroundImage.includes('142, 120, 200')})()"))
+        ck(f'{w} coven wheel is smaller than the habits ring',p.evaluate("document.querySelector('.cring').getBoundingClientRect().width<document.querySelector('.pring').getBoundingClientRect().width"))
         # tap both coven checks: they turn teal like habit rows
         p.locator('.covsec .check').nth(0).click(); p.wait_for_timeout(300)
+        ck(f'{w} coven wheel counts the coven habit',p.locator('.covsec .cring').text_content().strip()=='1/2')
         p.locator('.covsec .check').nth(1).click(); p.wait_for_timeout(300)
         ck(f'{w} both coven checks are on after tapping',p.locator('.covsec .check.on').count()==2)
+        ck(f'{w} coven wheel counts the spell too',p.locator('.covsec .cring').text_content().strip()=='2/2')
         ico=p.evaluate("[...document.querySelectorAll('.covsec .hico')].map(e=>getComputedStyle(e).color)")
         ck(f'{w} coven habit icon stays lavender when done, not teal',ico[0]=='rgb(107, 78, 138)',ico)
         ck(f'{w} spell icon stays gold when done, not teal',ico[1]=='rgb(160, 106, 0)',ico)

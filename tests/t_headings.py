@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         ck(f'{w} Your sky today is italic serif, not small caps','Instrument Serif' in st['f'] and st['i']=='italic' and st['t']=='none',st)
         ck(f'{w} page eyebrow stays small caps',p.evaluate("getComputedStyle(document.querySelector('.pgeb')).textTransform")=='uppercase')
         ck(f'{w} brew label stays small caps',p.evaluate("getComputedStyle(document.querySelector('.brewcard .label')).textTransform")=='uppercase')
-        ck(f'{w} habits and coven dividers stay small caps',p.evaluate("[...document.querySelectorAll('.hhead .label.mine,.covsec>.label')].every(e=>getComputedStyle(e).textTransform==='uppercase')"))
+        ck(f'{w} habits and coven sections on Today are italic headers',p.evaluate("(()=>{const a=[...document.querySelectorAll('.hhead .sh2.mine,.covsec .cvhd>.sh2')];return a.length===2&&a.every(e=>getComputedStyle(e).fontStyle==='italic')})()"))
         ck(f'{w} no sideways scroll on Today',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         ck(f'{w} no page errors on Today',not errs,errs); ctx.close()
         for h,sel,txt in (('#me','.hsec','Shared habits'),('#habits/overall','.hsec','Since you started each one')):
