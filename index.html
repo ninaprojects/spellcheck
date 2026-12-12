@@ -910,6 +910,8 @@ function bestStreak(p,h){
   }
   return best;
 }
+/* The weekly spell is one tick for the whole week: once done on any day of the week it stays done until the week ends (Nina, Dec 12 2026). Each tick is still logged on the day it happened, so The Tea and pushes are unchanged. */
+function spellDays(p,id,t){const out=[];for(let k=weekStart(t);k<=t;k=addDays(k,1))if(val(p,id,k)>=1)out.push(k);return out;}
 function setVal(hid,k,v){
   const l=D.log[me]||(D.log[me]={});(l[k]||(l[k]={}))[hid]=v;
   if(!v)delete l[k][hid];
@@ -1067,7 +1069,7 @@ function viewToday(){
   const t=todayK();const hsAll=myHabits(me);const hs=hsAll.filter(h=>!inCovenGroup(h));const hsGrp=hsAll.filter(inCovenGroup);const grpDue=hsGrp.filter(h=>counts(h,t)&&!pausedOn(h,t));
   const wk=weekStart(t);const ch=covenHabitFor(wk);
   const chId='_coven_'+wk;const chDone=val(me,chId,t)>=1;
-  const ev=weekEvent(t);const spId='_spell_'+wk;const spDone=val(me,spId,t)>=1;
+  const ev=weekEvent(t);const spId='_spell_'+wk;const spDone=!!spellDays(me,spId,t).length;
   const showed=PEOPLE.filter(p=>anyShared(p,t));
   const pg=todayProgress();
   const covDone=PEOPLE.filter(p=>val(p,chId,t)>=1);const nDone=covDone.length;
@@ -2581,7 +2583,7 @@ document.addEventListener('click',e=>{
     case 'placechange':{const pr=D.prof[me]||(D.prof[me]={});const bd=pr.birth||(pr.birth={});delete bd.placeLat;delete bd.placeLon;delete bd.placeTz;save('prof');setTimeout(()=>{const x=document.getElementById('bd-place');if(x){x.focus();x.select();}},0);break;}
 
     case 'sub':{const f=findHabit(id);setVal(id,t,Math.max(0,val(me,id,t)-f.h.step));break;}
-    case 'cov':setVal(id,t,val(me,id,t)>=1?0:1);break;
+    case 'cov':if(id.startsWith('_spell_')){const ds=spellDays(me,id,t);if(ds.length)ds.forEach(k=>setVal(id,k,0));else setVal(id,t,1);}else setVal(id,t,val(me,id,t)>=1?0:1);break;
     case 'preset':{const p=ALLP.find(x=>x.id===id);const d=ui.draft;d.preset=id;d.icon=null;ui.iconGo=id;d.name=p.full;d.type=p.type;if(p.target){d.target=p.target;d.unit=p.unit;d.step=p.step;d.stepTouched=true;}else{d.target=1;}break;}
     case 'dtype':ui.draft.type=b.dataset.v;if(b.dataset.v==='number'&&ui.draft.target<2){ui.draft.target=100;ui.draft.unit='reps';ui.draft.step=10;}break;
     case 'brewopen':ui.brewOpen=true;ui.brewFull=false;{const m0=brewAns(me,t);ui.brewText=m0?m0.t:'';}haptic('tap');break;
