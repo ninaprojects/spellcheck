@@ -700,13 +700,27 @@ body{word-spacing:.02em}
 .cur .currow .label{padding-top:14px}
 .cur .curbody{display:flex;flex-direction:column;gap:6px;min-width:0}
 /* floating tab bar */
-nav{left:14px;right:14px;width:auto;max-width:452px;margin:0 auto;transform:none;bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:#1E1830;padding:5px;z-index:30}
-nav a{min-height:46px;border-radius:999px;color:#CFC8DD}
-nav a.on{background:#FBF7F0;color:#1E1830;box-shadow:none}
-nav a .pdot{top:8px}
-@media (prefers-color-scheme:dark){nav{background:rgba(28,25,52,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line2)}nav a{color:var(--sec)}nav a.on{background:var(--text);color:#1A1630;box-shadow:none}
+nav{left:14px;right:14px;width:auto;max-width:452px;margin:0 auto;transform:none;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.9);border-radius:999px;background:rgba(255,253,249,.66);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);box-shadow:0 8px 24px rgba(30,24,48,.14);padding:5px;z-index:30}
+nav a{flex:1 1 0;min-width:0;min-height:48px;gap:7px;border-radius:999px;color:#5F5970;transition:flex-grow .28s cubic-bezier(.2,.8,.2,1),background-color .28s}
+nav a svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+nav a.on{flex-grow:2.3;box-shadow:none}
+nav a.on span{position:static;width:auto;height:auto;clip-path:none}
+nav a[data-tab=today].on{background:#FFDCEA;color:#7A1F45}
+nav a[data-tab=coven].on{background:#E3D9F6;color:#3C2A57}
+nav a[data-tab=habits].on{background:#D3EFEA;color:#0F4F45}
+nav a[data-tab=me].on{background:#F8EAC4;color:#5C4410}
+nav a .pdot{top:8px;left:50%;margin-left:9px}
+nav a.on .pdot{left:auto;right:10px;margin:0}
+@media (prefers-color-scheme:dark){nav{background:rgba(28,25,52,.66);border-color:var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.4)}nav a{color:var(--sec)}
+nav a[data-tab=today].on{background:rgba(242,141,182,.24);color:#FFD3E5}
+nav a[data-tab=coven].on{background:rgba(142,120,200,.34);color:#E4DAFA}
+nav a[data-tab=habits].on{background:rgba(79,181,165,.26);color:#BDEDE4}
+nav a[data-tab=me].on{background:rgba(233,199,122,.24);color:#F8E4B4}
 .vcard>.row{background:var(--surface);color:var(--text)}.vcard>.row .small{color:var(--sec)}.tk{color:#E9C77A}}
-@media (prefers-reduced-transparency:reduce){nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1C1934}}
+@media (prefers-reduced-transparency:reduce){nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:#FFFDF9}}
+@media (prefers-reduced-transparency:reduce) and (prefers-color-scheme:dark){nav{background:#1C1934}}
+@media (prefers-reduced-motion:reduce){nav a{transition:none}}
 /* more than four people */
 .top .strip .avs a.av.more{background:var(--paper);color:var(--text);border-color:var(--line2);font:600 11px 'Instrument Sans',sans-serif}
 .con .n.more{font-size:10px}
@@ -1285,9 +1299,17 @@ const VOTE_ICON={phone:'noscroll',walk:'outside',tidy:'tidy',water:'water'};
 function optIcon(id){return VOTE_ICON[id]||'star';}
 
 /* ---------- render ---------- */
+const NAV_ICON={
+  today:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 7v3M5 11l2 2M19 11l-2 2"/>',
+  coven:'<path d="M4 11h13v2a6.5 6.5 0 0 1-13 0ZM17 12h1a2.5 2.5 0 0 1 0 5h-2M3 22h15M10.5 8.5C7 6 6.5 4.5 7.5 3.2C8.5 2 10 2.3 10.5 3.6C11 2.3 12.5 2 13.5 3.2C14.5 4.5 14 6 10.5 8.5Z"/>',
+  habits:'<path d="M4 20L14 10M17 2.5Q17 7 21.5 7Q17 7 17 11.5Q17 7 12.5 7Q17 7 17 2.5ZM7 5Q7 7 9 7Q7 7 7 9Q7 7 5 7Q7 7 7 5Z"/>',
+  me:'<ellipse cx="12" cy="8.5" rx="6.5" ry="6.8"/><path d="M10.6 15.2v5.6a1.4 1.4 0 0 0 2.8 0v-5.6M8.8 8a3.3 3.3 0 0 1 2.7-3"/>'
+};
 function nav(){
   const t=ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
-  return `<nav><a href="#today"${on('today','sky',...(ui.src==='habits'?[]:['habit','edit','add']))}>Today</a><a href="#coven"${on('coven','standings','person','photos','photo')}>Coven</a><a href="#habits"${on('habits',...(ui.src==='habits'?['habit','edit','add']:[]))}>Habits</a><a href="#me"${on('me','connections')}>Me${notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':''}</a></nav>`;
+  const tab=(k,label,cls,extra='')=>`<a href="#${k}" data-tab="${k}"${cls}><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[k]}</svg><span>${label}</span>${extra}</a>`;
+  const dot=notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':'';
+  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','edit','add']:[])))}${tab('me','Me',on('me','connections'),dot)}</nav>`;
 }
 const PCOL=['#FFE3A3','#FFC2DA','#BFE0FF','#D9D0F5'];
 /* Groups can be bigger than four: circle rows show up to five faces, then four and a "+N". */
