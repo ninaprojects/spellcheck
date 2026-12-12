@@ -707,6 +707,26 @@ nav a .pdot{top:8px}
 .viberow.many>.vcol.vtwin{flex-basis:calc(var(--n)*var(--w) + (var(--n) - 1)*8px)}
 .tc .b3plus{color:#1A1630}
 .vcard .pill.vote{background:none!important;box-shadow:none!important;color:inherit!important}
+/* shorter habit cards and coven cards (Dec 12 2026, Nina picked A1 from the mockups). The whole card ticks. */
+.deck .habit.htile{min-height:0;padding:7px 6px 6px;gap:1px}
+.deck .habit.htile::before{inset:3px}
+.deck .htile .hico{width:24px;height:24px}.deck .htile .hico svg{width:22px;height:22px}
+.deck .habit.htile .name{font-size:17px;min-height:0;padding:1px 4px 0;margin-top:0}
+.deck .habit.htile span.name{position:static;z-index:auto}
+.deck .habit.htile button.name{min-height:24px}
+.deck .habit.htile.full::after{top:4px;right:7px;font-size:10px}
+.htile .check.on.pop{animation:none}
+.covdeck{grid-template-columns:repeat(2,minmax(0,1fr))}.covdeck>.htile:last-child:nth-child(odd){grid-column:1/-1}
+.covsec .habit.htile{border:1px solid var(--edge);padding:7px 8px}
+.covsec .htile .hico{display:flex;background:none!important;border:0!important}
+.covsec .htile .hico.spl{font-size:19px;line-height:1}
+.covsec .htile .name2{font:400 17px/1.15 'Instrument Serif',Georgia,serif}
+.covsec .htile .small{position:static;z-index:auto;font-size:11px;line-height:1.3;color:var(--sec);margin-top:1px}
+.covsec .htile .tags{color:var(--sec)}
+.covsec .htile .check.on{background:transparent;border:0;box-shadow:none}
+.covsec .habit.htile.full,.covsec .habit.htile.full:has(.check.on){background:#6B4E8A;border-color:#6B4E8A;color:#fff}
+.covsec .htile.full .hico{color:#fff!important}.covsec .htile.full .hico.spl{color:#FFC94F!important}
+.covsec .htile.full .name,.covsec .htile.full .name2,.covsec .htile.full .small,.covsec .htile.full .tags{color:#fff}
 </style>
 </head>
 <body>
@@ -1310,7 +1330,8 @@ function habitRow(h,grp){
   return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>${grp?`${h.type==='number'?`<div class="tags"><span>${v} of ${h.target} ${esc(h.unit)} today</span></div>`:''}<div class="small">${esc(grpLine(h,t))}</div>`:`<div class="tags">${line?`<span>${line}</span>`:''}${tag}</div>`}${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
 }
 
-function habitTile(h,i){
+function covTile(o){return `<div class="habit htile cov${o.done?' full':''}" style="--t:${o.t}deg"><button class="check${o.done?' on':''}" aria-pressed="${o.done}" aria-label="${esc(o.aria)}, mark done" data-act="cov" data-id="${o.id}">${o.done?CHECK:''}</button>${o.icon}<div class="name2">${esc(o.name)}</div><div class="small">${esc(o.line)}</div></div>`;}
+function habitTile(h,i,grp){
   const p=me,t=todayK(),v=val(p,h.id,t),done=isDone(p,h,t),s=streak(p,h),rest=!counts(h,t),paused=pausedOn(h,t);
   let line='';
   if(h.perWeek){const c=weekCount(p,h,weekStart(t));line=`${c} of ${h.perWeek} this week`+(s?` · ${s} week${s===1?'':'s'} in a row`:'');}
@@ -1322,7 +1343,9 @@ function habitTile(h,i){
   else if(h.type==='number')ctl=`<div class="steps"><button class="step" aria-label="Remove ${h.step} ${esc(h.unit)}" data-act="sub" data-id="${h.id}">−</button>`+(done?`<span class="done">Done</span>`:`<button class="step" aria-label="Add ${h.step} ${esc(h.unit)}" data-act="add" data-id="${h.id}">+${h.step}</button>`)+`</div>`;
   else over=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${h.id}">${done?CHECK:''}</button>`;
   const more=(h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:'')+(h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):'');
-  return `<div class="habit htile${done?' full':''}" style="--t:${[-2,0,2][(i||0)%3]}deg">${over}${habitIcon(h,ui.popId===h.id)}<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button><div class="tags">${line?`<span>${line}</span>`:h.shared?'<span>Shared</span>':''}</div>${more}${ctl}</div>`;
+  const nm=over?`<span class="name">${esc(h.name)}</span>`:`<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>`;
+  const sub=grp?`${h.type==='number'?`<div class="tags"><span>${line}</span></div>`:''}<div class="small">${esc(grpLine(h,todayK()))}</div>`:`<div class="tags">${line?`<span>${line}</span>`:h.shared?'<span>Shared</span>':''}</div>`;
+  return `<div class="habit htile${grp?' cov':''}${done?' full':''}" style="--t:${grp?[-1.5,1.5][(i||0)%2]:[-2,0,2][(i||0)%3]}deg">${over}${habitIcon(h,ui.popId===h.id)}${nm}${sub}${more}${ctl}</div>`;
 }
 function pageHead(eb,title,extra){return `<div class="pghd${eb?' dated':''}">${eb?`<div class="pgeb">${esc(eb).replace(', ',',<br>')}</div>`:''}<div class="pgtitle">${esc(title)}</div><div class="pgrule"></div>${extra||''}${eb?'':stars(HSTARS)}</div>`;}
 function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
@@ -1345,12 +1368,10 @@ function viewToday(){
   ${brewCard(t)}
   <div class="card"><div class="hhead"><div class="h2 sh2 mine">Your habits</div>${pg.n?`<div class="pring${pg.n&&pg.d===pg.n?' fin':''}" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
-   ${hs.length?`<div class="deck">${hs.map(habitTile).join('')}</div>`:hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
+   ${hs.length?`<div class="deck">${hs.map((h,i)=>habitTile(h,i)).join('')}</div>`:hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
    <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=2+grpDue.length,cn=(chDone?1:0)+(spDone?1:0)+grpDue.filter(h=>isDone(me,h,t)).length;return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
-    <div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${iconEx(optIcon(ch),chDone?'dn':'')}<div style="min-width:0"><div class="name2">${esc(optName(ch))}</div><div class="small">${esc(covLine)}</div></div></div><button class="check${chDone?' on':''}" aria-pressed="${chDone}" aria-label="${esc(optName(ch))}, mark done" data-act="cov" data-id="${chId}">${chDone?CHECK:''}</button></div>
-    ${hsGrp.map(h=>habitRow(h,true)).join('')}
-    ${`<div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="hico spl" aria-hidden="true">&#9790;</div><div style="min-width:0"><div class="name2">This week's spell</div><div class="small">${esc(spell.line)}</div></div></div><button class="check${spDone?' on':''}" aria-pressed="${spDone}" aria-label="Spell, mark done" data-act="cov" data-id="${spId}">${spDone?CHECK:''}</button></div>`}
+    <div class="deck covdeck">${covTile({icon:iconEx(optIcon(ch),chDone?'dn':''),name:optName(ch),aria:optName(ch),line:covLine,done:chDone,id:chId,t:-1.5})}${hsGrp.map((h,k)=>habitTile(h,k+1,true)).join('')}${covTile({icon:'<div class="hico spl" aria-hidden="true">&#9790;</div>',name:"This week's spell",aria:'Spell',line:spell.line,done:spDone,id:spId,t:(hsGrp.length%2)?0:1.5})}</div>
    </div>
   </div>
   <a class="link" href="#me" style="align-self:flex-start">Share what you are into</a>

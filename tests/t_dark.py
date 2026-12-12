@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     ck('ring centre is see-through',p.evaluate("getComputedStyle(document.querySelector('.pring b')).backgroundColor")=='rgba(0, 0, 0, 0)')
     ck('text is off-white, not pure white',g('body','color')=='rgb(239, 235, 247)',g('body','color'))
     ck('done habit card is filled deep teal',g('.habit:not(.covsec .habit):has(.check.on)','backgroundColor')=='rgb(23, 119, 106)',g('.habit:not(.covsec .habit):has(.check.on)','backgroundColor'))
-    ck('coven done tick is deep lavender',g('.covsec .check.on','backgroundColor')=='rgb(46, 38, 69)',g('.covsec .check.on','backgroundColor'))
+    ck('coven done card fills lavender',g('.covsec .habit:has(.check.on)','backgroundColor')=='rgb(107, 78, 138)',g('.covsec .habit:has(.check.on)','backgroundColor'))
     ck('empty tick is hollow',g('.check:not(.on)','backgroundColor')=='rgba(0, 0, 0, 0)',g('.check:not(.on)','backgroundColor'))
     ck('brew pill keeps its light look',g('.brewcard .pill','backgroundColor')=='rgb(255, 238, 245)',g('.brewcard .pill','backgroundColor'))
     ck('sky card is warm with a gold frame, not plum',p.evaluate("getComputedStyle(document.querySelector('.tc')).getPropertyValue('--bd').trim()")=='#B8964E')

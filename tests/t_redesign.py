@@ -27,10 +27,16 @@ with sync_playwright() as pw:
         for w in (360,390,430):
             t=f'{scheme} {w}'
             ctx,p,errs=mk(b,w,scheme,'today')
-            ck(f'{t} habits are cards in a three-column deck',p.locator('.deck .htile').count()==2)
+            ck(f'{t} habits are cards in a three-column deck',p.locator('.deck:not(.covdeck) .htile').count()==2 and p.evaluate("getComputedStyle(document.querySelector('.deck:not(.covdeck)')).gridTemplateColumns.split(' ').length")==3)
+            hh=p.evaluate("[...document.querySelectorAll('.deck:not(.covdeck) .htile')].map(e=>Math.round(e.getBoundingClientRect().height))")
+            ck(f'{t} habit cards are short (under 90px) and still a 44px target',all(44<=x<=90 for x in hh),hh)
+            ck(f'{t} coven items are cards, two across, with the who-is-done line inside',p.locator('.covdeck .htile').count()==2 and p.evaluate("getComputedStyle(document.querySelector('.covdeck')).gridTemplateColumns.split(' ').length")==2 and p.evaluate("/done|first/i.test(document.querySelector('.covdeck .htile .small').textContent)"))
+            p.evaluate("document.querySelector('.covdeck').scrollIntoView({block:'center'})"); p.wait_for_timeout(200); bb=p.locator('.covdeck .htile .small').first.bounding_box(); p.mouse.click(bb['x']+bb['width']/2,bb['y']+bb['height']/2); p.wait_for_timeout(300)
+            ck(f'{t} tapping the line on a coven card ticks it, and it fills lavender',p.evaluate("(()=>{const e=document.querySelector('.covdeck .htile.full');return !!e&&getComputedStyle(e).backgroundColor==='rgb(107, 78, 138)'})()"))
+            ck(f'{t} coven wheel is still there and counts it',p.locator('.covsec .cring').text_content().strip()=='1/2')
             p.locator('.htile').first.click(position={'x':20,'y':20}); p.wait_for_timeout(300)
-            ck(f'{t} ticked card fills teal',p.locator('.htile.full').count()==1)
-            ck(f'{t} card name still opens the habit',p.locator('.htile .name[data-go="habit/a"]').count()==1)
+            ck(f'{t} ticked card fills teal',p.locator('.deck:not(.covdeck) .htile.full').count()==1)
+            ck(f'{t} the name is not a link on a card that ticks',p.locator('.deck .htile:has(.check) [data-go]').count()==0)
             ck(f'{t} stars show when the tab opens',p.locator('.pghd .tk, .top .tk, .tc .tk').count()>0)
             ck(f'{t} friends sit on the wordmark row',p.locator('.top .strip .av').count()==4)
             # eight people

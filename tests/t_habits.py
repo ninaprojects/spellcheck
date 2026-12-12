@@ -38,7 +38,7 @@ with sync_playwright() as pw:
         page.click('[data-act=tog][data-id=a]')
         ck(f'{w} done card is filled teal',page.evaluate("getComputedStyle(document.querySelector('.habit:has(.check.on)')).backgroundColor")=='rgb(23, 119, 106)')
         ck(f'{w} done icon is white on the teal card',page.evaluate("getComputedStyle(document.querySelector('.habit:has(.check.on) .hico')).color")=='rgb(255, 255, 255)')
-        ck(f'{w} tapping the top of a card ticks it, the name opens the habit',page.evaluate("[...document.querySelectorAll('.htile')].every(c=>{const r=c.getBoundingClientRect(),n=c.querySelector('.name').getBoundingClientRect();return !c.querySelector('.check')||n.top>=r.top+44})"))
+        ck(f'{w} the whole card ticks: the name is not a link and the tick covers the card, at least 44px',page.evaluate("[...document.querySelectorAll('.deck .htile:has(.check)')].every(c=>{const a=c.querySelector('.check').getBoundingClientRect(),r=c.getBoundingClientRect();return !c.querySelector('[data-go]')&&a.height>=44&&a.height>=r.height-4&&a.width>=r.width-4})"))
         ck(f'{w} icon animates on tick',page.locator('.hico.go').count()==1)
         ck(f'{w} progress 1 of 2','1 of 2 done today' in page.inner_text('#app'))
         page.click('[data-act=tog][data-id=b]')
