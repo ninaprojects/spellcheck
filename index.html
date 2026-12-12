@@ -543,6 +543,24 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .cring::before{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px))}
 .pring b,.cring b{background:transparent!important;position:relative}
 .cring{--rc:#8E78C8;--rt:#EFEAF8}.pring.fin{--rc:#D9B45A;--rt:#D9B45A}
+/* Tighter spacing (Dec 12 2026, Nina approved): less room between sections, a 56px habits ring. Check circles stay 44px. */
+.top{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:4px}
+.body{padding-top:2px;gap:8px}
+.card{padding:8px 0;gap:6px}
+.habit{padding:3px 0}
+.feed{padding:8px 0;gap:6px}
+.sh2,.hsec,.skylab.hsec{font-size:20px}
+.skylab.hsec{margin-bottom:4px}
+.covsec{margin-top:4px;padding-top:8px}
+.cvhd{margin-bottom:0}
+.brewcard{padding:12px 14px;gap:6px}
+.skycard,.tc{padding-top:10px!important;padding-bottom:10px!important;gap:4px!important}
+.tc .link,.skycard .link{min-height:32px}
+.pill{min-height:44px}
+.pring{width:56px;height:56px}
+.pring b{width:44px;height:44px;font-size:18px}
+.pring::before{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px))}
+.viberow{margin-top:-8px;padding-top:0}
 /* Dark mode: Midnight sky (Dec 12 2026, Nina approved). Dark mode is the night version of the brand: deep indigo at the top
    fading to near-black, a few static stars, the gold sky card like a moon, glowing progress, frosted bars.
    Last in the sheet on purpose so it wins over the light rules above. */

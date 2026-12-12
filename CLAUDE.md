@@ -82,6 +82,7 @@ The two earlier rounds are read-only archives. The README's History section cove
 - Links from the database go through `safeUrl` and `esc` before they are drawn.
 - Buttons: one pill per screen for its main action (soft tint, all caps, no outline); every other action is an all caps text link with a pink underline, including Pause and Archive on a habit. No boxed outline buttons. The archive confirm is "Archive <habit>? Your streak stays saved, no hard feelings."
 - Page headings: every tab has its big serif title (`pageHead`), which shrinks and stays pinned on scroll. Only Today has the small line above it (the date); `pageHead('', title)` leaves it out. Standings and Photos show the Coven title too, so the sub-tab row does not jump. Group names go on The Tea's filter chips, not in the heading. Test: `t_pagehead.py`.
+- Spacing (Dec 12, 2026, Nina approved): keep screens tight. 8px between sections, 20px section headings, and the Your habits ring is 56px like the coven ring. Daily check circles stay 44px. Test: `t_spacing.py`.
 - Setup step 1 has an optional photo picker (`.supic`, the same `#pf` save as Me). "Skip the photo" shows only while she has no photo. PR #82 removed that link and #85 brought it back on purpose with the picker: do not remove it again. Teal is the done color in the habit calendar and the Edit habit day picker too (PR #85). Test: `t_polish.py`.
 
 ## Testing
