@@ -176,6 +176,7 @@ input[type=date],input[type=time]{font-size:16px;height:48px;border:1px solid va
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit}
 .mrow:last-child{border-bottom:0}
 .pdot{width:9px;height:9px;border-radius:50%;background:var(--pink);display:inline-block;margin-left:6px;vertical-align:1px}
+.claimcard{border-bottom:1px solid var(--line);padding-bottom:18px}.claimcard .claimtx{font-size:15px;line-height:1.45}.claimcard .pill{width:100%;text-decoration:none;color:inherit}
 nav a{position:relative}
 nav a .pdot{position:absolute;top:12px;margin-left:18px}
 @media (prefers-color-scheme:dark){.skycard{background:linear-gradient(135deg,#3B3120,#3C2133);border-color:#B79CE0;color:#EAD7B0}.skycard .h2{color:#EAD7B0}.skycard .small,.skycard .link{color:#EAD7B0}.skycard .label{color:#FFC94F}.skycard.full{background:linear-gradient(135deg,#252B4A,#2B2550);border-color:#8C9BE8}.skycard.full .label{color:#C5CCF5}.sbadge{color:#1A1A1A}.alldone{color:var(--text)}}
@@ -1093,7 +1094,7 @@ function optIcon(id){return VOTE_ICON[id]||'star';}
 /* ---------- render ---------- */
 function nav(){
   const t=ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
-  return `<nav><a href="#today"${on('today','sky',...(ui.src==='habits'?[]:['habit','edit','add']))}>Today</a><a href="#coven"${on('coven','standings','person','photos','photo')}>Coven</a><a href="#habits"${on('habits',...(ui.src==='habits'?['habit','edit','add']:[]))}>Habits</a><a href="#me"${on('me','connections')}>Me${notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':''}</a></nav>`;
+  return `<nav><a href="#today"${on('today','sky',...(ui.src==='habits'?[]:['habit','edit','add']))}>Today</a><a href="#coven"${on('coven','standings','person','photos','photo')}>Coven</a><a href="#habits"${on('habits',...(ui.src==='habits'?['habit','edit','add']:[]))}>Habits</a><a href="#me"${on('me','connections')}>Me${notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':''}</a></nav>`;
 }
 function topbar(){return `<div class="top"><div class="brand">Spell Check</div><a class="avatar" href="#me" aria-label="${esc(me)}" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(me)}</a></div>`;}
 function sub(back,right){return `<div class="top"><a class="link" href="${back[0]}">${back[1]}</a>${right||''}</div>`;}
@@ -1146,6 +1147,7 @@ function viewToday(){
   const phase=moonPhaseName(t);
   return topbar()+`<div class="body">
   ${pageHead(longDate(t),'Today',strip)}
+  ${claimCard()}
   ${skyCardToday(t,phase)}
   ${brewCard(t)}
   <div class="card"><div class="hhead"><div class="h2 sh2 mine">Your habits</div>${pg.n?`<div class="pring${pg.n&&pg.d===pg.n?' fin':''}" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
@@ -2309,6 +2311,46 @@ function writeSched(){
     else db.ref().update({[keyFor('sched',me)]:s,[newPath('sched',me)]:s}).then(()=>{_schedLast=s;}).catch(e=>console.error(e));
   }catch(e){console.error('sched',e);}
 }
+/* ---------- Claim your name (step 6 prep, Dec 2026, copy approved by Nina Dec 12, decisions in the project doc
+   claude/claim-card-dec12.md). Each coven member claims her name once at #signin. Until this phone knows she has
+   (h3-claimed:<Name> in localStorage), Today shows a card she cannot dismiss and the Me tab a pink dot. The card never
+   loads sign-in itself: tapping it opens #signin, which marks the phone and joins her to the coven on her join ticket.
+   The four lines rotate, one per day, in a stable order per person. ---------- */
+const CLAIM_LINES=[
+ ['Claim your name, {name}',"Two minutes and it's yours for good. Then the coven moves somewhere private, and you're coming with us."],
+ ['Make it official, {name}','Sign in once so your name, your streaks and your tea stay yours when we move somewhere private.'],
+ ['One tiny favor, witch','Sign in and claim {name}. Two minutes, zero homework, and this card finally leaves you alone.'],
+ ['We need you to commit','Not like that. Just sign in and claim your name. Two minutes, no feelings required.']
+];
+function claimedHere(p){try{return localStorage.getItem('h3-claimed:'+p)==='1';}catch(e){return false;}}
+function markClaimed(p){try{localStorage.setItem('h3-claimed:'+p,'1');}catch(e){}}
+function needsClaim(){return !!me&&COVEN.includes(me)&&!DATA_NEW&&!claimedHere(me);}
+function claimLine(k){const day=Math.round(parse(k).getTime()/864e5);return CLAIM_LINES[(day+hash(me))%CLAIM_LINES.length];}
+function claimCard(){
+  if(!needsClaim())return '';
+  const [t,b]=claimLine(todayK()).map(x=>fill(x,{name:me}));
+  return `<div class="card claimcard"><div class="h2 sh2">${esc(t)}<i class="pdot" aria-hidden="true"></i></div><div class="sec claimtx">${esc(b)}</div><a class="pill" href="#signin" id="claimgo">Claim my name</a></div>`;
+}
+/* Joins a group on this person's join ticket: staged/<Person> = {g, code, seat}, readable only by whoever holds
+   claims/<Person>, written by an admin for a group she made. One write: her member entry and seat, the group on her account,
+   friends both ways with everyone already seated, and the ticket removed. A seat held by someone else leaves the
+   ticket in place for Nina to sort out. */
+async function joinFromTicket(u,p){
+  try{
+    if(!db||!u||!p)return false;
+    const t=(await db.ref('staged/'+p).once('value')).val();
+    if(!t||!t.g||!t.code||!t.seat)return false;
+    const g=t.g,seat=String(t.seat),at=Date.now(),up={};
+    const seats=(await db.ref('groups/'+g+'/seats').once('value')).val()||{};
+    if(seats[seat]&&seats[seat]!==u.uid)return false;
+    if(seats[seat]!==u.uid){up['groups/'+g+'/members/'+u.uid]={seat,code:t.code,at};up['groups/'+g+'/seats/'+seat]=u.uid;}
+    up['users/'+u.uid+'/groups/'+g]=at;
+    for(const k in seats){const o=seats[k];if(!o||o===u.uid)continue;up['friends/'+u.uid+'/'+o]={via:g,at};up['friends/'+o+'/'+u.uid]={via:g,at};}
+    up['staged/'+p]=null;
+    await db.ref().update(up);
+    return true;
+  }catch(e){console.error('join',e);return false;}
+}
 /* ---------- Sign-in (two groups, step 2b, Dec 2026). Hidden at #signin until the coven moves to accounts (step 6).
    Firebase sign-in loads only when this page opens, so nobody else pays for it. It writes only users/<uid> and
    claims/<Person>, never recalData. Google uses the popup (tested in the iPhone Home Screen app, Dec 8). ---------- */
@@ -2346,6 +2388,7 @@ async function siAfter(u){
     const [r,c]=await Promise.all([db.ref('users/'+u.uid).once('value'),db.ref('claims').once('value')]);
     SI.rec=r.val();SI.claims=c.val()||{};
     SI.step=SI.rec&&(SI.rec.person||SI.rec.name)?'done':(SI.step==='new'?'new':'claim');
+    if(SI.rec&&SI.rec.person){markClaimed(SI.rec.person);joinFromTicket(u,SI.rec.person);}
   }catch(e){SI.err="We couldn't reach your account. Check your connection and try again.";}
   SI.busy=false;siDraw();
 }
@@ -2379,7 +2422,7 @@ async function siAct(a){
   if(a==='claim'){const p=SI.who,u=SI.user;if(!p||!u||!COVEN.includes(p))return;SI.busy=true;siDraw();
     try{await db.ref('claims/'+p).set(u.uid);}
     catch(e){SI.busy=false;SI.asking=false;SI.err=`Someone already claimed ${p}. If that was a mistake, ask Nina.`;try{SI.claims=(await db.ref('claims').once('value')).val()||{};}catch(x){}siDraw();return;}
-    try{SI.rec={person:p,at:Date.now(),how:siHow(u)};await db.ref('users/'+u.uid).update(SI.rec);SI.step='done';}
+    try{SI.rec={person:p,at:Date.now(),how:siHow(u)};await db.ref('users/'+u.uid).update(SI.rec);SI.step='done';markClaimed(p);await joinFromTicket(u,p);}
     catch(e){SI.err="Your name is saved, but your account didn't finish. Try again.";}
     SI.busy=false;SI.asking=false;siDraw();return;}
   if(a==='new'){SI.step='new';siDraw();return;}
@@ -2399,7 +2442,9 @@ function viewSignin(){
   const err=SI.err?`<div class="small" role="alert" style="color:var(--text)">${esc(SI.err)}</div>`:'';
   const recap=`<div id="si-recap"></div><div class="small" style="font-size:11px">Protected by reCAPTCHA. Google's <a class="quiet" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a class="quiet" href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a> apply.</div>`;
   const foot=`<div class="small">Private by default. You choose what your group sees, one habit at a time.</div>`;
-  const shell=(main,bottom)=>`<div class="si"><div class="top"><div class="brand">Spell Check</div></div><div class="center">${main}</div><div class="si-bot">${bottom}</div></div>`;
+  // Opened from the app (someone already uses this phone): a way back, since the Home Screen app has no back button.
+  const back=me?`<a class="link" href="#today" id="siback">Back to Spell Check</a>`:'';
+  const shell=(main,bottom)=>`<div class="si"><div class="top"><div class="brand">Spell Check</div>${back}</div><div class="center">${main}</div><div class="si-bot">${bottom}</div></div>`;
   const dots=`<div class="si-dots" aria-hidden="true"><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i><i style="background:#7CCBBE"></i></div>`;
   const s=SI.step;
   if(s==='phone'||s==='code'){
