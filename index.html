@@ -472,36 +472,42 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .ftitle{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:38px;line-height:1.05}
 .hsec{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:22px;line-height:1.15;letter-spacing:0;text-transform:none;color:var(--text)}.skylab.hsec{color:var(--plum);margin:0 0 8px;font-size:22px;font-weight:400;letter-spacing:0;text-transform:none}
 .hhead .sh2.mine{align-self:end}.hhead .sh2.mine+.pring{align-self:center}
-/* Dark mode (Dec 12 2026). Last in the sheet on purpose so it wins over the light rules above.
-   Plum-tinted off-black base, warm off-white text, lighter desaturated accents, hollow controls, pills as soft pink with dark text. */
+/* See-through progress rings (Dec 12 2026): the ring is drawn on a masked layer, so its centre shows whatever is behind it. */
+.pring,.cring{position:relative;background:none!important}
+.pring::before,.cring::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--rc,#4FB5A5) calc(var(--pc,0)*1%),var(--rt,#E3F4F1) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7.5px))}
+.cring::before{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px))}
+.pring b,.cring b{background:transparent!important;position:relative}
+.cring{--rc:#8E78C8;--rt:#EFEAF8}.pring.fin{--rc:#D9B45A;--rt:#D9B45A}
+/* Dark mode: Midnight sky (Dec 12 2026, Nina approved). Dark mode is the night version of the brand: deep indigo at the top
+   fading to near-black, a few static stars, the gold sky card like a moon, glowing progress, frosted bars.
+   Last in the sheet on purpose so it wins over the light rules above. */
 @media (prefers-color-scheme:dark){
+:root{--bg:#110F22;--surface:#1C1934;--text:#EFEBF7;--sec:#A6A1C2;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.16);--ctl:#7F79A3;--yellow:#E9C77A;--pink:#F28DB6;--ptint:rgba(244,184,210,.14)}
+body{background:#110F22}
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:100vh;pointer-events:none;z-index:0;background:radial-gradient(110% 60% at 50% -10%,rgba(120,98,210,.30),rgba(80,60,160,.10) 45%,transparent 72%),linear-gradient(180deg,#17143A 0%,#110F22 55%)}
+body::after{content:'';position:fixed;left:0;right:0;top:0;height:42vh;pointer-events:none;z-index:0;opacity:.9;background:radial-gradient(1.6px 1.6px at 9% 12%,#fff,transparent 70%),radial-gradient(1.2px 1.2px at 23% 31%,rgba(255,255,255,.7),transparent 70%),radial-gradient(1.8px 1.8px at 77% 9%,#FFF1D0,transparent 70%),radial-gradient(1.2px 1.2px at 88% 26%,rgba(255,255,255,.7),transparent 70%),radial-gradient(1.4px 1.4px at 58% 18%,rgba(255,255,255,.8),transparent 70%),radial-gradient(1px 1px at 41% 6%,rgba(255,255,255,.7),transparent 70%),radial-gradient(1px 1px at 67% 38%,rgba(255,255,255,.5),transparent 70%),radial-gradient(1.2px 1.2px at 15% 46%,rgba(255,255,255,.45),transparent 70%);-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+#app{z-index:1}
+.pghd.c{background:rgba(22,19,52,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.pghd:not(.c){background:transparent}
+nav{background:rgba(17,15,34,.78);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-top-color:rgba(255,255,255,.06)}
 .check{background:transparent}
-.check.on{background:#1C3A36;border-color:#3E8F82}.check.on svg path{stroke:#7FD6C8}
-.covsec .check.on{background:#2E2645;border-color:#8E78C8}.covsec .check.on svg path{stroke:#CBBFE6}
-.pill:not(.out):not(.brewcard .pill):not(.sky .pill){background:#3F2236;color:#FFC9DE;box-shadow:inset 0 0 0 1px rgba(242,141,182,.45)}
+.check.on{background:#1C3A36;border-color:#3E8F82;box-shadow:0 0 14px rgba(127,214,200,.18)}.check.on svg path{stroke:#7FD6C8}
+.covsec .check.on{background:#2E2645;border-color:#8E78C8;box-shadow:0 0 14px rgba(203,191,230,.16)}.covsec .check.on svg path{stroke:#CBBFE6}
+.pill:not(.out):not(.brewcard .pill):not(.sky .pill){background:#3A2146;color:#FFC9DE;box-shadow:inset 0 0 0 1px rgba(242,141,182,.45)}
 .pill.out{background:transparent;border-color:var(--line2);color:var(--text)}
 .avatar,.av.on,.mini,.phbig{background:var(--surface)}
+.brewcard{box-shadow:inset 0 0 0 1px rgba(203,191,230,.18)}
 .tc:not(.full):not(.new):not(.retro):not(.teal){--bg1:#2A2016;--bg2:#2E1E2B;--bd:#B8964E;--ol:rgba(233,199,122,.35)}
 .skycard{background:linear-gradient(135deg,#2A2016,#2E1E2B)}
-:root{--yellow:#E9C77A;--pink:#F28DB6}
-/* night air: one soft violet light at the top of every page, fixed, behind everything */
-body::before{content:'';position:fixed;left:0;right:0;top:0;height:70vh;pointer-events:none;z-index:0;background:radial-gradient(90% 55% at 50% -8%,rgba(142,120,200,.20),rgba(142,120,200,.06) 45%,transparent 70%)}
-#app{z-index:1}
-.pghd.c{background:rgba(26,20,32,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.pghd:not(.c){background:transparent}
-nav{background:rgba(26,20,32,.78);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-top-color:rgba(255,255,255,.06)}
-/* light comes from what matters: progress glows a little in its own colour */
-.pring{filter:drop-shadow(0 0 14px rgba(79,181,165,.22))}
-.pring.fin{filter:drop-shadow(0 0 16px rgba(233,199,122,.35))}
-.cring{filter:drop-shadow(0 0 10px rgba(183,166,218,.20))}
-.check.on{box-shadow:0 0 14px rgba(127,214,200,.18)}
-.covsec .check.on{box-shadow:0 0 14px rgba(203,191,230,.16)}
-/* quieter structure */
-.habit,.feed{border-color:rgba(255,255,255,.06)}
-input[type=text],input[type=number],input[type=tel],textarea{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 .tc .b3slots{background:rgba(255,255,255,.06)}
 .b3dots i,.b3dots .sbadge{background:transparent}
+.pring{--rt:#1C3A36;filter:drop-shadow(0 0 14px rgba(79,181,165,.22))}
+.pring.fin{--rc:#E9C77A;--rt:#E9C77A;filter:drop-shadow(0 0 16px rgba(233,199,122,.35))}
+.cring{--rc:#B7A6DA;--rt:rgba(203,191,230,.18);filter:drop-shadow(0 0 10px rgba(183,166,218,.20))}
+.habit,.feed{border-color:rgba(255,255,255,.06)}
+input[type=text],input[type=number],input[type=tel],textarea{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 }
+@media (prefers-reduced-transparency:reduce){nav,.pghd.c{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}}
 </style>
 </head>
 <body>
