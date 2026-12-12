@@ -139,16 +139,18 @@ async function guard(name, fn) {
 
 // ---------- new habit tracker pushes (index.html, data under recalData/h3-*) ----------
 // Own state key (h3-push-state). Scheduled sends are claimed (saved as done) BEFORE they go out.
-//   h3sky     8am to 11:59am Pacific on her sky days (New and Full Moons, the app's SKY_DAYS, every Wednesday).
-//   h3morning 8am to 11:59am Pacific (9am on her sky days, so the two never land together): one approved line
+// Every scheduled push goes at HER local time (the time zone her phone saves in h3-sched-<Person>, Pacific until then),
+// on her local date (Nina, Dec 12, 2026). Done records: st.dn[job][person] = her date.
+//   h3sky     8am to 11:59am on her sky days (New and Full Moons, the app's SKY_DAYS, every Wednesday).
+//   h3morning 8am to 11:59am (9am on her sky days, so the two never land together): one approved line
 //             per person (see weekPlan). A and J lines only when a habit is open today. After two days with nothing
 //             done, the comeback line goes out instead.
-//   h3brew    noon to 9:59pm Pacific: today's brew question, skipped once she has answered.
-//   h3nudge   7pm to 9:59pm Pacific: a habit due today is not done. When one of those habits has a streak of 3 or
+//   h3brew    noon to 9:59pm: today's brew question, skipped once she has answered.
+//   h3nudge   7pm to 9:59pm: a habit due today is not done. When one of those habits has a streak of 3 or
 //             more, the streak line goes out instead of the nudge.
-//   h3vote    Sunday 6pm to 9:59pm Pacific: next week's coven habit vote is still open for her.
-//   h3result  Monday 8am to 11:59am Pacific: the coven habit for this week, if anyone voted.
-//   h3recap   Sunday 5pm to 9:59pm Pacific: the week's recap for the coven (regular, perfect or quiet week).
+//   h3vote    Sunday 6pm to 9:59pm: next week's coven habit vote is still open for her.
+//   h3result  Monday 8am to 11:59am: the coven habit for this week, if anyone voted.
+//   h3recap   Sunday 5pm to 9:59pm: the week's recap for the coven (regular, perfect or quiet week).
 //   social    every run: friend showed up, all four showed up, milestones, reactions, brew answers, shared reads,
 //             Currently, new group habits.
 // All wording lives in push-copy.json. The brew question and the sky headline come from the app itself
@@ -310,6 +312,12 @@ export function pickRitual(pool, recent, seed, tags) {
   const list = wantMatch && match.length ? match : (other.length ? other : base);
   return list[h3Hash(seed) % list.length];
 }
+const PT = 'America/Los_Angeles';
+// A time zone saved by a phone, if it is one Intl knows (anything else falls back to Pacific).
+function validZone(z) { if (typeof z !== 'string' || !z || z.length > 64) return null; try { new Intl.DateTimeFormat('en-US', { timeZone: z }); return z; } catch (e) { return null; } }
+function zoneDate(now, tz) { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now); }
+function zoneHour(now, tz) { return Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(now)); }
+function zoneDow(now, tz) { return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(now); }
 function h3Date(now) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now); }
 function h3Add(k, n) { const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function h3Wd(k) { return (new Date(k + 'T12:00:00Z').getUTCDay() + 6) % 7; } // Monday is 0
@@ -471,7 +479,6 @@ export async function habitsRun(env, now, opts = {}) {
   if (opts.fresh) resetRun(); // tests only. In production scheduled() resets the counter once per run.
   const date = h3Date(now);
   const ptHour = pacificHour(now);
-  const dow = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short' }).format(now);
   const sent = [];
   const fetched = await prefetchH3();
   let st;
@@ -483,7 +490,6 @@ export async function habitsRun(env, now, opts = {}) {
   const habitsOf = async p => Object.values((await readKey('h3-habits-' + p)) || {}).filter(h => h && !h.archived);
   const logOf = async p => (await readKey('h3-log-' + p)) || {};
   const schedOf = async p => (await readKey('h3-sched-' + p)) || {};
-  const skyDay = async p => { const s = await schedOf(p); return s.sky && s.sky[date] ? s.sky[date] : null; };
   // A push that does not fit in this run's call budget waits for the next run instead of being dropped
   // (two groups, Dec 2026). Queued pushes were already claimed, so they are sent once, a minute or so late.
   const queueLater = (items) => {
@@ -527,38 +533,50 @@ export async function habitsRun(env, now, opts = {}) {
     try { await saveState(); } catch (e) { st.queue = q; console.error('h3 queue could not save state, not sending:', e && e.message); return; }
     await send(list);
   });
-  const noteSet = (p, line) => { if (line.set) setLastOf(p)[line.set] = date; };
 
-  const jobs = [];
-  if (ptHour >= 8 && ptHour < 12) jobs.push('h3sky', 'h3morning');
-  if (ptHour >= 12 && ptHour < 22) jobs.push('h3brew');
-  if (ptHour >= 19 && ptHour < 22) jobs.push('h3nudge');
-  if (H3_JOBS_ON.vote && dow === 'Sun' && ptHour >= 18 && ptHour < 22) jobs.push('h3vote');
-  if (H3_JOBS_ON.result && dow === 'Mon' && ptHour >= 8 && ptHour < 12) jobs.push('h3result');
-  if (dow === 'Sun' && ptHour >= 17 && ptHour < 22) jobs.push('h3recap');
-  for (const job of jobs) {
+  // Each person's own clock (Nina, Dec 12, 2026): the app saves her time zone in h3-sched-<Person> (tz), and every
+  // scheduled push goes at her local hour on her local date. Until her phone has saved one, Pacific is used.
+  // Shared things still key off her own day: the brew question for her date, the recap and vote for her Sunday.
+  const zoneOf = async p => { const s = await schedOf(p); return validZone(s && s.tz) || PT; };
+  const local = {};
+  for (const p of PEOPLE) { const z = await zoneOf(p); local[p] = { tz: z, date: zoneDate(now, z), hour: zoneHour(now, z), dow: zoneDow(now, z) }; }
+  const WINDOWS = [
+    ['h3sky', 8, 12], ['h3morning', 8, 12], ['h3brew', 12, 22], ['h3nudge', 19, 22],
+    ['h3vote', 18, 22, 'Sun', H3_JOBS_ON.vote], ['h3result', 8, 12, 'Mon', H3_JOBS_ON.result], ['h3recap', 17, 22, 'Sun'],
+  ];
+  st.dn = st.dn || {};
+  // Done for that job on her local date. The old Pacific record (st.sched) still counts on the day this version
+  // ships, so nobody gets the same push twice when it goes live.
+  const isDone = (job, p, d) => (st.dn[job] || {})[p] === d || !!(st.sched[job] && st.sched[job].date === d && (st.sched[job].done || []).includes(p));
+  const markDone = (job, p, d) => { (st.dn[job] = st.dn[job] || {})[p] = d; changed = true; };
+  const unmark = (job, p) => { if (st.dn[job]) delete st.dn[job][p]; };
+  const winners = {}, recaps = {}, brews = {};
+  for (const [job, from, to, day, on] of WINDOWS) {
+    if (on === false) continue;
+    const due = PEOPLE.filter(p => { const L = local[p]; return L.hour >= from && L.hour < to && (!day || L.dow === day) && !isDone(job, p, L.date); });
+    if (!due.length) continue;
     await guard(job, async () => {
-      let rec = st.sched[job];
-      if (!rec || rec.date !== date) { rec = st.sched[job] = { date, done: [] }; changed = true; }
-      if (PEOPLE.every(p => rec.done.includes(p))) return;
       const outbox = [];
-      let winner = null;
-      if (job === 'h3result') {
-        const votes = {};
-        for (const p of PEOPLE) { const v = (await readKey('h3-vote-' + p)) || {}; if (v[date]) votes[p] = v[date]; }
-        winner = h3Winner(votes, date);
-        if (!winner) { console.log('Nobody voted for the week of', date, ', no result push.'); return; }
-      }
-      let recap = null;
-      if (job === 'h3recap') recap = await h3RecapStats(date);
-      let brewQ = null;
-      if (job === 'h3brew') {
-        for (const p of PEOPLE) { const s = await schedOf(p); if (s.brew && s.brew[date]) { brewQ = s.brew[date]; break; } }
-        if (!brewQ) { console.log('No brew question known for', date, ', no brew push.'); return; }
-      }
-      for (const person of PEOPLE) {
-        if (rec.done.includes(person)) continue;
-        const finish = () => { rec.done.push(person); changed = true; };
+      for (const person of due) {
+        const L = local[person];
+        const date = L.date;
+        const finish = () => markDone(job, person, date);
+        let winner = null, recap = null, brewQ = null;
+        if (job === 'h3result') {
+          if (!(date in winners)) {
+            const votes = {};
+            for (const p of PEOPLE) { const v = (await readKey('h3-vote-' + p)) || {}; if (v[date]) votes[p] = v[date]; }
+            winners[date] = h3Winner(votes, date);
+          }
+          winner = winners[date];
+          if (!winner) { console.log('Nobody voted for the week of', date, ', no result push.'); finish(); continue; }
+        }
+        if (job === 'h3recap') { if (!(date in recaps)) recaps[date] = await h3RecapStats(date); recap = recaps[date]; }
+        if (job === 'h3brew') {
+          if (!(date in brews)) { brews[date] = null; for (const p of PEOPLE) { const s = await schedOf(p); if (s.brew && s.brew[date]) { brews[date] = s.brew[date]; break; } } }
+          brewQ = brews[date];
+          if (!brewQ) { console.log('No brew question known for', date, ', no brew push.'); continue; }
+        }
         const prefs = await prefsOf(person);
         const prefOn = job === 'h3nudge' ? prefs.nudge : (job === 'h3morning' || job === 'h3brew' || job === 'h3sky') ? prefs.morning : prefs.activity;
         if (!prefOn) { finish(); continue; }
@@ -568,16 +586,17 @@ export async function habitsRun(env, now, opts = {}) {
         const copy = await loadCopy();
         st.morn = st.morn || {};
         const mem = st.morn[person] = st.morn[person] || {};
-        const take = (g, line) => { mem[g] = (mem[g] || []).concat(line.id).slice(-40); noteSet(person, line); changed = true; };
+        const take = (g, line) => { mem[g] = (mem[g] || []).concat(line.id).slice(-40); if (line.set) setLastOf(person)[line.set] = date; changed = true; };
+        const skyOn = async () => { const s = await schedOf(person); return s.sky && s.sky[date] ? s.sky[date] : null; };
         let msg;
         if (job === 'h3sky') {
-          const sky = await skyDay(person);
+          const sky = await skyOn();
           if (!sky || !sky.h) { finish(); continue; }
           const line = pickFresh(copy.B, mem.B, date + person + 'B', setLastOf(person), date);
           take('B', line);
           msg = h3Fill(line, { name: person, sky: trunc(sky.h, 128) }, date + person);
         } else if (job === 'h3morning') {
-          if (ptHour < 9 && await skyDay(person)) continue; // her sky push goes at 8, this one waits until 9
+          if (L.hour < 9 && await skyOn()) continue; // her sky push goes at 8, this one waits until 9
           // Comeback: nothing done yesterday or the day before, she has done something before, and no comeback since.
           const y1 = h3Add(date, -1), y2 = h3Add(date, -2);
           const lastDone = Object.keys(log).filter(k => k < date && anyDone(log, k)).sort().pop();
@@ -601,9 +620,9 @@ export async function habitsRun(env, now, opts = {}) {
           if (qa[date]) { finish(); continue; }
           msg = h3Fill(copy.BT[h3Hash(date) % copy.BT.length], { name: person, q: brewQ }, date + person);
         } else if (job === 'h3nudge') {
-          const due = habits.filter(h => h3Due(h, log, date));
-          if (!due.length) { finish(); continue; }
-          const n = Math.max(0, ...due.filter(h => !h.perWeek).map(h => h3StreakAt(h, log, h3Add(date, -1))));
+          const open = habits.filter(h => h3Due(h, log, date));
+          if (!open.length) { finish(); continue; }
+          const n = Math.max(0, ...open.filter(h => !h.perWeek).map(h => h3StreakAt(h, log, h3Add(date, -1))));
           st.eve = st.eve || {};
           if (n >= 3) {
             const line = pickFresh(copy.ST, mem.ST, date + person + 'ST');
@@ -613,7 +632,7 @@ export async function habitsRun(env, now, opts = {}) {
             const recent = st.eve[person] || [];
             const line = pickFresh(copy.E, recent, date + person, setLastOf(person), date);
             st.eve[person] = recent.concat(line.id).slice(-40);
-            noteSet(person, line);
+            if (line.set) setLastOf(person)[line.set] = date;
             changed = true;
             msg = h3Fill(line, { name: person }, date + person);
           }
@@ -642,7 +661,7 @@ export async function habitsRun(env, now, opts = {}) {
       }
       if (!outbox.length) return;
       try { await saveState(); } catch (e) {
-        for (const o of outbox) rec.done = rec.done.filter(x => x !== o.person);
+        for (const o of outbox) unmark(job, o.person);
         console.error(job, 'could not save state, not sending:', e && e.message);
         return;
       }
