@@ -903,7 +903,43 @@ function moonEvents(fromK,toK){
   }
   return out;
 }
-function weekEvent(k){const ws=weekStart(k);const ev=moonEvents(ws,addDays(ws,6));return ev[0]||null;}
+/* The weekly spell (Nina, Dec 12 2026): every week has one, named for what the Moon really does that week. A week with a
+   New, First Quarter, Full or Last Quarter Moon takes the first of those; a week with none takes the Waxing or Waning Moon.
+   Lines are Approved in the copy library ("Weekly spell lines"). Each slot rotates through its lines in order, the same for
+   everyone: the line is picked by how many earlier weeks since SEASON_START had the same slot. moonEvents is unchanged
+   (the sky tags and push schedule use it). */
+const SPELL_LINES={
+ 'New Moon':['Set one small intention under the New Moon.'],
+ 'First Quarter Moon':['Take one small step toward your intention under the First Quarter Moon.','First Quarter Moon, first real move. One small step toward your intention, then brag a little.','First Quarter Moon: stop planning, start doing. One small step, babe.','First Quarter Moon says do the slightly scary thing. We\'ll be watching, lovingly.'],
+ 'Full Moon':['Name one thing that grew, and let one thing go, under the Full Moon.','Full Moon, full glow. Name one thing that grew this month and take a bow.','Under the Full Moon, show off one thing that grew. We want details.','Full Moon: be a little dramatic. Celebrate one thing that grew this month.','Full Moon. Name one thing that grew and one thing you\'re done carrying.'],
+ 'Last Quarter Moon':['Last Quarter Moon, last call. Clear out one small thing you\'re done with.','The Moon is shrinking and so is your to-do list. Cross one thing off for good.','Last Quarter Moon: tidy one corner of your life. A drawer counts.','Under the Last Quarter Moon, delete one thing. An app, a tab, a plan you\'ve outgrown.','Last Quarter Moon. Clear out one thing you keep around for no reason. You know the one.'],
+ 'Waxing Moon':['The Moon is growing and so are you. Keep your intention moving this week.','Waxing Moon: momentum looks good on you. One more small step.','Waxing Moon, main character arc. One small move toward your intention.','The Moon keeps getting bigger and we\'re being so mature about it. Keep going.'],
+ 'Waning Moon':['Let one small thing go under the waning Moon.','The Moon is winding down, and you\'re allowed to as well. Take one thing slow.','Waning Moon, soft era. Do one thing slower than usual, on purpose.','The Moon is easing up. Give yourself one easy evening, zero guilt.','Waning Moon. Get horizontal for once, strictly for rest purposes.']};
+/* Moon phase times for the weekly spell, from Meeus, Astronomical Algorithms ch. 49 (main terms). Checked against ephem
+   for Nov 2026 to Feb 2028: within a minute of the real time. The older mean-Moon math in moonEvents can be a day off,
+   which once put a phase in the wrong week. kk is a lunation number plus 0, .25, .5 or .75. */
+function phaseJDE(kk){
+  const r=Math.PI/180,T=kk/1236.85,q=Math.round((kk-Math.floor(kk))*4)%4,s=Math.sin,c=Math.cos;
+  let jde=2451550.09766+29.530588861*kk+0.00015437*T*T-0.00000015*T*T*T;
+  const E=1-0.002516*T-0.0000074*T*T,M=(2.5534+29.1053567*kk)*r,Mp=(201.5643+385.81693528*kk+0.0107582*T*T)*r,F=(160.7108+390.67050284*kk-0.0016118*T*T)*r,O=(124.7746-1.56375588*kk)*r;
+  if(q===0||q===2){const n=q===0;
+    jde+=(n?-0.4072:-0.40614)*s(Mp)+(n?0.17241:0.17302)*E*s(M)+(n?0.01608:0.01614)*s(2*Mp)+(n?0.01039:0.01043)*s(2*F)+(n?0.00739:0.00734)*E*s(Mp-M)-(n?0.00514:0.00515)*E*s(Mp+M)+(n?0.00208:0.00209)*E*E*s(2*M)-0.00111*s(Mp-2*F)-0.00057*s(Mp+2*F)+0.00056*E*s(2*Mp+M)-0.00042*s(3*Mp)+0.00042*E*s(M+2*F)+0.00038*E*s(M-2*F)-0.00024*E*s(2*Mp-M)-0.00017*s(O);
+  }else{
+    jde+=-0.62801*s(Mp)+0.17172*E*s(M)-0.01183*E*s(Mp+M)+0.00862*s(2*Mp)+0.00804*s(2*F)+0.00454*E*s(Mp-M)+0.00204*E*E*s(2*M)-0.0018*s(Mp-2*F)-0.0007*s(Mp+2*F)-0.0004*s(3*Mp)-0.00034*E*s(2*Mp-M)+0.00032*E*s(M+2*F)+0.00032*E*s(M-2*F)-0.00028*E*E*s(Mp+2*M)+0.00027*E*s(2*Mp+M)-0.00017*s(O);
+    const W=0.00306-0.00038*E*c(M)+0.00026*c(Mp)-0.00002*c(Mp-M)+0.00002*c(Mp+M)+0.00002*c(2*F);
+    jde+=q===1?W:-W;
+  }
+  return jde-69/86400; // TT to UT
+}
+function quarterEvents(fromK,toK){
+  const out=[];const names=['New Moon','First Quarter Moon','Full Moon','Last Quarter Moon'];
+  const base=Math.floor((parse(fromK).getTime()/86400000+2440587.5-2451550.09766)/29.530588861);
+  for(let k=base-1;k<=base+2;k++)for(let q=0;q<4;q++){const key=dkey(new Date((phaseJDE(k+q/4)-2440587.5)*86400000));if(key>=fromK&&key<=toK)out.push({k:key,name:names[q]});}
+  return out.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
+}
+const _spellSlot={};
+function spellSlot(ws){if(_spellSlot[ws])return _spellSlot[ws];const e=quarterEvents(ws,addDays(ws,6))[0];return _spellSlot[ws]=e?e.name:(moonFrac(addDays(ws,3))<.5?'Waxing Moon':'Waning Moon');}
+function weekSpell(k){const ws=weekStart(k);const name=spellSlot(ws);let n=0;for(let w=weekStart(SEASON_START);w<ws;w=addDays(w,7))if(spellSlot(w)===name)n++;const L=SPELL_LINES[name];return {name,line:L[n%L.length]};}
 /* Haptics. Android uses the Vibration API. iOS Safari has none, so we click a hidden switch, which gives a light tick on iOS 17.4 and later. Both are best effort and silent when unsupported. Off for Reduce Motion. */
 let _hl=null;
 function haptic(kind){
@@ -1135,7 +1171,7 @@ function viewToday(){
   const t=todayK();const hsAll=myHabits(me);const hs=hsAll.filter(h=>!inCovenGroup(h));const hsGrp=hsAll.filter(inCovenGroup);const grpDue=hsGrp.filter(h=>counts(h,t)&&!pausedOn(h,t));
   const wk=weekStart(t);const ch=covenHabitFor(wk);
   const chId='_coven_'+wk;const chDone=val(me,chId,t)>=1;
-  const ev=weekEvent(t);const spId='_spell_'+wk;const spDone=!!spellDays(me,spId,t).length;
+  const spell=weekSpell(t);const spId='_spell_'+wk;const spDone=!!spellDays(me,spId,t).length;
   const showed=PEOPLE.filter(p=>anyShared(p,t));
   const pg=todayProgress();
   const covDone=PEOPLE.filter(p=>val(p,chId,t)>=1);const nDone=covDone.length;
@@ -1154,10 +1190,10 @@ function viewToday(){
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
    ${hs.length?hs.map(h=>habitRow(h)).join(''):hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
-   <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=1+(ev?1:0)+grpDue.length,cn=(chDone?1:0)+(ev&&spDone?1:0)+grpDue.filter(h=>isDone(me,h,t)).length;return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
+   <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=2+grpDue.length,cn=(chDone?1:0)+(spDone?1:0)+grpDue.filter(h=>isDone(me,h,t)).length;return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
     <div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${iconEx(optIcon(ch),chDone?'dn':'')}<div style="min-width:0"><div class="name2">${esc(optName(ch))}</div><div class="small">${esc(covLine)}</div></div></div><button class="check${chDone?' on':''}" aria-pressed="${chDone}" aria-label="${esc(optName(ch))}, mark done" data-act="cov" data-id="${chId}">${chDone?CHECK:''}</button></div>
     ${hsGrp.map(h=>habitRow(h,true)).join('')}
-    ${ev?`<div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="hico spl" aria-hidden="true">&#9790;</div><div style="min-width:0"><div class="name2">This week's spell</div><div class="small">Set one small intention under the ${esc(ev.name)}.</div></div></div><button class="check${spDone?' on':''}" aria-pressed="${spDone}" aria-label="Spell, mark done" data-act="cov" data-id="${spId}">${spDone?CHECK:''}</button></div>`:''}
+    ${`<div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="hico spl" aria-hidden="true">&#9790;</div><div style="min-width:0"><div class="name2">This week's spell</div><div class="small">${esc(spell.line)}</div></div></div><button class="check${spDone?' on':''}" aria-pressed="${spDone}" aria-label="Spell, mark done" data-act="cov" data-id="${spId}">${spDone?CHECK:''}</button></div>`}
    </div>
   </div>
   <a class="link" href="#me" style="align-self:flex-start">Share what you are into</a>
@@ -1612,7 +1648,7 @@ function buildFeed(){
     for(const k of Object.keys(logs).sort().slice(-14)){
       for(const id of Object.keys(logs[k]||{})){
         if(!logs[k][id])continue;
-        if(id.startsWith('_spell_')){const ev=weekEvent(k);if(ev)items.push({id:'sp:'+p+k,at:k+'m',ms:((D.ts[p]||{})[k]||{})[id],who:p,text:fill(pick(L_MOON,p+k),{name:'\u0001',event:ev.name})});continue;}
+        if(id.startsWith('_spell_')){items.push({id:'sp:'+p+k,at:k+'m',ms:((D.ts[p]||{})[k]||{})[id],who:p,text:fill(pick(L_MOON,p+k),{name:'\u0001',event:weekSpell(k).name})});continue;}
         if(id.startsWith('_'))continue;
         const f=findHabit(id);if(!f||f.p!==p||!f.h.shared)continue;
         const h=f.h;if(!isDone(p,h,k))continue;
