@@ -108,6 +108,12 @@
         }
       }
     },
+    "staged": {
+      "$person": {
+        ".read": "auth != null && root.child('claims').child($person).val() === auth.uid",
+        ".write": "auth != null && root.child('claims').child($person).val() === auth.uid && !newData.exists()"
+      }
+    },
     "pics": {
       "$uid": {
         "shared": {
