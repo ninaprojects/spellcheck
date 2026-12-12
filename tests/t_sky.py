@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     for date,cls,tag in [('2026-11-06','tc','Moon in Libra'),('2026-11-08','tc new','New Moon in Scorpio'),('2026-11-13','tc retro','Mercury and Venus turn forward'),('2026-11-24','tc full','Full Moon in Gemini')]:
         p=new(date);errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
         p.goto('file://'+APP+'#today');p.wait_for_selector('.tc')
-        ck(date+' class',p.get_attribute('.tc','class').strip()==cls)
+        ck(date+' class',p.get_attribute('.tc','class').replace(' today','').strip()==cls)
         ck(date+' tag',tag in p.inner_text('.tc .tag'))
         ck(date+' card shows her personal headline',p.evaluate("document.querySelector('.tc .mood').textContent===forecastFor('Nina',todayK()).headline"))
         ck(date+' no paragraph on card',p.locator('.tc .para').count()==0)
