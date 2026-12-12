@@ -477,9 +477,9 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 <div class="sync" id="sync" aria-live="polite"></div>
 <script>
 /* ============================================================
-   Spell Check, habits edition.
-   Separate from index.html. Same Firebase project, own namespace:
+   Spell Check, the habit tracker. Data lives in Firebase under
    recalData/h3-<kind>-<Person>. Each person writes only her own records.
+   The Round 1 and Round 2 apps are read-only archives (round1.html, old-app.html).
    ============================================================ */
 const PEOPLE=['Nina','Kellye','Lauren','Carolina'];
 const SEASON_START='2026-11-05';
@@ -572,8 +572,7 @@ const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slic
 
 /* ---------- state ---------- */
 let me=null;
-let autoDetected=false;
-try{me=localStorage.getItem('h3-whoami');if(!me){const old=localStorage.getItem('recal-whoami');if(old&&PEOPLE.includes(old)){me=old;autoDetected=true;localStorage.setItem('h3-whoami',old);}}}catch(e){}
+try{me=localStorage.getItem('h3-whoami');}catch(e){}
 const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{}}; // each: {Person: data}
 PEOPLE.forEach(p=>{D.habits[p]={};D.log[p]={};D.prof[p]={};D.vote[p]={};D.rx[p]={};D.qa[p]={};D.photo[p]={};D.cur[p]={};D.shr[p]=[];D.pic[p]={};D.cmt[p]={};D.ts[p]={};});
 let loaded=false;
@@ -1109,7 +1108,6 @@ function forecastFor(who,k){
   if(natal.Sun&&SKY_HEAD[natal.Sun]&&SKY_HEAD[natal.Sun][moon])head=fcPick(SKY_HEAD[natal.Sun][moon],who+'|'+k+'|skyhead');
   return {headline:head,body,label,action,needsChart:false};
 }
-function moonTag(k,phase){const ev=phase==='New Moon'||phase==='Full Moon';return `${ev?phase:'Moon'} in ${moonSign(k)}`;}
 function list(a){return a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
 function anyShared(p,k){ // "showed up" counts shared habits, the coven habit, or the spell. Private habits never leak.
   const l=(D.log[p]||{})[k]||{};
@@ -1196,7 +1194,6 @@ function skyCardToday(t,phase){
   const kind=skyKind(t);const rx=!SKY_DAYS[t]&&t>='2026-11-05'&&t<='2026-11-12'?'Mercury and Venus backing up':'';
   return `<div><div class="skylab hsec">Your sky today</div><div class="tc ${kind}">${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a>${birthAsk()}</div></div>`;
 }
-const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
 function skyUpcoming(t){
   const out=Object.keys(SKY_DAYS).filter(k=>k>=t).sort().map(k=>({k,name:SKY_DAYS[k]}));
   const last=out.length?out[out.length-1].k:t;
@@ -1207,13 +1204,6 @@ function fmtShort(k){return k===todayK()?'Today':parse(k).toLocaleDateString('en
 function bestAspect(sign,natal){let best=null;for(const pt of ['Sun','Moon','Rising']){if(!natal[pt])continue;const a=fcAspect(sign,natal[pt]);if(!a)continue;const r=FC.PRIORITY.indexOf(a);if(!best||r<best.r)best={a,pt,r};}return best;}
 function houseText(label,sign,h,who,k){const L=HOUSE_LINES[label]&&HOUSE_LINES[label][h];return L&&L.length?fcPick(L,who+'|'+(label==='Sun'?sign:k)+'|house|'+label):null;}
 function skyEvent(k){const t=skyTagToday(k);return /Full Moon/.test(t)?'Full Moon':/New Moon/.test(t)?'New Moon':'';}
-function planetRows(who,k,natal){
-  const ev=skyEvent(k);const out=[];
-  const mk=(label,pl,sign,pi)=>{const best=bestAspect(sign,natal);const h=natal.Rising?bcHouse(sign,natal.Rising):null;const txt=h?houseText(label,sign,h,who,k):null;if(!txt&&!best)return null;return {pl,label,h,txt,a:best?best.a:'',pt:best?best.pt:'',rank:best?best.r*10+pi:99};};
-  if(ev){const r=mk(ev,'Moon',moonSign(k),0);if(r)out.push(r);}
-  const rest=[];['Venus','Mars','Mercury','Sun'].forEach((pl,pi)=>{const ps=planetSign(pl,k);if(!ps)return;const r=mk(pl,pl,ps,pi+1);if(r)rest.push(r);});
-  rest.sort((x,y)=>x.rank-y.rank);return out.concat(rest).slice(0,3);
-}
 /* Point names in tags (Nina, Nov 16): plain words, so "Sun prods your Sun" never happens. */
 const SKY_PT={Sun:'spark',Moon:'heart',Rising:'vibe'};
 function skyPhaseMark(ph){const lit=ph==='peak'?'<circle cx="7" cy="7" r="5.5" fill="currentColor"/>':ph==='building'?'<path d="M7 1.5a5.5 5.5 0 0 1 0 11a3 5.5 0 0 0 0-11z" fill="currentColor"/>':'<path d="M7 1.5a5.5 5.5 0 0 0 0 11a3 5.5 0 0 1 0-11z" fill="currentColor"/>';
@@ -1263,14 +1253,6 @@ const PLANET_DRAFT={"Venus":{"conjunction":"Charm is turned all the way up. Wear
 const SKY_PREVIEW=/[?&]sky=preview/.test(location.search);
 const PLANET_TINT={Sun:'sun',Moon:'air',Mercury:'merc',Venus:'ven',Mars:'mars'};
 function planetLine(pl,a,key){if(pl==='Moon')return null;const ok=PLANET_LINES[pl]&&PLANET_LINES[pl][a];if(ok)return ok;return SKY_PREVIEW&&PLANET_DRAFT[pl]?PLANET_DRAFT[pl][a]:null;}
-function chartRows(who,k){
-  const natal=natalOf(who);const out=[];
-  ['Mars','Venus','Mercury','Sun','Moon'].forEach((pl,pi)=>{const ps=planetSign(pl,k);if(!ps)return;
-    ['Sun','Moon','Rising'].forEach(pt=>{if(!natal[pt])return;const a=fcAspect(ps,natal[pt]);if(!a)return;
-      const txt=pl==='Moon'?fcPick(FC.HORO[a][pt],who+'|'+k+'|row|'+pt):planetLine(pl,a);if(!txt)return;
-      out.push({pl,pt,a,txt,rank:FC.PRIORITY.indexOf(a)*10+pi});});});
-  out.sort((x,y)=>x.rank-y.rank);const seen={};return out.filter(r=>{if(seen[r.pl])return false;seen[r.pl]=1;return true;}).slice(0,3);
-}
 let __bcBusy=false;
 function birthCalcUpdate(){
   const el=document.getElementById('bd-calc');if(!el||!me||__bcBusy)return;
@@ -1943,7 +1925,6 @@ function viewSetup(){
   return `<div class="top"><div class="brand">Spell Check</div><div class="small">Step ${s} of 4</div></div><div style="display:flex;gap:6px;padding:0 20px">${bars}</div><div class="center">${main}</div><div style="padding:0 28px 34px;display:flex;flex-direction:column;gap:10px">${btns}</div>`;
 }
 
-function viewSetupGateWrap(){return viewSetup();}
 
 /* ---------- router ---------- */
 function route(){
@@ -2564,21 +2545,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.brewFull){ui.brewFull=false;render();return;}if(e.key==='Escape'&&ui.voteOpen){ui.voteOpen=false;render();return;}if(e.key==='Escape'&&ui.cmt){ui.cmt=null;ui.cmtText='';render();return;}if(e.key==='Escape'&&Loc.st){Loc.close();return;}if(e.key==='Escape'&&PicSheet.st){PicSheet.close();return;}if(e.key==='Escape'&&ui.route==='sky'){const bk=ui.skyBack;ui.skyBack=null;location.hash=bk||'#today';}});
 window.addEventListener('hashchange',route);
-let synced=false;function startSyncOnce(){if(synced)return;synced=true;startSync();importFromRound2();}
-function importFromRound2(){ // carry over what we can so nobody has to redo anything
-  if(!me||!db)return;
-  const pr0=cacheGet('prof',me)||{};
-  if(pr0.setup&&pr0.big3)return;
-  db.ref('recalData/r2:recal:'+me).once('value').then(s=>{
-    let v=s.val();if(typeof v==='string'){try{v=JSON.parse(v);}catch(e){v=null;}}
-    const pl=v&&v.placements;
-    const pr=D.prof[me]||(D.prof[me]={});
-    let ch=false;
-    if(pl&&!pr.big3&&(pl.sun||pl.moon||pl.rising)){pr.big3={sun:pl.sun||'',moon:pl.moon||'',rising:pl.rising||''};ch=true;}
-    if(autoDetected&&!pr.setup){pr.setup=true;ch=true;}
-    if(ch){save('prof');render();}
-  }).catch(e=>console.error(e));
-}
+let synced=false;function startSyncOnce(){if(synced)return;synced=true;startSync();}
 function refreshNotifToken(){ // keeps this phone's push address fresh. One address is stored per person, so only the installed Home Screen app refreshes it on its own; a browser tab saves it once, when this device was never set up
   try{
     if(!me||!('Notification' in window)||Notification.permission!=='granted')return;

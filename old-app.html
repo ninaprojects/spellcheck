@@ -969,9 +969,15 @@
   input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]), textarea, select{font-size:16px !important;}
   /* A quick second tap (like water +8) should not zoom. Pinch-to-zoom still works. */
   html, body, button, a, input, select, textarea, label, .tab, .toggle, .react-chip{touch-action:manipulation;}
+
+  /* Round 2 archive (Dec 2026): read only, like round1.html */
+  .r2-banner{position:sticky;top:0;z-index:90;background:#1A1A1A;color:#FFFEFD;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:'Inter';font-size:12px;font-weight:500;}
+  .r2-banner a{color:#FFC94F;text-decoration:none;border-bottom:1px solid #FFC94F;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;}
+  input,textarea,select{pointer-events:none;}
 </style>
 </head>
 <body>
+<div class="r2-banner"><span>Round 2 archive · read only</span><a href="index.html">Back to Spell Check</a></div>
 <div class="wrap">
 
   <header class="topbar">
@@ -1230,7 +1236,7 @@ const storage = {
       localStorage.setItem(key, value);
       return {key, value, shared};
     }
-    await db.ref('recalData/'+rk(key)).set(value);
+    /* read only: the Round 2 archive never writes to the shared database */
     return {key, value, shared};
   },
   async delete(key, shared){
@@ -1238,7 +1244,7 @@ const storage = {
       localStorage.removeItem(key);
       return {key, deleted:true, shared};
     }
-    await db.ref('recalData/'+rk(key)).remove();
+    /* read only */
     return {key, deleted:true, shared};
   }
 };

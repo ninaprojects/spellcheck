@@ -1,88 +1,31 @@
-# Spell Check — standalone version
+# Spell Check
 
-This is the same tracker, but it runs entirely on your own free accounts
-instead of Claude. Two things to set up once, then it's done: Firebase
-(holds the shared data) and GitHub Pages (hosts the site). About 15 minutes
-total, no coding required beyond copy-paste.
+A year-round, astrology-timed group habit tracker for four friends, the coven. It is a single-page web app installed on each phone's Home Screen, live at ninaprojects.github.io/spellcheck.
 
-## 1. Create a Firebase project (free)
+## What's in this repo
 
-1. Go to https://console.firebase.google.com and sign in with any Google
-   account.
-2. Click **Add project**. Name it anything (e.g. "recalibration"). You can
-   turn off Google Analytics for this project, you don't need it.
-3. Once it's created, click the **</> (Web)** icon on the project overview
-   page to register a web app. Name it anything, you don't need Firebase
-   Hosting in that step, skip it.
-4. Firebase shows you a `firebaseConfig` object, it looks like:
+- `index.html`: the whole app. Habits with streaks, the daily brew question, Read your sky, The Tea (the group feed with reactions, comments and tags), standings, photos, and sign-in.
+- `push-copy.json`: every push notification's wording.
+- `sw.js`, `manifest.json` and the icons: what makes it installable and shows notifications.
+- `firebase-rules.json`: the database rules (published by hand in the Firebase console).
+- `workers/push/`: the Cloudflare Worker that sends every push. `workers/media/`: the Worker behind the Currently search (Spotify, TMDb, Google Books).
+- `tools/backup-recaldata.mjs`: a dated backup of the app's data. Backups never go in this repo.
+- `tests/`: the test suite (`python3 tests/run_all.py`).
+- `round1.html` and `old-app.html`: the two earlier rounds, kept as read-only archives.
 
-   ```js
-   const firebaseConfig = {
-     apiKey: "AIzaSy...",
-     authDomain: "recalibration-xxxx.firebaseapp.com",
-     databaseURL: "https://recalibration-xxxx-default-rtdb.firebaseio.com",
-     projectId: "recalibration-xxxx",
-     ...
-   };
-   ```
+`CLAUDE.md` holds the working rules: data layout, what lives outside the repo, the hard rules, and how changes are reviewed and shipped.
 
-   Copy this whole thing.
+## How it runs
 
-5. In `index.html`, find the block near the top of the `<script>` tag that
-   says `STEP 1: paste your own Firebase project config here` and replace
-   the placeholder object with what you just copied.
+- Hosting: GitHub Pages serves the `main` branch. Merging a pull request is a release.
+- Data: Firebase Realtime Database (project `cast-and-check`), with Google and phone sign-in through Firebase Authentication.
+- Pushes: a Cloudflare Worker on a one-minute schedule reads the database and sends data-only Firebase Cloud Messaging pushes.
+- Secrets live only in Cloudflare. The Firebase web config in the app is public by design.
 
-   This config is safe to have in a public GitHub repo. It's not a secret,
-   Firebase's actual security comes from the rules in step 3 below, not
-   from hiding this object.
+## History
 
-## 2. Turn on the Realtime Database
+- **Round 1** (`round1.html`): the first 31-day challenge, starting Sep 18, 2026. It ran on a daily spell (journal, no phone, water, a photo), weekly moves and shares, a shared photo journal and a leaderboard, with forecasts timed to the Moon. It was first built on Claude's storage, then moved to Firebase and GitHub Pages.
+- **Round 2** (`old-app.html`): Oct 1 to 31, 2026. The same daily spell, plus the daily question (the brew), The Tea with reactions and comments, Log a move, sealed letters that opened on set days, and chapter receipts ("What we conjured"). Its records use the `r2:` prefix.
+- **The habit tracker** (`index.html`): from Nov 5, 2026. Each person's own habits, shared or private, with the coven habit vote, the brew, Read your sky and The Tea.
 
-1. In the Firebase console sidebar, go to **Build > Realtime Database**.
-2. Click **Create Database**. Pick any region. Start in **locked mode**.
-3. Go to the **Rules** tab and replace whatever's there with the contents
-   of `firebase-rules.json` in this folder. Click **Publish**.
-
-   Worth knowing plainly: these rules let anyone who has your Firebase
-   config read and write to this database. There's no login system here,
-   the same trust model as before, just you and three friends. Don't put
-   anything in this app you wouldn't want a stranger to stumble onto if
-   they somehow found the URL. If that's not an acceptable tradeoff, this
-   app would need real user accounts added, a bigger project than this.
-
-## 3. Put it on GitHub Pages
-
-1. Create a new repository on GitHub (public or private, either works for
-   Pages on a personal account).
-2. Upload `index.html` (with your Firebase config already pasted in) to
-   the repo. Drag-and-drop through the GitHub web UI works fine, no git
-   command line needed.
-3. Go to the repo's **Settings > Pages**.
-4. Under **Source**, pick the branch (usually `main`) and `/ (root)`, then
-   save.
-5. GitHub gives you a URL like `https://yourusername.github.io/repo-name/`
-   within a minute or two. That's the link to send Kellye, Lauren, and
-   Carolina.
-
-## What's different from the Claude version
-
-- **Chart screenshot reader**: now runs on Tesseract.js, a free OCR
-  library, entirely in the browser. It reads raw text off the image and
-  guesses Sun/Moon/Rising from it. It does not understand chart layouts
-  or icons the way the Claude version did, so it'll miss more. The raw
-  scanned text gets pasted into the notes field so people can manually
-  check what it missed.
-- **Shared data**: now lives in Firebase's Realtime Database instead of
-  Claude's storage. Same shape, same behavior, just a different free
-  service underneath.
-- **"Who's using this" lock**: now remembered via this browser's local
-  storage instead of your Claude account. It'll ask again on a different
-  device or a different browser.
-- Everything else, layout, prompts, the leaderboard, the photo journal,
-  is unchanged.
-
-## Costs
-
-Firebase's free (Spark) tier and GitHub Pages are both free for this
-scale of use, four people, one month, a modest number of photos. Nothing
-here should cost you anything.
+Both archives still open from Settings ("Open Round 2") and read their original data, which stays in the database untouched. They can no longer write. Every line of the old code is in this repo's git history.
