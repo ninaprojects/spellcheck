@@ -114,6 +114,26 @@ ck('either friend can remove the friendship', can(db(d2, N).write('friends/' + E
 ck('Nina writes her own shared posts', can(db(d2, N).write('users/' + N + '/shared/p2', 'hello')));
 ck('Erin cannot write into Nina\'s shared posts', !can(db(d2, E).write('users/' + N + '/shared/p2', 'hello')));
 
+// New data mode (step 4 part one): private parts, photo files, the group list on your record, the vote
+const IMG = 'data:image/jpeg;base64,AAAA';
+ck('Nina writes her private part', can(db(d2, N).write('users/' + N + '/priv/habits', '{}')));
+ck('Erin cannot read Nina\'s private part', !can(db(d2, E).read('users/' + N + '/priv/habits')));
+ck('Nina updates her group list without losing her record', can(db(d2, N).update('users/' + N, { groups: { 'test-one': NOW } })));
+r = db(d2, N).update('/', { ['users/' + N + '/shared/habits']: '{}', ['users/' + N + '/priv/habits']: '{}' });
+ck('one write saves both parts', can(r), r.info);
+ck('a member saves her vote in the group', can(db(d2, E).write('groups/test-one/data/' + E + '/vote', '{"2026-12-14":"walk"}')));
+ck('Nina saves a shared photo file', can(db(d2, N).write('pics/' + N + '/shared/p1', IMG)));
+ck('Nina saves a private photo file', can(db(d2, N).write('pics/' + N + '/priv/p1', IMG)));
+r = db(d2, N).write('pics/' + N + '/shared/p1', IMG);
+ck('Erin, a friend, reads Nina\'s shared photo', can(db(r.newDatabase, E).read('pics/' + N + '/shared/p1')));
+r = db(d2, N).write('pics/' + N + '/priv/p1', IMG);
+ck('Erin cannot read Nina\'s private photo', !can(db(r.newDatabase, E).read('pics/' + N + '/priv/p1')));
+ck('a stranger cannot read Nina\'s shared photo', !can(db(d2, X).read('pics/' + N + '/shared/p1')));
+ck('Erin cannot write Nina\'s photos', !can(db(d2, E).write('pics/' + N + '/shared/p2', IMG)));
+ck('a photo file must be an image', !can(db(d2, N).write('pics/' + N + '/shared/p3', 'hello')));
+ck('a photo file has a size limit', !can(db(d2, N).write('pics/' + N + '/shared/p4', 'data:image/jpeg;base64,' + 'A'.repeat(3000000))));
+ck('nothing else lives under pics', !can(db(d2, N).write('pics/' + N + '/other/p1', IMG)));
+
 // Admin list
 ck('Nina reads her own admin flag', can(db(base, N).read('admins/' + N)));
 ck('nobody can make themselves an admin', !can(db(base, E).write('admins/' + E, true)));

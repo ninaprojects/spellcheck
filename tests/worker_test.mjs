@@ -739,5 +739,61 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
   check('scheduled: one cron run sends the morning line to everyone', PEOPLE.every(p => pushes.some(x => x.to === p)), pushes.map(x => x.to));
   check('scheduled: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
 }
+
+// ===== each person's own clock (Nina, Dec 12, 2026) =====
+{
+  const habit = (o) => Object.assign({ id: 'r1', name: 'Read', type: 'yesno', target: 1, days: [1, 1, 1, 1, 1, 1, 1], archived: false, shared: false }, o);
+  const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
+  W.H3_JOBS_ON.vote = true; W.H3_JOBS_ON.result = true;
+  const setup = () => {
+    resetWorld();
+    for (const p of PEOPLE) put('h3-habits-' + p, { r1: habit() });
+    put('h3-sched-Kellye', { tz: 'America/New_York', brew: {}, sky: {} });
+    put('h3-sched-Lauren', { tz: 'Not/AZone', brew: {}, sky: {} });
+  };
+  // Tue Nov 17, 2026: 8:05am Eastern is 5:05am Pacific.
+  setup();
+  await runH('2026-11-17T13:05:00Z');
+  check('local: the morning line reaches her at 8am her time (Eastern)', pushes.length === 1 && pushes[0].to === 'Kellye', pushes);
+  await runH('2026-11-17T13:35:00Z');
+  check('local: still once a day for her', pushes.length === 0, pushes);
+  await runH('2026-11-17T16:05:00Z'); // 8:05am Pacific, 11:05am Eastern
+  check('local: Pacific people get theirs at 8am Pacific, she is not sent a second one', pushes.length === 3 && !pushes.some(x => x.to === 'Kellye'), pushes.map(x => x.to));
+  check('local: a time zone the phone saved wrong falls back to Pacific', pushes.some(x => x.to === 'Lauren'), pushes.map(x => x.to));
+
+  // Habit nudge at 7pm her time: 7:05pm Eastern is 4:05pm Pacific.
+  setup();
+  await runH('2026-11-18T00:05:00Z');
+  check('local: the habit nudge reaches her at 7pm Eastern, nobody on Pacific yet', pushes.length === 1 && pushes[0].to === 'Kellye', pushes);
+  // 10:05pm Eastern (7:05pm Pacific): her window is over, Pacific people get theirs.
+  await runH('2026-11-18T03:05:00Z');
+  check('local: Pacific people get the nudge at 7pm Pacific', pushes.length === 3 && !pushes.some(x => x.to === 'Kellye'), pushes.map(x => x.to));
+
+  // No nudge after her midnight about a day that is over: 12:30am Eastern Wed is 9:30pm Pacific Tue.
+  setup();
+  await runH('2026-11-18T05:30:00Z');
+  check('local: no nudge after her midnight', !pushes.some(x => x.to === 'Kellye'), pushes.map(x => x.to));
+
+  // Her own date decides what is due: she did Wednesday's habit, Pacific is still on Tuesday.
+  setup();
+  put('h3-log-Kellye', { '2026-11-18': { r1: 1 } });
+  put('h3-sched-Nina', { brew: { '2026-11-18': 'What made you laugh this week?' }, sky: {} });
+  await runH('2026-11-18T17:05:00Z'); // Wed noon Eastern (9:05am Pacific): her brew window is open, Pacific's is not
+  const brewSent = pushes.filter(x => x.body === 'What made you laugh this week?');
+  check('local: the brew question goes out at noon her time, using her date, and not yet on Pacific', brewSent.length === 1 && brewSent[0].to === 'Kellye', pushes);
+
+  // Sunday recap at 5pm her time (Sun Nov 22, 2026: 5:05pm Eastern is 2:05pm Pacific).
+  setup();
+  await runH('2026-11-22T22:05:00Z');
+  const RC = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'push-copy.json'), 'utf8')).RC;
+  check('local: the Sunday recap reaches her at 5pm her time', pushes.length === 1 && pushes[0].to === 'Kellye' && RC.some(l => (l.titles || [l.title]).includes(pushes[0].title)), pushes);
+
+  // The day this version ships: someone already sent today's morning line under the old Pacific record is not sent it again.
+  setup();
+  store['h3-push-state'] = JSON.stringify({ oneOff: { ninaTest: 'sent' }, sched: { h3morning: { date: '2026-11-17', done: ['Nina', 'Lauren'] } } });
+  await runH('2026-11-17T16:35:00Z');
+  check('local: no repeat of a push already sent under the old record', pushes.length === 2 && !pushes.some(x => x.to === 'Nina' || x.to === 'Lauren'), pushes.map(x => x.to));
+  check('local: still under the call budget', W.callsUsed() < 46, W.callsUsed());
+}
 console.log('\n' + results.length + ' checks, ' + results.filter(x => !x).length + ' failed');
 process.exit(results.every(Boolean) ? 0 : 1);
