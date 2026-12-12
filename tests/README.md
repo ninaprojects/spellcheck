@@ -19,6 +19,7 @@ To test a different copy of the app, set `SPELLCHECK_HABITS` (the browser tests)
 - Syntax check on every script inside `index.html`.
 - `t_*.py`: one file per area of the app (habits, Today, the brew, Read your sky, The Tea, comments, tags, photos, Currently, standings, setup, sign-in, fonts and headings, pushes the app schedules). Each file's first lines say what it covers. They run with Firebase and every outside lookup blocked, on the app's local cache.
 - `t_archive.py`: the two read-only archives (`round1.html` and `old-app.html`) open, show their banner, link back, and never write to the database. It uses the fake Firebase in `h.py`.
+- `t_datapaths.py`: where the app saves and reads. The old mode writes only `recalData`; the new mode (`?data=new`) uses the signed-in paths, splits private habits, check-ins and photos, keeps the vote per group, still writes `recalData`, and falls back to the old mode when it can't start. Every new-mode write is replayed against `firebase-rules.json`.
 - `errs.py`: opens every page of the app with a seeded person and fails on any unexpected browser error.
 - `rules/rules_test.js`: the Firebase rules (`firebase-rules.json`) for sign-in and groups, checked locally with targaryen (installed into `tests/rules` on first run). Covers who can create a group, joining with a code into one of 8 seats, leaving, group data, friends and shared posts, and that `recalData` is unchanged.
 - `backup_test.mjs`: the backup tool in `tools/`.

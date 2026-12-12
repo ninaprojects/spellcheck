@@ -108,6 +108,26 @@
         }
       }
     },
+    "pics": {
+      "$uid": {
+        "shared": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('friends').child($uid).child(auth.uid).exists())",
+          "$id": {
+            ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 3000000"
+          }
+        },
+        "priv": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$id": {
+            ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 3000000"
+          }
+        },
+        ".write": "auth != null && auth.uid === $uid",
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "friends": {
       "$uid": {
         "$other": {

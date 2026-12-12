@@ -525,7 +525,8 @@ input[type=text],input[type=number],input[type=tel],textarea{background:rgba(255
    recalData/h3-<kind>-<Person>. Each person writes only her own records.
    The Round 1 and Round 2 apps are read-only archives (round1.html, old-app.html).
    ============================================================ */
-const PEOPLE=['Nina','Kellye','Lauren','Carolina'];
+const COVEN=['Nina','Kellye','Lauren','Carolina']; // the four names that can be claimed at sign-in
+let PEOPLE=COVEN.slice(); // the new data mode replaces this with your groups' members (setPeople)
 const SEASON_START='2026-11-05';
 const FB={apiKey:"AIzaSyBMsNA93P1g8ND5OLMPFh6uSBSEDlOz8mk",authDomain:"cast-and-check.firebaseapp.com",projectId:"cast-and-check",storageBucket:"cast-and-check.firebasestorage.app",messagingSenderId:"936031353099",appId:"1:936031353099:web:312bb33e8939843497ca0e",databaseURL:"https://cast-and-check-default-rtdb.firebaseio.com/"};
 let db=null;
@@ -618,37 +619,125 @@ const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slic
 let me=null;
 try{me=localStorage.getItem('h3-whoami');}catch(e){}
 const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{}}; // each: {Person: data}
-PEOPLE.forEach(p=>{D.habits[p]={};D.log[p]={};D.prof[p]={};D.vote[p]={};D.rx[p]={};D.qa[p]={};D.photo[p]={};D.cur[p]={};D.shr[p]=[];D.pic[p]={};D.cmt[p]={};D.ts[p]={};});
+const KINDS=['habits','log','prof','vote','rx','qa','photo','cur','shr','pic','cmt','ts'];
+function setPeople(list){PEOPLE=list;_mentRe=null;PEOPLE.forEach(p=>KINDS.forEach(k=>{if(!D[k][p])D[k][p]=k==='shr'?[]:{};}));}
+let _mentRe=null; // @name matcher, rebuilt when the people change
+setPeople(PEOPLE);
 let loaded=false;
 const ui={picF:'all',curEdit:{},curQ:{},curRes:{},hist:{},shr:{url:'',label:'',err:'',tg:[]},brewText:'',shrDel:null,brewOpen:false,brewFull:false,route:'today',arg:null,addPreset:null,voteOpen:false,standMode:'week',sky:null,setupStep:1,stepEdit:false,confirm:false,draft:null};
 
 function keyFor(kind,p){return 'recalData/h3-'+kind+'-'+p;}
-function cacheGet(kind,p){try{const v=localStorage.getItem('h3c-'+kind+'-'+p);return v?JSON.parse(v):null;}catch(e){return null;}}
-function cacheSet(kind,p,v){try{localStorage.setItem('h3c-'+kind+'-'+p,JSON.stringify(v));}catch(e){}}
+/* ---------- Where data lives (two groups, step 4 part one, Dec 2026).
+   OLD mode, everyone today: recalData/h3-<kind>-<Person>, public.
+   NEW mode, only on a phone opened once with ?data=new (?data=old turns it off), signed in and in a group:
+     users/<uid>/shared/<kind>  what friends see (habits and their check-ins only when the habit is shared)
+     users/<uid>/priv/<kind>    private habits, their check-ins and done times, and sched (only you and the Worker)
+     groups/<home>/data/<uid>/vote   the coven habit vote, kept per group
+     pics/<uid>/shared|priv/<id>     photo files, outside users/ so a read of everyone's records never pulls photos
+   Values stay JSON text, the same shapes as today. Until the coven moves over (step 6) the new mode ALSO writes the
+   old paths, so pushes and anyone on the old mode never miss a save. Reads in the new mode come only from new paths. ---------- */
+const NEW_MODE=(()=>{try{const q=new URLSearchParams(location.search).get('data');if(q==='new')localStorage.setItem('h3-data','new');if(q==='old')localStorage.removeItem('h3-data');return localStorage.getItem('h3-data')==='new';}catch(e){return false;}})();
+let DATA_NEW=false; // true once the new mode is running on this phone
+const NX={uid:null,gids:[],home:null,uidOf:{},parts:{}};
+const SPLIT={habits:1,log:1,ts:1,pic:1}; // kinds that split into a shared part and a private part
+function sharedHid(hid){if(String(hid).startsWith('_spell_'))return true;const h=(D.habits[me]||{})[hid];return !!(h&&h.shared);}
+function splitOf(kind,v){
+  const s={},q={};v=v||{};
+  if(kind==='habits'){for(const id in v)(v[id]&&v[id].shared?s:q)[id]=v[id];}
+  else if(kind==='pic'){for(const id in v)(v[id]&&v[id].sh?s:q)[id]=v[id];}
+  else{for(const day in v){const row=v[day]||{};for(const hid in row){const t=sharedHid(hid)?s:q;(t[day]||(t[day]={}))[hid]=row[hid];}}}
+  return [s,q];
+}
+function mergeParts(kind,s,q){
+  s=s||{};q=q||{};
+  if(kind==='habits'||kind==='pic')return Object.assign({},s,q);
+  const out={};for(const part of [s,q])for(const day in part)out[day]=Object.assign(out[day]||{},part[day]);return out;
+}
+function newPath(kind,p,part){
+  const u=NX.uidOf[p];if(!u)return null;
+  if(kind==='vote')return NX.home?'groups/'+NX.home+'/data/'+u+'/vote':null;
+  if(kind==='sched')return 'users/'+u+'/priv/sched';
+  return 'users/'+u+'/'+(part==='priv'?'priv':'shared')+'/'+kind;
+}
+function cacheGet(kind,p){try{const v=(NEW_MODE&&localStorage.getItem('h3n-'+kind+'-'+p))||localStorage.getItem('h3c-'+kind+'-'+p);return v?JSON.parse(v):null;}catch(e){return null;}} // a phone switching to the new mode starts from what it already has
+function cacheSet(kind,p,v){try{localStorage.setItem((NEW_MODE?'h3n-':'h3c-')+kind+'-'+p,JSON.stringify(v));}catch(e){}}
 let pending=0;
 function setSync(t){const el=document.getElementById('sync');if(el)el.textContent=t;}
+function track(pr,quiet){
+  pending++;if(!quiet)setSync('Saving');
+  return pr.then(()=>{pending--;if(!pending&&!quiet)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');console.error(e);throw e;});
+}
 function save(kind){
   if(!me)return;
   const v=D[kind][me]||{};
   cacheSet(kind,me,v);
   if(!db)return;
-  pending++;setSync('Saving');
-  db.ref(keyFor(kind,me)).set(JSON.stringify(v)).then(()=>{pending--;if(!pending)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');console.error(e);});
+  track(db.ref(keyFor(kind,me)).set(JSON.stringify(v))).catch(()=>{});
+  if(DATA_NEW)saveNew(kind,v);
+}
+/* One multi-path write, so the shared and private parts never disagree. Saving habits re-splits the check-ins and done
+   times too, because switching a habit between shared and private moves its history with it. */
+function saveNew(kind,v){
+  const up={};
+  const put=(k,val)=>{if(SPLIT[k]){const [a,b]=splitOf(k,val);up[newPath(k,me,'shared')]=JSON.stringify(a);up[newPath(k,me,'priv')]=JSON.stringify(b);}else{const pth=newPath(k,me);if(pth)up[pth]=JSON.stringify(val);}};
+  put(kind,v);
+  if(kind==='habits'){put('log',D.log[me]||{});put('ts',D.ts[me]||{});}
+  if(!Object.keys(up).length)return;
+  track(db.ref().update(up)).catch(()=>{});
+}
+function applyRemote(kind,p,raw){
+  let v=null;try{v=raw?(typeof raw==='string'?JSON.parse(raw):raw):null;}catch(e){}
+  if(v){D[kind][p]=v;cacheSet(kind,p,v);}
+  if(DATA_NEW&&kind==='prof'&&p===me)NX.profIn=true;
+  if(!DATA_NEW||NX.profIn)loaded=true; // new mode: wait for your own profile, so Setup never opens just because it came last
+  renderSoft();
 }
 function startSync(){
-  ['habits','log','prof','vote','rx','qa','photo','cur','shr','pic','cmt','ts'].forEach(kind=>PEOPLE.forEach(p=>{
+  KINDS.forEach(kind=>PEOPLE.forEach(p=>{
     const c=cacheGet(kind,p);if(c)D[kind][p]=c;
     if(!db)return;
-    db.ref(keyFor(kind,p)).on('value',s=>{
-      if(p===me&&pending)return; // do not clobber my own in-flight write
-      const raw=s.val();let v=null;
-      try{v=raw?(typeof raw==='string'?JSON.parse(raw):raw):null;}catch(e){}
-      if(v){D[kind][p]=v;cacheSet(kind,p,v);}
-      loaded=true;renderSoft();
-    },e=>console.error(e));
+    if(!DATA_NEW){
+      db.ref(keyFor(kind,p)).on('value',s=>{if(p===me&&pending)return;applyRemote(kind,p,s.val());},e=>console.error(e));
+      return;
+    }
+    if(p===me&&SPLIT[kind]){ // your own split kinds: listen to both parts and merge them
+      const parts=NX.parts[kind]={s:null,q:null,n:0};
+      ['shared','priv'].forEach(part=>db.ref(newPath(kind,p,part)).on('value',sn=>{
+        if(pending)return;let v=null;try{v=sn.val()?JSON.parse(sn.val()):null;}catch(e){}
+        parts[part==='shared'?'s':'q']=v||{};parts.n|=part==='shared'?1:2;
+        if(parts.n===3){const m=mergeParts(kind,parts.s,parts.q);D[kind][p]=m;cacheSet(kind,p,m);}
+        if(NX.profIn)loaded=true;renderSoft();
+      },e=>console.error(e)));
+      return;
+    }
+    const pth=newPath(kind,p);if(!pth)return;
+    db.ref(pth).on('value',sn=>{if(p===me&&pending)return;applyRemote(kind,p,sn.val());},e=>console.error(e));
   }));
 }
-
+/* Starts the new mode: who you are comes from your account, the people from your groups' member lists. Any gap (not signed
+   in, no account record, no group) leaves this phone on the old mode. Returns true when the new mode is running. */
+async function newBoot(){
+  try{
+    if(!db)return false;
+    const au=await siLoad();
+    const u=await new Promise(res=>{const off=au.onAuthStateChanged(x=>{off();res(x);});});
+    if(!u)return false;
+    const rec=(await db.ref('users/'+u.uid).once('value')).val()||{};
+    const handle=rec.person||rec.name;const groups=rec.groups||{};
+    const gids=Object.keys(groups).sort((a,b)=>(+groups[a]||0)-(+groups[b]||0));
+    if(!handle||!gids.length)return false;
+    const uids=[u.uid];
+    for(const g of gids){const m=(await db.ref('groups/'+g+'/members').once('value')).val()||{};for(const x in m)if(!uids.includes(x))uids.push(x);}
+    const uidOf={[handle]:u.uid},people=[handle];
+    for(const x of uids){if(x===u.uid)continue;let n=null;try{n=(await db.ref('users/'+x+'/shared/name').once('value')).val();}catch(e){}
+      if(typeof n==='string'&&n&&!uidOf[n]){uidOf[n]=x;people.push(n);}}
+    const mine=(await db.ref('users/'+u.uid+'/shared/name').once('value')).val();
+    if(mine!==handle)await db.ref('users/'+u.uid+'/shared/name').set(handle);
+    NX.uid=u.uid;NX.gids=gids;NX.home=gids[0];NX.uidOf=uidOf;
+    me=handle;setPeople(people);DATA_NEW=true;
+    return true;
+  }catch(e){console.error('new data mode',e);return false;}
+}
 
 /* ---------- avatars, signs, photos ---------- */
 function avatarInner(p){const ph=(D.photo[p]||{}).d;return ph?`<img src="${esc(ph)}" alt="">`:initial(p);}
@@ -676,8 +765,7 @@ function notifState(){
 }
 function notifNeedsAction(){const s=me?notifState():'on';return s==='ask'||s==='ios';}
 function setRaw(path,value){ // tracked write for keys outside the h3 namespace (the shared device token)
-  pending++;setSync('Saving');
-  return db.ref(path).set(value).then(()=>{pending--;if(!pending)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');throw e;});
+  return track(db.ref(path).set(value));
 }
 function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}}
 async function enableNotifs(quiet){
@@ -1607,18 +1695,28 @@ function shrCard(p){
 /* ---------- Photos: add from OOTD or the Photos page, view in Coven ---------- */
 const PD=new Map();
 function picKey(p,id){return 'recalData/h3-pic-'+p+'-'+id;}
+/* New mode: photo files live at pics/<uid>/shared|priv/<id> (the thumbnail is <id>-t). A photo's sharing is fixed when it
+   is added (its index entry's sh), so a file never has to move. */
+function picNewKey(p,id,sh){const u=NX.uidOf[p];return u?'pics/'+u+'/'+(sh?'shared':'priv')+'/'+id:null;}
+function picSh(p,id){if(p!==me)return true;const m=(D.pic[me]||{})[String(id).replace(/-t$/,'')];return m?!!m.sh:true;}
 function picToday(hid){const ix=D.pic[me]||{};const t=todayK();return Object.keys(ix).some(id=>ix[id]&&ix[id].hid===hid&&ix[id].day===t);}
 function fitJpeg(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height));const w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q||.82));};img.onerror=e=>{URL.revokeObjectURL(url);rej(e);};img.src=url;});}
 function picGet(p,id){
   const k=p+':'+id;if(PD.has(k))return Promise.resolve(PD.get(k));
   if(!db)return Promise.resolve(null);
-  return db.ref(picKey(p,id)).once('value').then(s=>{const v=s.val();if(typeof v==='string'&&v.indexOf('data:image/')===0){PD.set(k,v);return v;}return null;}).catch(()=>null);
+  const key=DATA_NEW?picNewKey(p,id,picSh(p,id)):picKey(p,id);if(!key)return Promise.resolve(null);
+  return db.ref(key).once('value').then(s=>{const v=s.val();if(typeof v==='string'&&v.indexOf('data:image/')===0){PD.set(k,v);return v;}return null;}).catch(()=>null);
 }
-function picSet(id,data){
+function picSet(id,data,sh){
   PD.set(me+':'+id,data);
   if(!db)return Promise.resolve();
-  pending++;setSync('Saving');
-  return db.ref(picKey(me,id)).set(data).then(()=>{pending--;if(!pending)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');throw e;});
+  if(!DATA_NEW)return track(db.ref(picKey(me,id)).set(data));
+  const up={[picKey(me,id)]:data};const nk=picNewKey(me,id,sh!==false);if(nk)up[nk]=data;
+  return track(db.ref().update(up));
+}
+function picDel(id){
+  if(!db)return;const sh=picSh(me,id);
+  for(const x of [id,id+'-t']){db.ref(picKey(me,x)).remove().catch(()=>{});if(DATA_NEW){const nk=picNewKey(me,x,sh);if(nk)db.ref(nk).remove().catch(()=>{});}}
 }
 function picFill(root){(root||document).querySelectorAll('img[data-pic]:not([src])').forEach(im=>{const sp=im.dataset.pic.split('|');const k=sp[0]+':'+sp[1];if(PD.has(k)){im.src=PD.get(k);return;}picGet(sp[0],sp[1]).then(d=>{if(d&&im.isConnected&&!im.getAttribute('src'))im.src=d;});});}
 function picList(f){const out=[];for(const p of PEOPLE){if(f==='mine'&&p!==me)continue;const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||(!m.sh&&p!==me))continue;out.push({p,id,m});}}out.sort((a,b)=>(b.m.at||0)-(a.m.at||0));return out;}
@@ -1628,12 +1726,12 @@ const CMT_MAX=280;
 /* ---------- tags (Dec 9, 2026): tag someone in a photo, comment, brew answer or shared read. A tap on a name, or @Name typed in the text.
    Saved as tg:[names] on the item (the push Worker reads only tg). Photos and reads also show "with <names>". ---------- */
 function tagWho(){return PEOPLE.filter(p=>p!==me);} // her group, once two groups ship
-const MENT_RE=new RegExp('@('+PEOPLE.join('|')+')(?![A-Za-z])','gi');
+function mentRe(){return _mentRe||(_mentRe=new RegExp('@('+PEOPLE.map(p=>p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![A-Za-z])','gi'));}
 const personOf=n=>PEOPLE.find(x=>x.toLowerCase()===String(n).toLowerCase())||null;
-function mentionsIn(t){const out=[];String(t||'').replace(MENT_RE,(m,n)=>{const p=personOf(n);if(p&&!out.includes(p))out.push(p);return m;});return out;}
+function mentionsIn(t){const out=[];String(t||'').replace(mentRe(),(m,n)=>{const p=personOf(n);if(p&&!out.includes(p))out.push(p);return m;});return out;}
 function tagsOf(it,text,owner){const out=[];for(const p of [...(Array.isArray(it&&it.tg)?it.tg:[]),...mentionsIn(text)])if(PEOPLE.includes(p)&&p!==owner&&!out.includes(p))out.push(p);return out;}
 function personLink(p){return `<a class="mention" href="${p===me?'#me':'#person/'+encodeURIComponent(p)}">${esc(p)}</a>`;}
-function mentionHtml(t){return esc(t).replace(MENT_RE,(m,n)=>{const p=personOf(n);return p?`<a class="mention" href="${p===me?'#me':'#person/'+encodeURIComponent(p)}">@${esc(p)}</a>`:m;});}
+function mentionHtml(t){return esc(t).replace(mentRe(),(m,n)=>{const p=personOf(n);return p?`<a class="mention" href="${p===me?'#me':'#person/'+encodeURIComponent(p)}">@${esc(p)}</a>`:m;});}
 function namesHtml(l){const h=l.map(personLink);return h.length<2?h.join(''):h.slice(0,-1).join(', ')+' and '+h[h.length-1];}
 const TAGX={
   ps:{text:()=>PicSheet.st?PicSheet.st.cap:'',setText:v=>{if(PicSheet.st)PicSheet.st.cap=v;},list:()=>PicSheet.st?(PicSheet.st.tg||(PicSheet.st.tg=[])):[],input:'ps-cap'},
@@ -1942,9 +2040,9 @@ const PicSheet={st:null,
   async save(){
     const st=this.st;if(!st||!st.data||st.busy)return;st.busy=true;this.paint();
     const id=Date.now().toString(36)+Math.random().toString(36).slice(2,4);
-    try{await picSet(id,st.data);await picSet(id+'-t',st.thumb||st.data);}catch(x){console.error(x);st.busy=false;st.err='That did not save. Check your connection and try again.';this.paint();return;}
-    const f=st.hid?findHabit(st.hid):null;const h=f&&f.p===me?f.h:null;
-    (D.pic[me]||(D.pic[me]={}))[id]={day:st.day,hid:st.hid||'',cap:(st.cap||'').trim().slice(0,140),at:Date.now(),sh:h?!!h.shared:true};
+    const f=st.hid?findHabit(st.hid):null;const h=f&&f.p===me?f.h:null;const psh=h?!!h.shared:true;
+    try{await picSet(id,st.data,psh);await picSet(id+'-t',st.thumb||st.data,psh);}catch(x){console.error(x);st.busy=false;st.err='That did not save. Check your connection and try again.';this.paint();return;}
+    (D.pic[me]||(D.pic[me]={}))[id]={day:st.day,hid:st.hid||'',cap:(st.cap||'').trim().slice(0,140),at:Date.now(),sh:psh};
     {const tg=D.pic[me][id].sh?tagsOf({tg:st.tg},st.cap,me):[];if(tg.length)D.pic[me][id].tg=tg;}
     if(st.loc)D.pic[me][id].loc=st.loc.slice(0,80);
     save('pic');
@@ -2015,7 +2113,8 @@ function writeSched(){
     for(let i=0;i<14;i++){const k=addDays(t,i);const ev=SKY_DAYS[k]||((moonEvents(k,k)[0]||{}).name)||'';if(!ev&&wd(k)!==2)continue;
       const f=forecastFor(me,k);if(f.needsChart||!f.headline)continue;o.sky[k]={h:f.headline,ev};}
     const s=JSON.stringify(o);if(s===_schedLast)return;
-    db.ref(keyFor('sched',me)).set(s).then(()=>{_schedLast=s;}).catch(e=>console.error(e));
+    if(!DATA_NEW)db.ref(keyFor('sched',me)).set(s).then(()=>{_schedLast=s;}).catch(e=>console.error(e));
+    else db.ref().update({[keyFor('sched',me)]:s,[newPath('sched',me)]:s}).then(()=>{_schedLast=s;}).catch(e=>console.error(e));
   }catch(e){console.error('sched',e);}
 }
 /* ---------- Sign-in (two groups, step 2b, Dec 2026). Hidden at #signin until the coven moves to accounts (step 6).
@@ -2085,22 +2184,22 @@ async function siAct(a){
   if(a.startsWith('pick:')){SI.who=a.slice(5);SI.asking=false;siDraw();return;}
   if(a==='ask'){if(SI.who)SI.asking=true;siDraw();return;}
   if(a==='noask'){SI.asking=false;siDraw();return;}
-  if(a==='claim'){const p=SI.who,u=SI.user;if(!p||!u||!PEOPLE.includes(p))return;SI.busy=true;siDraw();
+  if(a==='claim'){const p=SI.who,u=SI.user;if(!p||!u||!COVEN.includes(p))return;SI.busy=true;siDraw();
     try{await db.ref('claims/'+p).set(u.uid);}
     catch(e){SI.busy=false;SI.asking=false;SI.err=`Someone already claimed ${p}. If that was a mistake, ask Nina.`;try{SI.claims=(await db.ref('claims').once('value')).val()||{};}catch(x){}siDraw();return;}
-    try{SI.rec={person:p,at:Date.now(),how:siHow(u)};await db.ref('users/'+u.uid).set(SI.rec);SI.step='done';}
+    try{SI.rec={person:p,at:Date.now(),how:siHow(u)};await db.ref('users/'+u.uid).update(SI.rec);SI.step='done';}
     catch(e){SI.err="Your name is saved, but your account didn't finish. Try again.";}
     SI.busy=false;SI.asking=false;siDraw();return;}
   if(a==='new'){SI.step='new';siDraw();return;}
   if(a==='newsave'){const n=SI.name.trim().slice(0,40);if(!n){SI.err='Type the name you go by.';siDraw();return;}
     SI.busy=true;siDraw();
-    try{SI.rec={name:n,at:Date.now(),how:siHow(SI.user)};await db.ref('users/'+SI.user.uid).set(SI.rec);SI.step='done';}
+    try{SI.rec={name:n,at:Date.now(),how:siHow(SI.user)};await db.ref('users/'+SI.user.uid).update(SI.rec);SI.step='done';}
     catch(e){SI.err="That didn't save. Check your connection and try again.";}
     SI.busy=false;siDraw();return;}
   if(a==='out'){try{const au=await siLoad();await au.signOut();}catch(e){}SI.step='start';SI.who=null;SI.rec=null;siDraw();return;}
 }
 function siHow(u){return (u&&u.providerData||[]).map(x=>x.providerId==='google.com'?'google':x.providerId).join(',');}
-async function siSaveHow(){try{if(SI.rec&&SI.user){SI.rec.how=siHow(SI.user);await db.ref('users/'+SI.user.uid).set(SI.rec);}}catch(e){}}
+async function siSaveHow(){try{if(SI.rec&&SI.user){SI.rec.how=siHow(SI.user);await db.ref('users/'+SI.user.uid).update({how:SI.rec.how});}}catch(e){}} // update, never set: the record holds shared and private data too
 function viewSignin(){
   if(!_siAuth&&!SI.err)siLoad();
   const b=(a,t,cls)=>`<button type="button" class="${cls||'pill'}" data-si="${a}"${SI.busy?' disabled':''}>${t}</button>`;
@@ -2119,7 +2218,7 @@ function viewSignin(){
     return shell(main,bottom);
   }
   if(s==='claim'&&SI.user){
-    const names=PEOPLE.map(p=>{const taken=SI.claims[p]&&SI.claims[p]!==SI.user.uid;const on=SI.who===p;
+    const names=COVEN.map(p=>{const taken=SI.claims[p]&&SI.claims[p]!==SI.user.uid;const on=SI.who===p;
       return `<button type="button" class="opt${on?' on':''}" data-si="pick:${p}" aria-pressed="${on}"${taken?' disabled':''} style="min-height:52px;font-size:16px;flex-direction:row;justify-content:space-between;align-items:center">${p}${taken?'<span class="small">Taken</span>':''}</button>`;}).join('');
     const main=`<div class="h1 ftitle">Welcome back. Which witch are you?</div><div class="sec" style="font-size:16px;line-height:1.45">Pick your name and everything you've logged comes with you. Each name can be claimed once.</div><div style="display:flex;flex-direction:column;gap:8px">${names}</div>${lk('new','Someone new')}`;
     const bottom=SI.asking&&SI.who
@@ -2534,7 +2633,7 @@ document.addEventListener('click',e=>{
     case 'shrdel':{const id=b.dataset.id;if(ui.shrDel===id){D.shr[me]=(D.shr[me]||[]).filter(x=>x.id!==id);save('shr');ui.shrDel=null;}else ui.shrDel=id;break;}
     case 'picadd':PicSheet.open({hid:b.dataset.id||null,day:todayK()});return;
     case 'picf':ui.picF=b.dataset.v;break;
-    case 'picdel':{const id=b.dataset.id;if(ui.picDel===id){delete (D.pic[me]||{})[id];save('pic');PD.delete(me+':'+id);PD.delete(me+':'+id+'-t');if(db){db.ref(picKey(me,id)).remove().catch(()=>{});db.ref(picKey(me,id+'-t')).remove().catch(()=>{});}ui.picDel=null;location.hash='#photos';return;}ui.picDel=id;break;}
+    case 'picdel':{const id=b.dataset.id;if(ui.picDel===id){picDel(id);delete (D.pic[me]||{})[id];save('pic');PD.delete(me+':'+id);PD.delete(me+':'+id+'-t');ui.picDel=null;location.hash='#photos';return;}ui.picDel=id;break;}
     case 'locopen':Loc.open(b.dataset.ctx,b.dataset.ctx==='viewer'?(ui.arg||'').slice((ui.arg||'').indexOf('.')+1):null);if(b.dataset.ctx==='viewer')render();return;
     case 'locpick':{const x=Loc.st&&Loc.st.items[+b.dataset.i];if(x)Loc.choose(x.v);return;}
     case 'locuse':{if(Loc.st)Loc.choose(Loc.st.typed);return;}
@@ -2601,7 +2700,8 @@ function refreshNotifToken(){ // keeps this phone's push address fresh. One addr
     if(isStandalone()&&Date.now()-at>43200000)enableNotifs(true);
   }catch(e){}
 }
-if(me){startSyncOnce();setTimeout(refreshNotifToken,1500);}
+if(NEW_MODE)newBoot().then(()=>{if(me){startSyncOnce();render();setTimeout(refreshNotifToken,1500);}}); // new data mode, or the old one if it can't start
+else if(me){startSyncOnce();setTimeout(refreshNotifToken,1500);}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.error('SW',e)));}
 route();
 try{const q=new URLSearchParams(location.search);if(q.get('push')==='tea'&&me){const pk=q.get('post')||'';history.replaceState(null,'',location.pathname+'#coven');setTimeout(()=>openPostFromPush(pk),300);}}catch(e){}
