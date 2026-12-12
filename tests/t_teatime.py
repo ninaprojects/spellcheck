@@ -54,5 +54,12 @@ with sync_playwright() as pw:
         page.click('[data-id^="_spell_"]'); page.wait_for_timeout(300)
         ts=page.evaluate("JSON.parse(localStorage.getItem('h3c-ts-Nina')||'{}')")
         ck(f'{w} undoing the spell clears the time',not ts.get('2026-11-13'),ts)
+        ck(f'{w} group habit, vote and brew posts carry a time',page.evaluate("""(()=>{const wk=weekStart(todayK());
+          D.habits.Kellye.g={id:'g',groupId:'g',groupOwner:'Kellye',name:'Walk',type:'yesno',days:[1,1,1,1,1,1,1],shared:true,created:new Date(2026,10,11,9,5).getTime(),createdDay:'2026-11-11'};
+          D.vote.Kellye[wk]='phone';const it=buildFeed();const L=i=>i&&stampLabel(String(i.at).slice(0,10),i.ms);
+          return L(it.find(i=>i.id==='g:g'))==='Wed Nov 11, 9:05am'&&L(it.find(i=>i.id==='vote:'+wk))==='Mon Nov 9, 12:00am'})()"""))
+        ck(f'{w} ties share a rank',page.evaluate("""(()=>{const d=document.createElement('div');d.innerHTML=viewStandings();
+          const r=[...d.querySelectorAll('.rank')].map(e=>[+e.firstElementChild.textContent,e.lastElementChild.firstElementChild.textContent]);
+          return r.length===4&&r.every(x=>x[0]===r.findIndex(y=>y[1]===x[1])+1)&&new Set(r.map(x=>x[0])).size<4})()"""))
         ck(f'{w} no page errors',not errs,errs); ctx.close()
 print(f'{checks} checks, {fails} failed'); raise SystemExit(1 if fails else 0)
