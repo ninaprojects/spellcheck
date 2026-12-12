@@ -525,9 +525,15 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .vpick{width:100%}.vpick[hidden]{display:none}
 .vtabs{display:flex;justify-content:center;gap:6px}.vtabs button{background:none;border:0;border-bottom:2px solid transparent;min-height:44px;padding:0 9px;font:600 11px 'Instrument Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sec);cursor:pointer}
 .vtabs button.on{color:var(--lavd);border-bottom-color:var(--lav)}
-.vlines{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.vline{border:2px solid transparent;border-radius:999px;background:var(--lavt);color:var(--lavd);min-height:46px;padding:8px 16px;font:italic 18px 'Instrument Serif',Georgia,serif;cursor:pointer}
-.vline.on{border-color:var(--lav)}
+.vlines{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:3px 1px}
+.vline{min-width:0;min-height:68px;border:1px solid var(--line2);border-radius:20px;background:var(--surface);box-shadow:0 4px 14px rgba(38,26,54,.08);color:var(--lavd);padding:8px 10px;font:italic 17px/1.12 'Instrument Serif',Georgia,serif;text-wrap:balance;cursor:pointer;transform:rotate(-1.2deg)}
+.vline:nth-child(2){transform:rotate(1deg)}.vline:nth-child(3){transform:rotate(.8deg)}.vline:nth-child(4){transform:rotate(-1deg)}.vline:nth-child(5){transform:rotate(-.8deg)}.vline:nth-child(6){transform:rotate(1.2deg)}
+/* A picked sticker leaves an empty spot and lands in the sentence. */
+.vline.on{background:transparent;border:1.5px dashed var(--lav);box-shadow:none;color:transparent}
+.vfill.stuck .vhi{display:inline-block;background:var(--lavt);color:var(--lavd);border:1px solid var(--lav);border-radius:20px;padding:4px 20px 8px;margin-top:6px;transform:rotate(-1.5deg);box-shadow:0 8px 20px rgba(38,26,54,.14);text-wrap:balance}
+@media (prefers-reduced-motion:no-preference){.vfill.stuck.hop .vhi{animation:vstick .5s ease-out}@keyframes vstick{0%{transform:translateY(40px) rotate(7deg) scale(.55);opacity:0}40%{transform:translateY(-12px) rotate(-5deg) scale(1.16);opacity:1}62%{transform:translateY(4px) rotate(.5deg) scale(.92)}80%{transform:translateY(-2px) rotate(-2.5deg) scale(1.05)}100%{transform:rotate(-1.5deg)}}}
+/* Small phones: shorter stickers so Post stays on screen. */
+@media (max-height:700px){.vbs{gap:6px}.vbs .vgrab{margin-bottom:0}.vbs .vsay{font-size:30px}.vfill.stuck .vhi{padding:2px 16px 5px;margin-top:2px}.vtabs button{min-height:40px}.vlines{gap:7px;margin-top:6px}.vline{min-height:52px;padding:5px 8px;font-size:16px}.vown input{padding-top:10px;padding-bottom:10px}}
 .vbs .pill{width:100%;flex:none}.vbs .pill:disabled{opacity:.45}
 .vburst{position:relative;width:220px;display:flex;justify-content:center}.vburst i{position:absolute;font-style:normal;color:var(--lav);font-size:18px}
 .vburst i:nth-child(1){left:6px;top:4px}.vburst i:nth-child(2){right:10px;top:0}.vburst i:nth-child(3){left:34px;bottom:0;font-size:11px}.vburst i:nth-child(4){right:36px;bottom:2px;font-size:12px}
@@ -1888,10 +1894,15 @@ function viewSky(){return viewToday()+skyPop();}
    {l:[{id,t,c,n,at,tw?,x?}]}, newest last. t the words, c the vibe (cozy, thriving...), n first posted (ms), at last
    changed, tw the friend she twinned (the push Worker reads it), x cleared. Add fields only, never rename. ---------- */
 const VIBE_MAX=40,VIBE_LIFE=864e5,VIBE_QUIET=30*60000;
-const VIBES=[['cozy','Cozy',['horizontal','lying down for legal reasons','in bed and not taking questions']],
-  ['thriving','Thriving',['one iced coffee from greatness','unhinged but hydrated','at home pretending it\'s a spa']],
-  ['chaos','Chaos',['in her villain era','one text away from a bad idea','one "per my last email" from jail']],
-  ['spicy','Spicy',['sore and not saying from what','glowing, and it\'s not skincare','between the sheets, professionally']]];
+const VIBES=[['cozy','Cozy',['horizontal','lying down for legal reasons','in bed and not taking questions',
+    'marinating on the couch','in the bath until further notice','a burrito and will not be unrolled','off the clock and under a blanket','in her softest pants and staying there','lying to herself about one more episode','rewatching the same show on purpose','ignoring the laundry with confidence','wrapped in three blankets minimum','in for the night at 6 pm','napping like it\'s a paid position','eating soup and feeling superior','under a weighted blanket by choice','reading the same page four times','answering no calls until tomorrow']],
+  ['thriving','Thriving',['one iced coffee from greatness','unhinged but hydrated','at home pretending it\'s a spa',
+    'suspiciously well rested','wearing real pants by choice','drinking water like it\'s her job','romanticizing a very basic errand','booked, busy, and fed a real lunch','at inbox zero and telling everyone','fresh sheets, shaved legs, unstoppable','early and insufferable about it','cooking from an actual recipe','on a walk and calling it a personality','crossing things off with a flourish','wearing perfume to run errands','hydrated and slightly smug','on time and acting like it\'s normal','humming while she does the dishes']],
+  ['chaos','Chaos',['in her villain era','one text away from a bad idea','one "per my last email" from jail',
+    'about to cut her own bangs','forty tabs deep and proud','eating dinner over the sink','adding to cart with no plan','running on vibes and one granola bar','rebooking her entire life at midnight','replying all on purpose','googling flights she can\'t justify','starting a new hobby at full price','drafting a text in all caps','double booked and showing up to neither','reorganizing the closet at 1 am','one espresso past reasonable','packing an hour before the flight','texting the group before thinking']],
+  ['spicy','Spicy',['sore and not saying from what','glowing, and it\'s not skincare','between the sheets, professionally',
+    'walking a little funny, no comment','out of breath and not from cardio','smiling at her phone like an idiot','wearing yesterday\'s outfit, proudly','unavailable until the sheets cool off','the reason the neighbors are tired','in the good underwear for a reason','late because someone was persuasive','limping with dignity','making eye contact a little too long','not wearing much under that robe','texting things she\'ll delete later','still thinking about last night','dressed to be noticed by one person','ignoring her alarm for a good reason']]];
+const VIBE_PAGE=6;
 const NUMW={2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight'};
 function vibeList(p){const l=(D.vibe[p]||{}).l;return Array.isArray(l)?l.filter(e=>e&&e.id&&e.t):[];}
 function vibeOf(p){const l=vibeList(p),e=l[l.length-1];return e&&!e.x&&Date.now()-(+e.at||0)<VIBE_LIFE?e:null;}
@@ -1915,7 +1926,7 @@ function vibePut(t,c,tw){
 }
 function vibeClear(){const l=vibeList(me).map(e=>Object.assign({},e)),e=l[l.length-1];if(!e)return;e.x=1;vibeSetList(l);}
 function vibeCat(){try{const c=localStorage.getItem('h3-vibe-cat');if(VIBES.some(v=>v[0]===c))return c;}catch(e){}return 'cozy';}
-function vibeCompose(){return {mode:'compose',cat:vibeCat(),text:'',typed:false};}
+function vibeCompose(){return {mode:'compose',cat:vibeCat(),pg:0,text:'',typed:false};}
 function vibeOpen(p){if(p!==me)return {mode:'view',who:p,reply:''};return myVibeToday()?{mode:'mine'}:vibeCompose();}
 function vibeRow(){
   const t=todayK(),seen=[],groups=[];
@@ -1956,19 +1967,20 @@ function vibeSheet(){
     <div class="vlinks"><button type="button" class="link" data-act="vibenew">New vibe</button><button type="button" class="link" data-act="vibeclear">Clear my vibe</button></div>`;
   }else{
     const cat=VIBES.find(x=>x[0]===v.cat)||VIBES[0],t=v.text.trim(),typing=v.typed&&!!t;
-    body=`<div class="label vlab">Vibe check</div><div class="vsay vfill" aria-live="polite">${t?vibeSay([me],t):esc(me)+' is <span class="vblank"></span>'}</div>
+    body=`<div class="label vlab">Vibe check</div><div class="vsay vfill${t&&!v.typed?' stuck':''}${v.hop?' hop':''}" aria-live="polite">${t?vibeSay([me],t):esc(me)+' is <span class="vblank"></span>'}</div>
     <div class="vpick"${typing?' hidden':''}><div class="vtabs">${VIBES.map(x=>`<button type="button" class="${x[0]===cat[0]?'on':''}" aria-pressed="${x[0]===cat[0]}" data-act="vibecat" data-id="${x[0]}">${x[1]}</button>`).join('')}</div>
-    <div class="vlines">${cat[2].map((l,i)=>`<button type="button" class="vline${!v.typed&&v.text===l?' on':''}" data-act="vibeline" data-id="${i}">${esc(l)}</button>`).join('')}</div></div>
+    <div class="vlines">${cat[2].slice(v.pg*VIBE_PAGE,(v.pg+1)*VIBE_PAGE).map((l,i)=>{const on=!v.typed&&v.text===l;return `<button type="button" class="vline${on?' on':''}" aria-pressed="${on}" data-act="vibeline" data-id="${v.pg*VIBE_PAGE+i}">${esc(l)}</button>`;}).join('')}</div><button type="button" class="link" data-act="vibeshuf">Shuffle</button></div>
     <div class="vown"><label class="vh" for="vibe-in">Or write your own</label><input id="vibe-in" class="cmt-input" type="text" maxlength="${VIBE_MAX}" autocomplete="off" enterkeyhint="done" placeholder="or write your own" value="${esc(v.typed?v.text:'')}" data-in="vibe"><span class="vcount">${v.typed?v.text.length:0}/${VIBE_MAX}</span></div>
     <button type="button" class="pill" data-act="vibepost"${t?'':' disabled'}>Post my vibe</button><div class="small">Up for 24 hours.</div>${vibeOf(me)?'<button type="button" class="link" data-act="vibeclear">Clear my vibe</button>':''}`;
   }
+  v.hop=0;
   return `<div id="vibesheet"><button type="button" class="scrim" data-act="vibeclose" aria-label="Close"></button><div class="vbs${fresh?' in':''}" role="dialog" aria-modal="true" aria-label="Vibe check"><div class="vgrab" aria-hidden="true"></div>${body}</div></div>`;
 }
 /* Typing updates the sentence in place, so the keyboard stays up. */
 function vibeTyped(val){const v=ui.vibe;if(!v||v.mode!=='compose')return;v.text=val;v.typed=!!val;
   const q=s=>document.querySelector('#vibesheet '+s),t=val.trim();
   q('.vfill').innerHTML=t?vibeSay([me],t):esc(me)+' is <span class="vblank"></span>';
-  q('.vpick').hidden=!!t;q('.vcount').textContent=val.length+'/'+VIBE_MAX;q('[data-act=vibepost]').disabled=!t;
+  q('.vfill').classList.remove('stuck','hop');q('.vpick').hidden=!!t;q('.vcount').textContent=val.length+'/'+VIBE_MAX;q('[data-act=vibepost]').disabled=!t;
   document.querySelectorAll('#vibesheet .vline.on').forEach(b=>b.classList.remove('on'));}
 function vibeReply(){const v=ui.vibe;if(!v||v.mode!=='view')return;const e=vibeOf(v.who);const inp=document.getElementById('vibe-reply');const t=String(inp?inp.value:v.reply||'').trim().slice(0,CMT_MAX);if(!e||!t)return;
   if(inp)inp.blur();v.reply='';const id=vibePost(v.who,e),mine=D.cmt[me]||(D.cmt[me]={});const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,at:Date.now(),o:v.who};const tg=tagsOf(null,t,me);if(tg.length)c.tg=tg;(mine[id]||(mine[id]=[])).push(c);save('cmt');render();}
@@ -1976,9 +1988,10 @@ function vibeAct(a,b){
   const v=ui.vibe;
   if(a==='vibeopen'){ui.vibe=vibeOpen(b.dataset.p);ui.cmt=null;haptic('tap');}
   else if(a==='vibeclose'){ui.vibe=null;}
-  else if(a==='vibecat'&&v){v.cat=b.dataset.id;try{localStorage.setItem('h3-vibe-cat',v.cat);}catch(e){}}
-  else if(a==='vibeline'&&v){const c=VIBES.find(x=>x[0]===v.cat)||VIBES[0];v.text=c[2][+b.dataset.id];v.typed=false;haptic('tap');}
-  else if(a==='vibepost'&&v){if(!v.text.trim())return;vibePut(v.text,v.typed?'':v.cat);ui.vibe=null;haptic('done');}
+  else if(a==='vibecat'&&v){v.cat=b.dataset.id;v.pg=0;try{localStorage.setItem('h3-vibe-cat',v.cat);}catch(e){}}
+  else if(a==='vibeshuf'&&v){const c=VIBES.find(x=>x[0]===v.cat)||VIBES[0];v.pg=(v.pg+1)%Math.ceil(c[2].length/VIBE_PAGE);haptic('tap');}
+  else if(a==='vibeline'&&v){const c=VIBES.find(x=>x[0]===v.cat)||VIBES[0],l=c[2][+b.dataset.id],off=!v.typed&&v.text===l;v.text=off?'':l;v.typed=false;v.pcat=c[0];v.hop=off?0:1;haptic('tap');}
+  else if(a==='vibepost'&&v){if(!v.text.trim())return;vibePut(v.text,v.typed?'':v.pcat);ui.vibe=null;haptic('done');}
   else if(a==='vibenew'){ui.vibe=vibeCompose();}
   else if(a==='vibeclear'){vibeClear();ui.vibe=null;}
   else if(a==='vibetwin'){const p=b.dataset.p,e=vibeOf(p);if(!e)return;const before=vibeList(me);vibePut(e.t,e.c,p);ui.vibe={mode:'twinned',who:p,before};haptic('done');}

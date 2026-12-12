@@ -51,7 +51,16 @@ with sync_playwright() as pw:
         ck(f'{w} The Tea has a vibe post per live or recent vibe',page.locator('.feed[data-key^="vb:"]').count()==3)
         # composer
         page.click('.viberow [data-p=Nina]')
-        ck(f'{w} composer opens with Cozy and 3 lines, post dimmed',page.locator('.vtabs button.on').inner_text().lower()=='cozy' and page.locator('.vline').count()==3 and page.locator('[data-act=vibepost]').is_disabled())
+        ck(f'{w} composer opens with Cozy and 6 stickers, post dimmed',page.locator('.vtabs button.on').inner_text().lower()=='cozy' and page.locator('.vline').count()==6 and page.locator('[data-act=vibepost]').is_disabled())
+        seen=[]
+        for i in range(3):
+            seen+=page.locator('.vline').all_inner_texts(); page.click('[data-act=vibeshuf]')
+        ck(f'{w} Shuffle shows all 18 before repeating',len(seen)==18 and len(set(seen))==18 and page.locator('.vline').all_inner_texts()==seen[:6],seen)
+        page.click('.vline >> nth=1')
+        ck(f'{w} a picked sticker moves into the sentence',page.locator('.vfill.stuck').count()==1 and page.locator('.vline.on[aria-pressed=true]').count()==1)
+        page.click('.vline.on')
+        ck(f'{w} tapping the empty spot puts it back',page.locator('.vline.on').count()==0 and page.locator('[data-act=vibepost]').is_disabled())
+        ck(f'{w} sheet has no sideways scroll',page.evaluate("(()=>{const e=document.querySelector('.vbs');return e.scrollWidth<=e.clientWidth})()"))
         page.click('[data-act=vibecat][data-id=chaos]'); page.click('.vline >> nth=0')
         ck(f'{w} a line fills the sentence',page.locator('.vfill').inner_text()=='Nina is in her villain era.' and not page.locator('[data-act=vibepost]').is_disabled())
         shot(page,w,'3-compose')
