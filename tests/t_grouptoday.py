@@ -11,17 +11,17 @@ def ck(name,ok,detail=None):
     global fails,checks
     checks+=1
     if not ok: fails+=1; print('FAIL',name,'' if detail is None else str(detail)[:300])
-def seed(kellye_in,log):
+def seed(kellye_in,log,extra=''):
     s=("localStorage.setItem('h3-whoami','Nina');localStorage.setItem('h3c-prof-Nina',JSON.stringify({setup:true,big3:{sun:'Leo'}}));"
     "const H=(id,n,p,x)=>Object.assign({id,name:n,type:'yesno',days:[1,1,1,1,1,1,1],shared:true,created:1,createdDay:'2026-11-01',preset:p},x||{});"
     "localStorage.setItem('h3c-habits-Nina',JSON.stringify({a:H('a','Move 30 min','move'),b:H('b','Meditate 10 min','meditate',{created:2}),c:H('c','OOTD','ootd',{created:3}),g:H('g','Read 10 pages','read',{groupId:'g',groupOwner:'Nina',created:5})}));")
     if kellye_in: s+="localStorage.setItem('h3c-habits-Kellye',JSON.stringify({k:H('k','Read 10 pages','read',{groupId:'g',groupOwner:'Nina'})}));"
-    return s+"localStorage.setItem('h3c-log-Nina',JSON.stringify("+log+"));"
-def mk(b,w,kin,log="{}"):
+    return s+"localStorage.setItem('h3c-log-Nina',JSON.stringify("+log+"));"+extra
+def mk(b,w,kin,log="{}",extra=''):
     ctx=b.new_context(viewport={'width':w,'height':1400}); p=ctx.new_page(); errs=[]
     p.on('pageerror',lambda e: errs.append(str(e)))
     p.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
-    p.clock.install(time=datetime.datetime(2026,11,10,13,0,0)); p.add_init_script(seed(kin,log))
+    p.clock.install(time=datetime.datetime(2026,11,10,13,0,0)); p.add_init_script(seed(kin,log,extra))
     p.goto('file://'+os.path.abspath(APP)+'#today'); p.wait_for_selector('.covsec',timeout=15000); p.wait_for_timeout(500)
     return ctx,p,errs
 NAMES="[...document.querySelectorAll('.covsec .name, .covsec .name2')].map(e=>e.textContent.trim())"
@@ -52,8 +52,8 @@ with sync_playwright() as pw:
         ck(f'{w} no sideways scroll',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         ck(f'{w} no page errors',not errs,errs)
         ctx.close()
-        ctx,p,errs=mk(b,w,True,"{'2026-11-10':{g:1}}")
-        p.evaluate("localStorage.setItem('h3c-log-Kellye',JSON.stringify({'2026-11-10':{k:1}}))"); p.reload(); p.wait_for_selector('.covsec'); p.wait_for_timeout(500)
+        # seed both logs in a fresh context: a reload under the fake clock can drop localStorage writes
+        ctx,p,errs=mk(b,w,True,"{'2026-11-10':{g:1}}","localStorage.setItem('h3c-log-Kellye',JSON.stringify({'2026-11-10':{k:1}}));")
         line=p.locator('.covsec .habit').filter(has_text='Read 10 pages').locator('.small').first.text_content().strip()
         ck(f'{w} everyone done line',line=='Nina and Kellye are done.',line)
         ctx.close()

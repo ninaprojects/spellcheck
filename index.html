@@ -87,8 +87,8 @@ input[type=text],input[type=number]{font-size:16px;height:48px;border:1px solid 
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .days button{min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font-weight:600;font-size:14px;color:var(--sec)}
-.days button.on{background:#E3F4F1;border-color:#7CCBBE;color:#1F8A7C}
-@media (prefers-color-scheme:dark){.days button.on{background:#1C3A36;border-color:#3E8F82;color:#7FD6C8}}
+.days button.on{background:#E3F4F1;border-color:#7CCBBE;color:var(--text)}
+@media (prefers-color-scheme:dark){.days button.on{background:#1C3A36;border-color:#3E8F82}}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .heat div{aspect-ratio:1;border-radius:6px}
 .heat .hd{aspect-ratio:auto;text-align:center;font-size:11px;color:var(--sec)}
@@ -478,11 +478,27 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .check{background:transparent}
 .check.on{background:#1C3A36;border-color:#3E8F82}.check.on svg path{stroke:#7FD6C8}
 .covsec .check.on{background:#2E2645;border-color:#8E78C8}.covsec .check.on svg path{stroke:#CBBFE6}
-.pill:not(.out):not(.brewcard .pill):not(.sky .pill){background:#F4B8D2;color:#1A1420}
+.pill:not(.out):not(.brewcard .pill):not(.sky .pill){background:#3F2236;color:#FFC9DE;box-shadow:inset 0 0 0 1px rgba(242,141,182,.45)}
 .pill.out{background:transparent;border-color:var(--line2);color:var(--text)}
 .avatar,.av.on,.mini,.phbig{background:var(--surface)}
-.tc:not(.full):not(.new):not(.retro):not(.teal){--bg1:#2C2244;--bg2:#3D2545;--bd:#8E78C8;--ol:rgba(183,156,224,.35)}
-.skycard{background:linear-gradient(135deg,#2C2244,#3D2545)}
+.tc:not(.full):not(.new):not(.retro):not(.teal){--bg1:#2A2016;--bg2:#2E1E2B;--bd:#B8964E;--ol:rgba(233,199,122,.35)}
+.skycard{background:linear-gradient(135deg,#2A2016,#2E1E2B)}
+:root{--yellow:#E9C77A;--pink:#F28DB6}
+/* night air: one soft violet light at the top of every page, fixed, behind everything */
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:70vh;pointer-events:none;z-index:0;background:radial-gradient(90% 55% at 50% -8%,rgba(142,120,200,.20),rgba(142,120,200,.06) 45%,transparent 70%)}
+#app{z-index:1}
+.pghd.c{background:rgba(26,20,32,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.pghd:not(.c){background:transparent}
+nav{background:rgba(26,20,32,.78);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-top-color:rgba(255,255,255,.06)}
+/* light comes from what matters: progress glows a little in its own colour */
+.pring{filter:drop-shadow(0 0 14px rgba(79,181,165,.22))}
+.pring.fin{filter:drop-shadow(0 0 16px rgba(233,199,122,.35))}
+.cring{filter:drop-shadow(0 0 10px rgba(183,166,218,.20))}
+.check.on{box-shadow:0 0 14px rgba(127,214,200,.18)}
+.covsec .check.on{box-shadow:0 0 14px rgba(203,191,230,.16)}
+/* quieter structure */
+.habit,.feed{border-color:rgba(255,255,255,.06)}
+input[type=text],input[type=number],input[type=tel],textarea{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 .tc .b3slots{background:rgba(255,255,255,.06)}
 .b3dots i,.b3dots .sbadge{background:transparent}
 }
