@@ -190,7 +190,13 @@ export const H3_FALLBACK = {
     { id: 'RCb1', title: 'A perfect week ✦', body: 'All four of us showed up all seven days. Come admire us, we\'ll wait.', tags: ['perfect'] },
     { id: 'RCc2', title: 'Rest era ✦', body: 'We took it easy this week, and that counts. New week tomorrow, same coven.', tags: ['quiet'] }],
   CB: [{ id: 'CB1', title: 'Welcome back ✦', body: 'The coven kept your seat warm. One small thing and you are back.' }],
-  TG: [{ id: 'TG2', title: 'You\'ve been summoned ✦', body: '{who} tagged you in {where}. Go see for yourself.' }]
+  TG: [{ id: 'TG2', title: 'You\'ve been summoned ✦', body: '{who} tagged you in {where}. Go see for yourself.' }],
+  VB: [{ id: 'VB1', title: 'Fresh tea on {who} ✦', body: 'She is {vibe}. Go be nosy.' }, { id: 'VB2', title: '{who}\'s aura just shifted ✦', body: 'She is now {vibe}. We felt it.' }, { id: 'VB3', title: 'Check on your girl ✦', body: '{who} is {vibe}.' }, { id: 'VB4', title: '{who} is… ✦', body: '…{vibe}.' }, { id: 'VB5', title: '{who} couldn\'t keep it in ✦', body: 'She is {vibe}.' }, { id: 'VB6', title: 'The coven has been informed ✦', body: '{who} is {vibe}.' }],
+  VY: [{ id: 'VY-1', title: 'You and {who} are twinning ✦', body: 'Same brain, two hotties.' }, { id: 'VY-2', title: '{who} stole your vibe ✦', body: 'Not one original thought between you.' }],
+  VA: [{ id: 'VA-1', title: '{who} and {twin} are twinning ✦', body: 'Same brain, two hotties.' }, { id: 'VA-2', title: '{who} and {twin} share a brain ✦', body: 'Not one original thought between them.' }],
+  V3: [{ id: 'V3-1', title: 'Three\'s company ✦', body: '{who} pulled up a chair.' }, { id: 'V3-2', title: 'Table for three ✦', body: '{who} heard there was a thing and let herself in.' }],
+  V4: [{ id: 'V4-1', title: 'Four\'s a coven ✦', body: '{who} completed the square.' }, { id: 'V4-2', title: 'Table for four ✦', body: '{who} pulled up a fourth chair.' }],
+  V5: [{ id: 'V5-1', title: 'Welcome to the hive mind ✦', body: '{who} pulled up a chair.' }, { id: 'V5-2', title: '{who} makes {n} ✦', body: '{who} heard there was a thing and let herself in.' }]
 };
 // Groups where a line must match its own tag (a reaction, a field, a milestone). If the copy file loses every line
 // for one tag, the built-in lines for that tag fill in.
@@ -442,7 +448,7 @@ async function prefetchH3() {
         else { let out = null; if (typeof v === 'string') { try { out = JSON.parse(v); } catch (e) { out = null; } } _readCache.set(a + p, out); }
       }
     }
-    for (const p of PEOPLE) for (const kind of ['habits', 'log', 'prof', 'qa', 'rx', 'cur', 'shr', 'vote', 'sched']) if (!_readCache.has('h3-' + kind + '-' + p)) _readCache.set('h3-' + kind + '-' + p, null);
+    for (const p of PEOPLE) for (const kind of ['habits', 'log', 'prof', 'qa', 'rx', 'cur', 'shr', 'vote', 'sched', 'vibe']) if (!_readCache.has('h3-' + kind + '-' + p)) _readCache.set('h3-' + kind + '-' + p, null);
     return true;
   } catch (e) { console.error('h3 prefetch failed', e && e.message); return false; }
 }
@@ -455,9 +461,12 @@ export function h3PostInfo(id, habitsBy) {
   if (parts[0] === 'sh') return own(parts[1]) ? { owner: parts[1], noun: 'shared read' } : null;
   if (parts[0] === 'pic') return own(parts[1]) ? { owner: parts[1], noun: 'photo' } : null;
   if (parts[0] === 'cur') return own(parts[1]) ? { owner: parts[1], noun: 'Currently update' } : null;
+  if (parts[0] === 'vb') return own(parts[1]) ? { owner: parts[1], noun: 'vibe' } : null;
   if (parts[0] === 'sp') { const p = PEOPLE.find(x => s.startsWith('sp:' + x)); return p ? { owner: p, noun: 'moon spell' } : null; }
   return null; // the brew, the vote and group habits have no single owner
 }
+const VIBE_HOLD = 2 * 60 * 1000;
+const NUM_WORD = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight' };
 const RX_GLYPH = { heart: '♡', spell: '✦', moon: '☾' };
 
 
@@ -710,7 +719,7 @@ export async function habitsRun(env, now, opts = {}) {
 // records what already exists, so nobody gets a flood of old news.
 async function socialEvents(st, date, now, prefsOf) {
   const copy = await loadCopy();
-  const habitsBy = {}, logBy = {}, votesBy = {}, rxBy = {}, qaBy = {}, curBy = {}, shrBy = {}, picBy = {};
+  const habitsBy = {}, logBy = {}, votesBy = {}, rxBy = {}, qaBy = {}, curBy = {}, shrBy = {}, picBy = {}, vibeBy = {};
   for (const p of PEOPLE) {
     habitsBy[p] = (await readKey('h3-habits-' + p)) || {};
     logBy[p] = (await readKey('h3-log-' + p)) || {};
@@ -721,6 +730,8 @@ async function socialEvents(st, date, now, prefsOf) {
     shrBy[p] = (await readKey('h3-shr-' + p));
     if (!Array.isArray(shrBy[p])) shrBy[p] = [];
     picBy[p] = (await readKey('h3-pic-' + p)) || {};
+    const vb = await readKey('h3-vibe-' + p);
+    vibeBy[p] = vb && Array.isArray(vb.l) ? vb.l.filter(e => e && e.id && e.t) : [];
   }
   const active = p => Object.values(habitsBy[p]).some(h => h && !h.archived);
   const list = p => Object.values(habitsBy[p]).filter(h => h && !h.archived);
@@ -750,6 +761,17 @@ async function socialEvents(st, date, now, prefsOf) {
   const others = p => PEOPLE.filter(x => x !== p && active(x));
   const mem = st.socMem = st.socMem || {};
   const pickG = (g, seed, filter) => { const pool = filter ? copy[g].filter(filter) : copy[g]; const line = pickFresh(pool.length ? pool : copy[g], mem[g], seed); mem[g] = (mem[g] || []).concat(line.id).slice(-40); return line; };
+
+  // Matching vibes: titles and bodies rotate separately, and each is used up before it comes round again.
+  const pickPair = (g, seed) => {
+    const one = (field, k) => {
+      const pool = [...new Set(copy[g].map(l => l[field]))].map(x => ({ id: x }));
+      const got = pickFresh(pool, mem[k], seed + k).id;
+      mem[k] = (mem[k] || []).concat(got).slice(-pool.length);
+      return got;
+    };
+    return { title: one('title', g + 't'), body: one('body', g + 'b') };
+  };
 
   // Day rollover for the per-day records.
   if (!soc.day || soc.day.date !== date) soc.day = { date, in: [], all: false };
@@ -854,6 +876,40 @@ async function socialEvents(st, date, now, prefsOf) {
     soc.tgSeen = Array.from(tseen).filter(k => liveTg.has(k));
   }
 
+  // Vibe checks (Dec 12, 2026). Only her current vibe is ever announced, once, after it has sat for 2 minutes (so an
+  // Undo or a quick rewrite sends nothing). A quiet edit keeps its id, so it is not sent again. A twin (tw) replaces the
+  // usual push for everyone: with two matching, the friend she twinned and the rest hear different lines (VY, VA); with
+  // three or more, everyone else gets the line for that size (V3, V4, V5).
+  // The first run only records what exists. All of these follow the Vibe checks switch.
+  const vibeKeys = [];
+  for (const p of PEOPLE) for (const e of vibeBy[p]) { vibeKeys.push(p + '|' + e.id); if (e.tw) vibeKeys.push(p + '|' + e.id + '|' + e.tw); }
+  if (!soc.vbInit) { soc.vbInit = true; soc.vbSeen = vibeKeys; }
+  else {
+    const vseen = new Set(soc.vbSeen || []);
+    const same = t => String(t || '').trim().toLowerCase().replace(/[\s.!?…]+$/, '').replace(/\s+/g, ' ');
+    for (const p of PEOPLE) {
+      const e = vibeBy[p][vibeBy[p].length - 1];
+      if (!e || e.x || now.getTime() - (+e.at || 0) < VIBE_HOLD) continue;
+      const key = p + '|' + e.id, twKey = e.tw ? key + '|' + e.tw : null;
+      const twin = twKey && !vseen.has(twKey) && PEOPLE.includes(e.tw) && e.tw !== p;
+      if (!twin && vseen.has(key)) continue;
+      vseen.add(key); if (twKey) vseen.add(twKey);
+      if (now.getTime() - (+e.at || 0) > 6 * 3600 * 1000) continue;
+      const vibe = trunc(String(e.t), 60).replace(/[.\s]+$/, ''), target = 'post:' + safeKey('vb:' + p + ':' + e.id);
+      if (twin) {
+        const matching = PEOPLE.filter(x => { const v = vibeBy[x][vibeBy[x].length - 1]; return v && !v.x && +v.at <= +e.at && now.getTime() - (+v.at || 0) < 86400000 && same(v.t) === same(e.t); }).length; // counted as of this post, so two quick matches do not both announce three
+        const n = Math.max(2, matching), vars = { who: p, twin: e.tw, n: NUM_WORD[n] || n };
+        const send = (g, to) => events.push({ to, msg: h3Fill(pickPair(g, key), vars, key), job: 'twin', pref: 'vibe', target });
+        if (n === 2) { send('VY', [e.tw]); send('VA', others(p).filter(x => x !== e.tw)); }
+        else send(n === 3 ? 'V3' : n === 4 ? 'V4' : 'V5', others(p));
+      } else {
+        const line = pickG('VB', key);
+        events.push({ to: others(p), msg: h3Fill(line, { who: p, vibe }, key), job: 'vibe', pref: 'vibe', target });
+      }
+    }
+    soc.vbSeen = vibeKeys.filter(k => vseen.has(k));
+  }
+
   // New group habits.
   soc.grp = soc.grp || [];
   for (const p of PEOPLE) for (const h of list(p)) {
@@ -922,11 +978,11 @@ const H3C_STATE_KEY = 'h3-cmt-push-state';
 export function h3Noun(eventKey) {
   const t = String(eventKey).split(':')[0];
   return t === 'pic' ? 'photo' : t === 'f' ? 'check-in' : t === 'sh' ? 'shared read' : t === 'g' ? 'group habit'
-    : t === 'qa' ? 'brew answers' : (t === 'vote' || t === 'novote') ? 'coven vote' : 'post';
+    : t === 'qa' ? 'brew answers' : t === 'vb' ? 'vibe' : (t === 'vote' || t === 'novote') ? 'coven vote' : 'post';
 }
 export function h3Owner(eventKey, o) {
   const parts = String(eventKey).split(':');
-  if (['pic', 'f', 'sh'].includes(parts[0]) && PEOPLE.includes(parts[1])) return parts[1];
+  if (['pic', 'f', 'sh', 'vb'].includes(parts[0]) && PEOPLE.includes(parts[1])) return parts[1];
   if (parts[0] === 'sp') return PEOPLE.find(x => String(parts[1] || '').startsWith(x)) || null;
   if (parts[0] === 'qa' || parts[0] === 'vote' || parts[0] === 'novote') return null;
   return PEOPLE.includes(o) ? o : null;

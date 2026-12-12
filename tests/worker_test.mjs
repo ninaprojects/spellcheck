@@ -454,6 +454,60 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
     check('tags: an old photo with no tag time stays quiet', !pushes.some(x => x.to === 'Nina' && /tagged you/.test(x.body)), pushes); }
   check('tags: TG lines have no em dashes and titles end with the star', COPY.TG.length === 17 && COPY.TG.every(l => !/[–—]/.test(l.title + l.body) && /✦$/.test(l.title)), COPY.TG);
 
+  // vibe checks (Dec 12, 2026): one push per new vibe after 2 minutes; a twin replaces it for everyone
+  { resetWorld();
+    for (const p of PEOPLE) put('h3-habits-' + p, { x: habit({ id: 'x' }) });
+    await runH(TUE_2PM); await runH(plus(TUE_2PM, 5));
+    const t0 = new Date(plus(TUE_2PM, 100)).getTime();
+    const vib = (id, t, at, extra) => Object.assign({ id, t, c: 'chaos', n: at, at }, extra || {});
+    put('h3-vibe-Kellye', { l: [vib('v1', 'in her villain era', t0)] });
+    await runH(plus(TUE_2PM, 160));
+    check('vibe: nothing goes out in the first 2 minutes', pushes.length === 0, pushes);
+    await runH(plus(TUE_2PM, 240));
+    const isVB = x => COPY.VB.some(l => fillIn(l.title, { who: 'Kellye' }) === x.title && fillIn(l.body, { who: 'Kellye', vibe: 'in her villain era' }) === x.body);
+    check('vibe: the three friends get an approved line', pushes.length === 3 && !pushes.some(x => x.to === 'Kellye') && pushes.every(isVB), pushes);
+    check('vibe: the push opens the Tea post', pushes[0] && pushes[0].target === 'post:vb:Kellye:v1', pushes[0]);
+    put('h3-vibe-Kellye', { l: [vib('v1', 'one text away from a bad idea', t0 + 60000)] });
+    await runH(plus(TUE_2PM, 500));
+    check('vibe: a quiet edit is never sent again', pushes.length === 0, pushes);
+    put('h3-vibe-Lauren', { l: [vib('v2', 'horizontal', t0, { x: 1 })] });
+    await runH(plus(TUE_2PM, 560));
+    check('vibe: a cleared or undone vibe sends nothing', pushes.length === 0, pushes);
+    put('h3-vibe-Nina', { l: [vib('v3', 'one text away from a bad idea', t0 + 400000, { tw: 'Kellye' })] });
+    await runH(plus(TUE_2PM, 700));
+    const k = pushes.filter(x => x.to === 'Kellye'), rest = pushes.filter(x => x.to !== 'Kellye');
+    const fits = (g, x, vars) => COPY[g].some(l => fillIn(l.title, vars) === x.title) && COPY[g].some(l => fillIn(l.body, vars) === x.body);
+    const two = { who: 'Nina', twin: 'Kellye', n: 'two' };
+    check('twin: the friend she twinned gets one push, from her own list', k.length === 1 && fits('VY', k[0], two), pushes);
+    check('twin: the rest hear the two matched, not the usual line', rest.length === 2 && rest.every(x => fits('VA', x, two)), pushes);
+    await runH(plus(TUE_2PM, 760));
+    check('twin: never sent twice', pushes.length === 0, pushes);
+    put('recal-notif-prefs:Carolina', { vibe: false });
+    put('h3-vibe-Lauren', { l: [vib('v4', 'sore and not saying from what', t0 + 600000)] });
+    await runH(plus(TUE_2PM, 900));
+    check('vibe: the Vibe checks switch turns them off', pushes.length === 2 && !pushes.some(x => x.to === 'Carolina'), pushes);
+    put('recal-notif-prefs:Carolina', {});
+    const uniqOf = (g, f) => new Set(COPY[g].map(l => l[f])).size;
+    check('match copy: the approved counts', JSON.stringify(['VY', 'VA', 'V3', 'V4', 'V5'].map(g => [uniqOf(g, 'title'), uniqOf(g, 'body')])) === '[[7,9],[14,10],[7,16],[10,23],[8,21]]');
+    const seen = [];
+    const round = async (at, words, chain) => { // each friend copies the one before, ten seconds apart
+      chain.forEach((p, i) => put('h3-vibe-' + p, { l: [vib(p[0] + at, words, at + i * 10000, i ? { tw: chain[i - 1] } : {})] }));
+      await runH(plus(TUE_2PM, (at - new Date(TUE_2PM).getTime()) / 1000 + 200));
+    };
+    const of = (g, x, who) => COPY[g].some(l => fillIn(l.title, { who }) === x.title) && COPY[g].some(l => fillIn(l.body, { who }) === x.body);
+    for (let i = 0; i < 7; i++) {
+      await round(t0 + 2000000 + i * 1000000, 'round ' + i, ['Kellye', 'Nina', 'Lauren']);
+      const c = pushes.filter(x => x.to === 'Carolina');
+      check('three match: her post, the two-match push, then one three-match push, round ' + i, c.length === 3 && c.filter(x => of('V3', x, 'Lauren')).length === 1, c);
+      seen.push(...c.filter(x => of('V3', x, 'Lauren')));
+    }
+    check('three match: no title or body repeats before the list is used up', new Set(seen.map(x => x.title)).size === 7 && new Set(seen.map(x => x.body)).size === 7, seen);
+    await round(t0 + 9500000, 'all of us', ['Kellye', 'Nina', 'Lauren', 'Carolina']);
+    check('four match: the four lines go out once, to everyone else', ['Nina', 'Kellye', 'Lauren'].every(p => pushes.filter(x => x.to === p && of('V4', x, 'Carolina')).length === 1) && !pushes.some(x => x.to === 'Carolina' && of('V4', x, 'Carolina')), pushes);
+    check('vibe: owner and noun for reactions and comments', W.h3PostInfo('vb:Nina:v3', {}).owner === 'Nina' && W.h3PostInfo('vb:Nina:v3', {}).noun === 'vibe' && W.h3Owner('vb:Nina:v3') === 'Nina' && W.h3Noun('vb:Nina:v3') === 'vibe');
+    check('vibe: lines have no em dashes and titles end with the star', COPY.VB.length === 6 && ['VY', 'VA', 'V3', 'V4', 'V5'].every(g => COPY[g].length) && ['VB', 'VY', 'VA', 'V3', 'V4', 'V5'].flatMap(g => COPY[g]).every(l => !/[–—]/.test(l.title + l.body) && /✦$/.test(l.title)));
+  }
+
   // milestones: private line to her, Tea line to the coven (shared habits only)
   resetWorld();
   const six = {}; for (let i = 1; i <= 6; i++) six[dayBack(i)] = { k: 1, q: 1 };

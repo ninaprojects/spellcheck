@@ -134,6 +134,36 @@ ck('a photo file must be an image', !can(db(d2, N).write('pics/' + N + '/shared/
 ck('a photo file has a size limit', !can(db(d2, N).write('pics/' + N + '/shared/p4', 'data:image/jpeg;base64,' + 'A'.repeat(3000000))));
 ck('nothing else lives under pics', !can(db(d2, N).write('pics/' + N + '/other/p1', IMG)));
 
+// Join tickets (step 6 prep): staged/<Person> = {g, code, seat}, written by Nina in the console
+const COV = { ...base, users: { ...base.users, [K]: { person: 'Kellye', at: NOW } }, claims: { Nina: N, Kellye: K } };
+let cov = db(COV, N).update('/', create(N, 'coven', 'The coven', 'COVENABC')).newDatabase.snapshot('/').val();
+cov.staged = { Kellye: { g: 'coven', code: 'COVENABC', seat: '2' }, Lauren: { g: 'coven', code: 'COVENABC', seat: '3' } };
+ck('Kellye reads her own ticket', can(db(cov, K).read('staged/Kellye')));
+ck('Kellye cannot read Lauren\'s ticket', !can(db(cov, K).read('staged/Lauren')));
+ck('a stranger cannot read a ticket', !can(db(cov, X).read('staged/Kellye')));
+ck('tickets cannot be listed', !can(db(cov, K).read('staged')));
+ck('Kellye cannot change her ticket', !can(db(cov, K).write('staged/Kellye/seat', '1')));
+ck('Kellye cannot write a ticket for someone else', !can(db(cov, K).write('staged/Carolina', { g: 'coven', code: 'COVENABC', seat: '4' })));
+const kJoin = { ...join(K, 'coven', 'COVENABC', 2, [N]), ['users/' + K + '/groups/coven']: NOW, ['staged/Kellye']: null };
+r = db(cov, K).update('/', kJoin);
+ck('Kellye joins on her ticket in one write', can(r), r.info);
+if (can(r)) {
+  const after = r.newDatabase;
+  ck('after joining, Kellye and Nina read each other\'s shared posts', can(db(after, K).read('users/' + N + '/shared')) && can(db(after, N).read('users/' + K + '/shared')));
+  ck('the ticket is gone', raw(after).staged.Kellye === undefined);
+}
+ck('a ticket cannot be used for a seat someone holds', !can(db(cov, K).update('/', { ...join(K, 'coven', 'COVENABC', 1, [N]), ['staged/Kellye']: null })));
+ck('Lauren cannot join on Kellye\'s ticket without claiming Kellye', !can(db(cov, L).update('/', { ['staged/Kellye']: null })));
+
+// Nina (admin) writes the tickets for the group she made, in the same write as the group
+const SET = { ...create(N, 'coven', 'The coven', 'COVENABC'),
+  'staged/Kellye': { g: 'coven', code: 'COVENABC', seat: '2' }, 'staged/Lauren': { g: 'coven', code: 'COVENABC', seat: '3' } };
+ck('an admin creates the group and its tickets in one write', can(db(COV, N).update('/', SET)), db(COV, N).update('/', SET).info);
+ck('a non-admin cannot write a ticket', !can(db(COV, K).update('/', { ...create(K, 'kgroup', 'K', 'KGROUPAB'), 'staged/Lauren': { g: 'kgroup', code: 'KGROUPAB', seat: '2' } })));
+ck('an admin cannot write a ticket for a group she did not make', !can(db({ ...cov, admins: { [N]: true, [K]: true } }, K).write('staged/Carolina', { g: 'coven', code: 'COVENABC', seat: '4' })));
+ck('a ticket needs a seat from 1 to 8', !can(db(cov, N).write('staged/Carolina', { g: 'coven', code: 'COVENABC', seat: '9' })));
+ck('the admin can take a ticket back', can(db(cov, N).write('staged/Lauren', null)));
+
 // Admin list
 ck('Nina reads her own admin flag', can(db(base, N).read('admins/' + N)));
 ck('nobody can make themselves an admin', !can(db(base, E).write('admins/' + E, true)));

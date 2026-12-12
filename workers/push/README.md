@@ -32,6 +32,8 @@ Quiet hours are switched off (`QUIET_HOURS_ON = false`). Reactions send any time
 
 Each person has switches in their profile: reactions and comments, activity, morning, nudge. Comments and tags use the reactions switch. Messages are data-only, with no `notification` field, because iOS Safari does not reliably show the standard type. The `push` listener in `sw.js` displays them.
 
+Vibe checks have their own switch (`vibe`). Each new vibe pushes once, after a 2 minute hold, from the VB group. A twin (`tw`) sends instead: VY to the friend who was twinned and VA to everyone else when two match; V3, V4 or V5 to everyone else when three or more match. Titles and bodies rotate separately.
+
 ## Where it runs
 
 - Cloudflare dashboard, Workers & Pages, Worker name `spellcheck-push`.
