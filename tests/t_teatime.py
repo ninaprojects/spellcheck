@@ -43,5 +43,16 @@ with sync_playwright() as pw:
         page.click('[data-act=tog][data-id=a]'); page.wait_for_timeout(300)
         ts=page.evaluate("JSON.parse(localStorage.getItem('h3c-ts-Nina')||'{}')")
         ck(f'{w} undo clears the time',not ts.get('2026-11-13'),ts)
+        # the moon spell is not a habit, but its post carries a time too
+        page.click('[data-id^="_spell_"]'); page.wait_for_timeout(300)
+        ts=page.evaluate("JSON.parse(localStorage.getItem('h3c-ts-Nina')||'{}')")
+        ck(f'{w} spell saves the time',any(k.startswith('_spell_') for k in ts.get('2026-11-13',{})),ts)
+        page.goto('file://'+os.path.abspath(APP)+'#coven'); page.wait_for_selector('.feed'); page.wait_for_timeout(500)
+        sp=[x['ts'] for x in feed(page) if 'Nina' in x['t'] and x['ts'].startswith('Today, ')]
+        ck(f'{w} spell post shows the exact time',len(sp)==1,feed(page))
+        page.goto('file://'+os.path.abspath(APP)+'#today'); page.wait_for_selector('.strip')
+        page.click('[data-id^="_spell_"]'); page.wait_for_timeout(300)
+        ts=page.evaluate("JSON.parse(localStorage.getItem('h3c-ts-Nina')||'{}')")
+        ck(f'{w} undoing the spell clears the time',not ts.get('2026-11-13'),ts)
         ck(f'{w} no page errors',not errs,errs); ctx.close()
 print(f'{checks} checks, {fails} failed'); raise SystemExit(1 if fails else 0)

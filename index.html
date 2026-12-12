@@ -785,9 +785,10 @@ function setVal(hid,k,v){
 }
 /* When a habit becomes done, remember the time (h3-ts-<Person>: {day:{habitId:ms}}) so The Tea can show it. Additive: the log itself is unchanged. Undoing clears it. Entries older than 60 days are dropped. */
 function stampDone(hid,k){
-  const f=findHabit(hid);if(!f||f.p!==me)return;
+  const spell=hid.startsWith('_spell_'); // the moon spell is not a habit, but its post shows a time too
+  const f=spell?null:findHabit(hid);if(!spell&&(!f||f.p!==me))return;
   const t=D.ts[me]||(D.ts[me]={});let ch=false;
-  const done=isDone(me,f.h,k);
+  const done=spell?val(me,hid,k)>=1:isDone(me,f.h,k);
   if(done&&!(t[k]&&t[k][hid])){(t[k]||(t[k]={}))[hid]=Date.now();ch=true;}
   else if(!done&&t[k]&&t[k][hid]){delete t[k][hid];if(!Object.keys(t[k]).length)delete t[k];ch=true;}
   if(ch){const old=addDays(todayK(),-60);Object.keys(t).forEach(d=>{if(d<old)delete t[d];});save('ts');}
@@ -1303,7 +1304,7 @@ function buildFeed(){
     for(const k of Object.keys(logs).sort().slice(-14)){
       for(const id of Object.keys(logs[k]||{})){
         if(!logs[k][id])continue;
-        if(id.startsWith('_spell_')){const ev=weekEvent(k);if(ev)items.push({id:'sp:'+p+k,at:k+'m',who:p,text:fill(pick(L_MOON,p+k),{name:'\u0001',event:ev.name})});continue;}
+        if(id.startsWith('_spell_')){const ev=weekEvent(k);if(ev)items.push({id:'sp:'+p+k,at:k+'m',ms:((D.ts[p]||{})[k]||{})[id],who:p,text:fill(pick(L_MOON,p+k),{name:'\u0001',event:ev.name})});continue;}
         if(id.startsWith('_'))continue;
         const f=findHabit(id);if(!f||f.p!==p||!f.h.shared)continue;
         const h=f.h;if(!isDone(p,h,k))continue;
