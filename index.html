@@ -506,6 +506,12 @@ nav{background:rgba(17,15,34,.78);-webkit-backdrop-filter:blur(18px) saturate(14
 .cring{--rc:#B7A6DA;--rt:rgba(203,191,230,.18);filter:drop-shadow(0 0 10px rgba(183,166,218,.20))}
 .habit,.feed{border-color:rgba(255,255,255,.06)}
 input[type=text],input[type=number],input[type=tel],textarea{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+/* Luminous moments (Nina, Dec 12): glow means something just happened to you. Resting things stay calm.
+   Static looks only; timing follows the motion audit (120ms press, settle curve). */
+.pill:not(.out):not(.brewcard .pill):not(.sky .pill){transition:background .12s cubic-bezier(.2,.8,.2,1),box-shadow .12s cubic-bezier(.2,.8,.2,1)}
+.pill:not(.out):not(.brewcard .pill):not(.sky .pill):active{background:linear-gradient(180deg,#F59CC2,#E57AAA);box-shadow:0 0 22px rgba(245,156,194,.45)}
+.rx button.on{background:rgba(245,156,194,.16);border-color:#F59CC2;box-shadow:0 0 14px rgba(245,156,194,.35)}
+.alldone{background:linear-gradient(180deg,rgba(233,199,122,.18),rgba(233,199,122,.08));box-shadow:0 0 24px rgba(233,199,122,.18),inset 0 0 0 1px rgba(233,199,122,.35);color:#F6E7C1}
 }
 @media (prefers-reduced-transparency:reduce){nav,.pghd.c{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}}
 </style>
