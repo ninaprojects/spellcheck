@@ -1214,6 +1214,51 @@ check('someone without notifications is skipped, the others still hear', sentTo(
   check('group habit: to the other three, same line the Tea post shows', gh.length === 3 && gh.every(x => x.body === fillIn(toWho(appPick(L_GROUP, 'g1')), { who: 'Lauren', habit: 'Sunday reset' })), gh);
   check('social: a busy minute stays under the call budget', W.callsUsed() < 46, W.callsUsed());
 
+  // tags (Dec 9, 2026): photo, brew answer and shared read pushes to the tagged friend, once, with the approved TG lines
+  const tagT = new Date(plus(TUE_2PM, 1000)).getTime();
+  const isTG = (x, where, who) => COPY.TG.some(l => titlesOf(l).includes(x.title) && fillIn(l.body, { who, where }) === x.body);
+  put('h3-pic-Nina', { p1: { day: TUE, hid: '', cap: 'cozy szn', at: tagT, sh: true, tg: ['Kellye'] }, p2: { day: TUE, hid: '', cap: 'secret', at: tagT, sh: false, tg: ['Lauren'] } });
+  await runH(plus(TUE_2PM, 1000));
+  const t0 = pushes.filter(x => /tagged you/.test(x.body));
+  check('tags: a tagged photo pushes the tagged friend', t0.length === 1 && t0[0].to === 'Kellye' && isTG(t0[0], 'a photo', 'Nina'), pushes);
+  put('h3-pic-Nina', { p1: { day: TUE, hid: '', cap: 'cozy szn', at: tagT, sh: true, tg: ['Kellye', 'Carolina'] }, p2: { day: TUE, hid: '', cap: 'secret', at: tagT, sh: false, tg: ['Lauren'] } });
+  await runH(plus(TUE_2PM, 1010));
+  const tp = pushes.filter(x => /tagged you/.test(x.body));
+  check('tags: a name added to a photo pushes only her, with an approved line', tp.length === 1 && tp[0].to === 'Carolina' && isTG(tp[0], 'a photo', 'Nina'), pushes);
+  check('tags: the push opens the photo post', tp[0] && tp[0].target === 'post:pic:Nina:p1', tp[0]);
+  check('tags: a private photo never pushes', !pushes.some(x => x.to === 'Lauren'), pushes);
+  await runH(plus(TUE_2PM, 1020));
+  check('tags: never sent twice', !pushes.some(x => /tagged you/.test(x.body)), pushes);
+  put('h3-qa-Lauren', { [TUE]: { t: '@Kellye said it first', at: tagT, tg: ['Kellye'] } });
+  await runH(plus(TUE_2PM, 1030));
+  const tk = pushes.filter(x => x.to === 'Kellye');
+  check('tags: brew answer, the tagged friend gets the tag push instead of the plain answer push', tk.length === 1 && isTG(tk[0], 'her brew answer', 'Lauren'), pushes);
+  check('tags: the others who answered still get the plain answer push', pushes.some(x => x.to === 'Nina' && !/tagged you/.test(x.body)), pushes);
+  put('h3-shr-Lauren', [{ id: 's1', u: 'https://example.com/a', l: 'The best essay on naps', at: at1 }, { id: 's2', u: 'https://example.com/b', l: 'For you', at: new Date(tagT).toISOString(), tg: ['Nina'] }]);
+  await runH(plus(TUE_2PM, 1040));
+  const tn = pushes.filter(x => x.to === 'Nina');
+  check('tags: shared read, the tagged friend gets one push, the tag one', tn.length === 1 && isTG(tn[0], 'a read', 'Lauren'), pushes);
+  check('tags: the rest still get the shared read push', pushes.filter(x => x.body === 'For you').length === 2, pushes);
+  put('recal-notif-prefs:Carolina', { reactions: false });
+  put('h3-pic-Kellye', { k9: { day: TUE, hid: '', cap: '', at: tagT, sh: true, tg: ['Carolina'] } });
+  await runH(plus(TUE_2PM, 1050));
+  check('tags: the Reactions and comments switch turns them off', !pushes.some(x => x.to === 'Carolina'), pushes);
+  put('recal-notif-prefs:Carolina', {});
+  { const st = JSON.parse(store['h3-push-state']); delete st.soc.tgInit; delete st.soc.tgSeen; store['h3-push-state'] = JSON.stringify(st);
+    put('h3-pic-Lauren', { l9: { day: TUE, hid: '', cap: '', at: tagT, sh: true, tg: ['Nina'] } });
+    await runH(plus(TUE_2PM, 1060));
+    check('tags: the first run of the new Worker only records tags that already exist', !pushes.some(x => /tagged you/.test(x.body)), pushes); }
+  { const old = tagT - 3 * 86400000;
+    put('h3-pic-Kellye', { k8: { day: TUE, hid: '', cap: '', at: old, sh: true } });
+    await runH(plus(TUE_2PM, 1070));
+    put('h3-pic-Kellye', { k8: { day: TUE, hid: '', cap: '', at: old, sh: true, tg: ['Lauren'], ta: tagT } });
+    await runH(plus(TUE_2PM, 1080));
+    check('tags: a tag added later to an old photo still pushes', pushes.some(x => x.to === 'Lauren' && /tagged you in a photo/.test(x.body)), pushes);
+    put('h3-pic-Kellye', { k8: { day: TUE, hid: '', cap: '', at: old, sh: true, tg: ['Lauren', 'Nina'] } });
+    await runH(plus(TUE_2PM, 1090));
+    check('tags: an old photo with no tag time stays quiet', !pushes.some(x => x.to === 'Nina' && /tagged you/.test(x.body)), pushes); }
+  check('tags: TG lines have no em dashes and titles end with the star', COPY.TG.length === 17 && COPY.TG.every(l => !/[–—]/.test(l.title + l.body) && /✦$/.test(l.title)), COPY.TG);
+
   // milestones: private line to her, Tea line to the coven (shared habits only)
   resetWorld();
   const six = {}; for (let i = 1; i <= 6; i++) six[dayBack(i)] = { k: 1, q: 1 };
@@ -1288,6 +1333,19 @@ check('someone without notifications is skipped, the others still hear', sentTo(
   put('h3-cmt-Kellye', { 'qa:2026-11-12': [{ id: 'c11', t: 'ha', at: ms(NOW, -1) }] });
   await runC(NOW);
   check('h3 comments: earlier brew commenter hears On the brew answers', pushes.some(x => x.to === 'Nina' && x.body === 'On the brew answers: ha'), pushes);
+  // tagged in a comment: the tag push wins over the usual comment push (Dec 9, 2026)
+  {
+    const C = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'push-copy.json'), 'utf8'));
+    put('h3-cmt-Kellye', { 'pic:Nina:n1': [{ id: 'c20', t: '@Carolina look', at: ms(NOW, 0), tg: ['Carolina'] }] });
+    await runC(NOW);
+    const tl = pushes.filter(x => x.to === 'Carolina'), tn = pushes.filter(x => x.to === 'Nina');
+    check('h3 comments: tagged friend gets the tag push', tl.length === 1 && C.TG.some(l => l.title === tl[0].title && l.body.replace('{who}', 'Kellye').replace('{where}', 'a comment') === tl[0].body), pushes);
+    check('h3 comments: tag push opens the post', tl[0] && tl[0].target === 'post:pic:Nina:n1', tl[0]);
+    check('h3 comments: the owner still gets the usual comment push', tn.length === 1 && tn[0].title === 'Kellye has opinions about your photo', pushes);
+    put('h3-cmt-Kellye', { 'pic:Nina:n1': [{ id: 'c20', t: '@Carolina look', at: ms(NOW, 0), tg: ['Carolina'] }], 'pic:Lauren:l1': [{ id: 'c21', t: 'mine', at: ms(NOW, 0), tg: ['Kellye'] }] });
+    await runC(NOW);
+    check('h3 comments: tagging yourself sends nothing to you', !pushes.some(x => x.to === 'Kellye'), pushes);
+  }
   // junk values do not break it
   put('h3-cmt-Carolina', { 'pic:Kellye:k1': 'nope', x: [null, 5, { id: 'q' }] });
   let threw = false; try { await runC(NOW); } catch (e) { threw = true; }
@@ -1406,6 +1464,73 @@ check('someone without notifications is skipped, the others still hear', sentTo(
   resetWorld(); freshTestPush(); await runH('2026-12-02T03:10:00Z');
   check('test push: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
   check('test push: no em dashes', !/[–—]/.test(W.ONE_OFF_NINA_TEST.msg.title + W.ONE_OFF_NINA_TEST.msg.body));
+}
+
+// ===== two groups (step 5, Dec 2026): bulk reads and the send queue =====
+{
+  const habit = (o) => Object.assign({ id: 'h' + Math.random().toString(36).slice(2, 7), name: 'Read', type: 'yesno', target: 1, days: [1, 1, 1, 1, 1, 1, 1], archived: false }, o);
+  const MON = '2026-11-09T16:05:00Z'; // Mon 8:05am Pacific
+  // Count single-key reads of phone addresses and notification switches.
+  const realFetch = globalThis.fetch; let single = 0;
+  globalThis.fetch = async (url, opts) => { const u = String(url); if (/\/recalData\/recal-(fcm-token|notif-prefs)/.test(u)) single++; return realFetch(url, opts); };
+  resetWorld();
+  for (const p of PEOPLE) put('h3-habits-' + p, { a: habit({ id: 'a' }) });
+  pushes = []; single = 0;
+  await W.habitsRun(env, at(MON), { fresh: true });
+  check('bulk reads: phone addresses and switches come from two range reads, not one read per person', single === 0 && pushes.length === 4, { single, pushes: pushes.length });
+  const calls4 = W.callsUsed();
+
+  for (const n of [8, 16]) {
+    const many = Array.from({ length: n }, (_, i) => 'P' + (i + 1));
+    W.setPeopleForTests(many);
+    resetWorld();
+    for (const p of many) { store['recal-fcm-token:' + p] = 'token-' + p; put('h3-habits-' + p, { a: habit({ id: 'a' }) }); }
+    const got = {}; let maxCalls = 0, runs = 0;
+    for (let m = 0; m < 6; m++) {
+      pushes = [];
+      await W.habitsRun(env, at(new Date(Date.parse(MON) + m * 60000).toISOString()), { fresh: true });
+      maxCalls = Math.max(maxCalls, W.callsUsed()); runs++;
+      for (const x of pushes) got[x.to] = (got[x.to] || 0) + 1;
+    }
+    const st = JSON.parse(store['h3-push-state']);
+    check(`${n} people: every run stays under the 50 outside-call limit`, maxCalls <= 50, maxCalls);
+    check(`${n} people: everyone gets the morning push exactly once`, many.every(p => got[p] === 1) && Object.keys(got).length === n, got);
+    check(`${n} people: the queue is empty once everything is sent`, !(st.queue && st.queue.length), st.queue);
+    check(`${n} people: no single-key reads of phone addresses or switches`, single === 0, single);
+  }
+  // A busy minute queues, the next minute sends, nothing is sent twice
+  {
+    const many = Array.from({ length: 40 }, (_, i) => 'Q' + (i + 1));
+    W.setPeopleForTests(many);
+    resetWorld();
+    for (const p of many) { store['recal-fcm-token:' + p] = 'token-' + p; put('h3-habits-' + p, { a: habit({ id: 'a' }) }); }
+    pushes = [];
+    await W.habitsRun(env, at(MON), { fresh: true });
+    const first = pushes.length; const st1 = JSON.parse(store['h3-push-state']);
+    check('queue: a run that cannot fit every push sends what fits and queues the rest', first > 0 && first < 40 && st1.queue && st1.queue.length === 40 - first, { first, queued: st1.queue && st1.queue.length });
+    check('queue: that busy run still stays under the limit', W.callsUsed() <= 50, W.callsUsed());
+    const all = pushes.map(x => x.to);
+    for (let m = 1; m < 5; m++) { pushes = []; await W.habitsRun(env, at(new Date(Date.parse(MON) + m * 60000).toISOString()), { fresh: true }); all.push(...pushes.map(x => x.to)); }
+    check('queue: everyone gets it within a few minutes, nobody twice', new Set(all).size === 40 && all.length === 40, { sent: all.length, unique: new Set(all).size });
+    // An old queue is dropped, not sent late
+    resetWorld();
+    put('h3-push-state', { oneOff: { ninaTest: 'sent' }, queue: [{ person: 'Q1', job: 'h3morning', msg: { title: 'Old ✦', body: 'old' }, at: Date.parse('2026-11-09T02:00:00Z') - 3 * 3600000 }] });
+    store['recal-fcm-token:Q1'] = 'token-Q1';
+    pushes = [];
+    await W.habitsRun(env, at('2026-11-09T02:00:00Z'), { fresh: true }); // Sunday 6pm, no morning job
+    check('queue: a push queued more than 2 hours ago is dropped', !pushes.some(x => x.title === 'Old ✦') && !(JSON.parse(store['h3-push-state']).queue || []).length, pushes);
+    // A queued push is sent once even if the save after sending fails
+    resetWorld();
+    put('h3-push-state', { oneOff: { ninaTest: 'sent' }, queue: [{ person: 'Q2', job: 'h3morning', msg: { title: 'Queued ✦', body: 'q' }, at: Date.parse(MON) }] });
+    store['recal-fcm-token:Q2'] = 'token-Q2';
+    pushes = [];
+    await W.habitsRun(env, at(new Date(Date.parse(MON) + 60000).toISOString()), { fresh: true });
+    await W.habitsRun(env, at(new Date(Date.parse(MON) + 120000).toISOString()), { fresh: true });
+    check('queue: a queued push goes out once', pushes.filter(x => x.title === 'Queued ✦').length === 1, pushes);
+  }
+  W.setPeopleForTests(PEOPLE);
+  globalThis.fetch = realFetch;
+  check('bulk reads: four people use no more calls than before plus the two range reads', calls4 <= 20, calls4);
 }
 console.log('\n' + results.length + ' checks, ' + results.filter(x => !x).length + ' failed');
 process.exit(results.every(Boolean) ? 0 : 1);
