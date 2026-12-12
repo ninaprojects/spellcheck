@@ -2442,7 +2442,9 @@ function viewSignin(){
   const err=SI.err?`<div class="small" role="alert" style="color:var(--text)">${esc(SI.err)}</div>`:'';
   const recap=`<div id="si-recap"></div><div class="small" style="font-size:11px">Protected by reCAPTCHA. Google's <a class="quiet" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a class="quiet" href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a> apply.</div>`;
   const foot=`<div class="small">Private by default. You choose what your group sees, one habit at a time.</div>`;
-  const shell=(main,bottom)=>`<div class="si"><div class="top"><div class="brand">Spell Check</div></div><div class="center">${main}</div><div class="si-bot">${bottom}</div></div>`;
+  // Opened from the app (someone already uses this phone): a way back, since the Home Screen app has no back button.
+  const back=me?`<a class="link" href="#today" id="siback">Back to Spell Check</a>`:'';
+  const shell=(main,bottom)=>`<div class="si"><div class="top"><div class="brand">Spell Check</div>${back}</div><div class="center">${main}</div><div class="si-bot">${bottom}</div></div>`;
   const dots=`<div class="si-dots" aria-hidden="true"><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i><i style="background:#7CCBBE"></i></div>`;
   const s=SI.step;
   if(s==='phone'||s==='code'){
