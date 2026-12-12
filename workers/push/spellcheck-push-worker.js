@@ -28,7 +28,9 @@
 // Needs ONE Cron Trigger (Settings > Triggers):  */5 * * * *
 
 const DB = 'https://cast-and-check-default-rtdb.firebaseio.com/recalData/';
-const PEOPLE = ['Nina', 'Kellye', 'Lauren', 'Carolina'];
+let PEOPLE = ['Nina', 'Kellye', 'Lauren', 'Carolina'];
+// Tests only: run the Worker with more people (two groups of up to 8) to check the call budget.
+export function setPeopleForTests(list) { PEOPLE = list; }
 // Round 2 keeps its own records (the app prefixes them with r2:). Device tokens
 // and notification switches are shared between rounds, so those keys are unchanged.
 const R2 = 'r2:';
@@ -519,6 +521,9 @@ export default {
 //  3. Scheduled sends are claimed (saved as done) BEFORE they go out. See run().
 const CALL_LIMIT = 46;
 const CALL_HARD = 49;
+const SEND_RESERVE = 2; // calls kept back from sending for the state save at the end of the run
+const QUEUE_MAX = 100; // most pushes a busy minute can hold over
+const QUEUE_TTL = 2 * 60 * 60 * 1000; // a queued push older than 2 hours is dropped, not sent late
 let _calls = 0;
 let _readCache = new Map();
 let _rawCache = new Map();
@@ -1385,6 +1390,19 @@ async function prefetchH3() {
         _readCache.set(k, out);
       }
     }
+    // Two shared keys that are read per person: notification switches (JSON) and phone addresses (plain strings).
+    // One range read each, whatever the number of people (two groups, Dec 2026).
+    for (const [a, raw] of [['recal-notif-prefs:', false], ['recal-fcm-token:', true]]) {
+      const url = DB.replace(/\/$/, '') + '.json?orderBy=%22%24key%22&startAt=' + encodeURIComponent(JSON.stringify(a)) + '&endAt=' + encodeURIComponent(JSON.stringify(a + '\uf8ff'));
+      const r = await bfetch(url);
+      if (!r.ok) throw new Error('prefetch ' + a + ' ' + r.status);
+      const all = (await r.json()) || {};
+      for (const p of PEOPLE) {
+        const v = all[a + p];
+        if (raw) _rawCache.set(a + p, typeof v === 'string' ? v : null);
+        else { let out = null; if (typeof v === 'string') { try { out = JSON.parse(v); } catch (e) { out = null; } } _readCache.set(a + p, out); }
+      }
+    }
     for (const p of PEOPLE) for (const kind of ['habits', 'log', 'prof', 'qa', 'rx', 'cur', 'shr', 'vote', 'sched']) if (!_readCache.has('h3-' + kind + '-' + p)) _readCache.set('h3-' + kind + '-' + p, null);
     return true;
   } catch (e) { console.error('h3 prefetch failed', e && e.message); return false; }
@@ -1435,8 +1453,17 @@ export async function habitsRun(env, now, opts = {}) {
   const logOf = async p => (await readKey('h3-log-' + p)) || {};
   const schedOf = async p => (await readKey('h3-sched-' + p)) || {};
   const skyDay = async p => { const s = await schedOf(p); return s.sky && s.sky[date] ? s.sky[date] : null; };
+  // A push that does not fit in this run's call budget waits for the next run instead of being dropped
+  // (two groups, Dec 2026). Queued pushes were already claimed, so they are sent once, a minute or so late.
+  const queueLater = (items) => {
+    st.queue = (Array.isArray(st.queue) ? st.queue : []).concat(items.map(({ person, msg, job }) => ({ person, msg, job, at: now.getTime() }))).slice(-QUEUE_MAX);
+    changed = true;
+    console.log('h3: busy minute, queued', items.length, 'pushes for the next run');
+  };
   const send = async (list) => { // list of {person, msg, tok}
-    for (const { person, msg, tok, job } of list) {
+    for (let i = 0; i < list.length; i++) {
+      const { person, msg, tok, job } = list[i];
+      if (_calls + (token ? 1 : 2) > CALL_LIMIT - SEND_RESERVE) { queueLater(list.slice(i)); break; }
       try {
         if (!token) token = await getAccessToken(env);
         await sendPush(env, token, tok, msg);
@@ -1454,6 +1481,21 @@ export async function habitsRun(env, now, opts = {}) {
   };
   const saveState = async () => { await writeKey(H3_STATE_KEY, st, true); changed = false; };
   const setLastOf = p => { st.setLast = st.setLast || {}; return st.setLast[p] = st.setLast[p] || {}; };
+
+  // Pushes queued by a busy run go first. Too old (QUEUE_TTL) and they are dropped, not sent hours late.
+  // The queue is cleared and saved BEFORE sending, so a crash can never send them twice.
+  if (Array.isArray(st.queue) && st.queue.length) await guard('h3queue', async () => {
+    const q = st.queue;
+    const list = [];
+    for (const x of q) {
+      if (!x || now.getTime() - (+x.at || 0) > QUEUE_TTL) continue;
+      const tok = await readRaw('recal-fcm-token:' + x.person);
+      if (tok) list.push({ person: x.person, msg: x.msg, job: x.job, tok });
+    }
+    st.queue = [];
+    try { await saveState(); } catch (e) { st.queue = q; console.error('h3 queue could not save state, not sending:', e && e.message); return; }
+    await send(list);
+  });
   const noteSet = (p, line) => { if (line.set) setLastOf(p)[line.set] = date; };
 
   const jobs = [];
@@ -1816,8 +1858,7 @@ async function socialEvents(st, date, now, prefsOf) {
     if (!tok) continue;
     outbox.push({ person, tok, job: 'h3' + e.job, msg: e.target ? { ...e.msg, target: e.target } : e.msg });
   }
-  const room = CALL_LIMIT - _calls - 3; // token, state save, a little spare
-  if (outbox.length > room) { console.error('h3 social: too many pushes for one run, sending', Math.max(0, room), 'of', outbox.length); outbox.length = Math.max(0, room); }
+  // No cut here any more: send() in habitsRun queues whatever does not fit in this run (Dec 2026).
   const snapshot = before;
   return { outbox, changed: JSON.stringify(st.soc) !== before, rollback: () => { st.soc = snapshot === 'null' ? undefined : JSON.parse(snapshot); } };
 }
@@ -1923,7 +1964,9 @@ async function fetchAccessToken(env) {
   const iat = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claims = b64url(JSON.stringify({
-    iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    // Database scopes too (two groups, Dec 2026): the same token will read the signed-in-only paths once the coven
+    // moves there (step 6). Nothing uses them yet, and it costs no extra call.
+    iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email',
     aud: 'https://oauth2.googleapis.com/token', iat, exp: iat + 3600
   }));
   const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(header + '.' + claims));

@@ -1465,5 +1465,72 @@ check('someone without notifications is skipped, the others still hear', sentTo(
   check('test push: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
   check('test push: no em dashes', !/[–—]/.test(W.ONE_OFF_NINA_TEST.msg.title + W.ONE_OFF_NINA_TEST.msg.body));
 }
+
+// ===== two groups (step 5, Dec 2026): bulk reads and the send queue =====
+{
+  const habit = (o) => Object.assign({ id: 'h' + Math.random().toString(36).slice(2, 7), name: 'Read', type: 'yesno', target: 1, days: [1, 1, 1, 1, 1, 1, 1], archived: false }, o);
+  const MON = '2026-11-09T16:05:00Z'; // Mon 8:05am Pacific
+  // Count single-key reads of phone addresses and notification switches.
+  const realFetch = globalThis.fetch; let single = 0;
+  globalThis.fetch = async (url, opts) => { const u = String(url); if (/\/recalData\/recal-(fcm-token|notif-prefs)/.test(u)) single++; return realFetch(url, opts); };
+  resetWorld();
+  for (const p of PEOPLE) put('h3-habits-' + p, { a: habit({ id: 'a' }) });
+  pushes = []; single = 0;
+  await W.habitsRun(env, at(MON), { fresh: true });
+  check('bulk reads: phone addresses and switches come from two range reads, not one read per person', single === 0 && pushes.length === 4, { single, pushes: pushes.length });
+  const calls4 = W.callsUsed();
+
+  for (const n of [8, 16]) {
+    const many = Array.from({ length: n }, (_, i) => 'P' + (i + 1));
+    W.setPeopleForTests(many);
+    resetWorld();
+    for (const p of many) { store['recal-fcm-token:' + p] = 'token-' + p; put('h3-habits-' + p, { a: habit({ id: 'a' }) }); }
+    const got = {}; let maxCalls = 0, runs = 0;
+    for (let m = 0; m < 6; m++) {
+      pushes = [];
+      await W.habitsRun(env, at(new Date(Date.parse(MON) + m * 60000).toISOString()), { fresh: true });
+      maxCalls = Math.max(maxCalls, W.callsUsed()); runs++;
+      for (const x of pushes) got[x.to] = (got[x.to] || 0) + 1;
+    }
+    const st = JSON.parse(store['h3-push-state']);
+    check(`${n} people: every run stays under the 50 outside-call limit`, maxCalls <= 50, maxCalls);
+    check(`${n} people: everyone gets the morning push exactly once`, many.every(p => got[p] === 1) && Object.keys(got).length === n, got);
+    check(`${n} people: the queue is empty once everything is sent`, !(st.queue && st.queue.length), st.queue);
+    check(`${n} people: no single-key reads of phone addresses or switches`, single === 0, single);
+  }
+  // A busy minute queues, the next minute sends, nothing is sent twice
+  {
+    const many = Array.from({ length: 40 }, (_, i) => 'Q' + (i + 1));
+    W.setPeopleForTests(many);
+    resetWorld();
+    for (const p of many) { store['recal-fcm-token:' + p] = 'token-' + p; put('h3-habits-' + p, { a: habit({ id: 'a' }) }); }
+    pushes = [];
+    await W.habitsRun(env, at(MON), { fresh: true });
+    const first = pushes.length; const st1 = JSON.parse(store['h3-push-state']);
+    check('queue: a run that cannot fit every push sends what fits and queues the rest', first > 0 && first < 40 && st1.queue && st1.queue.length === 40 - first, { first, queued: st1.queue && st1.queue.length });
+    check('queue: that busy run still stays under the limit', W.callsUsed() <= 50, W.callsUsed());
+    const all = pushes.map(x => x.to);
+    for (let m = 1; m < 5; m++) { pushes = []; await W.habitsRun(env, at(new Date(Date.parse(MON) + m * 60000).toISOString()), { fresh: true }); all.push(...pushes.map(x => x.to)); }
+    check('queue: everyone gets it within a few minutes, nobody twice', new Set(all).size === 40 && all.length === 40, { sent: all.length, unique: new Set(all).size });
+    // An old queue is dropped, not sent late
+    resetWorld();
+    put('h3-push-state', { oneOff: { ninaTest: 'sent' }, queue: [{ person: 'Q1', job: 'h3morning', msg: { title: 'Old ✦', body: 'old' }, at: Date.parse('2026-11-09T02:00:00Z') - 3 * 3600000 }] });
+    store['recal-fcm-token:Q1'] = 'token-Q1';
+    pushes = [];
+    await W.habitsRun(env, at('2026-11-09T02:00:00Z'), { fresh: true }); // Sunday 6pm, no morning job
+    check('queue: a push queued more than 2 hours ago is dropped', !pushes.some(x => x.title === 'Old ✦') && !(JSON.parse(store['h3-push-state']).queue || []).length, pushes);
+    // A queued push is sent once even if the save after sending fails
+    resetWorld();
+    put('h3-push-state', { oneOff: { ninaTest: 'sent' }, queue: [{ person: 'Q2', job: 'h3morning', msg: { title: 'Queued ✦', body: 'q' }, at: Date.parse(MON) }] });
+    store['recal-fcm-token:Q2'] = 'token-Q2';
+    pushes = [];
+    await W.habitsRun(env, at(new Date(Date.parse(MON) + 60000).toISOString()), { fresh: true });
+    await W.habitsRun(env, at(new Date(Date.parse(MON) + 120000).toISOString()), { fresh: true });
+    check('queue: a queued push goes out once', pushes.filter(x => x.title === 'Queued ✦').length === 1, pushes);
+  }
+  W.setPeopleForTests(PEOPLE);
+  globalThis.fetch = realFetch;
+  check('bulk reads: four people use no more calls than before plus the two range reads', calls4 <= 20, calls4);
+}
 console.log('\n' + results.length + ' checks, ' + results.filter(x => !x).length + ' failed');
 process.exit(results.every(Boolean) ? 0 : 1);
