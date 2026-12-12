@@ -48,6 +48,7 @@ with sync_playwright() as pw:
         raw=page.evaluate("window.__FB['recalData/h3-sched-Nina']")
         ck(f'{w} schedule is written for her',isinstance(raw,str),raw)
         s=json.loads(raw) if isinstance(raw,str) else {'brew':{},'sky':{}}
+        ck(f'{w} her time zone is saved for the push Worker',isinstance(s.get('tz'),str) and '/' in s.get('tz','') ,s.get('tz'))
         ck(f'{w} brew questions for the next days',s['brew'].get('2026-11-11') and len(s['brew'])>=5,s['brew'])
         q=page.evaluate("brewQ('2026-11-11')")
         ck(f'{w} the brew question matches what the card shows',s['brew'].get('2026-11-11')==q,(q,s['brew'].get('2026-11-11')))

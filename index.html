@@ -2108,7 +2108,7 @@ async function placeSearch(q){
 let _schedAt=0,_schedLast='';
 function writeSched(){
   if(!me||!loaded||!db||BREW_PREVIEW||Date.now()-_schedAt<60000)return;_schedAt=Date.now();
-  try{const t=todayK(),o={brew:{},sky:{}};
+  try{const t=todayK(),o={brew:{},sky:{}};try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(z)o.tz=z;}catch(e){}/* her time zone: the push Worker sends at her local time */
     for(let i=0;i<7;i++){const k=addDays(t,i);const q=brewQ(k);if(q)o.brew[k]=q;}
     for(let i=0;i<14;i++){const k=addDays(t,i);const ev=SKY_DAYS[k]||((moonEvents(k,k)[0]||{}).name)||'';if(!ev&&wd(k)!==2)continue;
       const f=forecastFor(me,k);if(f.needsChart||!f.headline)continue;o.sky[k]={h:f.headline,ev};}
