@@ -1248,7 +1248,7 @@ check('someone without notifications is skipped, the others still hear', sentTo(
     put('h3-pic-Lauren', { l9: { day: TUE, hid: '', cap: '', at: tagT, sh: true, tg: ['Nina'] } });
     await runH(plus(TUE_2PM, 1060));
     check('tags: the first run of the new Worker only records tags that already exist', !pushes.some(x => /tagged you/.test(x.body)), pushes); }
-  check('tags: TG lines have no em dashes and titles end with the star', COPY.TG.length === 4 && COPY.TG.every(l => !/[–—]/.test(l.title + l.body) && /✦$/.test(l.title)), COPY.TG);
+  check('tags: TG lines have no em dashes and titles end with the star', COPY.TG.length === 17 && COPY.TG.every(l => !/[–—]/.test(l.title + l.body) && /✦$/.test(l.title)), COPY.TG);
 
   // milestones: private line to her, Tea line to the coven (shared habits only)
   resetWorld();

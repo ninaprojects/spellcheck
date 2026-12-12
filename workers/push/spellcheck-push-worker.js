@@ -1152,7 +1152,7 @@ export const H3_FALLBACK = {
     { id: 'RCb1', title: 'A perfect week ✦', body: 'All four of us showed up all seven days. Come admire us, we\'ll wait.', tags: ['perfect'] },
     { id: 'RCc2', title: 'Rest era ✦', body: 'We took it easy this week, and that counts. New week tomorrow, same coven.', tags: ['quiet'] }],
   CB: [{ id: 'CB1', title: 'Welcome back ✦', body: 'The coven kept your seat warm. One small thing and you are back.' }],
-  TG: [{ id: 'TG2', title: 'You\'ve been summoned ✦', body: '{who} tagged you in {where}. Go see what she said.' }]
+  TG: [{ id: 'TG2', title: 'You\'ve been summoned ✦', body: '{who} tagged you in {where}. Go see for yourself.' }]
 };
 // Groups where a line must match its own tag (a reaction, a field, a milestone). If the copy file loses every line
 // for one tag, the built-in lines for that tag fill in.

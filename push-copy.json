@@ -1159,7 +1159,7 @@
     {
       "id": "TG2",
       "title": "You've been summoned ✦",
-      "body": "{who} tagged you in {where}. Go see what she said."
+      "body": "{who} tagged you in {where}. Go see for yourself."
     },
     {
       "id": "TG3",
@@ -1170,6 +1170,71 @@
       "id": "TG4",
       "title": "Your name came up ✦",
       "body": "{who} tagged you in {where}. It's giving trouble, the good kind."
+    },
+    {
+      "id": "TG5",
+      "title": "Paging you ✦",
+      "body": "{who} tagged you in {where}. Your presence is requested."
+    },
+    {
+      "id": "TG6",
+      "title": "Ears burning? ✦",
+      "body": "{who} tagged you in {where}. Now you know why."
+    },
+    {
+      "id": "TG7",
+      "title": "You made the cut ✦",
+      "body": "{who} tagged you in {where}. Obviously."
+    },
+    {
+      "id": "TG8",
+      "title": "Somebody's popular ✦",
+      "body": "{who} tagged you in {where}. We love this for you."
+    },
+    {
+      "id": "TG9",
+      "title": "Consider yourself claimed ✦",
+      "body": "{who} tagged you in {where}. No take backs."
+    },
+    {
+      "id": "TG10",
+      "title": "She thought of you ✦",
+      "body": "{who} tagged you in {where}. Cute, right? Go look."
+    },
+    {
+      "id": "TG11",
+      "title": "Not you being iconic ✦",
+      "body": "{who} tagged you in {where}. Come see why."
+    },
+    {
+      "id": "TG12",
+      "title": "Incoming, witch ✦",
+      "body": "{who} tagged you in {where}. Drop everything, or at least peek."
+    },
+    {
+      "id": "TG13",
+      "title": "The spotlight found you ✦",
+      "body": "{who} tagged you in {where}. Act natural."
+    },
+    {
+      "id": "TG14",
+      "title": "Roll call ✦",
+      "body": "{who} tagged you in {where}. Answer when you're called."
+    },
+    {
+      "id": "TG15",
+      "title": "You've got a fan ✦",
+      "body": "{who} tagged you in {where}. Go give her some love back."
+    },
+    {
+      "id": "TG16",
+      "title": "Hot gossip: you ✦",
+      "body": "{who} tagged you in {where}. Go get the details."
+    },
+    {
+      "id": "TG17",
+      "title": "Oh, it's about you ✦",
+      "body": "{who} tagged you in {where}. Yes, you."
     }
   ]
 }
