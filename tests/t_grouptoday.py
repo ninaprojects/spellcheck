@@ -46,7 +46,7 @@ with sync_playwright() as pw:
         row=p.locator('.covsec .habit').filter(has_text='Read 10 pages')
         ck(f'{w} tapping marks it done',row.locator('.check.on').count()==1)
         ck(f'{w} who is done line',row.locator('.small').first.text_content().strip()=='Nina is done. Waiting on Kellye.')
-        ck(f'{w} done state is lavender',p.evaluate("getComputedStyle(document.querySelector('.covsec .habit:has(.check.on) .check.on')).backgroundColor")=='rgb(239, 234, 248)')
+        ck(f'{w} done card fills lavender',p.evaluate("getComputedStyle(document.querySelector('.covsec .habit:has(.check.on)')).backgroundColor")=='rgb(107, 78, 138)')
         ck(f'{w} wheel moves to 1/3',p.locator('.cring b').text_content().strip()=='1/3')
         ck(f'{w} teal ring unchanged',p.locator('.pring b').text_content().strip()=='0/3')
         ck(f'{w} no sideways scroll',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
