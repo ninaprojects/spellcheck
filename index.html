@@ -890,7 +890,8 @@ function viewGate(){
   <div class="small">Private by default. You choose what the coven sees, one habit at a time.</div></div>`;
 }
 
-function habitRow(h){
+function grpLine(h,t){const m=PEOPLE.map(p=>({p,x:myHabits(p).find(x=>x.groupId===h.groupId&&x.shared)})).filter(o=>o.x);const d=m.filter(o=>isDone(o.p,o.x,t)).map(o=>o.p),w=m.filter(o=>!isDone(o.p,o.x,t)).map(o=>o.p);return !d.length?'Nobody is done yet. Be the first.':!w.length?`${list(d)} are done.`:`${list(d)} ${d.length===1?'is':'are'} done. Waiting on ${list(w)}.`;}
+function habitRow(h,grp){
   const p=me,t=todayK();const v=val(p,h.id,t);const done=isDone(p,h,t);
   const s=streak(p,h);
   const rest=!counts(h,t);const paused=pausedOn(h,t);
@@ -906,7 +907,7 @@ function habitRow(h){
     ctl=`<div style="display:flex;gap:8px;align-items:center"><button class="step" aria-label="Remove ${h.step} ${esc(h.unit)}" data-act="sub" data-id="${h.id}">−</button>`+(done?`<span class="done">Done</span>`:`<button class="step" aria-label="Add ${h.step} ${esc(h.unit)}" data-act="add" data-id="${h.id}">+${h.step}</button>`)+`</div>`;
   } else ctl=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${h.id}">${done?CHECK:''}</button>`;
   const bar=h.type==='number'?`<div class="bar6"><div style="width:${Math.min(100,Math.round(v/h.target*100))}%"></div></div>`:'';
-  return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${h.id}">${esc(h.name)}</button><div class="tags">${line?`<span>${line}</span>`:''}${tag}</div>${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
+  return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>${grp?`${h.type==='number'?`<div class="tags"><span>${v} of ${h.target} ${esc(h.unit)} today</span></div>`:''}<div class="small">${esc(grpLine(h,t))}</div>`:`<div class="tags">${line?`<span>${line}</span>`:''}${tag}</div>`}${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
 }
 
 function pageHead(eb,title,extra){const st=!!extra&&extra.includes('class="strip"');return `<div class="pghd${st?' a':''}"><div class="pgeb">${esc(eb)}</div>${st?`<div class="pgrow"><div class="pgtitle">${esc(title)}</div>${extra}</div>`:`<div class="pgtitle">${esc(title)}</div>`}<div class="pgrule"></div>${st?'':(extra||'')}</div>`;}
@@ -914,7 +915,7 @@ function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;cons
 let pheadTick=false;window.addEventListener('scroll',()=>{if(pheadTick)return;pheadTick=true;requestAnimationFrame(()=>{pheadTick=false;updatePhead();});},{passive:true});
 function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
 function viewToday(){
-  const t=todayK();const hs=myHabits(me);
+  const t=todayK();const hsAll=myHabits(me);const hs=hsAll.filter(h=>!inCovenGroup(h));const hsGrp=hsAll.filter(inCovenGroup);const grpDue=hsGrp.filter(h=>counts(h,t)&&!pausedOn(h,t));
   const wk=weekStart(t);const ch=covenHabitFor(wk);
   const chId='_coven_'+wk;const chDone=val(me,chId,t)>=1;
   const ev=weekEvent(t);const spId='_spell_'+wk;const spDone=val(me,spId,t)>=1;
@@ -933,10 +934,11 @@ function viewToday(){
   ${brewCard(t)}
   <div class="card"><div class="hhead"><div class="h2 sh2 mine">Your habits</div>${pg.n?`<div class="pring${pg.n&&pg.d===pg.n?' fin':''}" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
-   ${hs.length?hs.map(habitRow).join(''):`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
+   ${hs.length?hs.map(habitRow).join(''):hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
-   <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=1+(ev?1:0),cn=(chDone?1:0)+(ev&&spDone?1:0);return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
+   <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=1+(ev?1:0)+grpDue.length,cn=(chDone?1:0)+(ev&&spDone?1:0)+grpDue.filter(h=>isDone(me,h,t)).length;return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
     <div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${iconEx(optIcon(ch),chDone?'dn':'')}<div style="min-width:0"><div class="name2">${esc(optName(ch))}</div><div class="small">${esc(covLine)}</div></div></div><button class="check${chDone?' on':''}" aria-pressed="${chDone}" aria-label="${esc(optName(ch))}, mark done" data-act="cov" data-id="${chId}">${chDone?CHECK:''}</button></div>
+    ${hsGrp.map(h=>habitRow(h,true)).join('')}
     ${ev?`<div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="hico spl" aria-hidden="true">&#9790;</div><div style="min-width:0"><div class="name2">This week's spell</div><div class="small">Set one small intention under the ${esc(ev.name)}.</div></div></div><button class="check${spDone?' on':''}" aria-pressed="${spDone}" aria-label="Spell, mark done" data-act="cov" data-id="${spId}">${spDone?CHECK:''}</button></div>`:''}
    </div>
   </div>
@@ -946,7 +948,8 @@ function viewToday(){
 const ALLDONE=['All done. Your glow is visible from space.','Every habit done. Somebody get this person a trophy and a snack.','All done and looking cute doing it.','Clean sweep. Hydrate, you iconic thing.'];
 const ALLDONE_RARE='Bling, bling, bling, bitches is mad!';
 function allDoneLine(t){return hash(me+t+'nene')%12===0?ALLDONE_RARE:pick(ALLDONE,me+t);}
-function todayProgress(){const t=todayK();const l=myHabits(me).filter(h=>counts(h,t)&&!pausedOn(h,t));return {n:l.length,d:l.filter(h=>isDone(me,h,t)).length};}
+function inCovenGroup(h){if(!h||!h.groupId||!h.shared)return false;let n=0;for(const p of PEOPLE)if(myHabits(p).some(x=>x.groupId===h.groupId&&x.shared))n++;return n>=2;}
+function todayProgress(){const t=todayK();const l=myHabits(me).filter(h=>!inCovenGroup(h)&&counts(h,t)&&!pausedOn(h,t));return {n:l.length,d:l.filter(h=>isDone(me,h,t)).length};}
 function brewCard(t){
   const q=brewQ(t);if(!q)return '';
   const ans=PEOPLE.filter(p=>brewAns(p,t));const mine=brewAns(me,t);
