@@ -22,6 +22,7 @@ To test a different copy of the app, set `SPELLCHECK_HABITS` (the browser tests)
 - `errs.py`: opens every page of the app with a seeded person and fails on any unexpected browser error.
 - `rules/rules_test.js`: the Firebase rules (`firebase-rules.json`) for sign-in and groups, checked locally with targaryen (installed into `tests/rules` on first run). Covers who can create a group, joining with a code into one of 8 seats, leaving, group data, friends and shared posts, and that `recalData` is unchanged.
 - `backup_test.mjs`: the backup tool in `tools/`.
+- `media_worker_test.mjs`: the media search Worker against fake Spotify, TMDb and Google Books: single and list answers, the app-only Origin check, the per-address limit, the cache, and odd input.
 - `worker_test.mjs`: the push Worker end to end against a fake Firebase and a fake push service: every habit tracker push, comments and tags, the send queue, the call budget with 4, 8, 16 and 40 people, and the rules that stop duplicates.
 - `sw_test.mjs`: the service worker's notification taps.
 
