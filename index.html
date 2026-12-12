@@ -573,19 +573,19 @@ const L_MOON=['{name} cast the {event} spell. The moon is taking credit.','{name
 const BREW_LIVE=true;
 const BREW_PREVIEW=/[?&]brew=preview/.test(location.search);
 const Q_PHASE={
- 'New Moon':['Who or what are you entertaining this week? Names optional, details encouraged.','What is your plot twist this week, and who is in on it?'],
- 'Waxing crescent':['What is making you glow this week? Tell us everything, or just enough.','What are you building in secret? Give us the trailer.'],
- 'First quarter':['What did you almost bail on this week, and did you?','What is the main quest you keep dodging for a side quest?'],
- 'Waxing gibbous':['What is 90 percent done and living rent free in your head until it is finished?','What did you eat this week that deserves a standing ovation?'],
- 'Full Moon':['Full moon means no filter. What is the thing you would only say in this group?','What was your main character moment this week? Please include the soundtrack.'],
- 'Waning gibbous':['Who deserves their flowers this week? Say it here, then go tell them.','What did you learn the hard way this week, so the rest of us do not have to?'],
- 'Last quarter':['What is getting blocked, muted, or left on read this week? Habits count.','What did you outgrow this week? Pour one out.'],
- 'Waning crescent':['Describe your perfect do-nothing day. Snacks and pajamas are mandatory.','What song has been on repeat this week? Embarrassing is welcome.']
+ 'New Moon':['Who or what are you entertaining this week? Names optional, details encouraged.','What is your plot twist this week, and who is in on it?',['New moon, blank page. What are you starting, and who gets the first look?','2026-12-12'],['What is the wish you are not saying out loud yet, and who would you tell first?','2026-12-12']],
+ 'Waxing crescent':['What is making you glow this week? Tell us everything, or just enough.','What are you building in secret? Give us the trailer.',['What tiny thing have you started that could turn into a whole personality?','2026-12-12'],['What are you trying for the first time, even if you are bad at it? We will cheer.','2026-12-12'],['What is your tiny hope this week, the one you are playing very cool about?','2026-12-12']],
+ 'First quarter':['What did you almost bail on this week, and did you?','What is the main quest you keep dodging for a side quest?',['Half moon, half the work. What is the hardest part you are pretending is easy?','2026-12-12'],['What did you do this week that past you would have called impossible?','2026-12-12']],
+ 'Waxing gibbous':['What is 90 percent done and living rent free in your head until it is finished?','What did you eat this week that deserves a standing ovation?',['What are you rehearsing in the shower right now? Give us the opening line.','2026-12-12'],['What are you so close to finishing you can taste it?','2026-12-12'],['Almost a full moon. What are you about to finish, and how are you celebrating?','2026-12-12'],['Pick your walk-out song for this week. Go.','2026-12-12'],['If this week had an entrance song, what would be playing?','2026-12-12']],
+ 'Full Moon':['Full moon means no filter. What is the thing you would only say in this group?','What was your main character moment this week? Please include the soundtrack.',['Full moon, full receipts. What did you do this week that you would absolutely do again?','2026-12-12']],
+ 'Waning gibbous':['Who deserves their flowers this week? Say it here, then go tell them.','What did you learn the hard way this week, so the rest of us do not have to?',['Who made you laugh the hardest this week, and what did they say?','2026-12-12']],
+ 'Last quarter':['What is getting blocked, muted, or left on read this week? Habits count.','What did you outgrow this week? Pour one out.',['What has been the loudest voice in your head this week, and did you let it win?','2026-12-12'],['What did you say no to this week, and how good did it feel?','2026-12-12'],['What are you quietly retiring this week? A habit, a hobby, a pair of shoes.','2026-12-12']],
+ 'Waning crescent':['Describe your perfect do-nothing day. Snacks and pajamas are mandatory.','What song has been on repeat this week? Embarrassing is welcome.',['Last sliver of the moon. What are you leaving behind, and does it deserve a goodbye text?','2026-12-12'],['What did you finally put down this week? A grudge, a tab, a heavy bag, anything.','2026-12-12']]
 };
 const Q_SEASON={
  sco:['Scorpio season loves a secret. What are you not telling anyone yet?','What are you obsessed with right now, and does it text back?','Who in your life has the best poker face?','What would you do with one day of total power? Be specific.'],
- sag:['What is the most spontaneous thing you want to do before the year ends?','Sagittarius says what everyone is thinking. What are you thinking?','What was the funniest thing that happened to you this week? Embellish it.','What did you change your mind about this year?','What is the most unhinged thing on your bucket list?','Where would you go tomorrow if flights were free?','What is the luckiest thing that ever happened to you?','What risk are you glad you took?','What are you weirdly overconfident about?','What is one rule you are tired of following?','What could you give a surprisingly good talk on, for no reason?','What is the best advice you ignored?','What is a truth you are ready to say out loud?','What is the funniest travel disaster you have lived through?'],
- cap:['What is the long game you are quietly playing?','What would future you thank you for starting this month?','What is your most Capricorn habit? Spreadsheets, schedules and color-coding all count.','What is the most disciplined thing you did this week, and who saw it?']
+ sag:['What is the most spontaneous thing you want to do before the year ends?','Sagittarius says what everyone is thinking. What are you thinking?','What was the funniest thing that happened to you this week? Embellish it.','What did you change your mind about this year?','What is the most unhinged thing on your bucket list?','Where would you go tomorrow if flights were free?','What is the luckiest thing that ever happened to you?','What risk are you glad you took?','What are you weirdly overconfident about?','What is one rule you are tired of following?','What could you give a surprisingly good talk on, for no reason?','What is the best advice you ignored?','What is a truth you are ready to say out loud?','What is the funniest travel disaster you have lived through?',['Sagittarius wings it and calls it a plan. What did you wing this week, and how did it go?','2026-12-12'],['Sagittarius season is a bad influence with great intentions. Who is yours?','2026-12-12'],['Sagittarius is the friend who overshares at brunch. What is your best overshare this week?','2026-12-12'],['Sagittarius season believes in luck. What are you crossing your fingers for before the year ends?','2026-12-12'],['Main quest who? Sagittarius season is for side quests. What is yours right now?','2026-12-12'],['Sagittarius season turns every errand into a side quest. What was your best one this year?','2026-12-12'],['Which one of us deserves a compliment right now, and what is it?','2026-12-12'],['What compliment have you been sitting on for someone in your life? Spill it here, then send it to them.','2026-12-12'],['Sagittarius season is honest to a fault. Give someone in this group a compliment they did not see coming.','2026-12-12']],
+ cap:['What is the long game you are quietly playing?','What would future you thank you for starting this month?','What is your most Capricorn habit? Spreadsheets, schedules and color-coding all count.','What is the most disciplined thing you did this week, and who saw it?',['Capricorn season is climbing season. What is your next rung, and who is holding the ladder?','2026-12-12']]
 };
 /* Sign seasons (Sun entering the sign), Pacific dates checked Nov 5 2026. After Jan 19 2027 the moon phase pool runs every day until Aquarius questions are written. */
 function brewSeason(k){return k<='2026-11-21'?'sco':k<='2026-12-20'?'sag':k<='2027-01-19'?'cap':null;}
@@ -963,13 +963,16 @@ function covenHabitFor(wk){ // the habit running this week = winner of last week
   return winnerFor(wk)||(wk>weekStart(SEASON_START)?covenHabitFor(addDays(wk,-7)):'phone');
 }
 const _bq={used:new Set(),at:-1,map:{}};
+/* A pool entry is either 'question' or ['question','YYYY-MM-DD'], the second form only usable from that date, so new questions go to the days ahead, not to empty days already past. */
+const bqText=x=>Array.isArray(x)?x[0]:x, bqFrom=x=>Array.isArray(x)?x[1]:'';
 function brewPick(i,k){ // walks the days from the start so a question is never used twice. Same result for everyone.
   if(_bq.map[i]!==undefined)return _bq.map[i];
   for(let d=_bq.at+1;d<=i;d++){
     const dk=addDays(SEASON_START,d);const sea=brewSeason(dk);
     const pref=(sea&&d%2===1)?Q_SEASON[sea]:Q_PHASE[moonPhaseName(dk)];
     const fit=[].concat(Q_PHASE[moonPhaseName(dk)]||[],sea?Q_SEASON[sea]:[]); // only questions that fit this day's sky
-    const q=[].concat(pref||[],fit).find(x=>!_bq.used.has(x))||null;
+    const c=[].concat(pref||[],fit).find(x=>!_bq.used.has(bqText(x))&&!(bqFrom(x)>dk)); // a question added later never fills a day before its start date
+    const q=c?bqText(c):null;
     if(q)_bq.used.add(q);_bq.map[d]=q;_bq.at=d;
   }
   return _bq.map[i];
