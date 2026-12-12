@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     ck('the same week gives the same line on any day',p.evaluate("weekSpell('2026-12-14').line===weekSpell('2026-12-20').line"))
     ck('the weeks Nina saw in the mock',[(x['wk'],x['name']) for x in weeks if '2026-12-14'<=x['wk']<='2027-01-04']==[('2026-12-14','First Quarter Moon'),('2026-12-21','Full Moon'),('2026-12-28','Last Quarter Moon'),('2027-01-04','New Moon')],[(x['wk'],x['name']) for x in weeks][5:10])
     ck('waxing or waning weeks exist',any(x['name'] in ('Waxing Moon','Waning Moon') for x in weeks))
-    ck('no em dash or exclamation point',all('—' not in l and '!' not in l for L in APPROVED.values() for l in L))
+    ck('no em dash or exclamation point',all('\u2014' not in l and '!' not in l for L in APPROVED.values() for l in L))
     ctx.close()
     # Today shows the row with this week's line, for every person alike, and the wheel counts it
     lines={}
