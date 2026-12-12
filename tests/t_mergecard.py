@@ -44,7 +44,7 @@ with sync_playwright() as pw:
         ck(f'{w} coven section header is italic',lab=='italic',lab)
         ck(f'{w} coven icon not done is lavender',p.evaluate("getComputedStyle(document.querySelector('.covsec .habit .hico')).color")=='rgb(107, 78, 138)')
         ck(f'{w} coven wheel starts at 0 of 2, lavender',p.evaluate("(()=>{const r=document.querySelector('.covsec .cvhd .cring');return !!r&&r.textContent.trim()==='0/2'&&r.getAttribute('aria-label')==='0 of 2 done'&&getComputedStyle(r,'::before').backgroundImage.includes('142, 120, 200')})()"))
-        ck(f'{w} coven wheel is smaller than the habits ring',p.evaluate("document.querySelector('.cring').getBoundingClientRect().width<document.querySelector('.pring').getBoundingClientRect().width"))
+        ck(f'{w} coven wheel is the same size as the habits ring',p.evaluate("document.querySelector('.cring').getBoundingClientRect().width===document.querySelector('.pring').getBoundingClientRect().width"))
         # tap both coven checks: they turn teal like habit rows
         p.locator('.covsec .check').nth(0).click(); p.wait_for_timeout(300)
         ck(f'{w} coven wheel counts the coven habit',p.locator('.covsec .cring').text_content().strip()=='1/2')
