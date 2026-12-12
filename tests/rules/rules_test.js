@@ -155,6 +155,15 @@ if (can(r)) {
 ck('a ticket cannot be used for a seat someone holds', !can(db(cov, K).update('/', { ...join(K, 'coven', 'COVENABC', 1, [N]), ['staged/Kellye']: null })));
 ck('Lauren cannot join on Kellye\'s ticket without claiming Kellye', !can(db(cov, L).update('/', { ['staged/Kellye']: null })));
 
+// Nina (admin) writes the tickets for the group she made, in the same write as the group
+const SET = { ...create(N, 'coven', 'The coven', 'COVENABC'),
+  'staged/Kellye': { g: 'coven', code: 'COVENABC', seat: '2' }, 'staged/Lauren': { g: 'coven', code: 'COVENABC', seat: '3' } };
+ck('an admin creates the group and its tickets in one write', can(db(COV, N).update('/', SET)), db(COV, N).update('/', SET).info);
+ck('a non-admin cannot write a ticket', !can(db(COV, K).update('/', { ...create(K, 'kgroup', 'K', 'KGROUPAB'), 'staged/Lauren': { g: 'kgroup', code: 'KGROUPAB', seat: '2' } })));
+ck('an admin cannot write a ticket for a group she did not make', !can(db({ ...cov, admins: { [N]: true, [K]: true } }, K).write('staged/Carolina', { g: 'coven', code: 'COVENABC', seat: '4' })));
+ck('a ticket needs a seat from 1 to 8', !can(db(cov, N).write('staged/Carolina', { g: 'coven', code: 'COVENABC', seat: '9' })));
+ck('the admin can take a ticket back', can(db(cov, N).write('staged/Lauren', null)));
+
 // Admin list
 ck('Nina reads her own admin flag', can(db(base, N).read('admins/' + N)));
 ck('nobody can make themselves an admin', !can(db(base, E).write('admins/' + E, true)));

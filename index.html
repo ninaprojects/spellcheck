@@ -2332,7 +2332,7 @@ function claimCard(){
   return `<div class="card claimcard"><div class="h2 sh2">${esc(t)}<i class="pdot" aria-hidden="true"></i></div><div class="sec claimtx">${esc(b)}</div><a class="pill" href="#signin" id="claimgo">Claim my name</a></div>`;
 }
 /* Joins a group on this person's join ticket: staged/<Person> = {g, code, seat}, readable only by whoever holds
-   claims/<Person>, written by Nina in the console. One write: her member entry and seat, the group on her account,
+   claims/<Person>, written by an admin for a group she made. One write: her member entry and seat, the group on her account,
    friends both ways with everyone already seated, and the ticket removed. A seat held by someone else leaves the
    ticket in place for Nina to sort out. */
 async function joinFromTicket(u,p){
