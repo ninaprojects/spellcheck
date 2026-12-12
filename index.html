@@ -367,6 +367,21 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
 .pcell{position:relative;display:block;aspect-ratio:1;background:var(--soft);overflow:hidden}
 .pcell img{width:100%;height:100%;object-fit:cover;display:block}
+.tagrow{display:flex;flex-direction:column;gap:8px}
+.tagrow .tags{display:flex;gap:12px;flex-wrap:wrap}
+.tagrow .tg{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;font-size:12px;color:var(--sec);min-width:52px;touch-action:manipulation}
+.tagrow .tg .av{position:relative;overflow:visible}
+.tagrow .tg .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.tagrow .tg.on .av{background:var(--ptint);border-color:var(--pink);color:var(--text)}
+.tagrow .tg.on .av::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:var(--pink);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.tagrow .tg.on{color:var(--text)}
+.tagrow.dk .tg{color:#CBBFE6}.tagrow.dk .tg.on{color:#fff}
+.mention{font-weight:600;color:inherit;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:3px}
+.atlist{border:1px solid var(--line2);border-radius:14px;background:var(--surface);padding:4px 0;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.atlist[hidden]{display:none}
+.atlist button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;background:none;border:0;font-size:15px;font-weight:600;color:var(--text);text-align:left;touch-action:manipulation}
+.atlist .av{width:32px;height:32px;font-size:13px;overflow:hidden}
+.atlist .av img{width:100%;height:100%;object-fit:cover}
 .pcell .who{position:absolute;left:5px;bottom:5px;font-size:10px;font-weight:600;background:rgba(255,255,255,.88);color:#1A1A1A;padding:2px 6px;border-radius:8px}
 .feedpic{display:block;width:100%;max-height:420px;object-fit:cover;margin-top:8px;background:var(--soft);min-height:160px}
 .pview{display:block;width:100%;max-height:70vh;object-fit:contain;background:var(--soft);min-height:200px}
@@ -560,7 +575,7 @@ try{me=localStorage.getItem('h3-whoami');if(!me){const old=localStorage.getItem(
 const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{}}; // each: {Person: data}
 PEOPLE.forEach(p=>{D.habits[p]={};D.log[p]={};D.prof[p]={};D.vote[p]={};D.rx[p]={};D.qa[p]={};D.photo[p]={};D.cur[p]={};D.shr[p]=[];D.pic[p]={};D.cmt[p]={};D.ts[p]={};});
 let loaded=false;
-const ui={picF:'all',curEdit:{},curQ:{},curRes:{},hist:{},shr:{url:'',label:'',err:''},shrDel:null,brewOpen:false,brewFull:false,route:'today',arg:null,addPreset:null,voteOpen:false,standMode:'week',sky:null,setupStep:1,stepEdit:false,confirm:false,draft:null};
+const ui={picF:'all',curEdit:{},curQ:{},curRes:{},hist:{},shr:{url:'',label:'',err:'',tg:[]},brewText:'',shrDel:null,brewOpen:false,brewFull:false,route:'today',arg:null,addPreset:null,voteOpen:false,standMode:'week',sky:null,setupStep:1,stepEdit:false,confirm:false,draft:null};
 
 function keyFor(kind,p){return 'recalData/h3-'+kind+'-'+p;}
 function cacheGet(kind,p){try{const v=localStorage.getItem('h3c-'+kind+'-'+p);return v?JSON.parse(v):null;}catch(e){return null;}}
@@ -951,12 +966,12 @@ function brewCard(t){
   const wait=!mine&&others.length?`${ans.length} of 4 answered. ${list(others)} already answered. No spoilers until you do.`:`${ans.length} of 4 answered`;
   const con=`<div class="con" role="img" aria-label="${wait}">`+PEOPLE.map((p,i)=>`${i?`<span class="ln${brewAns(PEOPLE[i-1],t)&&brewAns(p,t)?' on':''}"></span>`:''}<span class="n${brewAns(p,t)?' on':''}${ui.starPop===p+t?' pop':''}">${initial(p)}</span>`).join('')+`</div>`;
   let body;
-  if(ui.brewOpen){body=`<div class="field"><label for="bi" style="color:#CBBFE6">Your answer, 140 characters</label><input id="bi" type="text" maxlength="140" value="${esc(mine?mine.t:'')}" data-in="brew" autocomplete="off"></div><div style="display:flex;gap:16px;align-items:center"><button class="pill" data-act="brewsave" style="width:auto;padding:0 24px">Save</button><button class="link" data-act="brewclose" style="color:#CBBFE6;text-decoration-color:#CBBFE6">Cancel</button></div>`;}
-  else if(mine){body=`<div style="font-size:16px;line-height:1.4">${esc(mine.t)}</div><div class="row">${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F">Edit</button><button class="link" data-act="brewfull" style="color:#CBBFE6;text-decoration-color:#CBBFE6">Hide</button></div>`;}
+  if(ui.brewOpen){body=`<div class="field"><label for="bi" style="color:#CBBFE6">Your answer, 140 characters</label><input id="bi" type="text" maxlength="140" value="${esc(ui.brewText)}" data-in="brew" autocomplete="off"></div>${atBox('brew')}${tagRow('brew','Tag someone',true)}<div style="display:flex;gap:16px;align-items:center"><button class="pill" data-act="brewsave" style="width:auto;padding:0 24px">Save</button><button class="link" data-act="brewclose" style="color:#CBBFE6;text-decoration-color:#CBBFE6">Cancel</button></div>`;}
+  else if(mine){body=`<div style="font-size:16px;line-height:1.4">${mentionHtml(mine.t)}</div><div class="row">${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F">Edit</button><button class="link" data-act="brewfull" style="color:#CBBFE6;text-decoration-color:#CBBFE6">Hide</button></div>`;}
   else body=`<div class="row">${con}<button class="pill" data-act="brewopen" style="width:auto;padding:0 22px;min-height:44px;white-space:nowrap">Spill it</button></div>`;
   if(mine&&!ui.brewOpen){
     const ms=moonSvg(t);
-    const rows=PEOPLE.map(p=>{const a=brewAns(p,t);return a?`<div class="bsrow"><b>${esc(p)}</b><span>${esc(a.t)}</span></div>`:`<div class="bsrow wait"><b>${esc(p)}</b><span>Not yet</span></div>`;}).join('');
+    const rows=PEOPLE.map(p=>{const a=brewAns(p,t);return a?`<div class="bsrow"><b>${esc(p)}</b><span>${mentionHtml(a.t)}</span></div>`:`<div class="bsrow wait"><b>${esc(p)}</b><span>Not yet</span></div>`;}).join('');
     const sheet=ui.brewFull?`<div id="brewsheet"><button class="scrim" data-act="brewfull" aria-label="Close"></button><div class="bs" role="dialog" aria-modal="true" aria-label="Today's brew"><div class="brewmoon" style="opacity:${(.35+.65*ms.ill).toFixed(2)};box-shadow:0 0 30px 8px rgba(255,201,79,${(.28*ms.ill).toFixed(2)})">${ms.svg}</div>${BREW_STARS}<div class="label">Today's brew</div><div class="bsq">${esc(q)}</div><div class="bslist">${rows}</div><div class="bsfoot">${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F">Edit mine</button></div></div></div>`:'';
     return `<div class="card brewcard brewmini" data-act="brewfull" role="button" tabindex="0" aria-label="Today's brew. Tap to open">${BREW_STARS}<div class="bmtop"><span class="label">Today's brew</span>${con}</div><div class="bmans">${esc(q)}</div></div>${sheet}`;
   }
@@ -1307,7 +1322,7 @@ function buildFeed(){
     const k=addDays(t,-i);const q=brewQ(k);if(!q)continue;
     const ans=PEOPLE.filter(p=>brewAns(p,k));if(!ans.length)continue;
     let body;
-    if(brewRevealed(k))body=`<div class="label" style="margin-bottom:4px">Brew${k===t?', today':', '+longDate(k)}</div><div style="font-weight:600;margin-bottom:6px">${esc(q)}</div>`+ans.map(p=>`<div style="margin-top:4px"><b>${esc(p)}</b> ${esc(brewAns(p,k).t)}</div>`).join('');
+    if(brewRevealed(k))body=`<div class="label" style="margin-bottom:4px">Brew${k===t?', today':', '+longDate(k)}</div><div style="font-weight:600;margin-bottom:6px">${esc(q)}</div>`+ans.map(p=>`<div style="margin-top:4px"><b>${esc(p)}</b> ${mentionHtml(brewAns(p,k).t)}</div>`).join('');
     else body=ans.map(p=>`<div style="margin-top:4px">${esc(fill(BREW_LINE,{name:p}))}</div>`).join('');
     const qms=Math.max(0,...ans.map(p=>+brewAns(p,k).at||0).filter(x=>x&&dkey(new Date(x))===k));
     items.push({id:'qa:'+k,at:k+'q',who:'',ms:qms||undefined,body});
@@ -1317,10 +1332,10 @@ function buildFeed(){
     const im=safeUrl(h.i||(same?now.i:'')),sb=String(h.s||(same?now.s:'')||'');
     items.push({id,at:k+'c',who:p,ms:Date.parse(h.at),img:im||'',sq:h.f==='listening',sub:(sb&&(h.f==='listening'||h.f==='reading')&&sb!=='Book')?'by '+sb:'',text:fill(pick(CUR_LINES[h.f],id),{name:'\u0001'})+': '+h.t});}}
   for(const p of PEOPLE){for(const s of shrOf(p)){const k=s.at?dkey(new Date(s.at)):'';if(!k||k<addDays(t,-13))continue;
-    items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read.${shrLink(s)}`});}}
+    items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read${tagsOf(s,s.l,p).length?' with '+namesHtml(tagsOf(s,s.l,p)):''}.${shrLink(s)}`});}}
   for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||!m.sh||!m.day||m.day<addDays(t,-13))continue;
     const pms=+m.at||0;
-    items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${esc(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
+    items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
   // newest day first; within a day, posts with a real time go first, newest to oldest, then the old kind order
   items.sort((a,b)=>{const da=String(a.at).slice(0,10),db=String(b.at).slice(0,10);if(da!==db)return db<da?-1:1;
     const ma=+a.ms||0,mb=+b.ms||0;if(ma!==mb)return mb-ma;return b.at<a.at?-1:1;});
@@ -1468,7 +1483,8 @@ function viewMe(){
   <div class="card">${b3html}</div>
   <div><div class="hsec" style="margin:4px 0 8px">Shared habits</div>${myShared.length?`<div class="card" style="padding:4px 16px">${myShared.map(h=>habitCardRow(h,me)).join('')}</div>`:`<div class="card"><div class="small">Nothing shared yet. Share a habit from its page and it shows here and in The Tea.</div></div>`}</div>
   ${curCard(me)}
-  ${shrCard(me)}`;
+  ${shrCard(me)}
+  ${taggedCard(me)}`;
   const settingsHtml=`${chartCard()}
   <div class="card" style="padding:4px 16px">
    <label class="mrow" for="cf" style="cursor:pointer"><div><div class="h2">Birth chart</div><div class="small">Upload a Co-Star screenshot and we fill in your Big 3.</div></div><span class="link" aria-hidden="true">Upload</span></label><input id="cf" class="vh" type="file" accept="image/*" aria-label="Upload a birth chart screenshot">
@@ -1498,7 +1514,8 @@ function viewPerson(p){
   <div><div class="hsec" style="margin:4px 0 8px">Shared habits</div>${hs.length?`<div class="card" style="padding:4px 16px">${hs.map(h=>habitCardRow(h,p)).join('')}</div>`:`<div class="card"><div class="small">${esc(name)} has not shared any habits yet.</div></div>`}
   <div class="small" style="margin-top:8px">Only habits ${esc(name)} has shared show up here. Private habits stay private.</div></div>
   ${curCard(p)}
-  ${shrCard(p)}</div>`+nav();
+  ${shrCard(p)}
+  ${taggedCard(p)}</div>`+nav();
 }
 /* ---------- Currently (reading, watching, listening) and shared reads ---------- */
 const MEDIA_BASE='https://spellcheck.nnirema.workers.dev';
@@ -1550,7 +1567,7 @@ function shrOf(p){return (Array.isArray(D.shr[p])?D.shr[p]:[]).filter(s=>s&&safe
 function shrLink(s){const u=safeUrl(s.u),d=domainOf(u);return `<a class="shr" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${esc((s.l||'').trim()||d)}</b><span>${esc(d)}${s.at?' · '+esc(fmtShort(dkey(new Date(s.at)))):''}</span></a>`;}
 function shrCard(p){
   const own=p===me;const list=shrOf(p);
-  const form=own?`<div style="display:flex;flex-direction:column;gap:10px"><div class="field"><label for="shr-url">A link to send the group</label><input id="shr-url" type="text" inputmode="url" autocomplete="off" placeholder="Paste a link" value="${esc(ui.shr.url)}" data-in="shr-url"></div><div class="field"><label for="shr-label">What is it? Optional</label><input id="shr-label" type="text" maxlength="120" placeholder="A title or a line about it" value="${esc(ui.shr.label)}" data-in="shr-label"></div>${ui.shr.err?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.shr.err)}</div>`:''}<button class="pill" data-act="shradd">Send to the group</button></div>`:'';
+  const form=own?`<div style="display:flex;flex-direction:column;gap:10px"><div class="field"><label for="shr-url">A link to send the group</label><input id="shr-url" type="text" inputmode="url" autocomplete="off" placeholder="Paste a link" value="${esc(ui.shr.url)}" data-in="shr-url"></div><div class="field"><label for="shr-label">What is it? Optional</label><input id="shr-label" type="text" maxlength="120" placeholder="A title or a line about it" value="${esc(ui.shr.label)}" data-in="shr-label"></div>${atBox('shr')}${tagRow('shr','Who is it for?')}${ui.shr.err?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.shr.err)}</div>`:''}<button class="pill" data-act="shradd">Send to the group</button></div>`:'';
   const items=list.length?list.map(s=>own?`<div class="shrrow">${shrLink(s)}<button type="button" class="link" data-act="shrdel" data-id="${esc(s.id)}">${ui.shrDel===s.id?'Tap again to remove':'Remove'}</button></div>`:shrLink(s)).join(''):`<div class="small">${own?'Nothing shared yet.':esc(nameOf(p))+' has not shared any reads yet.'}</div>`;
   return `<div class="card"><div class="hsec">Shared reads</div>${form}${items}</div>`;
 }
@@ -1575,19 +1592,64 @@ function picList(f){const out=[];for(const p of PEOPLE){if(f==='mine'&&p!==me)co
 function monthName(k){try{return parse(k+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'});}catch(e){return k;}}
 /* ---------- comments: on anything with reactions. Each person writes only her own record h3-cmt-<Person>: {feedId:[{id,t,at,o}]}. o is who the post is about, for the push. ---------- */
 const CMT_MAX=280;
+/* ---------- tags (Dec 9, 2026): tag someone in a photo, comment, brew answer or shared read. A tap on a name, or @Name typed in the text.
+   Saved as tg:[names] on the item (the push Worker reads only tg). Photos and reads also show "with <names>". ---------- */
+function tagWho(){return PEOPLE.filter(p=>p!==me);} // her group, once two groups ship
+const MENT_RE=new RegExp('@('+PEOPLE.join('|')+')(?![A-Za-z])','gi');
+const personOf=n=>PEOPLE.find(x=>x.toLowerCase()===String(n).toLowerCase())||null;
+function mentionsIn(t){const out=[];String(t||'').replace(MENT_RE,(m,n)=>{const p=personOf(n);if(p&&!out.includes(p))out.push(p);return m;});return out;}
+function tagsOf(it,text,owner){const out=[];for(const p of [...(Array.isArray(it&&it.tg)?it.tg:[]),...mentionsIn(text)])if(PEOPLE.includes(p)&&p!==owner&&!out.includes(p))out.push(p);return out;}
+function personLink(p){return `<a class="mention" href="${p===me?'#me':'#person/'+encodeURIComponent(p)}">${esc(p)}</a>`;}
+function mentionHtml(t){return esc(t).replace(MENT_RE,(m,n)=>{const p=personOf(n);return p?`<a class="mention" href="${p===me?'#me':'#person/'+encodeURIComponent(p)}">@${esc(p)}</a>`:m;});}
+function namesHtml(l){const h=l.map(personLink);return h.length<2?h.join(''):h.slice(0,-1).join(', ')+' and '+h[h.length-1];}
+const TAGX={
+  ps:{text:()=>PicSheet.st?PicSheet.st.cap:'',setText:v=>{if(PicSheet.st)PicSheet.st.cap=v;},list:()=>PicSheet.st?(PicSheet.st.tg||(PicSheet.st.tg=[])):[],input:'ps-cap'},
+  shr:{text:()=>ui.shr.label||'',setText:v=>{ui.shr.label=v;},list:()=>ui.shr.tg||(ui.shr.tg=[]),input:'shr-label'},
+  cmt:{text:()=>ui.cmtText||'',setText:v=>{ui.cmtText=v;},list:null,input:'cmt-in'},
+  brew:{text:()=>ui.brewText||'',setText:v=>{ui.brewText=v;},list:null,input:'bi'}
+};
+function tagSel(ctx){const x=TAGX[ctx];return tagsOf({tg:x.list?x.list():[]},x.text(),me);}
+function tagRow(ctx,label,dark){const sel=tagSel(ctx);return `<div class="tagrow${dark?' dk':''}" data-tagctx="${ctx}"><div class="label"${dark?' style="color:#CBBFE6"':''}>${esc(label)}</div><div class="tags">${tagWho().map(p=>`<button type="button" class="tg${sel.includes(p)?' on':''}" data-act="tagtog" data-ctx="${ctx}" data-p="${esc(p)}" aria-pressed="${sel.includes(p)}" aria-label="Tag ${esc(p)}"><span class="av">${avatarInner(p)}</span>${esc(p)}</button>`).join('')}</div></div>`;}
+function atBox(ctx){return `<div class="atlist" id="at-${ctx}" role="listbox" aria-label="People to tag" hidden></div>`;}
+function tagSync(ctx){const sel=tagSel(ctx);document.querySelectorAll(`[data-tagctx="${ctx}"] .tg`).forEach(b=>{const on=sel.includes(b.dataset.p);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
+function stripMention(t,p){return String(t).replace(new RegExp('\\s*@'+p+'(?![A-Za-z])','gi'),'').replace(/^\s+/,'');}
+function tagToggle(ctx,p){
+  const x=TAGX[ctx];if(!x||!tagWho().includes(p))return;const el=document.getElementById(x.input);const on=tagSel(ctx).includes(p);let t=x.text();
+  if(on){t=stripMention(t,p);if(x.list){const l=x.list();const i=l.indexOf(p);if(i>=0)l.splice(i,1);}}
+  else if(x.list)x.list().push(p);
+  else t=t.replace(/\s+$/,'')+(t.trim()?' ':'')+'@'+p+' ';
+  if(el){const max=+el.getAttribute('maxlength')||999;t=t.slice(0,max);el.value=t;}x.setText(t);tagSync(ctx);atHide(ctx);
+  if(el&&!x.list&&document.activeElement!==el){el.focus({preventScroll:true});}
+  if(el&&document.activeElement===el){try{el.setSelectionRange(t.length,t.length);}catch(e){}}
+}
+function atToken(el){const v=el.value.slice(0,el.selectionStart==null?el.value.length:el.selectionStart);const m=v.match(/(^|\s)@([A-Za-z]*)$/);return m?{q:m[2],at:v.length-m[2].length-1}:null;}
+function atHide(ctx){const b=document.getElementById('at-'+ctx);if(b){b.hidden=true;b.innerHTML='';}}
+function atSuggest(ctx,el){const box=document.getElementById('at-'+ctx);if(!box)return;const tk=atToken(el);
+  const l=tk?tagWho().filter(p=>p.toLowerCase().startsWith(tk.q.toLowerCase())&&p.toLowerCase()!==tk.q.toLowerCase()):[];
+  if(!l.length){atHide(ctx);return;}
+  box.innerHTML=l.map(p=>`<button type="button" role="option" data-act="atpick" data-ctx="${ctx}" data-p="${esc(p)}"><span class="av">${avatarInner(p)}</span>${esc(p)}</button>`).join('');box.hidden=false;}
+function atPick(ctx,p){const x=TAGX[ctx];const el=document.getElementById(x&&x.input);if(!el)return;const tk=atToken(el);const cur=el.selectionStart==null?el.value.length:el.selectionStart;
+  const start=tk?tk.at:cur;const max=+el.getAttribute('maxlength')||999;const before=el.value.slice(0,start),after=el.value.slice(cur).replace(/^\s+/,'');
+  const t=(before+'@'+p+' '+after).slice(0,max);el.value=t;x.setText(t);const pos=Math.min(t.length,(before+'@'+p+' ').length);
+  el.focus({preventScroll:true});try{el.setSelectionRange(pos,pos);}catch(e){}atHide(ctx);tagSync(ctx);}
+// keep the keyboard up: tapping a name must not take focus away from the text box
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.atlist button,.tagrow .tg'))e.preventDefault();});
+function picTags(p,m){return m?tagsOf(m,m.cap,p):[];}
+function taggedPics(p){const out=[];for(const q of PEOPLE){if(q===p)continue;const ix=D.pic[q]||{};for(const id in ix){const m=ix[id];if(m&&m.sh&&picTags(q,m).includes(p))out.push({q,id,m});}}return out.sort((a,b)=>(+b.m.at||0)-(+a.m.at||0));}
+function taggedCard(p){const l=taggedPics(p);if(!l.length)return '';return `<div class="tagsec"><div class="hsec" style="margin:4px 0 8px">Tagged in</div><div class="pgrid">${l.map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.q+'.'+x.id)}" aria-label="Photo from ${esc(x.q)}"><img data-pic="${esc(x.q)}|${esc(x.id)}-t" alt=""><span class="who">from ${esc(x.q)}</span></a>`).join('')}</div></div>`;}
 function cmtsFor(id){const out=[];for(const p of PEOPLE){const l=(D.cmt[p]||{})[id];if(Array.isArray(l))l.forEach(c=>{if(c&&c.id&&c.t)out.push({p,id:c.id,t:String(c.t),at:+c.at||0});});}return out.sort((a,b)=>a.at-b.at);}
 function agoLabel(at){const m=Math.floor((Date.now()-at)/60000);if(m<1)return 'now';if(m<60)return m+'m';const h=Math.floor(m/60);if(h<24)return h+'h';const d=Math.floor(h/24);if(d===1)return 'Yesterday';if(d<7)return d+'d';try{return new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric'});}catch(e){return '';}}
 function cmtLink(id,owner){if(!me||(ui.cmt&&ui.cmt.id===id))return '';return `<button type="button" class="link sayit" data-act="cmtopen" data-id="${esc(id)}" data-o="${esc(owner||'')}">Say something</button>`;}
 function cmtBlock(id){
   const l=cmtsFor(id);const open=ui.cmt&&ui.cmt.id===id;
-  const list=l.length?`<div class="cmts">${l.map(c=>`<div class="cmt"><b>${esc(c.p)}</b> ${esc(c.t)}<span class="cmt-t">${esc(agoLabel(c.at))}</span>${c.p===me?`<button type="button" class="cmt-del" data-act="cmtdel" data-id="${esc(id)}" data-c="${esc(c.id)}" aria-label="Delete your comment">Delete</button>`:''}</div>`).join('')}</div>`:'';
-  const box=open?`<div class="cmt-box"><label class="vh" for="cmt-in">Say something nice, or at least funny</label><input id="cmt-in" class="cmt-input" type="text" maxlength="${CMT_MAX}" autocomplete="off" enterkeyhint="send" placeholder="Say something nice, or at least funny" value="${esc(ui.cmtText||'')}" data-in="cmt"><button type="button" class="link" data-act="cmtpost">Post</button></div><button type="button" class="link" data-act="cmtcancel" style="align-self:flex-start">Cancel</button>`:'';
+  const list=l.length?`<div class="cmts">${l.map(c=>`<div class="cmt"><b>${esc(c.p)}</b> ${mentionHtml(c.t)}<span class="cmt-t">${esc(agoLabel(c.at))}</span>${c.p===me?`<button type="button" class="cmt-del" data-act="cmtdel" data-id="${esc(id)}" data-c="${esc(c.id)}" aria-label="Delete your comment">Delete</button>`:''}</div>`).join('')}</div>`:'';
+  const box=open?`<div class="cmt-box"><label class="vh" for="cmt-in">Say something nice, or at least funny</label><input id="cmt-in" class="cmt-input" type="text" maxlength="${CMT_MAX}" autocomplete="off" enterkeyhint="send" placeholder="Say something nice, or at least funny" value="${esc(ui.cmtText||'')}" data-in="cmt"><button type="button" class="link" data-act="cmtpost">Post</button></div>${atBox('cmt')}${tagRow('cmt','Tag someone')}<button type="button" class="link" data-act="cmtcancel" style="align-self:flex-start">Cancel</button>`:'';
   return list+box;
 }
 function cmtPost(){
   const c=ui.cmt;if(!c||!me)return;const inp=document.getElementById('cmt-in');const t=String(inp?inp.value:ui.cmtText||'').trim().slice(0,CMT_MAX);
   if(inp)inp.blur();ui.cmt=null;ui.cmtText='';
-  if(t){const mine=D.cmt[me]||(D.cmt[me]={});const e={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,at:Date.now()};if(PEOPLE.includes(c.o))e.o=c.o;(mine[c.id]||(mine[c.id]=[])).push(e);save('cmt');}
+  if(t){const mine=D.cmt[me]||(D.cmt[me]={});const e={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,at:Date.now()};if(PEOPLE.includes(c.o))e.o=c.o;const tg=tagsOf(null,t,me);if(tg.length)e.tg=tg;(mine[c.id]||(mine[c.id]=[])).push(e);save('cmt');}
   render();
 }
 function renderSoft(){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('cmt-input')){ui.dirty=true;return;}render();}
@@ -1624,7 +1686,7 @@ function viewPhoto(arg){
   return sub(['#photos','Back'])+`<div class="body">
   <img class="pview" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}">
   <div><div class="h2">${esc(p)}</div><div class="small">${esc(fmtShort(m.day))}</div></div>
-  ${m.cap?`<div style="font-size:15px;line-height:1.45;overflow-wrap:anywhere">${esc(m.cap)}</div>`:''}
+  ${m.cap?`<div style="font-size:15px;line-height:1.45;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${picTags(p,m).length?`<div class="small">With ${namesHtml(picTags(p,m))}</div>`:''}
   ${Loc.row(m.loc||'','viewer',own)}
   <div class="rxrow">${rxHtml(eid)}${cmtLink(eid,p)}</div>${cmtBlock(eid)}
   ${own?`<button class="link" data-act="picdel" data-id="${esc(id)}" style="align-self:flex-start">${ui.picDel===id?'Tap again to delete':'Delete'}</button>`:''}
@@ -1832,7 +1894,7 @@ const PicSheet={st:null,
     let main;
     if(st.busy&&!st.data)main='<div class="small" role="status">Getting your photo ready</div>';
     else if(!st.data)main=`<div class="two"><label for="ps-cam">Take photo</label><label for="ps-lib">Choose photo</label></div>${st.err?`<div class="small" role="alert" style="color:var(--text)">${esc(st.err)}</div>`:''}`;
-    else main=`<img class="prev" src="${st.data}" alt="Your photo"><div class="field"><label class="vh" for="ps-cap">Caption</label><input id="ps-cap" type="text" maxlength="140" autocomplete="off" placeholder="A caption, if you want one" value="${esc(st.cap)}" data-in="ps-cap"></div>${Loc.row(st.loc,'sheet',true)}${st.err?`<div class="small" role="alert" style="color:var(--text)">${esc(st.err)}</div>`:''}<button class="pill" data-act="pssave"${st.busy?' disabled':''}>${st.busy?'Saving':'Save photo'}</button><div class="two"><label for="ps-lib">Choose another</label></div>`;
+    else main=`<img class="prev" src="${st.data}" alt="Your photo"><div class="field"><label class="vh" for="ps-cap">Caption</label><input id="ps-cap" type="text" maxlength="140" autocomplete="off" placeholder="A caption, if you want one" value="${esc(st.cap)}" data-in="ps-cap"></div>${atBox('ps')}${(h?h.shared:true)?tagRow('ps','Who is in it?'):''}${Loc.row(st.loc,'sheet',true)}${st.err?`<div class="small" role="alert" style="color:var(--text)">${esc(st.err)}</div>`:''}<button class="pill" data-act="pssave"${st.busy?' disabled':''}>${st.busy?'Saving':'Save photo'}</button><div class="two"><label for="ps-lib">Choose another</label></div>`;
     e.innerHTML=`<button class="scrim" data-act="pscancel" aria-label="Close"></button><div class="ps" role="dialog" aria-modal="true" aria-label="Add a photo"><div class="grab"></div><div class="label">Add a photo</div>${main}<div class="small">${esc(note)}</div><button class="link" data-act="pscancel" style="align-self:center">Cancel</button><input id="ps-cam" class="vh" type="file" accept="image/*" capture="environment" aria-label="Take a photo"><input id="ps-lib" class="vh" type="file" accept="image/*" aria-label="Choose a photo"></div>`;
     e.hidden=false;
   },
@@ -1847,6 +1909,7 @@ const PicSheet={st:null,
     try{await picSet(id,st.data);await picSet(id+'-t',st.thumb||st.data);}catch(x){console.error(x);st.busy=false;st.err='That did not save. Check your connection and try again.';this.paint();return;}
     const f=st.hid?findHabit(st.hid):null;const h=f&&f.p===me?f.h:null;
     (D.pic[me]||(D.pic[me]={}))[id]={day:st.day,hid:st.hid||'',cap:(st.cap||'').trim().slice(0,140),at:Date.now(),sh:h?!!h.shared:true};
+    {const tg=D.pic[me][id].sh?tagsOf({tg:st.tg},st.cap,me):[];if(tg.length)D.pic[me][id].tg=tg;}
     if(st.loc)D.pic[me][id].loc=st.loc.slice(0,80);
     save('pic');
     if(h&&h.type!=='number'&&!isDone(me,h,st.day)){setVal(h.id,st.day,1);ui.popId=h.id;}
@@ -2384,10 +2447,10 @@ document.addEventListener('click',e=>{
     case 'cov':setVal(id,t,val(me,id,t)>=1?0:1);break;
     case 'preset':{const p=ALLP.find(x=>x.id===id);const d=ui.draft;d.preset=id;d.icon=null;ui.iconGo=id;d.name=p.full;d.type=p.type;if(p.target){d.target=p.target;d.unit=p.unit;d.step=p.step;d.stepTouched=true;}else{d.target=1;}break;}
     case 'dtype':ui.draft.type=b.dataset.v;if(b.dataset.v==='number'&&ui.draft.target<2){ui.draft.target=100;ui.draft.unit='reps';ui.draft.step=10;}break;
-    case 'brewopen':ui.brewOpen=true;ui.brewFull=false;haptic('tap');break;
+    case 'brewopen':ui.brewOpen=true;ui.brewFull=false;{const m0=brewAns(me,t);ui.brewText=m0?m0.t:'';}haptic('tap');break;
     case 'brewclose':ui.brewOpen=false;break;
     case 'brewfull':ui.brewFull=!ui.brewFull;ui.brewOpen=false;break;
-    case 'brewsave':{const el=document.getElementById('bi');const v=(el?el.value:'').replace(/\s+/g,' ').trim().slice(0,140);if(v){(D.qa[me]||(D.qa[me]={}))[t]={t:v,at:Date.now()};save('qa');haptic('done');ui.starPop=me+t;setTimeout(()=>{ui.starPop=null;},900);}ui.brewOpen=false;ui.brewFull=false;break;}
+    case 'brewsave':{const el=document.getElementById('bi');const v=(el?el.value:'').replace(/\s+/g,' ').trim().slice(0,140);if(v){const tg=tagsOf(null,v,me);(D.qa[me]||(D.qa[me]={}))[t]=tg.length?{t:v,at:Date.now(),tg}:{t:v,at:Date.now()};save('qa');haptic('done');ui.starPop=me+t;setTimeout(()=>{ui.starPop=null;},900);}ui.brewOpen=false;ui.brewFull=false;break;}
     case 'dfreq':ui.draft.freq=b.dataset.v;break;
     case 'dweekup':ui.draft.perWeek=Math.min(7,(+ui.draft.perWeek||1)+1);break;
     case 'dweekdn':ui.draft.perWeek=Math.max(1,(+ui.draft.perWeek||1)-1);break;
@@ -2432,7 +2495,7 @@ document.addEventListener('click',e=>{
     case 'histtoggle':ui.hist[b.dataset.p]=!ui.hist[b.dataset.p];break;
     case 'shradd':{const u=safeUrl(ui.shr.url);if(!u){ui.shr.err='That link does not look right. Check it and try again.';break;}
       const cur=Array.isArray(D.shr[me])?D.shr[me]:[];if(cur.some(x=>safeUrl(x.u)===u)){ui.shr.err='You already sent that one.';break;}
-      cur.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),u,l:(ui.shr.label||'').trim().slice(0,120),at:new Date().toISOString()});D.shr[me]=cur;save('shr');ui.shr={url:'',label:'',err:''};break;}
+      {const l=(ui.shr.label||'').trim().slice(0,120);const tg=tagsOf({tg:ui.shr.tg},l,me);const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),u,l,at:new Date().toISOString()};if(tg.length)it.tg=tg;cur.push(it);}D.shr[me]=cur;save('shr');ui.shr={url:'',label:'',err:'',tg:[]};break;}
     case 'shrdel':{const id=b.dataset.id;if(ui.shrDel===id){D.shr[me]=(D.shr[me]||[]).filter(x=>x.id!==id);save('shr');ui.shrDel=null;}else ui.shrDel=id;break;}
     case 'picadd':PicSheet.open({hid:b.dataset.id||null,day:todayK()});return;
     case 'picf':ui.picF=b.dataset.v;break;
@@ -2448,6 +2511,8 @@ document.addEventListener('click',e=>{
     case 'cmtdel':{const mine=D.cmt[me]||{};const l=mine[id];if(Array.isArray(l)){mine[id]=l.filter(c=>c&&c.id!==b.dataset.c);if(!mine[id].length)delete mine[id];save('cmt');}break;}
     case 'pscancel':PicSheet.close();return;
     case 'pssave':PicSheet.save();return;
+    case 'tagtog':tagToggle(b.dataset.ctx,b.dataset.p);return;
+    case 'atpick':atPick(b.dataset.ctx,b.dataset.p);return;
     case 'skywho':ui.sky=b.dataset.p;break;
     case 'personsky':ui.sky=b.dataset.p;ui.skyBack='#person/'+encodeURIComponent(b.dataset.p);location.hash='#sky';return;
     case 'skytab':ui.skyTab=b.dataset.v;break;
@@ -2466,11 +2531,11 @@ document.addEventListener('input',e=>{
   if(i==='sname'){const pr=D.prof[me]||(D.prof[me]={});pr.name=v;clearTimeout(window.__bt);window.__bt=setTimeout(()=>save('prof'),500);return;}
   if(i.startsWith('cur-')){const f=i.slice(4),row=CUR_F.find(x=>x[0]===f);if(!row)return;ui.curQ[f]=v;clearTimeout(window.__ct);window.__ct=setTimeout(async()=>{const q=(ui.curQ[f]||'').trim();if(!q){ui.curRes[f]=null;curPaint(f);return;}ui.curRes[f]='loading';curPaint(f);const r=await mediaSearch(row[2],q);if((ui.curQ[f]||'').trim()!==q)return;ui.curRes[f]=r;curPaint(f);},400);curPaint(f);return;}
   if(i==='shr-url'){ui.shr.url=v;ui.shr.err='';return;}
-  if(i==='shr-label'){ui.shr.label=v;return;}
-  if(i==='cmt'){ui.cmtText=v;return;}
+  if(i==='shr-label'){ui.shr.label=v;tagSync('shr');atSuggest('shr',e.target);return;}
+  if(i==='cmt'){ui.cmtText=v;tagSync('cmt');atSuggest('cmt',e.target);return;}
   if(i==='loc-typed'){if(Loc.st)Loc.st.typed=v;return;}
-  if(i==='ps-cap'){if(PicSheet.st)PicSheet.st.cap=v;return;}
-  if(i==='brew')return;
+  if(i==='ps-cap'){if(PicSheet.st)PicSheet.st.cap=v;tagSync('ps');atSuggest('ps',e.target);return;}
+  if(i==='brew'){ui.brewText=v;tagSync('brew');atSuggest('brew',e.target);return;}
   const d=ui.draft;if(!d)return;
   d[i]=v;
   if(i==='name'&&d.preset&&ALLP.find(x=>x.id===d.preset).full!==v)d.preset=null;

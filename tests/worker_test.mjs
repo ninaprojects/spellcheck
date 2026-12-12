@@ -1214,6 +1214,42 @@ check('someone without notifications is skipped, the others still hear', sentTo(
   check('group habit: to the other three, same line the Tea post shows', gh.length === 3 && gh.every(x => x.body === fillIn(toWho(appPick(L_GROUP, 'g1')), { who: 'Lauren', habit: 'Sunday reset' })), gh);
   check('social: a busy minute stays under the call budget', W.callsUsed() < 46, W.callsUsed());
 
+  // tags (Dec 9, 2026): photo, brew answer and shared read pushes to the tagged friend, once, with the approved TG lines
+  const tagT = new Date(plus(TUE_2PM, 1000)).getTime();
+  const isTG = (x, where, who) => COPY.TG.some(l => titlesOf(l).includes(x.title) && fillIn(l.body, { who, where }) === x.body);
+  put('h3-pic-Nina', { p1: { day: TUE, hid: '', cap: 'cozy szn', at: tagT, sh: true, tg: ['Kellye'] }, p2: { day: TUE, hid: '', cap: 'secret', at: tagT, sh: false, tg: ['Lauren'] } });
+  await runH(plus(TUE_2PM, 1000));
+  const t0 = pushes.filter(x => /tagged you/.test(x.body));
+  check('tags: a tagged photo pushes the tagged friend', t0.length === 1 && t0[0].to === 'Kellye' && isTG(t0[0], 'a photo', 'Nina'), pushes);
+  put('h3-pic-Nina', { p1: { day: TUE, hid: '', cap: 'cozy szn', at: tagT, sh: true, tg: ['Kellye', 'Carolina'] }, p2: { day: TUE, hid: '', cap: 'secret', at: tagT, sh: false, tg: ['Lauren'] } });
+  await runH(plus(TUE_2PM, 1010));
+  const tp = pushes.filter(x => /tagged you/.test(x.body));
+  check('tags: a name added to a photo pushes only her, with an approved line', tp.length === 1 && tp[0].to === 'Carolina' && isTG(tp[0], 'a photo', 'Nina'), pushes);
+  check('tags: the push opens the photo post', tp[0] && tp[0].target === 'post:pic:Nina:p1', tp[0]);
+  check('tags: a private photo never pushes', !pushes.some(x => x.to === 'Lauren'), pushes);
+  await runH(plus(TUE_2PM, 1020));
+  check('tags: never sent twice', !pushes.some(x => /tagged you/.test(x.body)), pushes);
+  put('h3-qa-Lauren', { [TUE]: { t: '@Kellye said it first', at: tagT, tg: ['Kellye'] } });
+  await runH(plus(TUE_2PM, 1030));
+  const tk = pushes.filter(x => x.to === 'Kellye');
+  check('tags: brew answer, the tagged friend gets the tag push instead of the plain answer push', tk.length === 1 && isTG(tk[0], 'her brew answer', 'Lauren'), pushes);
+  check('tags: the others who answered still get the plain answer push', pushes.some(x => x.to === 'Nina' && !/tagged you/.test(x.body)), pushes);
+  put('h3-shr-Lauren', [{ id: 's1', u: 'https://example.com/a', l: 'The best essay on naps', at: at1 }, { id: 's2', u: 'https://example.com/b', l: 'For you', at: new Date(tagT).toISOString(), tg: ['Nina'] }]);
+  await runH(plus(TUE_2PM, 1040));
+  const tn = pushes.filter(x => x.to === 'Nina');
+  check('tags: shared read, the tagged friend gets one push, the tag one', tn.length === 1 && isTG(tn[0], 'a read', 'Lauren'), pushes);
+  check('tags: the rest still get the shared read push', pushes.filter(x => x.body === 'For you').length === 2, pushes);
+  put('recal-notif-prefs:Carolina', { reactions: false });
+  put('h3-pic-Kellye', { k9: { day: TUE, hid: '', cap: '', at: tagT, sh: true, tg: ['Carolina'] } });
+  await runH(plus(TUE_2PM, 1050));
+  check('tags: the Reactions and comments switch turns them off', !pushes.some(x => x.to === 'Carolina'), pushes);
+  put('recal-notif-prefs:Carolina', {});
+  { const st = JSON.parse(store['h3-push-state']); delete st.soc.tgInit; delete st.soc.tgSeen; store['h3-push-state'] = JSON.stringify(st);
+    put('h3-pic-Lauren', { l9: { day: TUE, hid: '', cap: '', at: tagT, sh: true, tg: ['Nina'] } });
+    await runH(plus(TUE_2PM, 1060));
+    check('tags: the first run of the new Worker only records tags that already exist', !pushes.some(x => /tagged you/.test(x.body)), pushes); }
+  check('tags: TG lines have no em dashes and titles end with the star', COPY.TG.length === 4 && COPY.TG.every(l => !/[–—]/.test(l.title + l.body) && /✦$/.test(l.title)), COPY.TG);
+
   // milestones: private line to her, Tea line to the coven (shared habits only)
   resetWorld();
   const six = {}; for (let i = 1; i <= 6; i++) six[dayBack(i)] = { k: 1, q: 1 };
@@ -1288,6 +1324,19 @@ check('someone without notifications is skipped, the others still hear', sentTo(
   put('h3-cmt-Kellye', { 'qa:2026-11-12': [{ id: 'c11', t: 'ha', at: ms(NOW, -1) }] });
   await runC(NOW);
   check('h3 comments: earlier brew commenter hears On the brew answers', pushes.some(x => x.to === 'Nina' && x.body === 'On the brew answers: ha'), pushes);
+  // tagged in a comment: the tag push wins over the usual comment push (Dec 9, 2026)
+  {
+    const C = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'push-copy.json'), 'utf8'));
+    put('h3-cmt-Kellye', { 'pic:Nina:n1': [{ id: 'c20', t: '@Carolina look', at: ms(NOW, 0), tg: ['Carolina'] }] });
+    await runC(NOW);
+    const tl = pushes.filter(x => x.to === 'Carolina'), tn = pushes.filter(x => x.to === 'Nina');
+    check('h3 comments: tagged friend gets the tag push', tl.length === 1 && C.TG.some(l => l.title === tl[0].title && l.body.replace('{who}', 'Kellye').replace('{where}', 'a comment') === tl[0].body), pushes);
+    check('h3 comments: tag push opens the post', tl[0] && tl[0].target === 'post:pic:Nina:n1', tl[0]);
+    check('h3 comments: the owner still gets the usual comment push', tn.length === 1 && tn[0].title === 'Kellye has opinions about your photo', pushes);
+    put('h3-cmt-Kellye', { 'pic:Nina:n1': [{ id: 'c20', t: '@Carolina look', at: ms(NOW, 0), tg: ['Carolina'] }], 'pic:Lauren:l1': [{ id: 'c21', t: 'mine', at: ms(NOW, 0), tg: ['Kellye'] }] });
+    await runC(NOW);
+    check('h3 comments: tagging yourself sends nothing to you', !pushes.some(x => x.to === 'Kellye'), pushes);
+  }
   // junk values do not break it
   put('h3-cmt-Carolina', { 'pic:Kellye:k1': 'nope', x: [null, 5, { id: 'q' }] });
   let threw = false; try { await runC(NOW); } catch (e) { threw = true; }
