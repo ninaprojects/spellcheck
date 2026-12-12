@@ -1,5 +1,5 @@
 """Fonts (Dec 2026, index.html): Noto Serif Display is only for the Spell Check wordmark. Every other serif is
-Instrument Serif. Walks each screen and checks the computed font of every element with text. No network."""
+Instrument Serif, and the interface text is Instrument Sans (Dec 12 2026, replaced Inter). Walks each screen and checks the computed font of every element with text. No network."""
 import os, json, datetime
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -22,6 +22,7 @@ with sync_playwright() as pw:
         p.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
         p.add_init_script(SEED)
         p.goto('file://'+os.path.abspath(APP)+'#today'); p.wait_for_timeout(600)
+        ck(f'{w} interface text is Instrument Sans, and Inter is gone',p.evaluate("getComputedStyle(document.body).fontFamily").startswith('"Instrument Sans"') and p.evaluate("!document.documentElement.outerHTML.match(/font-family:Inter,|px Inter,|family=Inter/)"))
         ck(f'{w} wordmark is Noto Serif Display',p.evaluate("getComputedStyle(document.querySelector('.brand')).fontFamily").startswith('"Noto Serif Display"'))
         for h in ['#today','#coven','#standings','#habits','#habit/a','#edit/a','#me','#me/settings','#person/Kellye','#setup','#add']:
             p.evaluate(f"location.hash='{h}'"); p.wait_for_timeout(250)

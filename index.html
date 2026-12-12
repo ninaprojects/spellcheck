@@ -16,7 +16,7 @@
 <meta property="og:description" content="Small habits, shared with the coven.">
 <meta property="og:image" content="https://ninaprojects.github.io/spellcheck/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+Display:wght@600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Noto+Serif+Display:wght@600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
@@ -25,7 +25,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#1A1420;--surface:#251E2D;--text:#F4EEE8;--sec:#ABA1B3;--line:#322939;--line2:#4A3F55;--ctl:#857A90;--ytint:#3B3120;--ptint:rgba(244,184,210,.14);--plum:#B79CE0;--soft:#34303F;--sky-line:#463F55;color-scheme:dark}
 .check.on{background:#1C3A36;border-color:#3E8F82}.check.on svg path{stroke:#7FD6C8}}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Instrument Sans',Arial,sans-serif;-webkit-text-size-adjust:100%}
 body{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
 button,a,.opt{touch-action:manipulation}
@@ -482,12 +482,12 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .vbub>span:first-of-type{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .vbub::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--lavt)}
 .vbub.vnew{background:var(--surface);border:1.5px dashed var(--lav);color:var(--lavi)}.vbub.vnew::after{border-top-color:var(--lav)}
-.vheart{display:block;font:600 11px Inter,sans-serif;color:var(--lavi);margin-top:3px}
+.vheart{display:block;font:600 11px 'Instrument Sans',sans-serif;color:var(--lavi);margin-top:3px}
 .vtwin .vbub{background:linear-gradient(105deg,var(--lavh),var(--ptint));font-size:17px;padding:13px 10px;cursor:pointer}.vtwin .vbub::after{display:none}
 .vtag{position:absolute;right:8px;top:-9px;font:italic 14px 'Instrument Serif',Georgia,serif;color:var(--lavi)}
 .vpair{display:grid;gap:8px;width:100%}
 .viberow .vface{width:56px;height:56px;font-size:17px;flex:none;position:relative}
-.vnm{font:500 11px Inter,sans-serif;letter-spacing:.04em;color:var(--sec)}
+.vnm{font:500 11px 'Instrument Sans',sans-serif;letter-spacing:.04em;color:var(--sec)}
 @media (prefers-reduced-motion:no-preference){.vbub.pop{animation:vpop .35s cubic-bezier(.3,1.6,.5,1)}@keyframes vpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
  .vbs.in{animation:vup .22s ease-out}@keyframes vup{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}}
 .strip .avs .av .vdot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;box-sizing:content-box;border-radius:50%;background:var(--lav);border:2px solid var(--bg)}
@@ -504,21 +504,21 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .vhopb .av{width:36px;height:36px;font-size:12px;opacity:.6;overflow:hidden}.vhopb.none .av{opacity:.3}
 .vhopb.sel .av{opacity:1;width:44px;height:44px;border-color:var(--lav);box-shadow:0 0 0 4px var(--lavt)}
 .vtwinbtn{display:inline-flex;align-items:center;min-height:52px;border:0;border-radius:999px;background:var(--lavt);color:var(--lavd);padding:5px 22px 5px 8px;font:italic 22px 'Instrument Serif',Georgia,serif;cursor:pointer;margin-top:4px}
-.vtwinbtn .av{width:40px;height:40px;font-size:14px;overflow:hidden}.vtwinbtn .vplus{margin-left:-10px;margin-right:12px;border:2px dashed var(--lav);color:var(--lavi);font:400 22px Inter,sans-serif}
+.vtwinbtn .av{width:40px;height:40px;font-size:14px;overflow:hidden}.vtwinbtn .vplus{margin-left:-10px;margin-right:12px;border:2px dashed var(--lav);color:var(--lavi);font:400 22px 'Instrument Sans',sans-serif}
 .vrx{display:flex;justify-content:center;margin-top:4px}.vrx .rx{justify-content:center}
 .vwhos{display:flex;justify-content:center;gap:22px;margin:6px 0 4px}
 .vwho{position:relative}.vwho .av{font-size:14px;overflow:hidden}
-.vwho b{position:absolute;right:-9px;bottom:-5px;min-width:22px;height:22px;border-radius:999px;background:var(--ptint);border:2px solid var(--bg);font:400 11px/22px Inter,sans-serif;padding:0 3px}
+.vwho b{position:absolute;right:-9px;bottom:-5px;min-width:22px;height:22px;border-radius:999px;background:var(--ptint);border:2px solid var(--bg);font:400 11px/22px 'Instrument Sans',sans-serif;padding:0 3px}
 .vthoughts{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left}
 .vthought{display:flex;gap:9px;align-items:flex-end}.vthought .av{width:28px;height:28px;font-size:11px;flex:none;overflow:hidden}
 .vsaid{background:var(--soft);border-radius:16px 16px 16px 4px;padding:9px 13px;font-size:14px;overflow-wrap:anywhere;min-width:0}
 .vreply,.vown{display:flex;align-items:center;gap:10px;width:100%}
-.vreply input,.vown input{flex:1;min-width:0;border-radius:999px;border:1px solid var(--line2);padding:13px 18px;font:400 16px Inter,sans-serif;background:var(--surface);color:var(--text)}
+.vreply input,.vown input{flex:1;min-width:0;border-radius:999px;border:1px solid var(--line2);padding:13px 18px;font:400 16px 'Instrument Sans',sans-serif;background:var(--surface);color:var(--text)}
 .vreply [hidden]{display:none}.vreply input::placeholder{font-size:14px}
 .vcount{font-size:11px;color:var(--sec);min-width:36px}
 .vlinks{display:flex;justify-content:center;gap:28px}
 .vpick{width:100%}.vpick[hidden]{display:none}
-.vtabs{display:flex;justify-content:center;gap:6px}.vtabs button{background:none;border:0;border-bottom:2px solid transparent;min-height:44px;padding:0 9px;font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sec);cursor:pointer}
+.vtabs{display:flex;justify-content:center;gap:6px}.vtabs button{background:none;border:0;border-bottom:2px solid transparent;min-height:44px;padding:0 9px;font:600 11px 'Instrument Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sec);cursor:pointer}
 .vtabs button.on{color:var(--lavd);border-bottom-color:var(--lav)}
 .vlines{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .vline{border:2px solid transparent;border-radius:999px;background:var(--lavt);color:var(--lavd);min-height:46px;padding:8px 16px;font:italic 18px 'Instrument Serif',Georgia,serif;cursor:pointer}
@@ -597,6 +597,111 @@ input[type=text],input[type=number],input[type=tel],textarea{background:rgba(255
 .alldone{background:linear-gradient(180deg,rgba(233,199,122,.18),rgba(233,199,122,.08));box-shadow:0 0 24px rgba(233,199,122,.18),inset 0 0 0 1px rgba(233,199,122,.35);color:#F6E7C1}
 }
 @media (prefers-reduced-transparency:reduce){nav,.pghd.c{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}}
+
+/* ---------- The new look (Dec 12 2026, Nina approved the mockups): Instrument Sans, cream and ink, framed sky and vote
+   cards, habit cards, floating tab bar, stars. Light colours live in the light query so the midnight dark mode keeps its own. */
+:root{--paper:#FFFDF9;--edge:#1E1830}
+@media (prefers-color-scheme:light){:root{--bg:#FBF7F0;--surface:#FFFDF9;--text:#1E1830;--sec:#6B6560;--line:#E4DCCD;--line2:#D9D3C7}}
+@media (prefers-color-scheme:dark){:root{--paper:var(--surface);--edge:var(--line2)}}
+body{word-spacing:.02em}
+.top{padding-left:20px;padding-right:20px}.brand{font-size:19px}
+.top .strip{gap:0}.top .strip .avs{gap:0}
+.top .strip .avs a.av{width:32px;height:32px;margin-left:-6px;overflow:visible;position:relative;text-decoration:none;color:#1E1830;background:var(--pc);border:2px solid var(--bg);font:400 18px 'Instrument Serif',Georgia,serif;box-shadow:none;animation:none}
+.top .strip .avs a.av:first-child{margin-left:0}
+.top .strip .avs a.av.on{box-shadow:0 0 0 1.5px var(--text)}
+.top .strip .cbd{width:13px;height:13px;line-height:11px;font-size:8px;right:-2px;bottom:-3px}
+.pghd{display:block}.pghd .pgtitle{font-size:calc(46px - 24px*var(--p));line-height:1;letter-spacing:-.01em}
+.pghd .pgrule{display:none}
+.pghd.dated{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:12px}
+.pghd.dated .pgtitle{grid-column:1;grid-row:1}
+.pghd.dated .pgeb{grid-column:2;grid-row:1;height:auto;text-align:right;text-transform:none;letter-spacing:0;font:italic 400 16px/1.05 'Instrument Serif',Georgia,serif;color:var(--plum);padding-bottom:3px}
+.pghd>.tk{opacity:1}
+.sh2,.hsec{font-weight:400}.skylab.hsec{color:var(--plum)}
+.link,.seg button,.tc .tlink{font-weight:600;letter-spacing:.14em}
+/* stars */
+.tk{position:absolute;font-style:normal;line-height:1;pointer-events:none;color:#C98F12;z-index:1}
+@media (prefers-reduced-motion:no-preference){.tk{animation:tk 1s ease-in-out var(--d) 3,tkgone .6s ease var(--f) forwards}.tk.stay{animation:tk 1s ease-in-out var(--d) 3}.tk.stay.still{animation:none}@keyframes tk{50%{opacity:.15;transform:scale(.55) rotate(45deg)}}@keyframes tkgone{to{opacity:0}}}
+@media (prefers-reduced-motion:reduce){.tk:not(.stay){display:none}}
+/* sky card */
+.tc.today{border-radius:20px;outline:0;cursor:auto;padding-top:18px!important}
+.tc.today::before{content:'';position:absolute;inset:5px;border:1px solid var(--ol);border-radius:15px;pointer-events:none}
+.tc.today .tag{font-size:19px}.tc.today .mood{font-size:21px;text-wrap:balance}
+.tc.today>:not(.m):not(.tk){position:relative;z-index:2}
+/* claim card */
+.claimcard{border:1px solid var(--edge);border-radius:20px;background:var(--paper);padding:14px 16px 16px!important}
+/* brew */
+.brewcard{border-radius:20px;background:#2A1C47}
+.brewcard:not(#brewsheet .bs) .brewstar,.brewcard .brewmoon{display:none}
+.brewcard .label{color:#FFC94F}.brewcard .bq{font-size:23px!important;margin-right:0!important;text-wrap:pretty}
+.brewcard .con .ln{width:0;display:none}.brewcard .con .n{margin-left:-4px;background:#2A1C47}.brewcard .con .n:first-child{margin-left:0}.brewcard .con .n.on{background:#FFC94F}
+/* habit cards on Today */
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:6px 2px}
+.habit.htile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-height:124px;padding:14px 6px 10px;text-align:center;border:1px solid var(--edge);border-radius:14px;background:var(--paper);transform:rotate(var(--t))}
+.habit.htile:last-child{border-bottom:1px solid var(--edge)}
+.habit.htile::before{content:'';position:absolute;inset:4px;border:1px solid currentColor;opacity:.18;border-radius:10px;pointer-events:none}
+.htile .check{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;background:transparent;border:0;z-index:1}
+.htile .check svg{display:none}.htile .check.on{background:transparent;border:0}
+.htile .hico{width:32px;height:32px;border:0;background:none}.htile .hico svg{width:27px;height:27px}
+.habit.htile .name{position:relative;z-index:2;font:400 18px/1.1 'Instrument Serif',Georgia,serif;text-align:center;margin-top:auto;min-height:32px;padding:9px 4px 1px;max-width:100%;overflow-wrap:anywhere}
+.htile .tags{justify-content:center;font-size:11px;line-height:1.3;margin:0}
+.htile .showlink,.htile .steps,.htile .small{position:relative;z-index:2}
+.htile .steps{display:flex;gap:4px;align-items:center;justify-content:center}.htile .step{min-width:44px;padding:0 6px}
+.htile .showlink{min-height:32px;letter-spacing:.06em;font-size:10px}
+.habit.htile.full,.habit.htile.full:has(.check.on){background:#17776A;border-color:#17776A;color:#fff}
+.habit.htile.full .hico,.habit.htile.full:has(.check.on) .hico{background:none;border:0;color:#fff}
+.habit.htile.full .name,.habit.htile.full .tags,.habit.htile.full .done,.habit.htile.full .showlink,.habit.htile.full .small{color:#fff}
+.habit.htile.full::after{content:'\2726';position:absolute;top:6px;right:9px;font-size:12px;color:#FFC94F}
+/* coven rows on Today */
+.covsec .habit .hico{display:none}.covsec .habit{border-top:1px solid var(--line);padding:6px 0}
+.covsec .name2{font:400 18px/1.15 'Instrument Serif',Georgia,serif}
+/* vibe row faces */
+.viberow .av,.vibesheet .av,.vhop .av,.vthought .av,.vwho .av{background:var(--pc,var(--surface));color:#1E1830}
+.viberow .vface{font:400 22px 'Instrument Serif',Georgia,serif;border:1px solid var(--line2)}
+.viberow .vface.on{border:1.5px solid var(--text)}
+/* vote card */
+.vcard>.row{border:1px solid var(--plum);border-radius:20px;padding:12px 16px;background:linear-gradient(#FFF3D6,#FFEEF5);color:#1E1830;position:relative}
+.vcard>.row .small{color:#6B6560}
+.vcard>.row .h2{font:400 22px/1.1 'Instrument Serif',Georgia,serif}
+.vcard .pill.vote{background:none;border-radius:0;min-height:44px;padding:0;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:6px;letter-spacing:.14em;font-size:11px}
+/* feed */
+.feed b,.cmt b{font-weight:500}
+.rx button{min-width:44px;min-height:44px;border-radius:999px;background:none}
+.rx button.on{background:var(--ptint)}
+.cmts{border-left-color:var(--pink)}
+/* habits tab */
+#app[data-tab=habits] .card:has(>.hcard){padding:0!important;gap:10px}
+#app[data-tab=habits] .hcard{flex-direction:column;align-items:stretch;gap:8px;border:1px solid var(--edge);border-radius:16px;background:var(--paper);padding:12px 14px 14px}
+#app[data-tab=habits] .hcard .name{font:400 21px/1.1 'Instrument Serif',Georgia,serif}
+#app[data-tab=habits] .hcard .d7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#app[data-tab=habits] .hcard .d7 i{width:auto;height:32px;border-radius:6px;background:none;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center}
+#app[data-tab=habits] .hcard .d7 i.on{background:#1F8A7C;border-color:#1F8A7C}
+#app[data-tab=habits] .hcard .d7 i.on::after{content:'\2726';color:#FFC94F;font-size:12px;font-style:normal}
+#app[data-tab=habits] .hcard .d7 i.o{border-style:dashed}
+/* me */
+.mehead{position:relative}
+.mehead .phbig{width:96px;height:96px;background:#FFE3A3;color:#1E1830;border:0;margin:6px 0 4px;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--edge);font:400 48px 'Instrument Serif',Georgia,serif}
+.b3 .b3c{border:1px solid var(--edge);border-radius:12px;background:var(--paper);padding:10px 4px}
+.b3 .b3n{font:400 19px/1.1 'Instrument Serif',Georgia,serif}
+.cur .currow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:start;border-top:1px solid var(--line);padding:10px 0 4px}
+.cur .currow .label{padding-top:14px}
+.cur .curbody{display:flex;flex-direction:column;gap:6px;min-width:0}
+/* floating tab bar */
+nav{left:14px;right:14px;width:auto;max-width:452px;margin:0 auto;transform:none;bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:#1E1830;padding:5px;z-index:30}
+nav a{min-height:46px;border-radius:999px;color:#CFC8DD}
+nav a.on{background:#FBF7F0;color:#1E1830;box-shadow:none}
+nav a .pdot{top:8px}
+@media (prefers-color-scheme:dark){nav{background:rgba(28,25,52,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line2)}nav a{color:var(--sec)}nav a.on{background:var(--text);color:#1A1630;box-shadow:none}
+.vcard>.row{background:var(--surface);color:var(--text)}.vcard>.row .small{color:var(--sec)}.tk{color:#E9C77A}}
+@media (prefers-reduced-transparency:reduce){nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1C1934}}
+/* more than four people */
+.top .strip .avs a.av.more{background:var(--paper);color:var(--text);border-color:var(--line2);font:600 11px 'Instrument Sans',sans-serif}
+.con .n.more{font-size:10px}
+.viberow.many{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:12px 20px 2px;margin-left:-20px;margin-right:-20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.viberow.many::-webkit-scrollbar{display:none}
+.viberow.many>.vcol{--w:calc((min(100vw,480px) - 20px)/4.5 - 8px);flex:0 0 var(--w)}
+.viberow.many>.vcol.vtwin{flex-basis:calc(var(--n)*var(--w) + (var(--n) - 1)*8px)}
+.tc .b3plus{color:#1A1630}
+.vcard .pill.vote{background:none!important;box-shadow:none!important;color:inherit!important}
 </style>
 </head>
 <body>
@@ -667,8 +772,8 @@ const Q_PHASE={
 };
 const Q_SEASON={
  sco:['Scorpio season loves a secret. What are you not telling anyone yet?','What are you obsessed with right now, and does it text back?','Who in your life has the best poker face?','What would you do with one day of total power? Be specific.'],
- sag:['What is the most spontaneous thing you want to do before the year ends?','Sagittarius says what everyone is thinking. What are you thinking?','What was the funniest thing that happened to you this week? Embellish it.','What did you change your mind about this year?','What is the most unhinged thing on your bucket list?','Where would you go tomorrow if flights were free?','What is the luckiest thing that ever happened to you?','What risk are you glad you took?','What are you weirdly overconfident about?','What is one rule you are tired of following?','What could you give a surprisingly good talk on, for no reason?','What is the best advice you ignored?','What is a truth you are ready to say out loud?','What is the funniest travel disaster you have lived through?',['Sagittarius wings it and calls it a plan. What did you wing this week, and how did it go?','2026-12-12'],['Sagittarius season is a bad influence with great intentions. Who is yours?','2026-12-12'],['Sagittarius is the friend who overshares at brunch. What is your best overshare this week?','2026-12-12'],['Sagittarius season believes in luck. What are you crossing your fingers for before the year ends?','2026-12-12'],['Main quest who? Sagittarius season is for side quests. What is yours right now?','2026-12-12'],['Sagittarius season turns every errand into a side quest. What was your best one this year?','2026-12-12'],['Which one of us deserves a compliment right now, and what is it?','2026-12-12'],['What compliment have you been sitting on for someone in your life? Spill it here, then send it to them.','2026-12-12'],['Sagittarius season is honest to a fault. Give someone in this group a compliment they did not see coming.','2026-12-12']],
- cap:['What is the long game you are quietly playing?','What would future you thank you for starting this month?','What is your most Capricorn habit? Spreadsheets, schedules and color-coding all count.','What is the most disciplined thing you did this week, and who saw it?',['Capricorn season is climbing season. What is your next rung, and who is holding the ladder?','2026-12-12']]
+ sag:['What is the most spontaneous thing you want to do before the year ends?','Sagittarius says what everyone is thinking. What are you thinking?','What was the funniest thing that happened to you this week? Embellish it.','What did you change your mind about this year?','What is the most unhinged thing on your bucket list?','Where would you go tomorrow if flights were free?','What is the luckiest thing that ever happened to you?','What risk are you glad you took?','What are you weirdly overconfident about?','What is one rule you are tired of following?','What could you give a surprisingly good talk on, for no reason?','What is the best advice you ignored?','What is a truth you are ready to say out loud?','What is the funniest travel disaster you have lived through?',['It\'s Sagittarius season, so winging it counts as a plan. What did you wing this week, and did you stick the landing?','2026-12-12'],['Sagittarius season is a bad influence with great intentions. Who is yours?','2026-12-12'],['Pour the mimosa, lose the filter. What are we finding out about you?','2026-12-12'],['Sagittarius season believes in luck. What are you crossing your fingers for before the year ends?','2026-12-12'],['Main quest who? Sagittarius season is for side quests. What is yours right now?','2026-12-12'],['Sagittarius season turns every errand into a side quest. What was your best one this year?','2026-12-12'],['Which one of us deserves a compliment right now, and what is it?','2026-12-12'],['What compliment have you been sitting on for someone in your life? Spill it here, then send it to them.','2026-12-12'],['Sagittarius season is honest to a fault. Give someone in this group a compliment they did not see coming.','2026-12-12']],
+ cap:['Capricorn season is here and everyone suddenly has a five-year plan. What long game are you quietly playing?','Santa has a list and so do the Capricorns. What\'s at the top of yours?','What is your most Capricorn habit? Spreadsheets, schedules and color-coding all count.','Leftovers count as meal prep. What else are you calling discipline this week?',['Capricorn season is climbing season. What is your next rung, and who is holding the ladder?','2026-12-12']]
 };
 /* Sign seasons (Sun entering the sign), Pacific dates checked Nov 5 2026. After Jan 19 2027 the moon phase pool runs every day until Aquarius questions are written. */
 function brewSeason(k){return k<='2026-11-21'?'sco':k<='2026-12-20'?'sag':k<='2027-01-19'?'cap':null;}
@@ -1150,7 +1255,26 @@ function nav(){
   const t=ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
   return `<nav><a href="#today"${on('today','sky',...(ui.src==='habits'?[]:['habit','edit','add']))}>Today</a><a href="#coven"${on('coven','standings','person','photos','photo')}>Coven</a><a href="#habits"${on('habits',...(ui.src==='habits'?['habit','edit','add']:[]))}>Habits</a><a href="#me"${on('me','connections')}>Me${notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':''}</a></nav>`;
 }
-function topbar(){return `<div class="top"><div class="brand">Spell Check</div><a class="avatar" href="#me" aria-label="${esc(me)}" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(me)}</a></div>`;}
+const PCOL=['#FFE3A3','#FFC2DA','#BFE0FF','#D9D0F5'];
+/* Groups can be bigger than four: circle rows show up to five faces, then four and a "+N". */
+function capFaces(list){return list.length>5?[list.slice(0,4),list.length-4]:[list,0];}
+function faceOrder(first){return PEOPLE.length>5?PEOPLE.slice().sort((a,b)=>(b===me)-(a===me)||first(b)-first(a)):PEOPLE;}
+function allWord(){const n=PEOPLE.length;return n===2?'Both':n>2&&n<9?'All '+['three','four','five','six','seven','eight'][n-3]:'All '+n;}
+function pcol(p){const i=PEOPLE.indexOf(p);return PCOL[(i<0?0:i)%PCOL.length];}
+function friendStack(){
+  const t=todayK(),chId='_coven_'+weekStart(t);
+  const showed=PEOPLE.filter(p=>anyShared(p,t)),covDone=PEOPLE.filter(p=>val(p,chId,t)>=1),waiting=PEOPLE.filter(p=>!anyShared(p,t));
+  const showedLine=showed.length===PEOPLE.length?`${allWord()} showed up today.`:showed.length===0?'Nobody has shown up yet today. Do one thing to go first.':(showed.includes(me)?`${showed.length} of ${PEOPLE.length} showed up. Waiting on ${list(waiting)}.`:`${showed.length} of ${PEOPLE.length} showed up. Do one thing today to join ${list(showed)}.`);
+  return `<div class="strip" role="group" aria-label="${esc(showedLine+' '+covDone.length+' of '+PEOPLE.length+' did this week\'s coven habit.')}"><div class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<a class="av${showed.includes(p)?' on':''}" style="--pc:${pcol(p)}" href="${p===me?'#me':'#person/'+p}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${p}" aria-label="${p}'s vibe"`:` aria-label="${p}'s profile"`}>${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}${PEOPLE.length>5?`<a class="av more" href="#coven" aria-label="${PEOPLE.length-4} more in the coven">+${PEOPLE.length-4}</a>`:''}</div></div>`;
+}
+function topbar(){return `<div class="top"><div class="brand">Spell Check</div>${friendStack()}</div>`;}
+/* Stars twinkle for about 3 seconds when a tab opens, then fade. The Today sky card keeps them, still. A redraw never restarts them. */
+function stars(set,stay){
+  const age=Date.now()-(ui.starAt||0);if(!stay&&age>3700)return '';
+  return set.map(([x,y,z,d])=>`<i class="tk${stay?' stay':''}${stay&&age>3700?' still':''}" aria-hidden="true" style="left:${x};top:${y};font-size:${z}px;--d:${((d*1000-age)/1000).toFixed(2)}s;--f:${((3000-age)/1000).toFixed(2)}s">&#10022;</i>`).join('');
+}
+const HSTARS=[['76%','4px',14,0],['87%','30px',9,.4],['64%','26px',8,.8]];
+const SKYSTARS=[['84%','14%',13,0],['91%','30%',8,.4],['76%','22%',7,.8],['7%','80%',10,.6],['90%','78%',11,.2]];
 function sub(back,right){return `<div class="top"><a class="link" href="${back[0]}">${back[1]}</a>${right||''}</div>`;}
 
 function viewGate(){
@@ -1181,7 +1305,21 @@ function habitRow(h,grp){
   return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>${grp?`${h.type==='number'?`<div class="tags"><span>${v} of ${h.target} ${esc(h.unit)} today</span></div>`:''}<div class="small">${esc(grpLine(h,t))}</div>`:`<div class="tags">${line?`<span>${line}</span>`:''}${tag}</div>`}${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
 }
 
-function pageHead(eb,title,extra){const st=!!extra&&extra.includes('class="strip"');return `<div class="pghd${st?' a':''}">${eb?`<div class="pgeb">${esc(eb)}</div>`:''}${st?`<div class="pgrow"><div class="pgtitle">${esc(title)}</div>${extra}</div>`:`<div class="pgtitle">${esc(title)}</div>`}<div class="pgrule"></div>${st?'':(extra||'')}</div>`;}
+function habitTile(h,i){
+  const p=me,t=todayK(),v=val(p,h.id,t),done=isDone(p,h,t),s=streak(p,h),rest=!counts(h,t),paused=pausedOn(h,t);
+  let line='';
+  if(h.perWeek){const c=weekCount(p,h,weekStart(t));line=`${c} of ${h.perWeek} this week`+(s?` · ${s} week${s===1?'':'s'} in a row`:'');}
+  else if(s)line=`${s} day${s===1?'':'s'} in a row`;
+  if(h.type==='number')line=`${v} of ${h.target} ${esc(h.unit)}`;
+  let over='',ctl='';
+  if(paused)ctl=`<span class="done" style="color:var(--sec)">Paused</span>`;
+  else if(rest)ctl=`<span class="done" style="color:var(--sec)">Rest day</span>`;
+  else if(h.type==='number')ctl=`<div class="steps"><button class="step" aria-label="Remove ${h.step} ${esc(h.unit)}" data-act="sub" data-id="${h.id}">−</button>`+(done?`<span class="done">Done</span>`:`<button class="step" aria-label="Add ${h.step} ${esc(h.unit)}" data-act="add" data-id="${h.id}">+${h.step}</button>`)+`</div>`;
+  else over=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${h.id}">${done?CHECK:''}</button>`;
+  const more=(h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:'')+(h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):'');
+  return `<div class="habit htile${done?' full':''}" style="--t:${[-2,0,2][(i||0)%3]}deg">${over}${habitIcon(h,ui.popId===h.id)}<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button><div class="tags">${line?`<span>${line}</span>`:h.shared?'<span>Shared</span>':''}</div>${more}${ctl}</div>`;
+}
+function pageHead(eb,title,extra){return `<div class="pghd${eb?' dated':''}">${eb?`<div class="pgeb">${esc(eb).replace(', ',',<br>')}</div>`:''}<div class="pgtitle">${esc(title)}</div><div class="pgrule"></div>${extra||''}${eb?'':stars(HSTARS)}</div>`;}
 function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
 let pheadTick=false;window.addEventListener('scroll',()=>{if(pheadTick)return;pheadTick=true;requestAnimationFrame(()=>{pheadTick=false;updatePhead();});},{passive:true});
 function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
@@ -1190,23 +1328,19 @@ function viewToday(){
   const wk=weekStart(t);const ch=covenHabitFor(wk);
   const chId='_coven_'+wk;const chDone=val(me,chId,t)>=1;
   const spell=weekSpell(t);const spId='_spell_'+wk;const spDone=!!spellDays(me,spId,t).length;
-  const showed=PEOPLE.filter(p=>anyShared(p,t));
   const pg=todayProgress();
   const covDone=PEOPLE.filter(p=>val(p,chId,t)>=1);const nDone=covDone.length;
   const covWait=PEOPLE.filter(p=>!covDone.includes(p));
-  const covLine=nDone===4?'All four are done today.':nDone===0?'Nobody is done yet. Be the first.':`${list(covDone)} ${nDone===1?'is':'are'} done. Waiting on ${list(covWait)}.`;
-  const waiting=PEOPLE.filter(p=>!anyShared(p,t));
-  const showedLine=showed.length===4?'All four showed up today.':showed.length===0?'Nobody has shown up yet today. Do one thing to go first.':(showed.includes(me)?`${showed.length} of 4 showed up. Waiting on ${list(waiting)}.`:`${showed.length} of 4 showed up. Do one thing today to join ${list(showed)}.`);
-  const strip=`<div class="strip" role="img" aria-label="${esc(showedLine+' '+nDone+' of 4 did this week\'s coven habit.')}"><div class="avs">${PEOPLE.map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+p}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${p}" aria-label="${p}'s vibe"`:` aria-label="${p}'s profile"`} style="text-decoration:none;color:inherit">${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}</div></div>`;
+  const covLine=nDone===PEOPLE.length?`${allWord()} are done today.`:nDone===0?'Nobody is done yet. Be the first.':`${list(covDone)} ${nDone===1?'is':'are'} done. Waiting on ${list(covWait)}.`;
   const phase=moonPhaseName(t);
   return topbar()+`<div class="body">
-  ${pageHead(longDate(t),'Today',strip)}
+  ${pageHead(longDate(t),'Today')}
   ${claimCard()}
   ${skyCardToday(t,phase)}
   ${brewCard(t)}
   <div class="card"><div class="hhead"><div class="h2 sh2 mine">Your habits</div>${pg.n?`<div class="pring${pg.n&&pg.d===pg.n?' fin':''}" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
-   ${hs.length?hs.map(h=>habitRow(h)).join(''):hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
+   ${hs.length?`<div class="deck">${hs.map(habitTile).join('')}</div>`:hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
    <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=2+grpDue.length,cn=(chDone?1:0)+(spDone?1:0)+grpDue.filter(h=>isDone(me,h,t)).length;return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
     <div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${iconEx(optIcon(ch),chDone?'dn':'')}<div style="min-width:0"><div class="name2">${esc(optName(ch))}</div><div class="small">${esc(covLine)}</div></div></div><button class="check${chDone?' on':''}" aria-pressed="${chDone}" aria-label="${esc(optName(ch))}, mark done" data-act="cov" data-id="${chId}">${chDone?CHECK:''}</button></div>
@@ -1226,8 +1360,9 @@ function brewCard(t){
   const q=brewQ(t);if(!q)return '';
   const ans=PEOPLE.filter(p=>brewAns(p,t));const mine=brewAns(me,t);
   const others=ans.filter(p=>p!==me);
-  const wait=!mine&&others.length?`${ans.length} of 4 answered. ${list(others)} already answered. No spoilers until you do.`:`${ans.length} of 4 answered`;
-  const con=`<div class="con" role="img" aria-label="${wait}">`+PEOPLE.map((p,i)=>`${i?`<span class="ln${brewAns(PEOPLE[i-1],t)&&brewAns(p,t)?' on':''}"></span>`:''}<span class="n${brewAns(p,t)?' on':''}${ui.starPop===p+t?' pop':''}">${initial(p)}</span>`).join('')+`</div>`;
+  const wait=!mine&&others.length?`${ans.length} of ${PEOPLE.length} answered. ${list(others)} already answered. No spoilers until you do.`:`${ans.length} of ${PEOPLE.length} answered`;
+  const [faces,extra]=capFaces(faceOrder(x=>!!brewAns(x,t)));
+  const con=`<div class="con" role="img" aria-label="${wait}">`+faces.map((p,i)=>`${i?`<span class="ln${brewAns(faces[i-1],t)&&brewAns(p,t)?' on':''}"></span>`:''}<span class="n${brewAns(p,t)?' on':''}${ui.starPop===p+t?' pop':''}">${initial(p)}</span>`).join('')+(extra?`<span class="n more">+${extra}</span>`:'')+`</div>`;
   let body;
   if(ui.brewOpen){body=`<div class="field"><label for="bi" style="color:#CBBFE6">Your answer, 140 characters</label><input id="bi" type="text" maxlength="140" value="${esc(ui.brewText)}" data-in="brew" autocomplete="off"></div>${atBox('brew')}${tagRow('brew','Tag someone',true)}<div style="display:flex;gap:16px;align-items:center"><button class="pill" data-act="brewsave" style="width:auto;padding:0 24px">Save</button><button class="link" data-act="brewclose" style="color:#CBBFE6;text-decoration-color:#CBBFE6">Cancel</button></div>`;}
   else if(mine){body=`<div style="font-size:16px;line-height:1.4">${mentionHtml(mine.t)}</div><div class="row">${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F">Edit</button><button class="link" data-act="brewfull" style="color:#CBBFE6;text-decoration-color:#CBBFE6">Hide</button></div>`;}
@@ -1453,7 +1588,7 @@ function birthAsk(){
 }
 function skyCardToday(t,phase){
   const kind=skyKind(t);const rx=!SKY_DAYS[t]&&t>='2026-11-05'&&t<='2026-11-12'?'Mercury and Venus backing up':'';
-  return `<div><div class="skylab hsec">Your sky today</div><div class="tc ${kind}">${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a>${birthAsk()}</div></div>`;
+  return `<div><div class="skylab hsec">Your sky today</div><div class="tc ${kind} today">${stars(SKYSTARS,true)}${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a>${birthAsk()}</div></div>`;
 }
 function skyUpcoming(t){
   const out=Object.keys(SKY_DAYS).filter(k=>k>=t).sort().map(k=>({k,name:SKY_DAYS[k]}));
@@ -1554,7 +1689,7 @@ function vibePost(p,e){return 'vb:'+p+':'+e.id;}
 function vibeTwins(p){const e=vibeShown(p);if(!e)return [p];const k=vibeKey(e.t);return PEOPLE.filter(x=>{const v=vibeShown(x);return v&&vibeKey(v.t)===k;});}
 function vibeSay(who,t){const many=who.length>1;const names=who.length<3?who.join(' and '):who.slice(0,-1).join(', ')+' and '+who[who.length-1];
   return `${esc(names)} ${many?'are':'is'} <span class="vhi">${esc(t)}${/[.!?…]$/.test(t)?'':'.'}</span>`;}
-function vibeFace(p,cls){return `<span class="av${cls||''}">${avatarInner(p)}</span>`;}
+function vibeFace(p,cls){return `<span class="av${cls||''}" style="--pc:${pcol(p)}">${avatarInner(p)}</span>`;}
 function vibeSetList(l){D.vibe[me]={l:l.slice(-20)};save('vibe');}
 /* A change within 30 minutes replaces her last post quietly, unless someone already reacted or replied. */
 function vibePut(t,c,tw){
@@ -1576,8 +1711,8 @@ function vibeRow(){
   const tap=(p,inner,cls,label)=>p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(label)}">${inner}</button>`:`<a class="${cls}" href="#person/${p}" aria-label="${esc(p)}'s profile">${inner}</a>`;
   const hearts=(p,e)=>{const n=rxCount(vibePost(p,e),'heart');return n?`<span class="vheart">&#9825; ${n}</span>`:'';};
   const pop=e=>ui.enter||Date.now()-(+e.at)<6000?' pop':'';
-  return `<div class="viberow">${groups.map(g=>{const p=g[0],e=vibeShown(p);
-    if(g.length>1)return `<div class="vcol vtwin" style="grid-column:span ${Math.min(4,g.length)}"><button type="button" class="vbub${pop(e)}" data-act="vibeopen" data-p="${esc(g.find(x=>x!==me)||me)}"><i class="vtag">&#10022; ${g.length===2?'twins':g.length===3?'triplets':g.length===4?'quads':'hive mind'}</i><span>${esc(e.t)}</span></button><div class="vpair" style="grid-template-columns:repeat(${Math.min(4,g.length)},1fr)">${g.map(x=>tap(x,face(x),'vcol',x+"'s vibe")).join('')}</div></div>`;
+  return `<div class="viberow${PEOPLE.length>4?' many':''}">${groups.map(g=>{const p=g[0],e=vibeShown(p);
+    if(g.length>1)return `<div class="vcol vtwin" style="grid-column:span ${Math.min(4,g.length)};--n:${g.length}"><button type="button" class="vbub${pop(e)}" data-act="vibeopen" data-p="${esc(g.find(x=>x!==me)||me)}"><i class="vtag">&#10022; ${g.length===2?'twins':g.length===3?'triplets':g.length===4?'quads':'hive mind'}</i><span>${esc(e.t)}</span></button><div class="vpair" style="grid-template-columns:repeat(${PEOPLE.length>4?g.length:Math.min(4,g.length)},1fr)">${g.map(x=>tap(x,face(x),'vcol',x+"'s vibe")).join('')}</div></div>`;
     const bub=e?`<span class="vbub${pop(e)}"><span>${esc(e.t)}</span>${hearts(p,e)}</span>`:p===me?`<span class="vbub vnew"><span>${esc(me)} is&hellip;&nbsp;?</span></span>`:'';
     return tap(p,bub+face(p),'vcol',p===me?(e?'Your vibe':'Post your vibe'):p+(e?' is '+e.t:''));}).join('')}</div>`;
 }
@@ -1737,10 +1872,10 @@ function groupsList(){
 function viewCoven(){
   const t=todayK();const vw=votingWeek(t);const votes=votesFor(vw);const mine=votes[me];
   const showOpts=!!ui.voteOpen;
-  const tally=Object.keys(votes).length+' of 4 voted.';
+  const tally=Object.keys(votes).length+' of '+PEOPLE.length+' voted.';
   const opts=VOTE_OPTIONS.map(o=>{
     const vs=PEOPLE.filter(p=>votes[p]===o.id);
-    return `<button class="vrow${mine===o.id?' on':''}" role="radio" aria-checked="${mine===o.id}" data-act="vote" data-id="${o.id}"><span class="vmark">${mine===o.id?CHECK:''}</span>${iconEx(optIcon(o.id),'sm')}<span class="vtxt"><span class="vname">${esc(o.name)}</span><span class="vdesc">${esc(o.desc)}</span></span>${vs.length?`<span class="vdots" aria-label="${vs.length} ${vs.length>1?'votes':'vote'}">${vs.map(x=>`<span class="vdot">${initial(x)}</span>`).join('')}</span>`:''}</button>`;
+    return `<button class="vrow${mine===o.id?' on':''}" role="radio" aria-checked="${mine===o.id}" data-act="vote" data-id="${o.id}"><span class="vmark">${mine===o.id?CHECK:''}</span>${iconEx(optIcon(o.id),'sm')}<span class="vtxt"><span class="vname">${esc(o.name)}</span><span class="vdesc">${esc(o.desc)}</span></span>${vs.length?`<span class="vdots" aria-label="${vs.length} ${vs.length>1?'votes':'vote'}">${capFaces(vs)[0].map(x=>`<span class="vdot">${initial(x)}</span>`).join('')}${capFaces(vs)[1]?`<span class="vdot">+${capFaces(vs)[1]}</span>`:''}</span>`:''}</button>`;
   }).join('');
   const voteSheet=showOpts?`<div id="votesheet"><button class="scrim" data-act="votecancel" aria-label="Close"></button><div class="vs" role="dialog" aria-modal="true" aria-label="Next week's coven habit"><div class="label">Next week's coven habit</div><div class="serif vq">What are we doing next week?</div><div class="small">Pick one by Sunday, or we run it back like nothing happened.</div><div class="vlist" role="radiogroup">${opts}</div><div class="small">${tally}</div></div></div>`:'';
   const gl=groupsList();
@@ -1846,7 +1981,7 @@ function viewMe(){
    :`<div class="b3">${b3.map(k=>`<div class="b3c"><div class="label">${k[0].toUpperCase()+k.slice(1)}</div>${(b[k]||'').trim()?signBadge(b[k]):`<button class="b3add" data-act="b3edit" aria-label="Add your ${k} sign">Add</button>`}<div class="b3n">${esc(signOf(b[k])?signOf(b[k])[0]:(b[k]||'').trim())}</div>${houseLine(b[k],b.rising)}</div>`).join('')}</div>${planetGrids(bd,b)}<div class="b3links">${hasPlanets(bd)?`<button class="link" data-act="moreplanets" aria-expanded="${!!ui.morePl}">${ui.morePl?'Show fewer':'Show more planets'}</button>`:''}<button class="link" data-act="b3edit">Edit your big 3</button></div>`;
   const birthSum=[bd.date,bd.time,bd.place].filter(Boolean).join(' · ');
   const tab=ui.arg==='settings'?'settings':'profile';const myShared=sharedHabits(me);
-  const profileHtml=`  <div class="mehead"><label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label><input id="pf" class="vh" type="file" accept="image/*" aria-label="Change photo"><div class="h1">${esc(pr.name||me)}</div><label class="link" for="pf">Change photo</label>${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div>
+  const profileHtml=`  <div class="mehead">${stars([['22%','6px',15,0],['17%','56px',8,.5],['74%','20px',10,.3],['79%','72px',13,.8]])}<label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label><input id="pf" class="vh" type="file" accept="image/*" aria-label="Change photo"><div class="h1">${esc(pr.name||me)}</div><label class="link" for="pf">Change photo</label>${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div>
   ${chartCard()}
   <div class="card">${b3html}</div>
   <div><div class="hsec" style="margin:4px 0 8px">Shared habits</div>${myShared.length?`<div class="card" style="padding:4px 16px">${myShared.map(h=>habitCardRow(h,me)).join('')}</div>`:`<div class="card"><div class="small">Nothing shared yet. Share a habit from its page and it shows here and in The Tea.</div></div>`}</div>
@@ -1921,7 +2056,7 @@ function curRow(p,f,label,ph,own){
   }else{
     body=curValueHtml(v)+(own?`<div class="ctl"><button type="button" class="link" data-act="curedit" data-f="${f}">Edit</button><button type="button" class="link" data-act="curclear" data-f="${f}">Clear</button></div>`:'');
   }
-  return `<div style="display:flex;flex-direction:column;gap:8px"><div class="label">${label}</div>${body}</div>`;
+  return `<div class="currow"><div class="label">${label}</div><div class="curbody">${body}</div></div>`;
 }
 function curCard(p){
   const own=p===me;const c=D.cur[p]||{};
@@ -2538,6 +2673,7 @@ document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.targ
   else if(k==='name')SI.name=e.target.value;});
 function render(){
   setTimeout(writeSched,0);
+  {const tab=me?tabOf(ui.route):'';if(tab!==ui.starTab){ui.starTab=tab;ui.starAt=Date.now();}}
   if(ui.picking&&Date.now()-ui.picking<120000){ui.dirty=true;return;}
   const act=document.activeElement;const keep=act&&act.dataset&&act.dataset.in?{id:act.id,s:act.selectionStart}:null;
   let html;
@@ -2564,7 +2700,8 @@ function render(){
     }
   }
   if(me)html+=vibeSheet();
-  $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);updatePhead();
+  const swiped=($app.querySelector('.viberow.many')||{}).scrollLeft||0;
+  $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);updatePhead();if(swiped){const v=$app.querySelector('.viberow.many');if(v)v.scrollLeft=swiped;}
   if(keep&&keep.id){const el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}}}
 }
 

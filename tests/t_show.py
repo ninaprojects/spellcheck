@@ -125,7 +125,7 @@ with sync_playwright() as pw:
         page.click('.sh-scr.on [data-sh=close]'); page.wait_for_timeout(150)
         ck(f'{w} row shows the check after the show',page.locator('.habit:has([data-id=s].check.on)').count()==1)
         # early stop: leave it
-        page.click('[data-act=tog][data-id=s]')
+        page.click('[data-act=tog][data-id=s]',position={'x':20,'y':20})
         ck(f'{w} unchecked by hand',not is_checked(page))
         page.click('.showlink'); page.click('[data-sh=go]'); page.click('.sh-scr.on [data-sh=stop]')
         ck(f'{w} early stop copy','Stopping early is completely fine with us. Count it or leave it, both are fine.' in txt(page,'.sh-scr.on'))

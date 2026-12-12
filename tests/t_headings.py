@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         ctx,p,errs=go(b,w,'#today')
         st=p.evaluate(STYLE,'.skylab.hsec')
         ck(f'{w} Your sky today is italic serif, not small caps','Instrument Serif' in st['f'] and st['i']=='italic' and st['t']=='none',st)
-        ck(f'{w} page eyebrow stays small caps',p.evaluate("getComputedStyle(document.querySelector('.pgeb')).textTransform")=='uppercase')
+        ck(f'{w} Today date sits right of the title in italic serif',p.evaluate("(()=>{const e=getComputedStyle(document.querySelector('.pgeb'));return e.textTransform==='none'&&e.fontStyle==='italic'&&e.fontFamily.includes('Instrument Serif')})()"))
         ck(f'{w} brew label stays small caps',p.evaluate("getComputedStyle(document.querySelector('.brewcard .label')).textTransform")=='uppercase')
         ck(f'{w} habits and coven sections on Today are italic headers',p.evaluate("(()=>{const a=[...document.querySelectorAll('.hhead .sh2.mine,.covsec .cvhd>.sh2')];return a.length===2&&a.every(e=>getComputedStyle(e).fontStyle==='italic')})()"))
         ck(f'{w} no sideways scroll on Today',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
