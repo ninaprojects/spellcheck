@@ -27,6 +27,7 @@ To test a different copy of the app, set `SPELLCHECK_APP` to its path. For a dif
 - `t_question.py`: the daily question (no card before Day 8, Cast it, 140 cap, fold on answer, edit, the "still thinking" strip, the Tea reveal rule, answer reactions, snapshot). Uses `Env(now=...)` to fake a later date.
 - `t_receipts.py`: the Journey receipts ("What we conjured") and the Me tab. Each chapter ends with a receipt, one opens at a time, the quote saves and survives a redraw, the card fits in both shapes at three phone widths with every optional line on, the download is exactly 1080x1350 or 1080x1920, and Me always shows your own profile.
 - `t_skyrows.py`: Read your sky planet rows: planet positions against astronomy-engine, natal degrees, 2 degree aspects, phases, until dates, the approved line pool, daily rotation, and the quiet line with the next hit.
+- `rules/rules_test.js`: the Firebase rules (`firebase-rules.json`) for sign-in and groups, checked locally with targaryen (installed into `tests/rules` on first run). Covers who can create a group, joining with a code into one of 8 seats, leaving, group data, friends and shared posts, and that `recalData` is unchanged.
 - `errs.py`: walks every tab and fails on any unexpected browser error.
 - `worker_test.mjs`: the push Worker end to end, covering reaction, comment, all-four, streak, and recap pushes, plus the rules that stop duplicates.
 

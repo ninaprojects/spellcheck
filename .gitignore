@@ -3,3 +3,5 @@ __pycache__/
 backups/
 recalData-*.json
 recalData-*.json.sha256
+
+node_modules/
