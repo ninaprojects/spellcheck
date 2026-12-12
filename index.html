@@ -800,11 +800,8 @@ function stampLabel(k,ms){
   const t=todayK();
   const day=k===t?'Today':k===addDays(t,-1)?'Yesterday':SHORT_DOW[wd(k)]+' '+SHORT_MON[parse(k).getMonth()]+' '+parse(k).getDate();
   if(!ms||!isFinite(ms))return day;
-  const d=new Date(ms),h=d.getHours(),tm=(h%12||12)+':'+pad(d.getMinutes())+(h<12?'am':'pm'),dk=dkey(d);
-  if(dk===k)return day+', '+tm;
-  if(dk<k||ms>Date.now())return day;
-  // logged later for an earlier day: say when it was added, so the time does not mislead
-  return day+', added '+(dk===t?'today':dk===addDays(t,-1)?'yesterday':SHORT_MON[d.getMonth()]+' '+d.getDate())+' '+tm;
+  const d=new Date(ms);if(dkey(d)!==k)return day; // logged later for an earlier day: the time would mislead
+  const h=d.getHours();return day+', '+(h%12||12)+':'+pad(d.getMinutes())+(h<12?'am':'pm');
 }
 function newHabit(o){
   const id=uid();
@@ -1329,8 +1326,7 @@ function buildFeed(){
     let body;
     if(brewRevealed(k))body=`<div class="label" style="margin-bottom:4px">Brew${k===t?', today':', '+longDate(k)}</div><div style="font-weight:600;margin-bottom:6px">${esc(q)}</div>`+ans.map(p=>`<div style="margin-top:4px"><b>${esc(p)}</b> ${mentionHtml(brewAns(p,k).t)}</div>`).join('');
     else body=ans.map(p=>`<div style="margin-top:4px">${esc(fill(BREW_LINE,{name:p}))}</div>`).join('');
-    const qat=ans.map(p=>+brewAns(p,k).at||0).filter(Boolean),qon=qat.filter(x=>dkey(new Date(x))===k);
-    const qms=Math.max(0,...(qon.length?qon:qat));
+    const qms=Math.max(0,...ans.map(p=>+brewAns(p,k).at||0).filter(x=>x&&dkey(new Date(x))===k));
     items.push({id:'qa:'+k,at:k+'q',who:'',ms:qms||undefined,body});
   }
   for(const p of PEOPLE){const hs=((D.cur[p]||{}).hist)||[];for(const h of hs){const k=h&&h.at?dkey(new Date(h.at)):'';if(!k||k<addDays(t,-13)||!CUR_LINES[h.f]||!h.t)continue;
@@ -1341,7 +1337,7 @@ function buildFeed(){
     items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read${tagsOf(s,s.l,p).length?' with '+namesHtml(tagsOf(s,s.l,p)):''}.${shrLink(s)}`});}}
   for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||!m.sh||!m.day||m.day<addDays(t,-13))continue;
     const pms=+m.at||0;
-    items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:pms||undefined,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
+    items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
   // newest day first; within a day, posts with a real time go first, newest to oldest, then the old kind order
   items.sort((a,b)=>{const da=String(a.at).slice(0,10),db=String(b.at).slice(0,10);if(da!==db)return db<da?-1:1;
     const ma=+a.ms||0,mb=+b.ms||0;if(ma!==mb)return mb-ma;return b.at<a.at?-1:1;});

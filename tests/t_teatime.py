@@ -38,7 +38,7 @@ with sync_playwright() as pw:
         ck(f'{w} older post shows weekday and date','Tue Nov 10' in labs,labs)
         ck(f'{w} no label wider than the card',page.evaluate("[...document.querySelectorAll('.fts')].every(e=>e.scrollWidth<=e.parentElement.clientWidth)"))
         ck(f'{w} stampLabel edge cases',page.evaluate("""(()=>{const t=todayK();const late=new Date(2026,10,12,23,50).getTime();
-          return stampLabel(t,Date.now()).startsWith('Today, ')&&stampLabel(addDays(t,-1),Date.now())==='Yesterday, added today 3:42pm'&&stampLabel(addDays(t,-3),new Date(2026,10,12,9,2).getTime())==='Tue Nov 10, added yesterday 9:02am'&&stampLabel('2026-11-12',late)==='Yesterday, 11:50pm'&&stampLabel('',1)===''&&stampLabel(t,NaN)==='Today'&&stampLabel(t,new Date(2026,11,12,0,5).getTime())==='Today'})()"""))
+          return stampLabel(t,Date.now()).startsWith('Today, ')&&stampLabel(addDays(t,-1),Date.now())==='Yesterday'&&stampLabel('2026-11-12',late)==='Yesterday, 11:50pm'&&stampLabel('',1)===''&&stampLabel(t,NaN)==='Today'&&stampLabel(t,new Date(2026,11,12,0,5).getTime())==='Today'})()"""))
         page.goto('file://'+os.path.abspath(APP)+'#today'); page.wait_for_selector('.strip')
         page.click('[data-act=tog][data-id=a]'); page.wait_for_timeout(300)
         ts=page.evaluate("JSON.parse(localStorage.getItem('h3c-ts-Nina')||'{}')")
