@@ -795,8 +795,15 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
 .htile .tags span.hwh{color:#8A6410}.htile.full .tags span.hwh{color:#FFF3D0}.htile.full .hdot{border-color:#FFF3D0}.hdot{position:absolute;top:7px;left:9px;width:7px;height:7px;border-radius:50%;border:1.2px solid #C98F12}
 @media (prefers-color-scheme:dark){.htile .tags span.hwh{color:#F2D38A}.hdot{border-color:#E9C77A}.htile.full .tags span.hwh{color:#FFF3D0}.htile.full .hdot{border-color:#FFF3D0}}
 .chall .chcount{margin-top:4px}
-.chhero{margin:-6px -20px 0;text-align:center;touch-action:pan-y}.chhero>svg{width:100%;display:block;overflow:visible}
-.chhero .ring{fill:none;stroke:var(--chgold);stroke-width:.8}.chhero .sp{fill:var(--chgold);font-size:11px}
+.chhero{margin:-6px -20px 0;text-align:center}
+.chstage{position:relative;height:214px;overflow:hidden}
+.chring{position:absolute;left:50%;top:0;width:390px;height:214px;margin-left:-195px;overflow:visible;pointer-events:none}
+.chhero .ring{fill:none;stroke:var(--chgold);stroke-width:.8}.chhero .sp{fill:var(--chgold);font-size:11px;opacity:0;transition:opacity .25s}.chhero.lit .sp{opacity:1}
+.chtrack{position:absolute;inset:0;display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:26px calc(50% - 75px) 0;outline:none}
+.chtrack::-webkit-scrollbar{display:none}
+.chtrack:focus-visible{box-shadow:inset 0 0 0 2px var(--text);border-radius:20px}
+.chslide{flex:0 0 150px;height:176px;scroll-snap-align:center;scroll-snap-stop:always;display:flex;justify-content:center;transform-origin:50% 46%;will-change:transform}
+.chslide svg{width:136px;height:150px;overflow:visible}
 .cht{font:400 31px/1.05 'Instrument Serif',Georgia,serif}.cht .ct{font:600 11px 'Instrument Sans',sans-serif;color:var(--sec);margin-left:6px;vertical-align:middle}
 .chs{font:italic 400 18px/1.25 'Instrument Serif',Georgia,serif;margin-top:6px;padding:0 24px}
 .chs.how{font:400 14px/1.35 'Instrument Sans',sans-serif;color:var(--sec)}
@@ -1802,20 +1809,47 @@ function charmPick(p,h,I){const list=charmList(p,h);const u=ui.charm;if(u&&u.id=
 function viewCharms(id){
   const f=findHabit(id);if(!f||f.p!==me)return `<div class="body"><a class="link" href="${HOME()}">Back</a><div class="h2">That habit is not here.</div></div>`+nav();
   const h=f.h,I=charmInfo(me,h),list=charmList(me,h),sel=charmPick(me,h,I),i=list.indexOf(sel),st=charmState(I,sel),total=I.ev.length;
-  const L=list[(i+list.length-1)%list.length],R=list[(i+1)%list.length];
-  const sp=st==='on'?[[108,34],[288,44],[86,120],[306,132],[122,186],[272,182]].map(([x,y])=>`<text x="${x}" y="${y}" class="sp">&#10022;</text>`).join(''):'';
+  const sp=[[108,34],[288,44],[86,120],[306,132],[122,186],[272,182]].map(([x,y])=>`<text x="${x}" y="${y}" class="sp">&#10022;</text>`).join('');
   const cell=(c,sz)=>{const s=charmState(I,c),n=I.n[c]||0,mile=chMile(c);
     return `<button class="chcell${c===sel?' sel':''}" aria-pressed="${c===sel}" aria-label="${esc(CH[c].n)}, ${s==='on'?(n>1?`earned ${n} times`:'earned'):'not earned yet'}" data-act="charmsel" data-id="${c}"><svg viewBox="0 0 ${sz} ${sz+8}" width="${sz}" height="${sz+8}" aria-hidden="true">${charm(CH[c].art,sz/2,2,sz,s)}</svg>${mile?`<i>${c.slice(1)}</i>`:''}${n>1?`<span class="ct">&times;${n}</span>`:''}</button>`;};
   const row=(cs,sz)=>{cs=cs.filter(c=>list.includes(c));return cs.length?`<div class="chrow">${cs.map((c,j)=>cell(c,typeof sz==='number'?sz:sz[j])).join('')}</div>`:'';};
   return sub(['#habit/'+h.id,'Back'])+`<div class="body chall"><div><div class="h1">${esc(h.name)}</div><div class="chcount">${total} charm${total===1?'':'s'}</div></div>
-  <div class="chhero" aria-live="polite"><svg viewBox="0 0 390 214" aria-hidden="true"><circle cx="195" cy="110" r="84" class="ring"/>${sp}${list.length>2?`<g opacity=".5">${charm(CH[L].art,10,74,70,charmState(I,L))}${charm(CH[R].art,380,74,70,charmState(I,R))}</g>`:''}${charm(CH[sel].art,195,32,136,st)}</svg>
-  <div class="cht">${esc(CH[sel].n)}${(I.n[sel]||0)>1?`<span class="ct">&times;${I.n[sel]}</span>`:''}</div><div class="chs${st==='on'?'':' how'}">${esc(charmLine(I,sel))}</div></div>
+  <div class="chhero${st==='on'?' lit':''}"><div class="chstage"><svg class="chring" viewBox="0 0 390 214" aria-hidden="true"><circle cx="195" cy="110" r="84" class="ring"/>${sp}</svg>
+  <div class="chtrack" tabindex="0" role="group" aria-label="Charms. Swipe or use the arrow keys.">${list.map(c=>`<div class="chslide" data-c="${c}" data-n="${esc(CH[c].n)}" data-l="${esc(charmLine(I,c))}" data-st="${charmState(I,c)}" data-x="${I.n[c]||0}"><svg viewBox="0 0 136 150" aria-hidden="true">${charm(CH[c].art,68,6,136,charmState(I,c))}</svg></div>`).join('')}</div></div>
+  <div aria-live="polite"><div class="cht">${esc(CH[sel].n)}${(I.n[sel]||0)>1?`<span class="ct">&times;${I.n[sel]}</span>`:''}</div><div class="chs${st==='on'?'':' how'}">${esc(charmLine(I,sel))}</div></div></div>
   <div class="chtray">${row(['back','week'],54)}${row(['newmoon','fullmoon','mine'],46)}${row(['m7','m14','m30','m60','m100'],[32,35,38,41,44])}</div>
   </div>`+nav();
 }
-function charmStep(d){if(ui.route!=='charms')return;const f=findHabit(ui.arg);if(!f||f.p!==me)return;const I=charmInfo(me,f.h),list=charmList(me,f.h),i=list.indexOf(charmPick(me,f.h,I));ui.charm={id:f.h.id,c:list[(i+d+list.length)%list.length]};render();}
-{let sx=null,sy=0;document.addEventListener('touchstart',e=>{sx=e.target.closest&&e.target.closest('.chhero')?e.touches[0].clientX:null;sy=e.touches[0].clientY;},{passive:true});
- document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)charmStep(dx<0?1:-1);},{passive:true});
+/* The big charm is a real sideways-scrolling track with snap points, so it follows the finger and glides to rest (Dec 15 2026:
+   Nina found the first swipe fiddly; it only moved after the finger lifted and redrew the page). Nothing here calls render():
+   the name, the line and the tray follow the track by touching the DOM, so the scroll is never interrupted. */
+const CH_SLIDE=150;
+function charmPaint(tr){
+  const x=tr.scrollLeft/CH_SLIDE,sl=tr.children,i=Math.max(0,Math.min(sl.length-1,Math.round(x)));
+  for(let j=0;j<sl.length;j++){const d=Math.min(1,Math.abs(j-x));sl[j].style.transform=`scale(${(1-.48*d).toFixed(3)})`;sl[j].style.opacity=(1-.5*d).toFixed(3);}
+  const el=sl[i];if(!el||tr.dataset.cur===el.dataset.c)return;
+  tr.dataset.cur=el.dataset.c;ui.charm={id:ui.arg,c:el.dataset.c};
+  const hero=tr.closest('.chhero'),on=el.dataset.st==='on',n=+el.dataset.x;
+  hero.classList.toggle('lit',on);
+  hero.querySelector('.cht').innerHTML=esc(el.dataset.n)+(n>1?`<span class="ct">&times;${n}</span>`:'');
+  const ln=hero.querySelector('.chs');ln.textContent=el.dataset.l;ln.classList.toggle('how',!on);
+  document.querySelectorAll('.chtray .chcell').forEach(c=>{const s=c.dataset.id===el.dataset.c;c.classList.toggle('sel',s);c.setAttribute('aria-pressed',s);});
+}
+function charmTrack(){
+  const tr=$app.querySelector('.chtrack');if(!tr||tr.dataset.ready)return;tr.dataset.ready='1';
+  const cur=ui.charm&&ui.charm.id===ui.arg?ui.charm.c:(tr.closest('.chall').querySelector('.chcell.sel')||{dataset:{}}).dataset.id;
+  const i=[...tr.children].findIndex(e=>e.dataset.c===cur);tr.dataset.cur=cur||'';
+  tr.scrollLeft=Math.max(0,i)*CH_SLIDE;charmPaint(tr);
+  let raf=0;tr.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;charmPaint(tr);});},{passive:true});
+  tr.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();charmStep(1);}else if(e.key==='ArrowLeft'){e.preventDefault();charmStep(-1);}});
+}
+function charmGo(c,quick){
+  const tr=$app.querySelector('.chtrack');if(!tr)return;const i=[...tr.children].findIndex(e=>e.dataset.c===c);if(i<0)return;
+  const calm=quick||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+  if(calm){tr.scrollLeft=i*CH_SLIDE;charmPaint(tr);}else tr.scrollTo({left:i*CH_SLIDE,behavior:'smooth'});
+}
+function charmStep(d){const tr=$app.querySelector('.chtrack');if(!tr)return;const sl=[...tr.children],i=sl.findIndex(e=>e.dataset.c===tr.dataset.cur),j=Math.max(0,Math.min(sl.length-1,i+d));if(j!==i)charmGo(sl[j].dataset.c);}
+{
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.reveal){charmLock();render();}});}
 /* The reveal card: only for milestones, once per habit and milestone on this phone. */
 function charmReveal(){
@@ -3216,6 +3250,7 @@ function render(){
   $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);updatePhead();if(swiped){const v=$app.querySelector('.viberow.many');if(v)v.scrollLeft=swiped;}
   if(keep&&keep.id){const el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}}}
   skyStage();
+  charmTrack();
   if(ui.reveal&&!ui.reveal.foc){ui.reveal.foc=1;const b=$app.querySelector('.chrev');if(b)try{b.focus({preventScroll:true});}catch(e){}}
 }
 
@@ -3508,7 +3543,7 @@ document.addEventListener('click',e=>{
     case 'tog':{const f=findHabit(id);if(!f)return;ui.popId=id;setTimeout(()=>{ui.popId=null;},1300);const w=todayProgress(),cw=f.p===me?charmSnap(f.h):null;setVal(id,t,isDone(me,f.h,t)?0:1);if(cw&&isDone(me,f.h,t))charmAfter(f.h,cw);const n=todayProgress();if(n.n&&n.d===n.n&&!(w.n&&w.d===w.n)){ui.burst=Date.now();haptic('done');}break;}
     case 'add':{const f=findHabit(id);ui.popId=id;setTimeout(()=>{ui.popId=null;},1300);const w=todayProgress(),cw=f.p===me&&!isDone(me,f.h,t)?charmSnap(f.h):null;setVal(id,t,Math.min(f.h.target,val(me,id,t)+f.h.step));if(cw&&isDone(me,f.h,t))charmAfter(f.h,cw);const n=todayProgress();if(n.n&&n.d===n.n&&!(w.n&&w.d===w.n)){ui.burst=Date.now();haptic('done');}break;}
     case 'showopen':Show.open(id);return;
-    case 'charmsel':ui.charm={id:ui.arg,c:id};break;
+    case 'charmsel':charmGo(id);return;
     case 'charmlock':charmLock();break;
     case 'htab':ui.htab=id==='overall'?'overall':'habits';break;
     case 'notifon':enableNotifs(false);return;
