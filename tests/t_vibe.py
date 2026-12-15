@@ -49,6 +49,13 @@ with sync_playwright() as pw:
         shot(page,w,'2-coven')
         ck(f'{w} the time stamp lines up under the words, not the avatar',page.evaluate("(()=>{const f=document.querySelector('.feed[data-key^=\\'vb:\\']');return Math.abs(f.querySelector('.fts').getBoundingClientRect().left-f.querySelector('.vq').getBoundingClientRect().left)<1.5})()"))
         ck(f'{w} The Tea has a vibe post per live or recent vibe',page.locator('.feed[data-key^="vb:"]').count()==3)
+        pool=page.evaluate("VIBES.map(c=>c[2])")
+        ck(f'{w} each tab holds 54 lines, none twice, none over 40',all(len(p)==54 for p in pool) and len({x.lower() for p in pool for x in p})==216 and all(len(x)<=40 for p in pool for x in p))
+        wk=page.evaluate("Array.from({length:13},(_,n)=>VIBES.map(c=>vibeLines(c,n)))")
+        ok=all(len(set(a))==18 for r in wk for a in r) and all(len(set(wk[n][c])&set(wk[n+1][c]))==9 for n in range(12) for c in range(4))
+        ok=ok and all(sum(x in wk[n][c] for n in range(6))==2 and (x in wk[0][c])==(x in wk[6][c]) for c in range(4) for x in pool[c])
+        ck(f'{w} half swap weekly, each line two weeks on and four off',ok)
+        ck(f'{w} the swap happens on Monday',page.evaluate("[[11,14],[11,20],[11,21],[11,27],[11,28]].map(([m,d])=>vibeWeek(new Date(2026,m,d,23,59)))")==[0,0,1,1,2] and page.evaluate("vibeWeek(new Date(2027,2,15,0,0))")==13)
         # composer
         page.click('.viberow [data-p=Nina]')
         ck(f'{w} composer opens with Cozy and 6 stickers, post dimmed',page.locator('.vtabs button.on').inner_text().lower()=='cozy' and page.locator('.vline').count()==6 and page.locator('[data-act=vibepost]').is_disabled())
