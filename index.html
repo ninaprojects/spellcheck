@@ -861,6 +861,11 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
  .chpop{animation:chup 1.6s ease-out forwards}@keyframes chup{0%{opacity:0;transform:translateY(10px) scale(.7)}18%{opacity:1;transform:translateY(-6px) scale(1)}70%{opacity:1;transform:translateY(-30px)}100%{opacity:0;transform:translateY(-44px)}}
  .chrev.in{animation:chin .3s cubic-bezier(.2,.8,.2,1) both}.chscrim.in{animation:fadein .25s ease-out both}@keyframes chin{from{opacity:0;transform:translateY(-50%) scale(.94)}to{opacity:1;transform:translateY(-50%) scale(1)}}
 }
+/* Loose ends (Dec 15, 2026). The tabs hide while typing (iOS 26 keyboard bug, see navPin). */
+/* Standings faces follow the Dec 15 faces: italic serif monogram on cream, gold ring only for whoever showed up today. */
+.rank .av{background:var(--surface);color:var(--text);border:1px solid var(--line2);font:italic 400 22px 'Instrument Serif',Georgia,serif}
+.rank .av.on{border:2px solid var(--yellow)}
+body.typing nav{visibility:hidden}
 </style>
 </head>
 <body>
@@ -1491,6 +1496,16 @@ function habitTile(h,i,grp){
 function pageHead(eb,title,extra){return `<div class="pghd${eb?' dated':''}">${eb?`<div class="pgeb">${esc(eb).replace(', ',',<br>')}</div>`:''}<div class="pgtitle">${esc(title)}</div><div class="pgrule"></div>${extra||''}${eb?'':stars(HSTARS)}</div>`;}
 function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
 let pheadTick=false;window.addEventListener('scroll',()=>{if(pheadTick)return;pheadTick=true;requestAnimationFrame(()=>{pheadTick=false;updatePhead();});},{passive:true});
+/* Scroll so el sits above the floating tabs (used when a form opens near the bottom of the screen). */
+function clearNav(el){if(!el)return;const n=document.querySelector('nav'),r=el.getBoundingClientRect(),lim=(n?n.getBoundingClientRect().top:innerHeight)-16;if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
+/* iOS 26 bug: after the keyboard closes, a fixed bottom bar can drift up the screen and stick there.
+   Three guards: hide the tabs while typing; nudge the page once the keyboard has closed so Safari resets its viewport;
+   and pin the tabs to the bottom of what is actually on screen (visualViewport). On a normal screen the offset is 0 and nothing changes. */
+const TYPE_SEL='input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),textarea,select,[contenteditable=true]';
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(TYPE_SEL)){document.body.classList.add('typing');navPin();}});
+document.addEventListener('focusout',e=>{if(!(e.target.matches&&e.target.matches(TYPE_SEL)))return;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches(TYPE_SEL))return;document.body.classList.remove('typing');const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y);navPin();},300);});
+function navPin(){const n=document.querySelector('nav'),v=window.visualViewport;if(!n||!v)return;let off=0;if(!document.body.classList.contains('typing'))off=Math.round(v.offsetTop+v.height-window.innerHeight);const tf=off&&Math.abs(off)<=240?'translateY('+off+'px)':'';if(n.style.transform!==tf)n.style.transform=tf;}
+if(window.visualViewport&&navigator.maxTouchPoints>0){let vt=false;const q=()=>{if(vt)return;vt=true;requestAnimationFrame(()=>{vt=false;navPin();});};visualViewport.addEventListener('resize',q);visualViewport.addEventListener('scroll',q);window.addEventListener('scroll',q,{passive:true});}
 function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',charms:'habits',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
 function viewToday(){
   const t=todayK();const hsAll=myHabits(me);const hs=hsAll.filter(h=>!inCovenGroup(h));const hsGrp=hsAll.filter(inCovenGroup);const grpDue=hsGrp.filter(h=>counts(h,t)&&!pausedOn(h,t));
@@ -2530,7 +2545,7 @@ function viewStandings(){
   ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button class="on">Standings</button><button data-go="photos">Photos</button></div>
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
-  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av on" href="${r.p===me?'#me':'#person/'+r.p}" aria-label="${r.p}'s profile" style="text-decoration:none;color:inherit;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+r.p}" style="text-decoration:none;color:inherit;display:block">${r.p}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
+  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+r.p}" aria-label="${r.p}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+r.p}" style="text-decoration:none;color:inherit;display:block">${r.p}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
   <div class="h2" style="font-size:15px">${cap}</div>
   <div class="small">Points are just for fun. Showed up counts any day you did one thing. Only shared habits, the coven habit and the spell count, so private habits stay private.</div></div>`+nav();
 }
@@ -3321,7 +3336,7 @@ function render(){
   }
   if(me)html+=vibeSheet()+charmReveal();
   const swiped=($app.querySelector('.viberow.many')||{}).scrollLeft||0;
-  $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);updatePhead();if(swiped){const v=$app.querySelector('.viberow.many');if(v)v.scrollLeft=swiped;}
+  $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);updatePhead();navPin();if(swiped){const v=$app.querySelector('.viberow.many');if(v)v.scrollLeft=swiped;}
   if(keep&&keep.id){const el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}}}
   skyStage();
   charmTrack();
@@ -3637,7 +3652,7 @@ document.addEventListener('click',e=>{
     case 'cov':if(id.startsWith('_spell_')){const ds=spellDays(me,id,t);if(ds.length)ds.forEach(k=>setVal(id,k,0));else setVal(id,t,1);}else setVal(id,t,val(me,id,t)>=1?0:1);break;
     case 'preset':{const p=ALLP.find(x=>x.id===id);const d=ui.draft;d.preset=id;d.icon=null;ui.iconGo=id;d.name=p.full;d.type=p.type;if(p.target){d.target=p.target;d.unit=p.unit;d.step=p.step;d.stepTouched=true;}else{d.target=1;}break;}
     case 'dtype':ui.draft.type=b.dataset.v;if(b.dataset.v==='number'&&ui.draft.target<2){ui.draft.target=100;ui.draft.unit='reps';ui.draft.step=10;}break;
-    case 'brewopen':ui.brewOpen=true;ui.brewFull=false;{const m0=brewAns(me,t);ui.brewText=m0?m0.t:'';}haptic('tap');break;
+    case 'brewopen':ui.brewOpen=true;ui.brewFull=false;{const m0=brewAns(me,t);ui.brewText=m0?m0.t:'';}haptic('tap');setTimeout(()=>clearNav(document.querySelector('[data-act=brewsave]')),0);break;
     case 'brewclose':ui.brewOpen=false;break;
     case 'brewfull':ui.brewFull=!ui.brewFull;ui.brewOpen=false;break;
     case 'brewsave':{const el=document.getElementById('bi');const v=(el?el.value:'').replace(/\s+/g,' ').trim().slice(0,140);if(v){const tg=tagsOf(null,v,me);(D.qa[me]||(D.qa[me]={}))[t]=tg.length?{t:v,at:Date.now(),tg}:{t:v,at:Date.now()};save('qa');haptic('done');ui.starPop=me+t;setTimeout(()=>{ui.starPop=null;},900);}ui.brewOpen=false;ui.brewFull=false;break;}
