@@ -477,6 +477,14 @@ export const ONE_OFF_LAUREN = {
   msg: { title: 'The universe filed a missing person report ✦', body: 'Your chart is the only one we can\u2019t find. Add your birth date and city in Spell Check and we\u2019ll call off the search party.' }
 };
 
+// One-time push (Nina, Dec 15, 2026): Kellye has not opened Spell Check since about Dec 9, so she has not seen the
+// Claim your name card. Goes out once, from 10am to 11:59am Pacific on that date only, under her Coven activity switch.
+// No target, so a tap opens the app on Today, where the card is. Line approved by Nina (Dec 15, option 3).
+export const ONE_OFF_KELLYE = {
+  date: '2026-12-15', person: 'Kellye',
+  msg: { title: 'We\u2019re not moving without you \u2726', body: 'The coven packed everything but you. Claim your name, Kellye. Two minutes, and we promise to be gentle.' }
+};
+
 // One-time test push (Nina, Dec 1, 2026): proves her new phone address works. Plain on purpose, it is a test.
 // Goes out once, on the first Worker run after this version is deployed, to Nina only, under her Coven activity switch.
 export const ONE_OFF_NINA_TEST = {
@@ -689,6 +697,18 @@ export async function habitsRun(env, now, opts = {}) {
     st.oneOff.laurenBirth = 'sent';
     try { await saveState(); } catch (e) { delete st.oneOff.laurenBirth; console.error('oneOffLauren could not save state, not sending:', e && e.message); return; }
     await send([{ person: who, msg: { ...ONE_OFF_LAUREN.msg }, tok, job: 'oneOffLauren' }]);
+  });
+
+  if (date === ONE_OFF_KELLYE.date && ptHour >= 10 && ptHour < 12) await guard('oneOffKellye', async () => {
+    st.oneOff = st.oneOff || {};
+    if (st.oneOff.kellyeClaim) return;
+    const who = ONE_OFF_KELLYE.person;
+    if (!(await prefsOf(who)).activity) { console.log(who, 'has Coven activity off, one-time push skipped.'); st.oneOff.kellyeClaim = 'off'; changed = true; return; }
+    const tok = await readRaw('recal-fcm-token:' + who);
+    if (!tok) { console.log('No device token for', who, ', one-time push skipped.'); st.oneOff.kellyeClaim = 'no-token'; changed = true; return; }
+    st.oneOff.kellyeClaim = 'sent';
+    try { await saveState(); } catch (e) { delete st.oneOff.kellyeClaim; console.error('oneOffKellye could not save state, not sending:', e && e.message); return; }
+    await send([{ person: who, msg: { ...ONE_OFF_KELLYE.msg }, tok, job: 'oneOffKellye' }]);
   });
 
   await guard('oneOffNinaTest', async () => {

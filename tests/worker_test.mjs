@@ -679,6 +679,27 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
   check('one-off Lauren: respects her Coven activity switch', !pushes.some(isIt), pushes);
   check('one-off Lauren: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
 }
+// --- one-time push to Kellye: claim your name (Dec 15, 2026) ---
+{
+  const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
+  const isIt = x => x.title === W.ONE_OFF_KELLYE.msg.title;
+  resetWorld();
+  await runH('2026-12-15T17:55:00Z'); // 9:55am Pacific
+  check('one-off Kellye: nothing before 10am', !pushes.some(isIt), pushes);
+  await runH('2026-12-15T18:01:00Z'); // 10:01am Pacific
+  check('one-off Kellye: goes to Kellye only, once, at 10', pushes.filter(isIt).length === 1 && pushes.find(isIt).to === 'Kellye', pushes);
+  check('one-off Kellye: the approved words', W.ONE_OFF_KELLYE.msg.title === 'We\u2019re not moving without you \u2726' && W.ONE_OFF_KELLYE.msg.body === 'The coven packed everything but you. Claim your name, Kellye. Two minutes, and we promise to be gentle.');
+  check('one-off Kellye: no em dashes', !/[\u2013\u2014]/.test(W.ONE_OFF_KELLYE.msg.title + W.ONE_OFF_KELLYE.msg.body));
+  await runH('2026-12-15T18:06:00Z');
+  check('one-off Kellye: never repeats', !pushes.some(isIt), pushes);
+  resetWorld(); await runH('2026-12-15T20:01:00Z'); // noon Pacific
+  check('one-off Kellye: nothing after the window', !pushes.some(isIt), pushes);
+  resetWorld(); await runH('2026-12-16T18:01:00Z');
+  check('one-off Kellye: other days, nothing', !pushes.some(isIt), pushes);
+  resetWorld(); put('recal-notif-prefs:Kellye', { activity: false }); await runH('2026-12-15T18:01:00Z');
+  check('one-off Kellye: respects her Coven activity switch', !pushes.some(isIt), pushes);
+  check('one-off Kellye: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
+}
 // ===== send log (Dec 2026): the last send result per person is saved in h3-push-state, so a rejected push is visible =====
 {
   const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
