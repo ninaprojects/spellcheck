@@ -145,13 +145,13 @@ with sync_playwright() as pw:
         page.click('.showlink'); page.click('[data-sh=music]'); page.click('.sh-scr.on [data-sh=close]')
         ck(f'{w} closing removes the player',page.locator('#sh-plf iframe').count()==0)
         # habit page button
-        page.goto('file://'+os.path.abspath(APP)+'#habit/s'); page.wait_for_selector('.big')
+        page.goto('file://'+os.path.abspath(APP)+'#habit/s'); page.wait_for_selector('.chead')
         ck(f'{w} habit page has the button',page.locator('.body [data-act=showopen]').count()==1)
         page.click('.body [data-act=showopen]')
         ck(f'{w} habit page button opens the show',page.locator('#show:not([hidden])').count()==1)
         page.click('.sh-scr.on [data-sh=close]')
         # the Move habit has no show link
-        page.goto('file://'+os.path.abspath(APP)+'#habit/a'); page.wait_for_selector('.big')
+        page.goto('file://'+os.path.abspath(APP)+'#habit/a'); page.wait_for_selector('.chead')
         ck(f'{w} other habits have no show button',page.locator('[data-act=showopen]').count()==0)
         ck(f'{w} no script errors {errs[:2]}',errs==[])
         ctx.close()

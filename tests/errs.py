@@ -9,7 +9,7 @@ SEED = """
   localStorage.setItem('h3c-habits-Nina',JSON.stringify({a:{id:'a',name:'Move',type:'yesno',days:[1,1,1,1,1,1,1],shared:true,created:1,createdDay:'2026-11-01',preset:'move'},b:{id:'b',name:'Read',type:'yesno',days:[1,1,1,1,1,1,1],shared:false,created:1,createdDay:'2026-11-01',preset:'read'}}));
   localStorage.setItem('h3c-habits-Kellye',JSON.stringify({c:{id:'c',name:'Water',type:'yesno',days:[1,1,1,1,1,1,1],shared:true,created:1,createdDay:'2026-11-01'}}));
 """
-ROUTES = ['#today', '#sky', '#coven', '#standings', '#photos', '#habits', '#habit/a', '#edit/a', '#add', '#me', '#person/Kellye', '#signin', '#today']
+ROUTES = ['#today', '#sky', '#coven', '#standings', '#photos', '#habits', '#habit/a', '#charms/a', '#edit/a', '#add', '#me', '#person/Kellye', '#signin', '#today']
 with sync_playwright() as pw:
     b = pw.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}); pg = ctx.new_page()
     errs = []

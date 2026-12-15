@@ -765,6 +765,64 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
 .covsec .habit.htile.full,.covsec .habit.htile.full:has(.check.on){background:#6B4E8A;border-color:#6B4E8A;color:#fff}
 .covsec .htile.full .hico{color:#fff!important}.covsec .htile.full .hico.spl{color:#FFC94F!important}
 .covsec .htile.full .name,.covsec .htile.full .name2,.covsec .htile.full .small,.covsec .htile.full .tags{color:#fff}
+/* ---------- Charms, stage 1 (Dec 14 2026, Nina approved the mockups): flat cut gems on a chain. The stones may use any
+   colour (her call), and they live only on chains, the See all page and the reveal card, never on buttons or ticks. ---------- */
+:root{--chfill:var(--line);--chgold:#C4962C}
+@media (prefers-color-scheme:dark){:root{--chfill:#2E2A4C;--chgold:#E3BE62}}
+.chm .fz,.chm .dm{display:none}
+.chm .bail,.chm .rim{fill:none;stroke:var(--sec);stroke-width:.6}
+.chm .bz,.chm .m,.chm .en,.chm .pl{fill:var(--chfill);stroke:var(--sec);stroke-width:.6;stroke-linejoin:round}
+.chm.nx .bail,.chm.nx .rim{stroke:var(--text);stroke-width:.55}
+.chm.nx .bz,.chm.nx .m,.chm.nx .en,.chm.nx .pl{fill:var(--paper);stroke:var(--text);stroke-width:.55}
+.chm.on .fz,.chm.on .dm{display:inline}
+.chm.on .bail,.chm.on .rim{stroke:var(--chgold);stroke-width:.75}
+.chm.on .bz{fill:none;stroke:var(--chgold);stroke-width:.6}
+.chm.on .m{fill:#D8AE4A;stroke:none}.chm.on .en{fill:#1E1830;stroke:none}.chm.on .pl{fill:#FBF1D8;stroke:none}.chm.on .dm{fill:#FFFDF6;stroke:none}
+@media (prefers-color-scheme:dark){.chm.on .m{fill:#E3BE62}.chm.on .en{fill:#0B0916;stroke:#E3BE62;stroke-width:.6}}
+.chead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.chead .h1{font-size:40px;line-height:1;min-width:0;overflow-wrap:anywhere}
+.cstreak{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--sec);white-space:nowrap}.cstreak b{font:400 34px/1 'Instrument Serif',Georgia,serif;color:var(--text)}
+.chain svg{width:100%;display:block;overflow:visible}
+.chl{fill:none;stroke:var(--line2);stroke-width:1}.chl.g{stroke:var(--chgold);stroke-width:1.1}
+.ccap{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+.ccap span,.chcount{font:600 10px 'Instrument Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sec)}
+.ccap .link{min-height:44px;display:inline-flex;align-items:center}
+.card.nextup{border:1px solid var(--edge);border-radius:20px;background:var(--paper);padding:12px 14px 6px;gap:0}
+.nrow{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.nextup .hsec+.nrow{border-top:0}
+.ncoin{width:40px;flex:none;overflow:visible}.nrow>div{flex:1;min-width:0}
+.nt{font:400 19px/1.15 'Instrument Serif',Georgia,serif;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.chtag{font:600 10px 'Instrument Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sec);white-space:nowrap}
+.nbar{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden;text-decoration:none}.nbar i{display:block;height:100%;background:var(--chgold);border-radius:2px}
+.htile .tags span.hwh{color:#8A6410}.htile.full .tags span.hwh{color:#FFF3D0}.htile.full .hdot{border-color:#FFF3D0}.hdot{position:absolute;top:7px;left:9px;width:7px;height:7px;border-radius:50%;border:1.2px solid #C98F12}
+@media (prefers-color-scheme:dark){.htile .tags span.hwh{color:#F2D38A}.hdot{border-color:#E9C77A}.htile.full .tags span.hwh{color:#FFF3D0}.htile.full .hdot{border-color:#FFF3D0}}
+.chall .chcount{margin-top:4px}
+.chhero{margin:-6px -20px 0;text-align:center;touch-action:pan-y}.chhero>svg{width:100%;display:block;overflow:visible}
+.chhero .ring{fill:none;stroke:var(--chgold);stroke-width:.8}.chhero .sp{fill:var(--chgold);font-size:11px}
+.cht{font:400 31px/1.05 'Instrument Serif',Georgia,serif}.cht .ct{font:600 11px 'Instrument Sans',sans-serif;color:var(--sec);margin-left:6px;vertical-align:middle}
+.chs{font:italic 400 18px/1.25 'Instrument Serif',Georgia,serif;margin-top:6px;padding:0 24px}
+.chs.how{font:400 14px/1.35 'Instrument Sans',sans-serif;color:var(--sec)}
+.chtray{background:#EFE7DA;border-radius:24px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.chrow{display:flex;gap:8px}
+.chcell{flex:1;min-width:0;min-height:56px;position:relative;border:0;background:var(--paper);border-radius:16px;padding:10px 4px 8px;text-align:center;color:inherit;font:inherit;touch-action:manipulation}
+.chcell svg{display:block;margin:0 auto;overflow:visible}
+.chcell i{display:block;margin-top:4px;font:600 10px 'Instrument Sans',sans-serif;font-style:normal;letter-spacing:.12em;color:var(--sec)}
+.chcell .ct{position:absolute;top:7px;right:9px;font:600 10px 'Instrument Sans',sans-serif;color:var(--sec)}
+.chcell.sel{box-shadow:inset 0 0 0 1px var(--text)}
+@media (prefers-color-scheme:dark){.chtray{background:#0F0C20}.chcell{background:#1C1934}}
+.chscrim{position:fixed;inset:0;background:rgba(20,15,40,.5);z-index:90}
+.chrev{position:fixed;left:50%;top:46%;width:292px;margin-left:-146px;transform:translateY(-50%);background:var(--paper);color:var(--text);border-radius:26px;padding:22px 20px 20px;text-align:center;z-index:91}
+@media (prefers-color-scheme:dark){.chrev{background:#1C1934}}
+.chrev:focus{outline:none}
+.chrev .chgem{height:112px;width:200px;margin:0 auto 6px}.chrev .chgem svg{width:100%;height:100%;overflow:visible}
+.chrev .sp{position:absolute;color:var(--chgold);font-size:11px;font-style:normal}
+.chlab{font:600 10px 'Instrument Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--sec)}
+.chrev .cht{font-size:30px;margin-top:6px}.chrev .chs{padding:0;margin-top:8px}
+.chrev .pill{width:auto;min-height:46px;padding:0 26px;margin:16px auto 0;background:#FFEEF5;color:#1E1830}
+.chpop{position:absolute;width:44px;height:50px;z-index:80;pointer-events:none}.chpop svg{width:100%;height:100%;overflow:visible}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){
+ .chpop{animation:chup 1.6s ease-out forwards}@keyframes chup{0%{opacity:0;transform:translateY(10px) scale(.7)}18%{opacity:1;transform:translateY(-6px) scale(1)}70%{opacity:1;transform:translateY(-30px)}100%{opacity:0;transform:translateY(-44px)}}
+ .chrev.in{animation:chin .3s cubic-bezier(.2,.8,.2,1) both}.chscrim.in{animation:fadein .25s ease-out both}@keyframes chin{from{opacity:0;transform:translateY(-50%) scale(.94)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+}
 </style>
 </head>
 <body>
@@ -1324,7 +1382,7 @@ function nav(){
   const t=ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
   const tab=(k,label,cls,extra='')=>`<a href="#${k}" data-tab="${k}"${cls}><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[k]}</svg><span>${label}</span>${extra}</a>`;
   const dot=notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':'';
-  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','edit','add']:[])))}${tab('me','Me',on('me','connections'),dot)}</nav>`;
+  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections'),dot)}</nav>`;
 }
 const PCOL=['#FFE3A3','#FFC2DA','#BFE0FF','#D9D0F5'];
 /* Groups can be bigger than four: circle rows show up to five faces, then four and a "+N". */
@@ -1390,13 +1448,14 @@ function habitTile(h,i,grp){
   else over=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${h.id}">${done?CHECK:''}</button>`;
   const more=(h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:'')+(h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):'');
   const nm=over?`<span class="name">${esc(h.name)}</span>`:`<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>`;
-  const sub=grp?`${h.type==='number'?`<div class="tags"><span>${line}</span></div>`:''}<div class="small">${esc(grpLine(h,todayK()))}</div>`:`<div class="tags">${line?`<span>${line}</span>`:h.shared?'<span>Shared</span>':''}</div>`;
-  return `<div class="habit htile${grp?' cov':''}${done?' full':''}" style="--t:${grp?[-1.5,1.5][(i||0)%2]:[-2,0,2][(i||0)%3]}deg">${over}${habitIcon(h,ui.popId===h.id)}${nm}${sub}${more}${ctl}</div>`;
+  const hint=!grp&&!paused&&charmTomorrow(p,h); // a charm is one day away: a quiet gold dot and "Charm tomorrow"
+  const sub=grp?`${h.type==='number'?`<div class="tags"><span>${line}</span></div>`:''}<div class="small">${esc(grpLine(h,todayK()))}</div>`:`<div class="tags">${hint&&h.type!=='number'?'<span class="hwh">Charm tomorrow</span>':line?`<span>${line}</span>`:h.shared?'<span>Shared</span>':''}</div>`;
+  return `<div class="habit htile${grp?' cov':''}${done?' full':''}" style="--t:${grp?[-1.5,1.5][(i||0)%2]:[-2,0,2][(i||0)%3]}deg">${over}${hint?'<i class="hdot" aria-hidden="true"></i>':''}${habitIcon(h,ui.popId===h.id)}${nm}${sub}${more}${ctl}</div>`;
 }
 function pageHead(eb,title,extra){return `<div class="pghd${eb?' dated':''}">${eb?`<div class="pgeb">${esc(eb).replace(', ',',<br>')}</div>`:''}<div class="pgtitle">${esc(title)}</div><div class="pgrule"></div>${extra||''}${eb?'':stars(HSTARS)}</div>`;}
 function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
 let pheadTick=false;window.addEventListener('scroll',()=>{if(pheadTick)return;pheadTick=true;requestAnimationFrame(()=>{pheadTick=false;updatePhead();});},{passive:true});
-function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
+function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',charms:'habits',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
 function viewToday(){
   const t=todayK();const hsAll=myHabits(me);const hs=hsAll.filter(h=>!inCovenGroup(h));const hsGrp=hsAll.filter(inCovenGroup);const grpDue=hsGrp.filter(h=>counts(h,t)&&!pausedOn(h,t));
   const wk=weekStart(t);const ch=covenHabitFor(wk);
@@ -1600,9 +1659,174 @@ function viewAdd(){
 function shareLine(s){return s?'The coven sees your streak and the days you finished. Totals and notes stay with you.':'Only you see this habit. Share it later whenever you like.';}
 function suggestStep(n){n=parseInt(n,10);if(!n||n<1)return 1;const raw=n/10;for(const x of [1,2,5,10,20,25,50,100])if(x>=raw)return x;return 100;}
 
+/* ---------- Charms, stage 1 (Dec 14 2026). Nina approved the mockups and every line here; the copy lives in the copy
+   library tab "Charms (Dec 2026)" and the decisions in the project doc claude/charms-game-dec12.md. A charm is earned
+   for a moment, never a count, and is worked out from the log each time, so history counts and nothing new is saved to
+   the database. Each habit's chain is private to its owner. Missing a day never takes a charm away. Milestones are once
+   per habit; every other charm can repeat. Weekly (times a week) habits have no day milestones and no comeback. ---------- */
+const CH_MILES=[7,14,30,60,100];
+const CH={
+ m7:{n:"It's a thing now",art:'gem7'},m14:{n:'Suspiciously consistent',art:'gem14'},m30:{n:'Main character month',art:'gem30'},m60:{n:'Not a phase',art:'gem60'},m100:{n:'Triple digits',art:'gem100'},
+ back:{n:'Back like she never left',art:'heart',got:'Took a day. Came back hotter.',how:'This one finds you'},
+ week:{n:'Flawless, actually',art:'week',got:'Never once left us hanging, all week',how:"One whole week, every planned day. That's it."},
+ newmoon:{n:'Clean slate',art:'newmoon',got:'Done while the Moon was hiding',how:'Catch the next New Moon. Fresh start, built in.'},
+ fullmoon:{n:'No filter',art:'fullmoon',got:'Did it with the lights all the way on',how:'Catch the next Full Moon. Lights on.'},
+ mine:{n:'Home turf',art:'crescent',got:'The Moon was at your place. You delivered.',how:'The Moon is coming to your sign. Be there.'}};
+/* The reveal card rotates through these four, in order, per person and per milestone (Nina: rotate, the fourth one included). */
+const CH_REVEAL={
+ 7:["Seven days. It's officially a habit, and we're officially obsessed.","One week down. Somebody alert the group chat.","Seven in a row. You're kind of a big deal in here now.","A full week. Most things don't last that long, and we're simply noting it."],
+ 14:["Two weeks straight. We're starting to think you mean it.","Fourteen days. Who is she, and can she teach a class?","Two weeks in. The glow is showing, and we're taking partial credit.","Fourteen days running. That kind of stamina, we're simply noting it."],
+ 30:["A full month. Roll the credits, then come back tomorrow.","Thirty days straight. The plot is officially about you.","Thirty days. We'd like to speak to whoever raised you. Good job, them.","A month, every single day. We'd ask how you keep it up, but we'd like to stay friends."],
+ 60:["Sixty days. So it wasn't a phase. We love being right about you.","Two months. This is just who you are now, and we're into it.","Sixty in a row. At this point it's a personality trait.","Sixty days. Long, steady and reliable. Yes, we heard it too."],
+ 100:["One hundred days. We're not crying. Okay, we're crying a little.","A hundred days in a row. Frame this one.","Triple digits. This calls for a trophy, a snack and a group trip.","A hundred days. We've never seen anyone go this long, and we have questions."]};
+/* Your moon: the Moon in your Moon sign when the app has it, your Sun sign when it does not (Nina, Dec 12 2026). */
+const chMile=c=>/^m\d/.test(c);
+function charmSign(p){const n=natalOf(p);return n.Moon||n.Sun||null;}
+function charmList(p,h){const out=h.perWeek?['week']:['back','week'];out.push('newmoon','fullmoon');if(charmSign(p))out.push('mine');if(!h.perWeek)CH_MILES.forEach(m=>out.push('m'+m));return out;}
+function charmMoons(fromK,toK){const out=[];for(let s=fromK;s<=toK;s=addDays(s,60)){const e=addDays(s,59);quarterEvents(s,e<toK?e:toK).forEach(x=>{if(x.name==='New Moon')out.push({c:'newmoon',k:x.k});else if(x.name==='Full Moon')out.push({c:'fullmoon',k:x.k});});}return out;}
+/* Every charm this habit has earned, oldest first: [{c, k}] where k is the day it was earned. */
+function charmEvents(p,h){
+  const t=todayK(),from=h.createdDay||t,out=[];if(from>t)return out;
+  const done=k=>isDone(p,h,k);
+  charmMoons(from,t).forEach(e=>{if(done(e.k))out.push(e);});
+  const sg=charmSign(p);
+  if(sg){let got=false;for(let k=from;k<=t;k=addDays(k,1)){if(moonSign(k)!==sg){got=false;continue;}if(!got&&done(k)){out.push({c:'mine',k});got=true;}}}
+  if(!h.perWeek){
+    let cur=0,miss=0,had=false;const got={};
+    for(let k=from;k<=t;k=addDays(k,1)){
+      if(!counts(h,k)||pausedOn(h,k))continue;
+      if(done(k)){if(had&&miss===1)out.push({c:'back',k});cur++;miss=0;had=true;CH_MILES.forEach(n=>{if(cur===n&&!got[n]){got[n]=1;out.push({c:'m'+n,k});}});}
+      else if(k!==t){cur=0;miss++;}
+    }
+  }
+  for(let ws=weekStart(from);ws<=t;ws=addDays(ws,7)){
+    if(ws<from)continue; // the habit has to exist for the whole week
+    if(h.perWeek){let n=0,day=null;for(let i=0;i<7;i++){const k=addDays(ws,i);if(k>t)break;if(done(k)&&++n===h.perWeek)day=k;}if(day)out.push({c:'week',k:day});}
+    else{let last=null,ok=true;for(let i=0;i<7;i++){const k=addDays(ws,i);if(!counts(h,k))continue;if(pausedOn(h,k)||k>t||!done(k)){ok=false;break;}last=k;}if(ok&&last)out.push({c:'week',k:last});}
+  }
+  const ord=Object.keys(CH);
+  return out.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:ord.indexOf(a.c)-ord.indexOf(b.c));
+}
+function charmInfo(p,h){const ev=charmEvents(p,h),n={};ev.forEach(e=>{n[e.c]=(n[e.c]||0)+1;});return {ev,n,s:streak(p,h),nextM:h.perWeek?null:(CH_MILES.find(m=>!n['m'+m])||null)};}
+function charmState(I,c){return I.n[c]?'on':(I.nextM&&c==='m'+I.nextM?'nx':'off');}
+function charmLine(I,c){return chMile(c)?`${c.slice(1)} days in a row`:(I.n[c]?CH[c].got:CH[c].how);}
+const dayTag=k=>{const t=todayK();return k===t?'Today':k===addDays(t,1)?'Tomorrow':SHORT_DOW[wd(k)]+' '+SHORT_MON[parse(k).getMonth()]+' '+parse(k).getDate();};
+/* This week, for the perfect week charm: how many planned days are left, or null when it is already earned or lost. */
+function charmWeekLeft(p,h){
+  const t=todayK(),ws=weekStart(t);if(ws<(h.createdDay||t)||pausedOn(h,t))return null;
+  if(h.perWeek){const c=weekCount(p,h,ws);return c>=h.perWeek?null:{left:h.perWeek-c,of:h.perWeek};}
+  let left=0,of=0;for(let i=0;i<7;i++){const k=addDays(ws,i);if(!counts(h,k))continue;of++;if(k<t&&!isDone(p,h,k))return null;if(k>t||(k===t&&!isDone(p,h,k)))left++;}
+  return of&&left?{left,of}:null;
+}
+/* What is close: at most three, the next milestone first, then this week, then whichever sky charm comes soonest. */
+function charmNext(p,h,I){
+  const out=[],t=todayK(),dg=n=>`${n} day${n===1?'':'s'} to go`;
+  if(I.nextM){const left=I.nextM-I.s;out.push({c:'m'+I.nextM,st:'nx',sub:dg(left),bar:Math.round(100*I.s/I.nextM)});}
+  const w=charmWeekLeft(p,h);if(w)out.push({c:'week',st:'off',sub:dg(w.left),bar:Math.round(100*(w.of-w.left)/w.of)});
+  const sky=[];const m=charmMoons(t,addDays(t,35)).find(e=>!(e.k===t&&isDone(p,h,t)));if(m)sky.push(m);
+  const sg=charmSign(p);if(sg){const had=I.ev.some(e=>e.c==='mine'&&e.k>=addDays(t,-3));for(let i=0;i<32;i++){const k=addDays(t,i);if(moonSign(k)===sg&&!(i<3&&had)){sky.push({c:'mine',k});break;}}}
+  sky.sort((a,b)=>a.k<b.k?-1:1).forEach(e=>out.push({c:e.c,st:'off',sub:CH[e.c].how,tag:dayTag(e.k)}));
+  return out.slice(0,3);
+}
+/* The quiet hint on Today: only for what this one habit is a day away from (a milestone or a perfect week), never the sky, so the whole deck does not light up at once. */
+function charmTomorrow(p,h){
+  const t=todayK(),tm=addDays(t,1);if(h.perWeek||h.paused||!counts(h,tm))return false;
+  if(counts(h,t)&&!isDone(p,h,t))return false;
+  const I=charmInfo(p,h);if(I.nextM&&I.s===I.nextM-1)return true;
+  if(weekStart(tm)!==weekStart(t))return false;
+  const w=charmWeekLeft(p,h);return !!w&&w.left===1;
+}
+/* What this phone has already shown, so a reveal never replays: h3-charms:<Person> = {seen:{habitId:[7,14]}, rot:{7:2}}. Kept on the phone only. */
+function charmStore(){try{const o=JSON.parse(localStorage.getItem('h3-charms:'+me)||'{}');o.seen=o.seen||{};o.rot=o.rot||{};return o;}catch(e){return {seen:{},rot:{}};}}
+function charmStoreSave(o){try{localStorage.setItem('h3-charms:'+me,JSON.stringify(o));}catch(e){}}
+function charmSnap(h){const n={};charmEvents(me,h).forEach(e=>{n[e.c]=(n[e.c]||0)+1;});return n;}
+/* Call after a tick with the counts from before it. A new milestone opens the reveal card; any other new charm floats up from the card. */
+function charmAfter(h,was){
+  const now=charmSnap(h),st=charmStore();
+  const mile=CH_MILES.filter(m=>now['m'+m]&&!was['m'+m]&&!(st.seen[h.id]||[]).includes(m)).pop();
+  if(mile){ui.reveal={id:h.id,n:mile,line:CH_REVEAL[mile][(st.rot[mile]||0)%4]};haptic('done');return;}
+  const c=Object.keys(CH).find(c=>!chMile(c)&&(now[c]||0)>(was[c]||0));
+  if(c)setTimeout(()=>charmFloat(h.id,c),60);
+}
+function charmLock(){const r=ui.reveal;if(!r)return;const st=charmStore();(st.seen[r.id]||(st.seen[r.id]=[])).push(r.n);st.rot[r.n]=(st.rot[r.n]||0)+1;charmStoreSave(st);ui.reveal=null;}
+/* A small charm floats up from its card. It lives outside #app so a redraw never replays it. With Reduce Motion it just shows for a moment. */
+function charmFloat(id,c){
+  const b=document.querySelector(`.htile [data-id="${id}"]`);const card=b&&b.closest('.htile');if(!card)return;
+  const r=card.getBoundingClientRect(),el=document.createElement('div');el.className='chpop';el.setAttribute('role','status');
+  el.style.left=(r.left+r.width/2-22)+'px';el.style.top=(r.top+window.scrollY-18)+'px';
+  el.innerHTML=`<svg viewBox="0 0 44 50" aria-hidden="true">${charm(CH[c].art,22,2,44,'on')}</svg><span class="sr">New charm: ${esc(CH[c].n)}</span>`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1700);
+}
+/* The art: every charm is a cut gem drawn flat (Nina picked "two rings of facets"): an outer and a middle ring of flat facets lit from the top left, a bright table, a hairline gold setting. No gradients, no shadows. */
+const chNgon=(n,rx,ry,rot=0,cx=12,cy=14.6)=>Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return [cx+rx*Math.sin(a),cy-ry*Math.cos(a)];});
+function gemSvg(P,h,sat,l,sc=1){
+  const cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;
+  if(sc!==1)P=P.map(([x,y])=>[cx+(x-cx)*sc,cy+(y-cy)*sc]);
+  const sh=q=>P.map(([x,y])=>[cx+(x-cx)*q,cy+(y-cy)*q]),f=n=>n.toFixed(2),pt=A=>A.map(p=>f(p[0])+','+f(p[1])).join(' '),C=dl=>`hsl(${h} ${sat}% ${Math.max(6,Math.min(95,l+dl)).toFixed(1)}%)`;
+  const R1=sh(.72),R2=sh(.46),ring=(A,B,amp,base)=>A.map((p,i)=>{const q=A[(i+1)%A.length],t=B[i],u=B[(i+1)%A.length],mx=(p[0]+q[0])/2-cx,my=(p[1]+q[1])/2-cy,m=Math.hypot(mx,my)||1,d=(-.55*mx-.83*my)/m;return `<polygon points="${pt([p,q,u,t])}" class="fz" style="fill:${C(base+(d>.3?amp:d<-.3?-amp:0))}"/>`;}).join('');
+  return ring(P,R1,11,-5)+ring(R1,R2,6,3)+`<polygon points="${pt(R2)}" class="fz" style="fill:${C(14)}"/><polygon points="${pt(P)}" class="bz"/>`;
+}
+const CH_CUT={round:chNgon(12,6.9,6.9,Math.PI/12),
+ pear:[[12,6.6],[14.5,9.9],[16.8,13.3],[17.5,16.4],[16.3,19.6],[14,21.4],[12,21.9],[10,21.4],[7.7,19.6],[6.5,16.4],[7.2,13.3],[9.5,9.9]],
+ emerald:[[8.7,7.4],[15.3,7.4],[18,10.1],[18,19.1],[15.3,21.8],[8.7,21.8],[6,19.1],[6,10.1]],
+ hex:[[12,6.6],[18.2,10.5],[18.2,18.7],[12,22.6],[5.8,18.7],[5.8,10.5]],
+ kite:[[12,5.8],[15.6,9.4],[18.4,14],[15.4,19],[12,23.4],[8.6,19],[5.6,14],[8.4,9.4]],
+ heart:[[12,10.4],[13.7,8.5],[15.9,7.9],[17.9,8.9],[18.8,11.1],[18.2,13.7],[16.3,16.5],[12,21.2],[7.7,16.5],[5.8,13.7],[5.2,11.1],[6.1,8.9],[8.1,7.9],[10.3,8.5]]};
+const CH_ART={
+ newmoon:`<circle cx="12" cy="14.6" r="7.1" class="en"/><circle cx="12" cy="14.6" r="7.1" class="rim"/><circle cx="14.7" cy="17" r=".6" class="dm"/>`,
+ fullmoon:`<circle cx="12" cy="14.6" r="7.1" class="pl"/><circle cx="12" cy="14.6" r="7.1" class="rim"/>`,
+ crescent:`<path d="M12.9 7.2A7.5 7.5 0 1 0 19.3 16.9 6 6 0 0 1 12.9 7.2Z" class="m"/><circle cx="17.3" cy="9" r=".62" class="dm"/>`,
+ heart:gemSvg(CH_CUT.heart,338,78,72),
+ week:`<rect x="10.1" y="6.2" width="3.8" height="16.6" rx="1.9" class="m"/>${Array.from({length:7},(_,i)=>`<circle cx="12" cy="${(8.5+i*2).toFixed(1)}" r=".58" class="dm"/>`).join('')}`,
+ gem7:gemSvg(CH_CUT.round,172,64,32,.82),gem14:gemSvg(CH_CUT.pear,172,64,32,.9),gem30:gemSvg(CH_CUT.emerald,172,64,32),gem60:gemSvg(CH_CUT.hex,172,64,32,1.04),gem100:gemSvg(CH_CUT.kite,172,64,34,1.08)};
+/* One charm, hanging from (x, y), sz wide. st: on (earned, full colour), nx (next, ink outline) or off (not yet, a soft empty setting). */
+function charm(kind,x,y,sz,st){const k=sz/24;return `<g class="chm ${st}" transform="translate(${(x-12*k).toFixed(2)} ${y}) scale(${k.toFixed(3)})"><circle cx="12" cy="4.6" r="1.5" class="bail"/>${CH_ART[kind]||CH_ART.gem7}</g>`;}
+/* The chain on a habit's page: the last five charms earned, then what is next. */
+function charmChain(p,h,I){
+  const items=I.ev.slice(-5).map(e=>[e.c,'on']);
+  if(I.nextM)items.push(['m'+I.nextM,'nx']);
+  const sky=charmNext(p,h,I).find(x=>x.tag);if(sky)items.push([sky.c,'off']);
+  const X=t=>8+324*t,Y=t=>2*(1-t)*t*104+12,n=items.length,on=items.filter(x=>x[1]==='on').length;
+  const gold=on?Math.round(100*(on+.5)/(n+1)):0;
+  const hang=items.map(([c,st],i)=>{const t=(i+1)/(n+1);return charm(CH[c].art,X(t),Y(t),chMile(c)?52:40,st);}).join('');
+  const total=I.ev.length;
+  const said=total?`${total} charm${total===1?'':'s'} earned. Latest: ${esc(CH[I.ev[total-1].c].n)}.`:'No charms earned yet.';
+  return `<div class="chain"><svg viewBox="0 0 340 122" role="img" aria-label="${said}"><path d="M8 12Q170 116 332 12" class="chl"/>${gold?`<path d="M8 12Q170 116 332 12" class="chl g" pathLength="100" stroke-dasharray="${gold} 100"/>`:''}${hang}</svg><div class="ccap"><span>${total} charm${total===1?'':'s'}</span><a class="link" href="#charms/${h.id}">See all</a></div></div>`;
+}
+function charmNextCard(p,h,I){
+  const rows=charmNext(p,h,I);if(!rows.length)return '';
+  return `<div class="card nextup"><div class="hsec">Next up</div>${rows.map(r=>`<div class="nrow"><svg viewBox="0 0 40 46" class="ncoin" aria-hidden="true">${charm(CH[r.c].art,20,2,40,r.st)}</svg><div><div class="nt">${esc(CH[r.c].n)}${r.tag?`<span class="chtag">${r.tag}</span>`:''}</div><div class="small">${esc(r.sub)}</div>${r.bar!=null?`<u class="nbar"><i style="width:${r.bar}%"></i></u>`:''}</div></div>`).join('')}</div>`;
+}
+/* See all (#charms/<habit id>): one big charm on top, the whole set in a tray below. Tap a compartment, or swipe the big one. */
+function charmPick(p,h,I){const list=charmList(p,h);const u=ui.charm;if(u&&u.id===h.id&&list.includes(u.c))return u.c;const last=I.ev[I.ev.length-1];return last&&list.includes(last.c)?last.c:(I.nextM?'m'+I.nextM:list[0]);}
+function viewCharms(id){
+  const f=findHabit(id);if(!f||f.p!==me)return `<div class="body"><a class="link" href="${HOME()}">Back</a><div class="h2">That habit is not here.</div></div>`+nav();
+  const h=f.h,I=charmInfo(me,h),list=charmList(me,h),sel=charmPick(me,h,I),i=list.indexOf(sel),st=charmState(I,sel),total=I.ev.length;
+  const L=list[(i+list.length-1)%list.length],R=list[(i+1)%list.length];
+  const sp=st==='on'?[[108,34],[288,44],[86,120],[306,132],[122,186],[272,182]].map(([x,y])=>`<text x="${x}" y="${y}" class="sp">&#10022;</text>`).join(''):'';
+  const cell=(c,sz)=>{const s=charmState(I,c),n=I.n[c]||0,mile=chMile(c);
+    return `<button class="chcell${c===sel?' sel':''}" aria-pressed="${c===sel}" aria-label="${esc(CH[c].n)}, ${s==='on'?(n>1?`earned ${n} times`:'earned'):'not earned yet'}" data-act="charmsel" data-id="${c}"><svg viewBox="0 0 ${sz} ${sz+8}" width="${sz}" height="${sz+8}" aria-hidden="true">${charm(CH[c].art,sz/2,2,sz,s)}</svg>${mile?`<i>${c.slice(1)}</i>`:''}${n>1?`<span class="ct">&times;${n}</span>`:''}</button>`;};
+  const row=(cs,sz)=>{cs=cs.filter(c=>list.includes(c));return cs.length?`<div class="chrow">${cs.map((c,j)=>cell(c,typeof sz==='number'?sz:sz[j])).join('')}</div>`:'';};
+  return sub(['#habit/'+h.id,'Back'])+`<div class="body chall"><div><div class="h1">${esc(h.name)}</div><div class="chcount">${total} charm${total===1?'':'s'}</div></div>
+  <div class="chhero" aria-live="polite"><svg viewBox="0 0 390 214" aria-hidden="true"><circle cx="195" cy="110" r="84" class="ring"/>${sp}${list.length>2?`<g opacity=".5">${charm(CH[L].art,10,74,70,charmState(I,L))}${charm(CH[R].art,380,74,70,charmState(I,R))}</g>`:''}${charm(CH[sel].art,195,32,136,st)}</svg>
+  <div class="cht">${esc(CH[sel].n)}${(I.n[sel]||0)>1?`<span class="ct">&times;${I.n[sel]}</span>`:''}</div><div class="chs${st==='on'?'':' how'}">${esc(charmLine(I,sel))}</div></div>
+  <div class="chtray">${row(['back','week'],54)}${row(['newmoon','fullmoon','mine'],46)}${row(['m7','m14','m30','m60','m100'],[32,35,38,41,44])}</div>
+  </div>`+nav();
+}
+function charmStep(d){if(ui.route!=='charms')return;const f=findHabit(ui.arg);if(!f||f.p!==me)return;const I=charmInfo(me,f.h),list=charmList(me,f.h),i=list.indexOf(charmPick(me,f.h,I));ui.charm={id:f.h.id,c:list[(i+d+list.length)%list.length]};render();}
+{let sx=null,sy=0;document.addEventListener('touchstart',e=>{sx=e.target.closest&&e.target.closest('.chhero')?e.touches[0].clientX:null;sy=e.touches[0].clientY;},{passive:true});
+ document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)charmStep(dx<0?1:-1);},{passive:true});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.reveal){charmLock();render();}});}
+/* The reveal card: only for milestones, once per habit and milestone on this phone. */
+function charmReveal(){
+  const r=ui.reveal;if(!r)return '';const first=!r.shown;r.shown=true;
+  const sp=[[38,20],[236,14],[22,78],[258,70],[60,118],[226,116]].map(([x,y])=>`<i class="sp" style="left:${x}px;top:${y}px" aria-hidden="true">&#10022;</i>`).join('');
+  return `<div class="chscrim${first?' in':''}" data-act="charmlock"></div><div class="chrev${first?' in':''}" role="dialog" aria-modal="true" aria-labelledby="chrevt" tabindex="-1"><div class="chgem"><svg viewBox="0 0 200 112" aria-hidden="true">${charm('gem'+r.n,100,4,100,'on')}</svg></div>${sp}<div class="chlab">${r.n} days in a row</div><div class="cht" id="chrevt">${esc(CH['m'+r.n].n)}</div><div class="chs">${esc(r.line)}</div><button class="pill" data-act="charmlock">Lock it in</button></div>`;
+}
+
 function viewDetail(id){
   const f=findHabit(id);if(!f||f.p!==me)return `<div class="body"><a class="link" href="${HOME()}">Back</a><div class="h2">That habit is not here.</div></div>`+nav();
-  const h=f.h;const t=todayK();const s=streak(me,h),best=bestStreak(me,h);const U=h.perWeek?'week':'day';
+  const h=f.h;const t=todayK();const s=streak(me,h),best=bestStreak(me,h);const U=h.perWeek?'week':'day';const CI=charmInfo(me,h);
   const ws=weekStart(t);const start=addDays(ws,-28);
   let cells='';
   for(let i=0;i<35;i++){
@@ -1618,10 +1842,11 @@ function viewDetail(id){
   const sched=h.perWeek?`${h.perWeek} time${h.perWeek===1?'':'s'} a week, any days. ${weekCount(me,h,ws)} so far this week.`:restDays.length?`Counts ${DOW.filter((_,i)=>h.days[i]).map(x=>x.slice(0,3)).join(', ')}. ${restDays.join(', ')} ${restDays.length>1?'are rest days':'is a rest day'}.`:'Counts every day.';
   const sl=h.paused?`${s} ${U}s in a row, held safely while you are away.`:s===0?'Nothing yet. Today is a good day to start.':h.shared?`${s} ${U}${s===1?'':'s'} in a row. We noticed, and we are acting very normal about it.`:`${s} ${U}${s===1?'':'s'} in a row. Nobody knows but you.`;
   return sub([HOME(),'Back'],`<a class="link" href="#edit/${h.id}">Edit</a>`)+`<div class="body">
-  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px">${iconEx(iconId(h),'lg'+(isDone(me,h,todayK())?' dn':''))}<div class="h1">${esc(h.name)}</div><div class="sec">${h.type==='number'?`${h.target} ${esc(h.unit)} a day`:'Yes or no'}</div></div>
+  <div class="chead"><div><div class="h1">${esc(h.name)}</div>${h.type==='number'?`<div class="sec">${h.target} ${esc(h.unit)} a day</div>`:''}</div><div class="cstreak"><b>${s}</b><span>${U}${s===1?'':'s'} in a row</span></div></div>
   ${h.preset==='show'&&!h.paused?`<button class="pill" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}
-  <div class="big"><b>${s}</b><div><div>${U}s in a row</div><div class="small">Longest: ${best} ${U}${best===1?'':'s'}</div></div></div>
-  <div><div class="h2">${sl}</div><div class="small">${sched}</div></div>
+  ${charmChain(me,h,CI)}
+  <div><div class="h2">${sl}</div><div class="small">${sched} Longest: ${best} ${U}${best===1?'':'s'}.</div></div>
+  ${charmNextCard(me,h,CI)}
   <div class="card"><div class="hsec">Last five weeks</div><div class="heat">${['M','T','W','T','F','S','S'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>
    <div class="small" style="display:flex;gap:12px;flex-wrap:wrap"><span><i class="dot" style="background:var(--h3);width:10px;height:10px"></i> Done</span><span><i class="dot" style="background:var(--soft);width:10px;height:10px"></i> Missed</span><span><i class="dot" style="border:1px solid var(--line2);width:10px;height:10px"></i> Rest day</span></div></div>
   <div><div class="label">Who can see it</div><div class="seg"><button class="${!h.shared?'on':''}" data-act="hshare" data-v="0" data-id="${h.id}">Just me</button><button class="${h.shared?'on':''}" data-act="hshare" data-v="1" data-id="${h.id}">The coven</button></div><div class="small" style="margin-top:6px">${shareLine(h.shared)}</div></div>
@@ -2749,6 +2974,7 @@ function route(){
   if(ui.route==='person'&&prev!=='person'&&prev!=='sky')ui.pback=prevHash;
   if(ui.route!=='sky'){if(prev==='sky'&&ui.skyBack)ui.sky=null;ui.skyBack=null;}
   if(ui.route==='today'||ui.route==='habits')ui.src=ui.route;
+  if(ui.route==='charms'&&prev!=='charms')ui.charm=null;
   if(prev!==ui.route){ui.confirm=false;if(ui.route!=='add'&&ui.route!=='edit'&&ui.route!=='setup')ui.draft=null;if(ui.route==='edit'&&ui.draft&&ui.draft._id!==a)ui.draft=null;}
   if(prev!==ui.route||ui.lastHash!==prevHash){ui.cmt=null;ui.cmtText='';ui.vibe=null;}
   ui.enter=prev!==ui.route;render();window.scrollTo(0,0);
@@ -2971,6 +3197,7 @@ function render(){
       case 'setup':html=viewSetup();break;
       case 'add':html=viewAdd();break;
       case 'habit':html=viewDetail(ui.arg);break;
+      case 'charms':html=viewCharms(ui.arg);break;
       case 'edit':html=viewEdit(ui.arg);break;
       case 'sky':html=viewSky();break;
       case 'coven':html=viewCoven();break;
@@ -2984,11 +3211,12 @@ function render(){
       default:html=viewToday();
     }
   }
-  if(me)html+=vibeSheet();
+  if(me)html+=vibeSheet()+charmReveal();
   const swiped=($app.querySelector('.viberow.many')||{}).scrollLeft||0;
   $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);updatePhead();if(swiped){const v=$app.querySelector('.viberow.many');if(v)v.scrollLeft=swiped;}
   if(keep&&keep.id){const el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}}}
   skyStage();
+  if(ui.reveal&&!ui.reveal.foc){ui.reveal.foc=1;const b=$app.querySelector('.chrev');if(b)try{b.focus({preventScroll:true});}catch(e){}}
 }
 
 /* ---------- The Morning Show (8 minute guided routine) ---------- */
@@ -3277,9 +3505,11 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'who':me=b.dataset.p;try{localStorage.setItem('h3-whoami',me);}catch(x){}startSyncOnce();ui.route='today';render();return;
     case 'switch':try{localStorage.removeItem('h3-whoami');}catch(x){}me=null;render();return;
-    case 'tog':{const f=findHabit(id);if(!f)return;ui.popId=id;setTimeout(()=>{ui.popId=null;},1300);const w=todayProgress();setVal(id,t,isDone(me,f.h,t)?0:1);const n=todayProgress();if(n.n&&n.d===n.n&&!(w.n&&w.d===w.n)){ui.burst=Date.now();haptic('done');}break;}
-    case 'add':{const f=findHabit(id);ui.popId=id;setTimeout(()=>{ui.popId=null;},1300);const w=todayProgress();setVal(id,t,Math.min(f.h.target,val(me,id,t)+f.h.step));const n=todayProgress();if(n.n&&n.d===n.n&&!(w.n&&w.d===w.n)){ui.burst=Date.now();haptic('done');}break;}
+    case 'tog':{const f=findHabit(id);if(!f)return;ui.popId=id;setTimeout(()=>{ui.popId=null;},1300);const w=todayProgress(),cw=f.p===me?charmSnap(f.h):null;setVal(id,t,isDone(me,f.h,t)?0:1);if(cw&&isDone(me,f.h,t))charmAfter(f.h,cw);const n=todayProgress();if(n.n&&n.d===n.n&&!(w.n&&w.d===w.n)){ui.burst=Date.now();haptic('done');}break;}
+    case 'add':{const f=findHabit(id);ui.popId=id;setTimeout(()=>{ui.popId=null;},1300);const w=todayProgress(),cw=f.p===me&&!isDone(me,f.h,t)?charmSnap(f.h):null;setVal(id,t,Math.min(f.h.target,val(me,id,t)+f.h.step));if(cw&&isDone(me,f.h,t))charmAfter(f.h,cw);const n=todayProgress();if(n.n&&n.d===n.n&&!(w.n&&w.d===w.n)){ui.burst=Date.now();haptic('done');}break;}
     case 'showopen':Show.open(id);return;
+    case 'charmsel':ui.charm={id:ui.arg,c:id};break;
+    case 'charmlock':charmLock();break;
     case 'htab':ui.htab=id==='overall'?'overall':'habits';break;
     case 'notifon':enableNotifs(false);return;
     case 'b3edit':ui.b3edit=!ui.b3edit;break;
