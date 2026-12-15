@@ -874,6 +874,18 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
  .chpop{animation:chup 1.6s ease-out forwards}@keyframes chup{0%{opacity:0;transform:translateY(10px) scale(.7)}18%{opacity:1;transform:translateY(-6px) scale(1)}70%{opacity:1;transform:translateY(-30px)}100%{opacity:0;transform:translateY(-44px)}}
  .chrev.in{animation:chin .3s cubic-bezier(.2,.8,.2,1) both}.chscrim.in{animation:fadein .25s ease-out both}@keyframes chin{from{opacity:0;transform:translateY(-50%) scale(.94)}to{opacity:1;transform:translateY(-50%) scale(1)}}
 }
+/* One pour (number habits on Today, Dec 15 2026): the card is one tap, a wave fills it toward the goal, Oops, undo for 5 seconds. */
+.htile.pour{overflow:hidden}
+.htile.pour .hico,.htile.pour .name,.htile.pour .pamt{position:relative;z-index:2;pointer-events:none}
+.htile.pour .plvl{position:absolute;left:0;right:0;bottom:0;z-index:0;border-radius:0 0 13px 13px;background:linear-gradient(180deg,rgba(124,203,190,.38),rgba(124,203,190,.62));pointer-events:none;transition:height .45s cubic-bezier(.2,.8,.2,1)}
+.htile.pour .plvl::before{content:'';position:absolute;left:-10%;right:-10%;top:-5px;height:10px;border-radius:50%;background:rgba(124,203,190,.38)}
+.htile.pour .pamt{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.htile.pour .pamt b{font-weight:600;color:#1F8A7C}
+.htile.pour .pundo{position:relative;pointer-events:auto;min-height:0;padding:0;font-size:10px;letter-spacing:.08em}
+.htile.pour .pundo::after{content:'';position:absolute;inset:-12px -10px}
+.htile.pour.full .pamt span{color:#fff}
+@media (prefers-color-scheme:dark){.htile.pour .plvl{background:linear-gradient(180deg,rgba(62,143,130,.35),rgba(62,143,130,.6))}.htile.pour .plvl::before{background:rgba(62,143,130,.35)}.htile.pour .pamt b{color:#7FD6C8}}
+@media (prefers-reduced-motion:reduce){.htile.pour .plvl{transition:none}}
 /* Loose ends (Dec 15, 2026). The tabs hide while typing (iOS 26 keyboard bug, see navPin). */
 /* Standings faces follow the Dec 15 faces: italic serif monogram on cream, gold ring only for whoever showed up today. */
 .rank .av{background:var(--surface);color:var(--text);border:1px solid var(--line2);font:italic 400 22px 'Instrument Serif',Georgia,serif}
@@ -1498,6 +1510,7 @@ function habitTile(h,i,grp){
   let over='',ctl='';
   if(paused)ctl=`<span class="done" style="color:var(--sec)">Paused</span>`;
   else if(rest)ctl=`<span class="done" style="color:var(--sec)">Rest day</span>`;
+  else if(h.type==='number'&&!grp)return pourTile(h,i,v,done);
   else if(h.type==='number')ctl=`<div class="steps"><button class="step" aria-label="Remove ${h.step} ${esc(h.unit)}" data-act="sub" data-id="${h.id}">−</button>`+(done?`<span class="done">Done</span>`:`<button class="step" aria-label="Add ${h.step} ${esc(h.unit)}" data-act="add" data-id="${h.id}">+${h.step}</button>`)+`</div>`;
   else over=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${h.id}">${done?CHECK:''}</button>`;
   const more=(h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:'')+(h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):'');
@@ -1505,6 +1518,22 @@ function habitTile(h,i,grp){
   const hint=!grp&&!paused&&charmTomorrow(p,h); // a charm is one day away: a quiet gold dot and "Charm tomorrow"
   const sub=grp?`${h.type==='number'?`<div class="tags"><span>${line}</span></div>`:''}<div class="small">${esc(grpLine(h,todayK()))}</div>`:`<div class="tags">${hint&&h.type!=='number'?'<span class="hwh">Charm tomorrow</span>':line?`<span>${line}</span>`:h.shared?'<span>Shared</span>':''}</div>`;
   return `<div class="habit htile${grp?' cov':''}${done?' full':''}" style="--t:${grp?[-1.5,1.5][(i||0)%2]:[-2,0,2][(i||0)%3]}deg">${over}${hint?'<i class="hdot" aria-hidden="true"></i>':''}${habitIcon(h,ui.popId===h.id)}${nm}${sub}${more}${ctl}</div>`;
+}
+/* Number habits on Today: one pour (Dec 15 2026, Nina picked A). The whole card is one tap that adds one step, a wave fills the card
+   up to the goal, "Oops, undo" takes the amount line's place for 5 seconds after a pour, and press and hold opens the habit like every other card. It stops
+   at the goal (the app already caps it there). New lines only for the water preset; other number habits keep "v of target unit".
+   Lines are Approved in the copy library ("Number habit cards (Dec 2026)") and rotate one per day in her own order. */
+const POUR_EMPTY=['Pour one out (for you)','Hydration station'],POUR_DONE=['Fully hydrated','Certified hydrated'],POUR_UNDO='Oops, undo';
+function pourPick(a,k){const day=Math.round(parse(k).getTime()/864e5);return a[(day+hash(me))%a.length];}
+function pourTile(h,i,v,done){
+  const t=todayK(),water=h.preset==='water',amt=`${h.target} ${esc(h.unit)}`,pct=Math.max(0,Math.min(100,Math.round(v/h.target*100)));
+  const undo=ui.undo&&ui.undo.id===h.id&&Date.now()<ui.undo.until&&v>0;
+  let line;
+  if(done)line=water?esc(pourPick([amt,...POUR_DONE],t)):amt;
+  else if(!v)line=water?esc(pourPick(POUR_EMPTY,t)):`0 of ${amt}`;
+  else line=`<b>${v}</b>/${amt}`;
+  const lbl=`${esc(h.name)}, ${done?'done':'add '+h.step+' '+esc(h.unit)}. ${v} of ${amt}.`;
+  return `<div class="habit htile pour${done?' full':''}" style="--t:${[-2,0,2][(i||0)%3]}deg">${!done&&v?`<i class="plvl" style="height:${pct}%" aria-hidden="true"></i>`:''}<button class="check pourbtn" aria-label="${lbl}" data-act="pour" data-id="${h.id}"></button>${habitIcon(h,ui.popId===h.id)}<span class="name">${esc(h.name)}</span><div class="tags pamt">${undo?`<button class="link pundo" data-act="unpour" data-id="${h.id}">${POUR_UNDO}</button>`:`<span>${line}</span>`}</div></div>`;
 }
 function pageHead(eb,title,extra){return `<div class="pghd${eb?' dated':''}">${eb?`<div class="pgeb">${esc(eb).replace(', ',',<br>')}</div>`:''}<div class="pgtitle">${esc(title)}</div><div class="pgrule"></div>${extra||''}${eb?'':stars(HSTARS)}</div>`;}
 function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
@@ -1942,7 +1971,7 @@ function charmStep(d){const tr=$app.querySelector('.chtrack');if(!tr)return;cons
    click that follows a hold is swallowed so the habit is not ticked by accident. Own habits only. */
 {let tm=0,x0=0,y0=0,held=0;const stop=()=>{if(tm){clearTimeout(tm);tm=0;}};
  document.addEventListener('pointerdown',e=>{stop();if(ui.route!=='today'||!e.isPrimary||e.button>0)return;
-  const t=e.target.closest&&e.target.closest('.htile');if(!t||e.target.closest('[data-go],[data-act="add"],[data-act="sub"],a,input'))return;
+  const t=e.target.closest&&e.target.closest('.htile');if(!t||e.target.closest('[data-go],[data-act="add"],[data-act="sub"],[data-act="unpour"],a,input'))return;
   const b=t.querySelector('[data-id]');const f=b&&findHabit(b.dataset.id);if(!f||f.p!==me)return;
   x0=e.clientX;y0=e.clientY;const id=f.h.id;
   tm=setTimeout(()=>{tm=0;haptic('tick');held=Date.now();holdHintDone();location.hash='#habit/'+id;},500);},{passive:true});
@@ -3686,6 +3715,8 @@ document.addEventListener('click',e=>{
     case 'who':me=b.dataset.p;try{localStorage.setItem('h3-whoami',me);}catch(x){}startSyncOnce();ui.route='today';render();return;
     case 'switch':try{localStorage.removeItem('h3-whoami');}catch(x){}me=null;render();return;
     case 'tog':{const f=findHabit(id);if(!f)return;ui.popId=id;setTimeout(()=>{ui.popId=null;},1300);const w=todayProgress(),cw=f.p===me?charmSnap(f.h):null;setVal(id,t,isDone(me,f.h,t)?0:1);if(cw&&isDone(me,f.h,t))charmAfter(f.h,cw);const n=todayProgress();if(n.n&&n.d===n.n&&!(w.n&&w.d===w.n)){ui.burst=Date.now();haptic('done');}break;}
+    case 'unpour':{const f=findHabit(id);if(f)setVal(id,t,Math.max(0,val(me,id,t)-f.h.step));ui.undo=null;break;}
+    case 'pour':{const f=findHabit(id);if(!f||isDone(me,f.h,t))break;}ui.undo={id,until:Date.now()+5000};setTimeout(()=>{if(ui.undo&&Date.now()>=ui.undo.until){ui.undo=null;renderSoft();}},5100);
     case 'add':{const f=findHabit(id);ui.popId=id;setTimeout(()=>{ui.popId=null;},1300);const w=todayProgress(),cw=f.p===me&&!isDone(me,f.h,t)?charmSnap(f.h):null;setVal(id,t,Math.min(f.h.target,val(me,id,t)+f.h.step));if(cw&&isDone(me,f.h,t))charmAfter(f.h,cw);const n=todayProgress();if(n.n&&n.d===n.n&&!(w.n&&w.d===w.n)){ui.burst=Date.now();haptic('done');}break;}
     case 'showopen':Show.open(id);return;
     case 'charmsel':charmGo(id);return;
