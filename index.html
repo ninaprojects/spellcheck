@@ -781,6 +781,8 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
 @media (prefers-color-scheme:dark){.chm.on .m{fill:#E3BE62}.chm.on .en{fill:#0B0916;stroke:#E3BE62;stroke-width:.6}}
 .chead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.chead .h1{font-size:40px;line-height:1;min-width:0;overflow-wrap:anywhere}
 .cstreak{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--sec);white-space:nowrap}.cstreak b{font:400 34px/1 'Instrument Serif',Georgia,serif;color:var(--text)}
+.hcard.go{cursor:pointer}
+.deck .htile,.covdeck .htile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* The slim system (Dec 15 2026): one strand, one line tall, wherever charms show outside the jewel box. */
 .chstrip{display:flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;color:inherit}
 .chstrip .chline{flex:1;min-width:0;display:block}.chstrip svg{width:100%;height:32px;display:block;overflow:visible}
@@ -1892,6 +1894,19 @@ function charmGo(c,quick){
 function charmStep(d){const tr=$app.querySelector('.chtrack');if(!tr)return;const sl=[...tr.children],i=sl.findIndex(e=>e.dataset.c===tr.dataset.cur),j=Math.max(0,Math.min(sl.length-1,i+d));if(j!==i)charmGo(sl[j].dataset.c);}
 {
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.reveal){charmLock();render();}});}
+/* Press and hold a Today card to open that habit (Dec 15 2026, Nina: "can tapping the habit card open it"). On Today a tap ticks the
+   card, which she chose on Dec 12, so opening is a half-second hold. Moving the finger (a scroll) or lifting early cancels it. The
+   click that follows a hold is swallowed so the habit is not ticked by accident. Own habits only. */
+{let tm=0,x0=0,y0=0,held=0;const stop=()=>{if(tm){clearTimeout(tm);tm=0;}};
+ document.addEventListener('pointerdown',e=>{stop();if(ui.route!=='today'||!e.isPrimary||e.button>0)return;
+  const t=e.target.closest&&e.target.closest('.htile');if(!t||e.target.closest('[data-go],[data-act="add"],[data-act="sub"],a,input'))return;
+  const b=t.querySelector('[data-id]');const f=b&&findHabit(b.dataset.id);if(!f||f.p!==me)return;
+  x0=e.clientX;y0=e.clientY;const id=f.h.id;
+  tm=setTimeout(()=>{tm=0;haptic('tick');held=Date.now();location.hash='#habit/'+id;},500);},{passive:true});
+ document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop();},{passive:true});
+ ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,stop,{passive:true,capture:true}));
+ document.addEventListener('click',e=>{if(held&&Date.now()-held<800){held=0;e.stopPropagation();e.preventDefault();}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.htile'))e.preventDefault();});}
 /* The reveal card: only for milestones, once per habit and milestone on this phone. */
 function charmReveal(){
   const r=ui.reveal;if(!r)return '';const first=!r.shown;r.shown=true;
@@ -2513,7 +2528,7 @@ function habitCardRow(h,p){
   const dots=[];let n=0;
   for(let i=6;i>=0;i--){const k=addDays(t,-i);if(!schedOn(h,k))dots.push('<i class="o"></i>');else if(isDone(p,h,k)){n++;dots.push('<i class="on"></i>');}else dots.push('<i></i>');}
   const txt=`${s} now · ${b} best${h.perWeek?' weeks':''}${pausedOn(h,t)?' · Paused':''}`;
-  return `<div class="habit hcard"><div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">${habitIcon(h)}<div style="min-width:0">${own?`<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>`:`<div class="name">${esc(h.name)}</div>`}<div class="tags"><span>${txt}</span>${own?charmMini(p,h):''}</div></div></div><div class="d7" role="img" aria-label="Last 7 days, ${n} done">${dots.join('')}</div></div>`;
+  return `<div class="habit hcard${own?' go':''}"${own?` data-go="habit/${h.id}"`:''}><div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">${habitIcon(h)}<div style="min-width:0">${own?`<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>`:`<div class="name">${esc(h.name)}</div>`}<div class="tags"><span>${txt}</span>${own?charmMini(p,h):''}</div></div></div><div class="d7" role="img" aria-label="Last 7 days, ${n} done">${dots.join('')}</div></div>`;
 }
 function habitsPane(hs){
   const arch=Object.values(D.habits[me]||{}).filter(h=>h.archived);
