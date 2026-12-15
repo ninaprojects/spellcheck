@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         ck(f'{w} two views: Your habits, Overall',[x.strip() for x in page.locator('.seg button').all_text_contents()]==['Your habits','Overall'])
         ck(f'{w} Your habits is the first view',page.locator('.seg button.on').text_content().strip()=='Your habits')
         ck(f'{w} lists the two active habits, not the archived one',page.locator('.hcard').count()==2)
-        ck(f'{w} streak text',page.locator('.hcard').nth(0).locator('.tags').text_content().strip()=='6 now · 6 best' and page.locator('.hcard').nth(1).locator('.tags').text_content().strip()=='8 now · 8 best')
+        ck(f'{w} streak text',page.locator('.hcard').nth(0).locator('.tags > span').first.text_content().strip()=='6 now · 6 best' and page.locator('.hcard').nth(1).locator('.tags > span').first.text_content().strip()=='8 now · 8 best')  # the charm stones sit after it (slim system, Dec 15 2026)
         ck(f'{w} last 7 days summary',page.locator('.hcard .d7').nth(0).get_attribute('aria-label')=='Last 7 days, 6 done' and page.locator('.hcard .d7').nth(1).get_attribute('aria-label')=='Last 7 days, 6 done')
         ck(f'{w} seven day bars',page.locator('.hcard').nth(0).locator('.d7 i').count()==7 and page.locator('.hcard').nth(0).locator('.d7 i.on').count()==6)
         ck(f'{w} habits have their icons',page.locator('.hcard .hico.i-move').count()==1 and page.locator('.hcard .hico.i-journal').count()==1)

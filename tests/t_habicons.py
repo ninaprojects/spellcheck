@@ -49,6 +49,6 @@ with sync_playwright() as pw:
         ck(f'{w} vote text not clipped',page.evaluate("[...document.querySelectorAll('#votesheet .vname')].every(e=>e.scrollWidth<=e.clientWidth+1)"))
         ck(f'{w} vote sheet no sideways scroll',page.evaluate("(()=>{const v=document.querySelector('#votesheet .vs');return v.scrollWidth<=v.clientWidth})()"))
         go('#habit/a','.chead')
-        ck(f'{w} detail page leads with the name and the chain, no large icon (charms, Dec 14 2026: Nina approved the mockups without it)',page.evaluate("!document.querySelector('.hico.lg')&&!!document.querySelector('.chead .h1')&&!!document.querySelector('.chain svg')"))
+        ck(f'{w} detail page leads with the name and the chain, no large icon (charms, Dec 14 2026: Nina approved the mockups without it)',page.evaluate("!document.querySelector('.hico.lg')&&!!document.querySelector('.chead .h1')&&!!document.querySelector('.chstrip svg')"))
         ck(f'{w} no page errors',not errs,errs); ctx.close()
 print(f'{checks} checks, {fails} failed'); raise SystemExit(1 if fails else 0)
