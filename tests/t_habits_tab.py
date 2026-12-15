@@ -51,7 +51,7 @@ with sync_playwright() as pw:
         ck(f'{w} archived habits live here',page.locator('.card:has(.hsec:text-is("Archived")) .chip').count()==1)
         ck(f'{w} no sideways scroll',page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         # open a habit, back returns here, tab stays highlighted
-        page.click('.hcard .name >> nth=0'); page.wait_for_selector('.big')
+        page.click('.hcard .name >> nth=0'); page.wait_for_selector('.chead')
         ck(f'{w} habit page opened from Habits keeps Habits highlighted',page.locator('nav a.on[href="#habits"]').count()==1)
         page.click('.top a.link >> nth=0'); page.wait_for_selector('.seg')
         ck(f'{w} Back returns to Habits',page.evaluate("location.hash")=='#habits')

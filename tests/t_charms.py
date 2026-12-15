@@ -1,0 +1,173 @@
+"""Charms, stage 1 (index.html): the rules for every charm (milestones, comeback, perfect week, New Moon, Full Moon, your moon),
+the chain and Next up on a habit's page, See all (#charms/<id>), the milestone reveal card and its rotating lines, the small
+charm that floats up on Today, the "Charm tomorrow" hint, and the approved wording word for word.
+Runs with Firebase blocked, on the local cache, with the clock pinned. Never touches the real database."""
+import os, json, sys, datetime as dt
+from playwright.sync_api import sync_playwright
+HERE=os.path.dirname(os.path.abspath(__file__))
+APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
+fails=0; checks=0
+def ck(name,ok):
+    global fails,checks
+    checks+=1
+    if not ok: fails+=1; print('FAIL',name)
+D=lambda s:dt.date.fromisoformat(s)
+def days(a,b,skip=()):
+    out=[];d=D(a)
+    while d<=D(b):
+        if d.isoformat() not in skip: out.append(d.isoformat())
+        d+=dt.timedelta(1)
+    return out
+E=[1]*7
+H={
+ 'a':{'id':'a','name':'Move','type':'yesno','days':E,'shared':True,'created':1,'createdDay':'2026-11-09','preset':'move'},   # the long one
+ 'c':{'id':'c','name':'Stretch','type':'yesno','days':E,'shared':False,'created':2,'createdDay':'2026-12-09'},             # new, two misses in a row
+ 'd':{'id':'d','name':'Lift','type':'yesno','days':[1,0,1,0,1,0,0],'shared':False,'created':3,'createdDay':'2026-11-30'},   # Mon Wed Fri
+ 'e':{'id':'e','name':'Run','type':'yesno','days':E,'perWeek':3,'shared':False,'created':4,'createdDay':'2026-11-30'},      # three times a week
+ 'f':{'id':'f','name':'Read','type':'yesno','days':E,'shared':False,'created':5,'createdDay':'2026-12-06'},                # six in a row, today open
+ 'g':{'id':'g','name':'Floss','type':'yesno','days':E,'shared':False,'created':6,'createdDay':'2026-12-06'},               # six in a row, today open
+ 'h':{'id':'h','name':'Walk','type':'yesno','days':E,'shared':False,'created':7,'createdDay':'2026-12-07'},                # six in a row with today done
+ 'j':{'id':'j','name':'Journal','type':'yesno','days':E,'shared':False,'created':8,'createdDay':'2026-12-08'},             # did Dec 8 to 10, missed 11, today open
+ 'm':{'id':'m','name':'Midweek','type':'yesno','days':E,'shared':False,'created':9,'createdDay':'2026-12-02'},             # made on a Wednesday
+}
+LOG={}
+def put(hid,ks):
+    for k in ks: LOG.setdefault(k,{})[hid]=1
+put('a',days('2026-11-09','2026-12-11',skip=('2026-11-14','2026-11-22','2026-12-01')))
+put('c',['2026-12-09'])                                   # missed the 10th and 11th
+put('d',['2026-11-30','2026-12-02','2026-12-04','2026-12-07','2026-12-09'])   # one whole week, then Mon and Wed
+put('e',['2026-11-30','2026-12-03','2026-12-05','2026-12-08'])               # three last week, one this week
+put('f',days('2026-12-06','2026-12-11')); put('g',days('2026-12-06','2026-12-11'))
+put('h',days('2026-12-07','2026-12-12'))
+put('j',days('2026-12-08','2026-12-10'))
+put('m',days('2026-12-02','2026-12-06'))                  # every day of a week it did not exist for on Monday
+def seed(page,big3,extra=''):
+    page.add_init_script("localStorage.setItem('h3-whoami','Nina');localStorage.setItem('h3-claimed:Nina','1');"
+      "if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');"
+      "localStorage.setItem('h3c-prof-Nina',JSON.stringify({setup:true,big3:%s}));"
+      "localStorage.setItem('h3c-habits-Nina',JSON.stringify(%s));localStorage.setItem('h3c-log-Nina',JSON.stringify(%s));}%s"%(json.dumps(big3),json.dumps(H),json.dumps(LOG),extra))
+def open_(b,w=390,scheme='light',big3=None,motion='no-preference'):
+    ctx=b.new_context(viewport={'width':w,'height':844},device_scale_factor=1,color_scheme=scheme,timezone_id='America/Los_Angeles',reduced_motion=motion,has_touch=True)
+    page=ctx.new_page(); page.clock.install(time=dt.datetime(2026,12,12,17,15))   # 9:15am in Los Angeles
+    page.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+    seed(page,big3 or {'sun':'Libra','moon':'Pisces','rising':''}); errs=[]; page.on('pageerror',lambda e: errs.append(str(e)))
+    page.goto('file://'+os.path.abspath(APP)+'#today'); page.wait_for_selector('.deck')
+    return ctx,page,errs
+def go(page,h,sel):
+    page.evaluate(f"location.hash='{h}'"); page.wait_for_selector(sel)
+N=lambda page,i:page.evaluate(f"charmSnap(D.habits.Nina['{i}'])")
+with sync_playwright() as pw:
+    b=pw.chromium.launch()
+    ctx,page,errs=open_(b)
+    ck('the test clock is Sat Dec 12 2026',page.evaluate("todayK()")=='2026-12-12')
+    # ---- the wording, word for word from the copy library ----
+    names=page.evaluate("Object.fromEntries(Object.entries(CH).map(([k,v])=>[k,[v.n,v.got||'',v.how||'']]))")
+    want={'m7':["It's a thing now",'',''],'m14':['Suspiciously consistent','',''],'m30':['Main character month','',''],'m60':['Not a phase','',''],'m100':['Triple digits','',''],
+     'back':['Back like she never left','Took a day. Came back hotter.','This one finds you'],
+     'week':['Flawless, actually','Never once left us hanging, all week',"One whole week, every planned day. That's it."],
+     'newmoon':['Clean slate','Done while the Moon was hiding','Catch the next New Moon. Fresh start, built in.'],
+     'fullmoon':['No filter','Did it with the lights all the way on','Catch the next Full Moon. Lights on.'],
+     'mine':['Home turf','The Moon was at your place. You delivered.','The Moon is coming to your sign. Be there.']}
+    ck('charm names and small text match the approved copy',names==want)
+    rv=page.evaluate("CH_REVEAL")
+    ck('five milestones, four reveal lines each',sorted(rv.keys(),key=int)==['7','14','30','60','100'] and all(len(v)==4 for v in rv.values()))
+    ck('reveal lines match the approved copy (spot checks)',rv['7'][1]=='One week down. Somebody alert the group chat.' and rv['60'][0]=="Sixty days. So it wasn't a phase. We love being right about you." and rv['100'][3]=="A hundred days. We've never seen anyone go this long, and we have questions." and rv['30'][2]=="Thirty days. We'd like to speak to whoever raised you. Good job, them." and rv['14'][3]=='Fourteen days running. That kind of stamina, we\'re simply noting it.')
+    src=open(APP,encoding='utf-8').read(); blk=src[src.index('const CH_MILES='):src.index('function viewDetail(id){')]+src[src.index('/* ---------- Charms, stage 1'):src.index('</style>')]
+    ck('no em dashes and no "spell" or "cast" in the charm code',chr(8212) not in blk and 'spell' not in blk.lower().replace('spellcheck','') and 'cast' not in blk.lower())
+    ck('the app never speaks as "I" in a charm line',not any((' I ' in ' '+x+' ') for v in want.values() for x in v) and not any(' I ' in ' '+l for v in rv.values() for l in v))
+    # ---- the rules ----
+    a=N(page,'a'); ev=page.evaluate("charmEvents('Nina',D.habits.Nina.a)")
+    day=lambda c:[e['k'] for e in ev if e['c']==c]
+    ck('7 days in a row earns the milestone once, on the day it happened',a.get('m7')==1 and day('m7')==['2026-11-21'] and 'm14' not in a)
+    ck('a comeback is one missed day, then back the next: three of them',day('back')==['2026-11-15','2026-11-23','2026-12-02'])
+    ck('a perfect week is every planned day, Monday to Sunday',day('week')==['2026-11-29'])
+    ck('Full Moon of Nov 24 2026, done that day',day('fullmoon')==['2026-11-24'])
+    ck('New Moon of Dec 8 2026 (Pacific), done that day; the Nov 8 one was before the habit existed',day('newmoon')==['2026-12-08'])
+    ck('your moon: once per visit of the Moon to your Moon sign',len(day('mine'))==1 and page.evaluate(f"moonSign('{day('mine')[0]}')")=='Pisces')
+    ck('events come back oldest first',[e['k'] for e in ev]==sorted(e['k'] for e in ev))
+    ck('missing a day never takes a charm away: the 7 day charm survived three misses',a.get('m7')==1 and page.evaluate("streak('Nina',D.habits.Nina.a)")==10)
+    c=N(page,'c'); ck('two misses in a row is not a comeback, and nothing yet for a new habit',c=={})
+    d=N(page,'d'); ck('a habit planned three days a week earns the perfect week with three ticks',d.get('week')==1 and page.evaluate("charmEvents('Nina',D.habits.Nina.d).find(e=>e.c==='week').k")=='2026-12-04')
+    e=N(page,'e'); ck('a times-a-week habit earns it the day it hits its number',e.get('week')==1 and page.evaluate("charmEvents('Nina',D.habits.Nina.e).find(e=>e.c==='week').k")=='2026-12-05')
+    ck('a times-a-week habit has no day milestones and no comeback',page.evaluate("charmList('Nina',D.habits.Nina.e).join()")=='week,newmoon,fullmoon,mine')
+    ck('a daily habit has all ten',page.evaluate("charmList('Nina',D.habits.Nina.a).join()")=='back,week,newmoon,fullmoon,mine,m7,m14,m30,m60,m100')
+    ck('a habit made midweek does not get that first partial week',N(page,'m').get('week') is None)
+    ck('the streak the charms count is the streak the app shows',page.evaluate("Object.values(D.habits.Nina).filter(h=>!h.perWeek).every(h=>{let cur=0;const t=todayK();for(let k=h.createdDay;k<=t;k=addDays(k,1)){if(!counts(h,k))continue;if(isDone('Nina',h,k))cur++;else if(k!==t)cur=0;}return cur===streak('Nina',h);})"))
+    # ---- the habit page ----
+    go(page,'#habit/a','.chain')
+    tx=page.inner_text('#app')
+    ck('habit page: name, streak, chain, count and See all',page.locator('.chead .h1').inner_text()=='Move' and page.locator('.cstreak b').inner_text()=='10' and '8 CHARMS' in tx.upper() and page.locator('.ccap a[href="#charms/a"]').inner_text().strip().lower()=='see all')
+    ck('the chain shows the last five earned, the next milestone and the next sky charm',page.locator('.chain .chm.on').count()==5 and page.locator('.chain .chm.nx').count()==1 and page.locator('.chain .chm.off').count()==1)
+    ck('the chain says what it shows to a screen reader','8 charms earned' in (page.locator('.chain svg').get_attribute('aria-label') or ''))
+    rows=page.locator('.nextup .nrow'); ck('Next up has at most three, the next milestone first',1<=rows.count()<=3 and 'Suspiciously consistent' in rows.nth(0).inner_text() and '4 days to go' in rows.nth(0).inner_text())
+    ck('Next up: this week is one day from flawless',any('Flawless, actually' in rows.nth(i).inner_text() and '2 days to go' in rows.nth(i).inner_text() for i in range(rows.count())))
+    ck('Next up: a sky charm shows how to earn it and when',any(('Catch the next' in rows.nth(i).inner_text() or 'The Moon is coming' in rows.nth(i).inner_text()) and rows.nth(i).locator('.chtag').count()==1 for i in range(rows.count())))
+    ck('"Longest" is still on the page and "Yes or no" is gone','Longest: 10 days.' in tx and 'Yes or no' not in tx)
+    ck('See all is at least 44px tall',page.evaluate("document.querySelector('.ccap a').getBoundingClientRect().height")>=44)
+    go(page,'#habit/e','.chain'); ck('a weekly habit page works and counts weeks','week' in page.locator('.cstreak').inner_text() and page.locator('.nextup .nrow').count()>=1)
+    go(page,'#habit/c','.chain'); ck('a habit with no charms shows an empty chain and 0 charms','0 CHARMS' in page.inner_text('#app').upper() and page.locator('.chain .chm.on').count()==0)
+    # ---- See all ----
+    for w in (360,390,430):
+        cx,p2,er=open_(b,w)
+        go(p2,'#charms/a','.chtray')
+        ck(f'{w} See all: ten compartments, the big one starts on the latest charm',p2.locator('.chcell').count()==10 and p2.locator('.chhero .cht').inner_text().startswith('Clean slate'))
+        ck(f'{w} the earned line is the cheeky one',p2.locator('.chhero .chs').inner_text()=='Done while the Moon was hiding' and p2.locator('.chhero .sp').count()==6)
+        p2.click('.chcell[data-id=m30]')
+        ck(f'{w} tap a compartment: a milestone not earned yet',p2.locator('.chhero .cht').inner_text()=='Main character month' and p2.locator('.chhero .chs').inner_text()=='30 days in a row' and p2.locator('.chhero .sp').count()==0 and p2.locator('.chcell.sel').get_attribute('data-id')=='m30')
+        p2.click('.chcell[data-id=back]')
+        ck(f'{w} a charm earned three times shows its count',p2.locator('.chhero .cht').inner_text().replace('\n','').startswith('Back like she never left') and '3' in p2.locator('.chcell[data-id=back] .ct').inner_text())
+        p2.evaluate("charmStep(1)"); ck(f'{w} swiping moves to the next charm',p2.locator('.chhero .cht').inner_text().startswith('Flawless, actually'))
+        p2.evaluate("charmStep(-1);charmStep(-1)"); ck(f'{w} and wraps around backwards',p2.locator('.chhero .cht').inner_text()=='Triple digits')
+        ck(f'{w} milestones are labelled with their number',p2.evaluate("[...document.querySelectorAll('.chcell i')].map(i=>i.textContent).join()")=='7,14,30,60,100')
+        ck(f'{w} every compartment is a real button with a name, 44px or more',p2.evaluate("[...document.querySelectorAll('.chcell')].every(c=>c.tagName==='BUTTON'&&c.getAttribute('aria-label')&&c.getBoundingClientRect().height>=44&&c.getBoundingClientRect().width>=44)"))
+        ck(f'{w} no sideways scroll, and the tray fits on the first screen',p2.evaluate("document.documentElement.scrollWidth")<=w and p2.evaluate("document.querySelector('.chtray').getBoundingClientRect().bottom+scrollY")<844)
+        go(p2,'#charms/c','.chtray')
+        p2.click('.chcell[data-id=fullmoon]'); ck(f'{w} not earned yet: the how-to line',p2.locator('.chhero .chs').inner_text()=='Catch the next Full Moon. Lights on.' and 'how' in p2.locator('.chhero .chs').get_attribute('class'))
+        p2.click('.chcell[data-id=back]'); ck(f'{w} the comeback charm stays a mystery until earned',p2.locator('.chhero .chs').inner_text()=='This one finds you')
+        go(p2,'#habit/a','.chain'); ck(f'{w} habit page: no sideways scroll',p2.evaluate("document.documentElement.scrollWidth")<=w)
+        ck(f'{w} no page errors',not er); cx.close()
+    go(page,'#charms/e','.chtray'); ck('See all for a weekly habit: four compartments',page.locator('.chcell').count()==4)
+    page.evaluate("ui.src='habits';render()"); ck('See all keeps the Habits tab lit when you came from Habits',page.locator('nav a.on').get_attribute('data-tab')=='habits')
+    page.evaluate("ui.src='today';render()"); ck('and the Today tab when you came from Today',page.locator('nav a.on').get_attribute('data-tab')=='today')
+    go(page,'#charms/zzz','.body'); ck('See all for a habit that is not yours says so','That habit is not here.' in page.inner_text('#app'))
+    # ---- your moon falls back to the Sun sign ----
+    cx,p3,er=open_(b,big3={'sun':'Libra','moon':'','rising':''})
+    ck('no Moon sign: your moon uses the Sun sign',p3.evaluate("charmSign('Nina')")=='Libra' and all(p3.evaluate(f"moonSign('{k}')")=='Libra' for k in p3.evaluate("charmEvents('Nina',D.habits.Nina.a).filter(e=>e.c==='mine').map(e=>e.k)")))
+    cx.close()
+    cx,p3,er=open_(b,big3={'sun':'','moon':'','rising':''})
+    go(p3,'#charms/a','.chtray'); ck('no signs at all: the charm is left out, nothing breaks',p3.evaluate("charmSign('Nina')") is None and p3.locator('.chcell').count()==9 and not er)
+    cx.close()
+    # ---- Today: the hint, the small charm, the reveal ----
+    go(page,'#today','.deck')
+    hint=page.evaluate("[...document.querySelectorAll('.deck .htile')].filter(t=>t.querySelector('.hwh')).map(t=>t.querySelector('.name').textContent)")
+    ck('"Charm tomorrow" only on the habit that is a day away, with its gold dot',hint==['Walk'] and page.locator('.htile .hdot').count()==1 and page.locator('.htile .hwh').inner_text()=='Charm tomorrow')
+    ck('nothing has popped up on its own',page.locator('.chrev').count()==0 and page.locator('.chpop').count()==0)
+    page.click('[data-act=tog][data-id=j]'); page.wait_for_selector('.chpop')
+    ck('a comeback earned on Today floats up from its card, no pop-up',page.locator('.chpop').count()==1 and page.locator('.chrev').count()==0 and 'Back like she never left' in page.locator('.chpop .sr').inner_text())
+    page.clock.run_for(2500); ck('and it clears itself',page.locator('.chpop').count()==0)
+    page.click('[data-act=tog][data-id=f]'); page.wait_for_selector('.chrev')
+    rt=page.locator('.chrev')
+    ck('day 7: the reveal card',rt.locator('.chlab').inner_text().lower()=='7 days in a row' and rt.locator('.cht').inner_text()=="It's a thing now" and rt.locator('.chs').inner_text()==rv['7'][0] and rt.locator('.pill').inner_text().strip().lower()=='lock it in')
+    ck('the reveal is a dialog and focus moves into it',rt.get_attribute('role')=='dialog' and page.evaluate("document.activeElement&&document.activeElement.classList.contains('chrev')"))
+    ck('the hint on a done card is light enough to read on teal',page.evaluate("getComputedStyle(document.querySelector('.htile.full .hwh')).color")=='rgb(255, 243, 208)')
+    ck('the reveal does not animate again on a redraw',page.evaluate("render();document.querySelector('.chrev').classList.contains('in')") is False)
+    page.click('.chrev .pill')
+    st=json.loads(page.evaluate("localStorage.getItem('h3-charms:Nina')"))
+    ck('Lock it in closes it and remembers, on this phone only',page.locator('.chrev').count()==0 and st['seen']['f']==[7] and st['rot']['7']==1 and not any('charm' in k for k in page.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('h3c-'))")))
+    page.click('[data-act=tog][data-id=f]'); page.click('[data-act=tog][data-id=f]'); page.clock.run_for(300)
+    ck('undo and redo does not show it twice',page.locator('.chrev').count()==0)
+    page.click('[data-act=tog][data-id=g]'); page.wait_for_selector('.chrev')
+    ck('the next 7 day reveal uses the next line',page.locator('.chrev .chs').inner_text()==rv['7'][1])
+    page.keyboard.press('Escape'); ck('Escape closes it too',page.locator('.chrev').count()==0)
+    ck('ticking the long habit earns nothing new and shows nothing',page.evaluate("(()=>{document.querySelector('[data-act=tog][data-id=a]').click();return document.querySelectorAll('.chrev').length;})()")==0)
+    ck('no page errors',not errs); ctx.close()
+    # ---- dark mode and Reduce Motion ----
+    ctx,page,errs=open_(b,scheme='dark',motion='reduce')
+    go(page,'#charms/a','.chtray'); ck('dark: an earned gold setting and a soft empty one',page.evaluate("getComputedStyle(document.querySelector('.chcell .chm.off .bz, .chcell .chm.off .pl, .chcell .chm.off .m')).fill")=='rgb(46, 42, 76)')
+    go(page,'#today','.deck'); page.click('[data-act=tog][data-id=j]'); page.wait_for_selector('.chpop')
+    ck('Reduce Motion: the small charm shows without moving',page.evaluate("getComputedStyle(document.querySelector('.chpop')).animationName")=='none')
+    page.click('[data-act=tog][data-id=f]'); page.wait_for_selector('.chrev'); ck('Reduce Motion: the reveal does not animate',page.evaluate("getComputedStyle(document.querySelector('.chrev')).animationName")=='none')
+    ck('dark: no page errors',not errs); ctx.close()
+    b.close()
+print(f't_charms.py: {checks} checks, {fails} failed')
+sys.exit(1 if fails else 0)
