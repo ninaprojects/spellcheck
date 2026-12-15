@@ -65,7 +65,7 @@ These must match `index.html`, or pushes and the app disagree:
 - `FEED_LINES`, `pickLine`, and `lineKey` with the app's feed code, so a push and its feed post read the same.
 - GH, CM and CU in `push-copy.json` with `L_GROUP`, `L_MILE` and `CUR_LINES` in `index.html` (checked by `tests/worker_test.mjs`).
 
-The one-time pushes (`ONE_OFF_*`) still use Pacific.
+The one-time pushes (`ONE_OFF_*`) still use Pacific. The latest is `ONE_OFF_KELLYE` (Dec 15, 2026, 10am to noon Pacific): it asks Kellye to claim her name. Its result lands in `h3-push-state` as `oneOff.kellyeClaim` and `sendLog.Kellye`.
 
 ## How to change it
 
