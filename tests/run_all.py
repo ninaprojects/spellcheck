@@ -62,6 +62,14 @@ for line in ro:
     if line.startswith('FAIL'): print('   ' + line)
 if r.returncode != 0:
     ok = False
+# 3a2. The coven's one-time move, plan only (tools/move-plan.mjs)
+r = subprocess.run(['node', os.path.join(RD, 'move_plan_test.js')], capture_output=True, text=True)
+ro = r.stdout.strip().splitlines()
+print('move_plan_test.js: ' + (ro[-1] if ro else r.stderr[-300:]))
+for line in ro:
+    if line.startswith('FAIL'): print('   ' + line)
+if r.returncode != 0:
+    ok = False
 
 # 3b. The birth chart calculation against Swiss Ephemeris answers
 r = subprocess.run(['node', os.path.join(HERE, 'birthcalc_test.mjs')], capture_output=True, text=True)
