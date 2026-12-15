@@ -17,7 +17,7 @@ H={'a':{'id':'a','name':'Move','type':'yesno','days':[1]*7,'created':1,'createdD
    'w':{'id':'w','name':'Water','type':'number','target':48,'unit':'oz','step':8,'days':[1]*7,'created':3,'createdDay':'2026-12-01','preset':'water'},
    's':{'id':'s','name':'Sleep','type':'number','target':8,'unit':'hours','step':1,'days':[1]*7,'created':4,'createdDay':'2026-12-01'}}
 INIT="localStorage.setItem('h3-whoami','Nina');localStorage.setItem('h3c-prof-Nina','{\"setup\":true}');localStorage.setItem('h3c-habits-Nina',JSON.stringify(%s));localStorage.setItem('h3-claimed:Nina','1');localStorage.setItem('h3-hint-hold','1');" % json.dumps(H)
-EMPTY=['Pour one out (for you)','Hydration station']; DONE=['48 oz','Fully hydrated','Certified hydrated']
+EMPTY=['Pour one out','Hydration station']; DONE=['48 oz','Fully hydrated','Certified hydrated']
 def card(p,name): return p.locator('.deck:not(.covdeck) .htile',has_text=name).first
 def tap(p,name):
     c=card(p,name); c.scroll_into_view_if_needed(); bb=c.bounding_box(); p.mouse.click(bb['x']+bb['width']/2,bb['y']+14); p.wait_for_timeout(250)
@@ -34,7 +34,7 @@ with sync_playwright() as pw:
             p.add_init_script(INIT); errs=[]; p.on('pageerror',lambda e: errs.append(str(e)))
             p.goto('file://'+os.path.abspath(APP)+'#today'); p.wait_for_timeout(700)
             hs=p.evaluate("[...document.querySelectorAll('.deck:not(.covdeck) .htile')].map(e=>Math.round(e.getBoundingClientRect().height))")
-            ck(f'{t} number cards no longer stretch the row (all cards under 100px, was 128)',hs and max(hs)<100,hs)
+            ck(f'{t} number cards no longer stretch the row (all cards under 90px, was 128)',hs and max(hs)<90,hs)
             ck(f'{t} no minus or plus buttons on Today number cards',p.locator('.deck:not(.covdeck) .step').count()==0)
             i=info(p,'Water'); ck(f'{t} empty water card shows an approved line',i['txt'] in EMPTY and not i['lvl'],i)
             ck(f'{t} other number habits keep the plain amount',info(p,'Sleep')['txt']=='0 of 8 hours')

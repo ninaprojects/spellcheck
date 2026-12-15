@@ -1523,7 +1523,7 @@ function habitTile(h,i,grp){
    up to the goal, "Oops, undo" takes the amount line's place for 5 seconds after a pour, and press and hold opens the habit like every other card. It stops
    at the goal (the app already caps it there). New lines only for the water preset; other number habits keep "v of target unit".
    Lines are Approved in the copy library ("Number habit cards (Dec 2026)") and rotate one per day in her own order. */
-const POUR_EMPTY=['Pour one out (for you)','Hydration station'],POUR_DONE=['Fully hydrated','Certified hydrated'],POUR_UNDO='Oops, undo';
+const POUR_EMPTY=['Pour one out','Hydration station'],POUR_DONE=['Fully hydrated','Certified hydrated'],POUR_UNDO='Oops, undo';
 function pourPick(a,k){const day=Math.round(parse(k).getTime()/864e5);return a[(day+hash(me))%a.length];}
 function pourTile(h,i,v,done){
   const t=todayK(),water=h.preset==='water',amt=`${h.target} ${esc(h.unit)}`,pct=Math.max(0,Math.min(100,Math.round(v/h.target*100)));
