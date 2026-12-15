@@ -22,6 +22,7 @@ with sync_playwright() as pw:
             size=lambda q: page.evaluate("(q)=>{const r=document.querySelector(q).getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]}",q)
             ck(f'{scheme} {w} habits ring is 56px, like the coven ring',size('.pring')==[56,56],size('.pring'))
             ck(f'{scheme} {w} habit check stays a 44px target',min(size('.habit .check'))>=44,size('.habit .check'))
+            ck(f'{scheme} {w} the top row sits 24px below the status bar (clear of the iOS blur)',page.evaluate("getComputedStyle(document.querySelector('.top')).paddingTop")=='24px')
             ck(f'{scheme} {w} sections sit 8px apart',page.evaluate("getComputedStyle(document.querySelector('.body')).rowGap")=='8px')
             ck(f'{scheme} {w} no sideways scroll',page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
             ck(f'{scheme} {w} no errors',not errs,errs)
