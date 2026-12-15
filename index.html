@@ -620,9 +620,9 @@ input[type=text],input[type=number],input[type=tel],textarea{background:rgba(255
 body{word-spacing:.02em}
 .top{padding-left:20px;padding-right:20px}.brand{font-size:19px}
 .top .strip{gap:0}.top .strip .avs{gap:0}
-.top .strip .avs a.av{width:32px;height:32px;margin-left:-6px;overflow:visible;position:relative;text-decoration:none;color:#1E1830;background:var(--pc);border:2px solid var(--bg);font:400 18px 'Instrument Serif',Georgia,serif;box-shadow:none;animation:none}
+.top .strip .avs a.av{width:32px;height:32px;margin-left:-6px;overflow:visible;position:relative;text-decoration:none;color:var(--text);background:var(--surface);border:2px solid var(--bg);font:italic 400 18px 'Instrument Serif',Georgia,serif;box-shadow:0 0 0 1px var(--line2);animation:none}
 .top .strip .avs a.av:first-child{margin-left:0}
-.top .strip .avs a.av.on{box-shadow:0 0 0 1.5px var(--text)}
+.top .strip .avs a.av.on{box-shadow:0 0 0 2px var(--yellow)}
 .top .strip .cbd{width:13px;height:13px;line-height:11px;font-size:8px;right:-2px;bottom:-3px}
 .pghd{display:block}.pghd .pgtitle{font-size:calc(46px - 24px*var(--p));line-height:1;letter-spacing:-.01em}
 .pghd .pgrule{display:none}
@@ -669,9 +669,16 @@ body{word-spacing:.02em}
 .covsec .habit .hico{display:none}.covsec .habit{border-top:1px solid var(--line);padding:6px 0}
 .covsec .name2{font:400 18px/1.15 'Instrument Serif',Georgia,serif}
 /* vibe row faces */
-.viberow .av,.vibesheet .av,.vhop .av,.vthought .av,.vwho .av{background:var(--pc,var(--surface));color:#1E1830}
-.viberow .vface{font:400 22px 'Instrument Serif',Georgia,serif;border:1px solid var(--line2)}
-.viberow .vface.on{border:1.5px solid var(--text)}
+.viberow .av,.vibesheet .av,.vhop .av,.vthought .av,.vwho .av{background:var(--surface);color:var(--text);font-style:italic}
+.viberow .vface{font:italic 400 22px 'Instrument Serif',Georgia,serif;border:1px solid var(--line2)}
+.viberow .vface.on{border:2px solid var(--yellow)}
+/* Faces (Dec 15, 2026, Nina): photo first, else her initial as an italic serif monogram on cream. No person colours.
+   Gold ring = showed up today. Her Sun sign as a small line glyph only on big faces (vibe row, profile pages). */
+.fbadge{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center;color:var(--text);z-index:2;pointer-events:none}
+.fbadge svg{width:15px;height:15px}
+.phwrap{position:relative;display:inline-flex}
+.phwrap .fbadge{width:30px;height:30px;right:2px;bottom:6px}.phwrap .fbadge svg{width:20px;height:20px}
+.mehead .phbig.notme{background:var(--surface);color:var(--text)}
 /* vote card */
 .vcard>.row{border:1px solid var(--plum);border-radius:20px;padding:12px 16px;background:linear-gradient(#FFF3D6,#FFEEF5);color:#1E1830;position:relative}
 .vcard>.row .small{color:#6B6560}
@@ -693,7 +700,7 @@ body{word-spacing:.02em}
 #app[data-tab=habits] .hcard .d7 i.o{border-style:dashed}
 /* me */
 .mehead{position:relative}
-.mehead .phbig{width:96px;height:96px;background:#FFE3A3;color:#1E1830;border:0;margin:6px 0 4px;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--edge);font:400 48px 'Instrument Serif',Georgia,serif}
+.mehead .phbig{width:96px;height:96px;background:#FFE3A3;color:#1E1830;border:0;margin:6px 0 4px;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--edge);font:italic 400 48px 'Instrument Serif',Georgia,serif}
 .b3 .b3c{border:1px solid var(--edge);border-radius:12px;background:var(--paper);padding:10px 4px}
 .b3 .b3n{font:400 19px/1.1 'Instrument Serif',Georgia,serif}
 .cur .currow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:start;border-top:1px solid var(--line);padding:10px 0 4px}
@@ -1412,17 +1419,15 @@ function nav(){
   const dot=notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':'';
   return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections'),dot)}</nav>`;
 }
-const PCOL=['#FFE3A3','#FFC2DA','#BFE0FF','#D9D0F5'];
 /* Groups can be bigger than four: circle rows show up to five faces, then four and a "+N". */
 function capFaces(list){return list.length>5?[list.slice(0,4),list.length-4]:[list,0];}
 function faceOrder(first){return PEOPLE.length>5?PEOPLE.slice().sort((a,b)=>(b===me)-(a===me)||first(b)-first(a)):PEOPLE;}
 function allWord(){const n=PEOPLE.length;return n===2?'Both':n>2&&n<9?'All '+['three','four','five','six','seven','eight'][n-3]:'All '+n;}
-function pcol(p){const i=PEOPLE.indexOf(p);return PCOL[(i<0?0:i)%PCOL.length];}
 function friendStack(){
   const t=todayK(),chId='_coven_'+weekStart(t);
   const showed=PEOPLE.filter(p=>anyShared(p,t)),covDone=PEOPLE.filter(p=>val(p,chId,t)>=1),waiting=PEOPLE.filter(p=>!anyShared(p,t));
   const showedLine=showed.length===PEOPLE.length?`${allWord()} showed up today.`:showed.length===0?'Nobody has shown up yet today. Do one thing to go first.':(showed.includes(me)?`${showed.length} of ${PEOPLE.length} showed up. Waiting on ${list(waiting)}.`:`${showed.length} of ${PEOPLE.length} showed up. Do one thing today to join ${list(showed)}.`);
-  return `<div class="strip" role="group" aria-label="${esc(showedLine+' '+covDone.length+' of '+PEOPLE.length+' did this week\'s coven habit.')}"><div class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<a class="av${showed.includes(p)?' on':''}" style="--pc:${pcol(p)}" href="${p===me?'#me':'#person/'+p}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${p}" aria-label="${p}'s vibe"`:` aria-label="${p}'s profile"`}>${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}${PEOPLE.length>5?`<a class="av more" href="#coven" aria-label="${PEOPLE.length-4} more in the coven">+${PEOPLE.length-4}</a>`:''}</div></div>`;
+  return `<div class="strip" role="group" aria-label="${esc(showedLine+' '+covDone.length+' of '+PEOPLE.length+' did this week\'s coven habit.')}"><div class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+p}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${p}" aria-label="${p}'s vibe"`:` aria-label="${p}'s profile"`}>${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}${PEOPLE.length>5?`<a class="av more" href="#coven" aria-label="${PEOPLE.length-4} more in the coven">+${PEOPLE.length-4}</a>`:''}</div></div>`;
 }
 function topbar(){return `<div class="top"><div class="brand">Spell Check</div>${friendStack()}</div>`;}
 /* Stars twinkle for about 3 seconds when a tab opens, then fade. The Today sky card keeps them, still. A redraw never restarts them. */
@@ -2276,7 +2281,8 @@ function vibePost(p,e){return 'vb:'+p+':'+e.id;}
 function vibeTwins(p){const e=vibeShown(p);if(!e)return [p];const k=vibeKey(e.t);return PEOPLE.filter(x=>{const v=vibeShown(x);return v&&vibeKey(v.t)===k;});}
 function vibeSay(who,t){const many=who.length>1;const names=who.length<3?who.join(' and '):who.slice(0,-1).join(', ')+' and '+who[who.length-1];
   return `${esc(names)} ${many?'are':'is'} <span class="vhi">${esc(t)}${/[.!?…]$/.test(t)?'':'.'}</span>`;}
-function vibeFace(p,cls){return `<span class="av${cls||''}" style="--pc:${pcol(p)}">${avatarInner(p)}</span>`;}
+function vibeFace(p,cls,badge){return `<span class="av${cls||''}">${avatarInner(p)}${badge?sunBadge(p):''}</span>`;}
+function sunBadge(p){const s=signOf(((D.prof[p]||{}).big3||{}).sun);return s?`<span class="fbadge" aria-hidden="true">${skyIcon(s[0])}</span>`:'';}
 function vibeSetList(l){D.vibe[me]={l:l.slice(-20)};save('vibe');}
 /* A change within 30 minutes replaces her last post quietly, unless someone already reacted or replied. */
 function vibePut(t,c,tw){
@@ -2294,7 +2300,7 @@ function vibeOpen(p){if(p!==me)return {mode:'view',who:p,reply:''};return myVibe
 function vibeRow(){
   const t=todayK(),seen=[],groups=[];
   PEOPLE.forEach(p=>{if(seen.includes(p))return;const g=vibeTwins(p);g.forEach(x=>seen.push(x));groups.push(g);});
-  const face=p=>`${vibeFace(p,' vface'+(anyShared(p,t)?' on':''))}<span class="vnm">${p===me?'You':esc(p)}</span>`;
+  const face=p=>`${vibeFace(p,' vface'+(anyShared(p,t)?' on':''),true)}<span class="vnm">${p===me?'You':esc(p)}</span>`;
   const tap=(p,inner,cls,label)=>p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(label)}">${inner}</button>`:`<a class="${cls}" href="#person/${p}" aria-label="${esc(p)}'s profile">${inner}</a>`;
   const hearts=(p,e)=>{const n=rxCount(vibePost(p,e),'heart');return n?`<span class="vheart">&#9825; ${n}</span>`:'';};
   const pop=e=>ui.enter||Date.now()-(+e.at)<6000?' pop':'';
@@ -2581,7 +2587,7 @@ function viewMe(){
    :`<div class="b3">${b3.map(k=>`<div class="b3c"><div class="label">${k[0].toUpperCase()+k.slice(1)}</div>${(b[k]||'').trim()?signBadge(b[k]):`<button class="b3add" data-act="b3edit" aria-label="Add your ${k} sign">Add</button>`}<div class="b3n">${esc(signOf(b[k])?signOf(b[k])[0]:(b[k]||'').trim())}</div>${houseLine(b[k],b.rising)}</div>`).join('')}</div>${planetGrids(bd,b)}<div class="b3links">${hasPlanets(bd)?`<button class="link" data-act="moreplanets" aria-expanded="${!!ui.morePl}">${ui.morePl?'Show fewer':'Show more planets'}</button>`:''}<button class="link" data-act="b3edit">Edit your big 3</button></div>`;
   const birthSum=[bd.date,bd.time,bd.place].filter(Boolean).join(' · ');
   const tab=ui.arg==='settings'?'settings':'profile';const myShared=sharedHabits(me);
-  const profileHtml=`  <div class="mehead">${stars([['22%','6px',15,0],['17%','56px',8,.5],['74%','20px',10,.3],['79%','72px',13,.8]])}<label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label><input id="pf" class="vh" type="file" accept="image/*" aria-label="Change photo"><div class="h1">${esc(pr.name||me)}</div><label class="link" for="pf">Change photo</label>${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div>
+  const profileHtml=`  <div class="mehead">${stars([['22%','6px',15,0],['17%','56px',8,.5],['74%','20px',10,.3],['79%','72px',13,.8]])}<span class="phwrap"><label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label>${sunBadge(me)}</span><input id="pf" class="vh" type="file" accept="image/*" aria-label="Change photo"><div class="h1">${esc(pr.name||me)}</div><label class="link" for="pf">Change photo</label>${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div>
   ${chartCard()}
   <div class="card">${b3html}</div>
   ${charmMeCard()}
@@ -2612,7 +2618,7 @@ function viewPerson(p){
    ?`<div class="b3">${b3.map(k=>`<div class="b3c"><div class="label">${k[0].toUpperCase()+k.slice(1)}</div>${(b[k]||'').trim()?signBadge(b[k]):'<div class="sbadge x" aria-hidden="true">?</div>'}<div class="b3n">${esc(signOf(b[k])?signOf(b[k])[0]:((b[k]||'').trim()||'Not added'))}</div></div>`).join('')}</div>`
    :`<div class="small">${esc(name)} has not added her Big 3 yet.</div>`;
   return sub([ui.pback||'#coven','Back'])+`<div class="body">
-  <div class="mehead"><div class="phbig">${avatarInner(p)}</div><div class="h1">${esc(name)}</div></div>
+  <div class="mehead"><span class="phwrap"><div class="phbig${p===me?'':' notme'}">${avatarInner(p)}</div>${sunBadge(p)}</span><div class="h1">${esc(name)}</div></div>
   <div class="card">${b3html}</div>
   <button class="pill" data-act="personsky" data-p="${esc(p)}">See ${esc(name)}'s sky</button>
   <div><div class="hsec" style="margin:4px 0 8px">Shared habits</div>${hs.length?`<div class="card" style="padding:4px 16px">${hs.map(h=>habitCardRow(h,p)).join('')}</div>`:`<div class="card"><div class="small">${esc(name)} has not shared any habits yet.</div></div>`}
