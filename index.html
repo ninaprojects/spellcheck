@@ -558,7 +558,8 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .pring b,.cring b{background:transparent!important;position:relative}
 .cring{--rc:#8E78C8;--rt:#EFEAF8}.pring.fin{--rc:#D9B45A;--rt:#D9B45A}
 /* Tighter spacing (Dec 12 2026, Nina approved): less room between sections, a 56px habits ring. Check circles stay 44px. */
-.top{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:4px}
+/* The top row sits 24px below the status bar (Dec 15, 2026): at 10px it fell inside the blur iOS draws under the status bar, which made the wordmark and faces look soft. */
+.top{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:4px}
 .body{padding-top:2px;gap:8px}
 .card{padding:8px 0;gap:6px}
 .habit{padding:3px 0}
