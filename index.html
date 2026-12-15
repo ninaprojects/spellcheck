@@ -790,11 +790,13 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
 .chead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.chead .h1{font-size:40px;line-height:1;min-width:0;overflow-wrap:anywhere}
 .cstreak{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--sec);white-space:nowrap}.cstreak b{font:400 34px/1 'Instrument Serif',Georgia,serif;color:var(--text)}
 .hcard.go{cursor:pointer}
+.hint1{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:1.35;color:var(--sec)}
+.hint1 span{min-width:0}.hint1 .link{flex:none;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 .deck .htile,.covdeck .htile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* The slim system (Dec 15 2026): one strand, one line tall, wherever charms show outside the jewel box. */
 .chstrip{display:flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;color:inherit}
 .chstrip .chline{flex:1;min-width:0;display:block}.chstrip svg{width:100%;height:32px;display:block;overflow:visible}
-.chstrip .chn,.jbx .top span{font:600 10px 'Instrument Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sec);white-space:nowrap}
+.chstrip .chn,.jbx .jtop span{font:600 10px 'Instrument Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sec);white-space:nowrap}
 .chstrip .link{white-space:nowrap}
 .chstrip.today{margin:-4px 0 0}
 .nx1{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -804,7 +806,7 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
 .nx1 u{display:block;height:3px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden;text-decoration:none}.nx1 u i{display:block;height:100%;background:var(--chgold);border-radius:2px}
 .hg{display:inline-flex;align-items:center;gap:1px;margin-left:8px;vertical-align:middle}.hg svg{width:15px;height:18px;overflow:visible}.hg b{font:600 10px 'Instrument Sans',sans-serif;color:var(--sec);margin-left:3px}
 .card.jbx{display:block;text-decoration:none;color:inherit;border:1px solid var(--edge);border-radius:20px;background:var(--paper);padding:10px 16px 8px}
-.jbx .top{display:flex;justify-content:space-between;align-items:baseline}.jbx .top .hsec{margin:0}
+.jbx .jtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.jbx .jtop .hsec{margin:0}
 .jbx svg{width:100%;height:40px;display:block;overflow:visible;margin-top:2px}
 .card.bycard{border:1px solid var(--edge);border-radius:20px;background:var(--paper);padding:4px 16px;gap:0}
 .byh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);min-height:44px;text-decoration:none;color:inherit}.byh:first-child{border-top:0}
@@ -1508,6 +1510,7 @@ function viewToday(){
   <div class="card"><div class="hhead"><div class="h2 sh2 mine">Your habits</div>${pg.n?`<div class="pring${pg.n&&pg.d===pg.n?' fin':''}" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
    ${charmTodayRow()}
+   ${hs.length?holdHint():''}
    ${hs.length?`<div class="deck">${hs.map((h,i)=>habitTile(h,i)).join('')}</div>`:hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
    <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=2+grpDue.length,cn=(chDone?1:0)+(spDone?1:0)+grpDue.filter(h=>isDone(me,h,t)).length;return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
@@ -1841,11 +1844,17 @@ function charmNextCard(p,h,I){
   return `<div class="nx1"><svg viewBox="0 0 26 30" aria-hidden="true">${charm(CH[r.c].art,13,1,26,r.st)}</svg><div class="a"><div class="t"><span><span class="sr">Next up: </span>${esc(CH[r.c].n)}</span><em>${esc(r.tag||r.sub)}</em></div>${r.bar!=null?`<u><i style="width:${r.bar}%"></i></u>`:''}</div></div>`;
 }
 /* Today: one strand under "Your habits" for everything she has earned. Quiet until there is something on it. */
+/* A one-time hint above the Today cards (Nina, Dec 15 2026). It goes away for good when she taps "Got it" or the first time she
+   actually presses and holds a card. Remembered on the phone only. Wording approved in the copy library. */
+const HOLD_HINT_KEY='h3-hint-hold';
+function holdHintSeen(){try{return !!localStorage.getItem(HOLD_HINT_KEY);}catch(e){return true;}}
+function holdHintDone(){try{localStorage.setItem(HOLD_HINT_KEY,'1');}catch(e){}}
+function holdHint(){return holdHintSeen()?'':`<div class="hint1" role="note"><span>Tap it to check it off. Hold it to open it. You're a natural.</span><button class="link" data-act="hinthold">Got it</button></div>`;}
 function charmTodayRow(){const all=charmAll(me);if(!all.length)return '';return `<a class="chstrip today" href="#charms" aria-label="${charmCount(all.length)} earned. Open The jewel box."><span class="chline">${charmStrand(charmKinds(all,8).map(e=>[e.c,'on']),250,30,7)}</span><span class="chn">${charmCount(all.length)}</span></a>`;}
 /* Habits tab and her own shared habits on Me: up to three small stones and the count, beside the streak. Only ever on her own habits. */
 function charmMini(p,h){const ev=charmEvents(p,h);if(!ev.length)return '';return `<span class="hg" role="img" aria-label="${charmCount(ev.length)}">${charmKinds(ev,3).map(e=>`<svg viewBox="0 0 15 18" aria-hidden="true">${charm(CH[e.c].art,7.5,0,15,'on')}</svg>`).join('')}<b>${ev.length}</b></span>`;}
 /* Me: the way into The jewel box. Small and self-contained so it can move when the Me page is redesigned. */
-function charmMeCard(){const all=charmAll(me);return `<a class="card jbx" href="#charms" aria-label="The jewel box. ${charmCount(all.length)}."><div class="top"><div class="hsec">The jewel box</div><span>${charmCount(all.length)}</span></div>${charmStrand(charmKinds(all,9).map(e=>[e.c,'on']),330,38,9)}</a>`;}
+function charmMeCard(){const all=charmAll(me);return `<a class="card jbx" href="#charms" aria-label="The jewel box. ${charmCount(all.length)}."><div class="jtop"><div class="hsec">The jewel box</div><span>${charmCount(all.length)}</span></div>${charmStrand(charmKinds(all,9).map(e=>[e.c,'on']),330,38,9)}</a>`;}
 /* See all (#charms/<habit id>): one big charm on top, the whole set in a tray below. Tap a compartment, or swipe the big one. */
 function charmPick(list,I,key){const u=ui.charm;if(u&&u.id===key&&list.includes(u.c))return u.c;const last=I.ev[I.ev.length-1];return last&&list.includes(last.c)?last.c:(I.nextM?'m'+I.nextM:list[0]);}
 function viewCharms(id){
@@ -1908,7 +1917,7 @@ function charmStep(d){const tr=$app.querySelector('.chtrack');if(!tr)return;cons
   const t=e.target.closest&&e.target.closest('.htile');if(!t||e.target.closest('[data-go],[data-act="add"],[data-act="sub"],a,input'))return;
   const b=t.querySelector('[data-id]');const f=b&&findHabit(b.dataset.id);if(!f||f.p!==me)return;
   x0=e.clientX;y0=e.clientY;const id=f.h.id;
-  tm=setTimeout(()=>{tm=0;haptic('tick');held=Date.now();location.hash='#habit/'+id;},500);},{passive:true});
+  tm=setTimeout(()=>{tm=0;haptic('tick');held=Date.now();holdHintDone();location.hash='#habit/'+id;},500);},{passive:true});
  document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop();},{passive:true});
  ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,stop,{passive:true,capture:true}));
  document.addEventListener('click',e=>{if(held&&Date.now()-held<800){held=0;e.stopPropagation();e.preventDefault();}},true);
@@ -3610,6 +3619,7 @@ document.addEventListener('click',e=>{
     case 'showopen':Show.open(id);return;
     case 'charmsel':charmGo(id);return;
     case 'charmlock':charmLock();break;
+    case 'hinthold':holdHintDone();break;
     case 'htab':ui.htab=id==='overall'?'overall':'habits';break;
     case 'notifon':enableNotifs(false);return;
     case 'b3edit':ui.b3edit=!ui.b3edit;break;
