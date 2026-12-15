@@ -781,6 +781,27 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
 @media (prefers-color-scheme:dark){.chm.on .m{fill:#E3BE62}.chm.on .en{fill:#0B0916;stroke:#E3BE62;stroke-width:.6}}
 .chead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.chead .h1{font-size:40px;line-height:1;min-width:0;overflow-wrap:anywhere}
 .cstreak{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--sec);white-space:nowrap}.cstreak b{font:400 34px/1 'Instrument Serif',Georgia,serif;color:var(--text)}
+.hcard.go{cursor:pointer}
+.deck .htile,.covdeck .htile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* The slim system (Dec 15 2026): one strand, one line tall, wherever charms show outside the jewel box. */
+.chstrip{display:flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;color:inherit}
+.chstrip .chline{flex:1;min-width:0;display:block}.chstrip svg{width:100%;height:32px;display:block;overflow:visible}
+.chstrip .chn,.jbx .top span{font:600 10px 'Instrument Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sec);white-space:nowrap}
+.chstrip .link{white-space:nowrap}
+.chstrip.today{margin:-4px 0 0}
+.nx1{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nx1>svg{width:26px;height:30px;flex:none;overflow:visible}.nx1 .a{flex:1;min-width:0}
+.nx1 .t{font:400 17px/1.15 'Instrument Serif',Georgia,serif;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.nx1 .t em{font:600 10px 'Instrument Sans',sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--sec);white-space:nowrap}
+.nx1 u{display:block;height:3px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden;text-decoration:none}.nx1 u i{display:block;height:100%;background:var(--chgold);border-radius:2px}
+.hg{display:inline-flex;align-items:center;gap:1px;margin-left:8px;vertical-align:middle}.hg svg{width:15px;height:18px;overflow:visible}.hg b{font:600 10px 'Instrument Sans',sans-serif;color:var(--sec);margin-left:3px}
+.card.jbx{display:block;text-decoration:none;color:inherit;border:1px solid var(--edge);border-radius:20px;background:var(--paper);padding:10px 16px 8px}
+.jbx .top{display:flex;justify-content:space-between;align-items:baseline}.jbx .top .hsec{margin:0}
+.jbx svg{width:100%;height:40px;display:block;overflow:visible;margin-top:2px}
+.card.bycard{border:1px solid var(--edge);border-radius:20px;background:var(--paper);padding:4px 16px;gap:0}
+.byh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);min-height:44px;text-decoration:none;color:inherit}.byh:first-child{border-top:0}
+.byh .nm{font:400 18px/1.1 'Instrument Serif',Georgia,serif;min-width:0;overflow-wrap:anywhere}.byh .hg{margin:0;flex:none}.byh .hg svg{width:18px;height:21px}.byh .hg b{font-size:11px;margin-left:6px;min-width:14px;text-align:right}
+@media (prefers-color-scheme:dark){.chm.on .onyx .fz{filter:brightness(1.55) saturate(1.1)}}
 .chain svg{width:100%;display:block;overflow:visible}
 .chl{fill:none;stroke:var(--line2);stroke-width:1}.chl.g{stroke:var(--chgold);stroke-width:1.1}
 .ccap{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
@@ -1386,7 +1407,7 @@ const NAV_ICON={
   me:'<ellipse cx="12" cy="8.5" rx="6.5" ry="6.8"/><path d="M10.6 15.2v5.6a1.4 1.4 0 0 0 2.8 0v-5.6M8.8 8a3.3 3.3 0 0 1 2.7-3"/>'
 };
 function nav(){
-  const t=ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
+  const t=ui.route==='charms'&&ui.boxTab==='me'?'me':ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
   const tab=(k,label,cls,extra='')=>`<a href="#${k}" data-tab="${k}"${cls}><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[k]}</svg><span>${label}</span>${extra}</a>`;
   const dot=notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':'';
   return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections'),dot)}</nav>`;
@@ -1480,6 +1501,7 @@ function viewToday(){
   ${brewCard(t)}
   <div class="card"><div class="hhead"><div class="h2 sh2 mine">Your habits</div>${pg.n?`<div class="pring${pg.n&&pg.d===pg.n?' fin':''}" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
+   ${charmTodayRow()}
    ${hs.length?`<div class="deck">${hs.map((h,i)=>habitTile(h,i)).join('')}</div>`:hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
    <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=2+grpDue.length,cn=(chDone?1:0)+(spDone?1:0)+grpDue.filter(h=>isDone(me,h,t)).length;return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
@@ -1779,45 +1801,66 @@ const CH_CUT={round:chNgon(12,6.9,6.9,Math.PI/12),
  hex:[[12,6.6],[18.2,10.5],[18.2,18.7],[12,22.6],[5.8,18.7],[5.8,10.5]],
  kite:[[12,5.8],[15.6,9.4],[18.4,14],[15.4,19],[12,23.4],[8.6,19],[5.6,14],[8.4,9.4]],
  heart:[[12,10.4],[13.7,8.5],[15.9,7.9],[17.9,8.9],[18.8,11.1],[18.2,13.7],[16.3,16.5],[12,21.2],[7.7,16.5],[5.8,13.7],[5.2,11.1],[6.1,8.9],[8.1,7.9],[10.3,8.5]]};
+/* Dec 15 2026: Nina found the flat moon discs "lame compared to the gems" and picked cut stones for all of them: New Moon is a
+   faceted onyx, Full Moon a faceted moonstone, your moon a crescent cut from a golden stone, the perfect week a clear baguette. */
+const chRound=(n,r,cx=12,cy=14.6)=>chNgon(n,r,r,Math.PI/n,cx,cy);
+const CH_CRES='M12.9 7.2A7.5 7.5 0 1 0 19.3 16.9 6 6 0 0 1 12.9 7.2Z';
 const CH_ART={
- newmoon:`<circle cx="12" cy="14.6" r="7.1" class="en"/><circle cx="12" cy="14.6" r="7.1" class="rim"/><circle cx="14.7" cy="17" r=".6" class="dm"/>`,
- fullmoon:`<circle cx="12" cy="14.6" r="7.1" class="pl"/><circle cx="12" cy="14.6" r="7.1" class="rim"/>`,
- crescent:`<path d="M12.9 7.2A7.5 7.5 0 1 0 19.3 16.9 6 6 0 0 1 12.9 7.2Z" class="m"/><circle cx="17.3" cy="9" r=".62" class="dm"/>`,
+ newmoon:`<g class="onyx">${gemSvg(chRound(12,7),255,28,15)}</g>`,
+ fullmoon:gemSvg(chRound(12,7),212,48,86),
+ crescent:`<clipPath id="chcres"><path d="${CH_CRES}"/></clipPath><g clip-path="url(#chcres)">${gemSvg(chRound(14,8.2,11.6),42,78,60)}</g><path d="${CH_CRES}" class="rim"/>`,
  heart:gemSvg(CH_CUT.heart,338,78,72),
- week:`<rect x="10.1" y="6.2" width="3.8" height="16.6" rx="1.9" class="m"/>${Array.from({length:7},(_,i)=>`<circle cx="12" cy="${(8.5+i*2).toFixed(1)}" r=".58" class="dm"/>`).join('')}`,
+ week:gemSvg([[9.7,6.2],[14.3,6.2],[15.6,7.5],[15.6,21.7],[14.3,23],[9.7,23],[8.4,21.7],[8.4,7.5]],196,30,87),
  gem7:gemSvg(CH_CUT.round,172,64,32,.82),gem14:gemSvg(CH_CUT.pear,172,64,32,.9),gem30:gemSvg(CH_CUT.emerald,172,64,32),gem60:gemSvg(CH_CUT.hex,172,64,32,1.04),gem100:gemSvg(CH_CUT.kite,172,64,34,1.08)};
 /* One charm, hanging from (x, y), sz wide. st: on (earned, full colour), nx (next, ink outline) or off (not yet, a soft empty setting). */
 function charm(kind,x,y,sz,st){const k=sz/24;return `<g class="chm ${st}" transform="translate(${(x-12*k).toFixed(2)} ${y}) scale(${k.toFixed(3)})"><circle cx="12" cy="4.6" r="1.5" class="bail"/>${CH_ART[kind]||CH_ART.gem7}</g>`;}
-/* The chain on a habit's page: the last five charms earned, then what is next. */
+/* The slim system (Dec 15 2026, Nina: "the charms should take up less place... still sleek and pretty", and "it's kind of hard to get
+   to the charms"). Everywhere outside the jewel box a charm is a small stone on one slim strand, one line tall, and tapping the
+   strand always opens the charms. The big stones live in one place only: See all and The jewel box. */
+function charmStrand(items,w,h,dip){return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M2 5Q${w/2} ${5+dip*2} ${w-2} 5" class="chl${items.some(x=>x[1]==='on')?' g':''}"/>${items.map(([c,st],i)=>{const t=(i+1)/(items.length+1);return charm(CH[c].art,2+(w-4)*t,2*(1-t)*t*dip*2+5,chMile(c)?21:18,st);}).join('')}</svg>`;}
+/* One of each kind, the most recently earned last, so a strand reads as a collection and not six of the same stone. */
+function charmKinds(ev,n){const m={};ev.forEach(e=>{m[e.c]=e;});return Object.values(m).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0).slice(-n);}
+/* Every charm on every habit of hers, oldest first. Archived habits count: a charm is never taken away. */
+function charmAll(p){return Object.values(D.habits[p]||{}).flatMap(h=>charmEvents(p,h)).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);}
+const charmCount=n=>`${n} charm${n===1?'':'s'}`;
+/* A habit's page: its last six charms and the next milestone on one strand. The whole strand is the link to See all. */
 function charmChain(p,h,I){
-  const items=I.ev.slice(-5).map(e=>[e.c,'on']);
-  if(I.nextM)items.push(['m'+I.nextM,'nx']);
-  const sky=charmNext(p,h,I).find(x=>x.tag);if(sky)items.push([sky.c,'off']);
-  const X=t=>8+324*t,Y=t=>2*(1-t)*t*104+12,n=items.length,on=items.filter(x=>x[1]==='on').length;
-  const gold=on?Math.round(100*(on+.5)/(n+1)):0;
-  const hang=items.map(([c,st],i)=>{const t=(i+1)/(n+1);return charm(CH[c].art,X(t),Y(t),chMile(c)?52:40,st);}).join('');
-  const total=I.ev.length;
-  const said=total?`${total} charm${total===1?'':'s'} earned. Latest: ${esc(CH[I.ev[total-1].c].n)}.`:'No charms earned yet.';
-  return `<div class="chain"><svg viewBox="0 0 340 122" role="img" aria-label="${said}"><path d="M8 12Q170 116 332 12" class="chl"/>${gold?`<path d="M8 12Q170 116 332 12" class="chl g" pathLength="100" stroke-dasharray="${gold} 100"/>`:''}${hang}</svg><div class="ccap"><span>${total} charm${total===1?'':'s'}</span><a class="link" href="#charms/${h.id}">See all</a></div></div>`;
+  const items=I.ev.slice(-6).map(e=>[e.c,'on']);if(I.nextM)items.push(['m'+I.nextM,'nx']);
+  const total=I.ev.length,said=total?`${charmCount(total)} earned. Latest: ${esc(CH[I.ev[total-1].c].n)}.`:'No charms earned yet.';
+  return `<a class="chstrip" href="#charms/${h.id}" aria-label="${said} See all."><span class="chline">${charmStrand(items,250,30,7)}</span><span class="chn">${charmCount(total)}</span><span class="link">See all</span></a>`;
 }
+/* The one charm she is closest to, on one line. The rest are in See all as empty settings with their how-to lines. */
 function charmNextCard(p,h,I){
-  const rows=charmNext(p,h,I);if(!rows.length)return '';
-  return `<div class="card nextup"><div class="hsec">Next up</div>${rows.map(r=>`<div class="nrow"><svg viewBox="0 0 40 46" class="ncoin" aria-hidden="true">${charm(CH[r.c].art,20,2,40,r.st)}</svg><div><div class="nt">${esc(CH[r.c].n)}${r.tag?`<span class="chtag">${r.tag}</span>`:''}</div><div class="small">${esc(r.sub)}</div>${r.bar!=null?`<u class="nbar"><i style="width:${r.bar}%"></i></u>`:''}</div></div>`).join('')}</div>`;
+  const r=charmNext(p,h,I)[0];if(!r)return '';
+  return `<div class="nx1"><svg viewBox="0 0 26 30" aria-hidden="true">${charm(CH[r.c].art,13,1,26,r.st)}</svg><div class="a"><div class="t"><span><span class="sr">Next up: </span>${esc(CH[r.c].n)}</span><em>${esc(r.tag||r.sub)}</em></div>${r.bar!=null?`<u><i style="width:${r.bar}%"></i></u>`:''}</div></div>`;
 }
+/* Today: one strand under "Your habits" for everything she has earned. Quiet until there is something on it. */
+function charmTodayRow(){const all=charmAll(me);if(!all.length)return '';return `<a class="chstrip today" href="#charms" aria-label="${charmCount(all.length)} earned. Open The jewel box."><span class="chline">${charmStrand(charmKinds(all,8).map(e=>[e.c,'on']),250,30,7)}</span><span class="chn">${charmCount(all.length)}</span></a>`;}
+/* Habits tab and her own shared habits on Me: up to three small stones and the count, beside the streak. Only ever on her own habits. */
+function charmMini(p,h){const ev=charmEvents(p,h);if(!ev.length)return '';return `<span class="hg" role="img" aria-label="${charmCount(ev.length)}">${charmKinds(ev,3).map(e=>`<svg viewBox="0 0 15 18" aria-hidden="true">${charm(CH[e.c].art,7.5,0,15,'on')}</svg>`).join('')}<b>${ev.length}</b></span>`;}
+/* Me: the way into The jewel box. Small and self-contained so it can move when the Me page is redesigned. */
+function charmMeCard(){const all=charmAll(me);return `<a class="card jbx" href="#charms" aria-label="The jewel box. ${charmCount(all.length)}."><div class="top"><div class="hsec">The jewel box</div><span>${charmCount(all.length)}</span></div>${charmStrand(charmKinds(all,9).map(e=>[e.c,'on']),330,38,9)}</a>`;}
 /* See all (#charms/<habit id>): one big charm on top, the whole set in a tray below. Tap a compartment, or swipe the big one. */
-function charmPick(p,h,I){const list=charmList(p,h);const u=ui.charm;if(u&&u.id===h.id&&list.includes(u.c))return u.c;const last=I.ev[I.ev.length-1];return last&&list.includes(last.c)?last.c:(I.nextM?'m'+I.nextM:list[0]);}
+function charmPick(list,I,key){const u=ui.charm;if(u&&u.id===key&&list.includes(u.c))return u.c;const last=I.ev[I.ev.length-1];return last&&list.includes(last.c)?last.c:(I.nextM?'m'+I.nextM:list[0]);}
 function viewCharms(id){
-  const f=findHabit(id);if(!f||f.p!==me)return `<div class="body"><a class="link" href="${HOME()}">Back</a><div class="h2">That habit is not here.</div></div>`+nav();
-  const h=f.h,I=charmInfo(me,h),list=charmList(me,h),sel=charmPick(me,h,I),i=list.indexOf(sel),st=charmState(I,sel),total=I.ev.length;
+  const box=!id; // The jewel box: every habit together
+  const f=box?null:findHabit(id);if(!box&&(!f||f.p!==me))return `<div class="body"><a class="link" href="${HOME()}">Back</a><div class="h2">That habit is not here.</div></div>`+nav();
+  const h=box?null:f.h;let I,list;
+  if(box){const ev=charmAll(me),n={};ev.forEach(e=>{n[e.c]=(n[e.c]||0)+1;});I={ev,n,s:0,nextM:CH_MILES.find(m=>!n['m'+m])||null};list=['back','week','newmoon','fullmoon'].concat(charmSign(me)?['mine']:[],CH_MILES.map(m=>'m'+m));}
+  else{I=charmInfo(me,h);list=charmList(me,h);}
+  const sel=charmPick(list,I,box?null:h.id),st=charmState(I,sel),total=I.ev.length;
+  const byHabit=box?Object.values(D.habits[me]||{}).map(x=>[x,charmEvents(me,x)]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length||(a[0].created||0)-(b[0].created||0)):[];
+  const byRow=([x,ev])=>{const inner=`<span class="nm">${esc(x.name)}</span><span class="hg" aria-hidden="true">${charmKinds(ev,4).map(e=>`<svg viewBox="0 0 20 24">${charm(CH[e.c].art,10,0,20,'on')}</svg>`).join('')}<b>${ev.length}</b></span>`;return x.archived?`<div class="byh" aria-label="${esc(x.name)}, ${charmCount(ev.length)}">${inner}</div>`:`<a class="byh" href="#charms/${x.id}" aria-label="${esc(x.name)}, ${charmCount(ev.length)}">${inner}</a>`;};
   const sp=[[108,34],[288,44],[86,120],[306,132],[122,186],[272,182]].map(([x,y])=>`<text x="${x}" y="${y}" class="sp">&#10022;</text>`).join('');
   const cell=(c,sz)=>{const s=charmState(I,c),n=I.n[c]||0,mile=chMile(c);
     return `<button class="chcell${c===sel?' sel':''}" aria-pressed="${c===sel}" aria-label="${esc(CH[c].n)}, ${s==='on'?(n>1?`earned ${n} times`:'earned'):'not earned yet'}" data-act="charmsel" data-id="${c}"><svg viewBox="0 0 ${sz} ${sz+8}" width="${sz}" height="${sz+8}" aria-hidden="true">${charm(CH[c].art,sz/2,2,sz,s)}</svg>${mile?`<i>${c.slice(1)}</i>`:''}${n>1?`<span class="ct">&times;${n}</span>`:''}</button>`;};
   const row=(cs,sz)=>{cs=cs.filter(c=>list.includes(c));return cs.length?`<div class="chrow">${cs.map((c,j)=>cell(c,typeof sz==='number'?sz:sz[j])).join('')}</div>`:'';};
-  return sub(['#habit/'+h.id,'Back'])+`<div class="body chall"><div><div class="h1">${esc(h.name)}</div><div class="chcount">${total} charm${total===1?'':'s'}</div></div>
+  return sub([box?(ui.boxBack||HOME()):(ui.viaBox?'#charms':'#habit/'+h.id),'Back'])+`<div class="body chall"><div><div class="h1">${box?'The jewel box':esc(h.name)}</div><div class="chcount">${charmCount(total)}</div></div>
   <div class="chhero${st==='on'?' lit':''}"><div class="chstage"><svg class="chring" viewBox="0 0 390 214" aria-hidden="true"><circle cx="195" cy="110" r="84" class="ring"/>${sp}</svg>
   <div class="chtrack" tabindex="0" role="group" aria-label="Charms. Swipe or use the arrow keys.">${list.map(c=>`<div class="chslide" data-c="${c}" data-n="${esc(CH[c].n)}" data-l="${esc(charmLine(I,c))}" data-st="${charmState(I,c)}" data-x="${I.n[c]||0}"><svg viewBox="0 0 136 150" aria-hidden="true">${charm(CH[c].art,68,6,136,charmState(I,c))}</svg></div>`).join('')}</div></div>
   <div aria-live="polite"><div class="cht">${esc(CH[sel].n)}${(I.n[sel]||0)>1?`<span class="ct">&times;${I.n[sel]}</span>`:''}</div><div class="chs${st==='on'?'':' how'}">${esc(charmLine(I,sel))}</div></div></div>
   <div class="chtray">${row(['back','week'],54)}${row(['newmoon','fullmoon','mine'],46)}${row(['m7','m14','m30','m60','m100'],[32,35,38,41,44])}</div>
+  ${byHabit.length?`<div class="card bycard">${byHabit.map(byRow).join('')}</div>`:''}
   </div>`+nav();
 }
 /* The big charm is a real sideways-scrolling track with snap points, so it follows the finger and glides to rest (Dec 15 2026:
@@ -1828,7 +1871,7 @@ function charmPaint(tr){
   const x=tr.scrollLeft/CH_SLIDE,sl=tr.children,i=Math.max(0,Math.min(sl.length-1,Math.round(x)));
   for(let j=0;j<sl.length;j++){const d=Math.min(1,Math.abs(j-x));sl[j].style.transform=`scale(${(1-.48*d).toFixed(3)})`;sl[j].style.opacity=(1-.5*d).toFixed(3);}
   const el=sl[i];if(!el||tr.dataset.cur===el.dataset.c)return;
-  tr.dataset.cur=el.dataset.c;ui.charm={id:ui.arg,c:el.dataset.c};
+  tr.dataset.cur=el.dataset.c;ui.charm={id:ui.arg||null,c:el.dataset.c};
   const hero=tr.closest('.chhero'),on=el.dataset.st==='on',n=+el.dataset.x;
   hero.classList.toggle('lit',on);
   hero.querySelector('.cht').innerHTML=esc(el.dataset.n)+(n>1?`<span class="ct">&times;${n}</span>`:'');
@@ -1837,7 +1880,7 @@ function charmPaint(tr){
 }
 function charmTrack(){
   const tr=$app.querySelector('.chtrack');if(!tr||tr.dataset.ready)return;tr.dataset.ready='1';
-  const cur=ui.charm&&ui.charm.id===ui.arg?ui.charm.c:(tr.closest('.chall').querySelector('.chcell.sel')||{dataset:{}}).dataset.id;
+  const cur=ui.charm&&ui.charm.id===(ui.arg||null)?ui.charm.c:(tr.closest('.chall').querySelector('.chcell.sel')||{dataset:{}}).dataset.id;
   const i=[...tr.children].findIndex(e=>e.dataset.c===cur);tr.dataset.cur=cur||'';
   tr.scrollLeft=Math.max(0,i)*CH_SLIDE;charmPaint(tr);
   let raf=0;tr.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;charmPaint(tr);});},{passive:true});
@@ -1851,6 +1894,19 @@ function charmGo(c,quick){
 function charmStep(d){const tr=$app.querySelector('.chtrack');if(!tr)return;const sl=[...tr.children],i=sl.findIndex(e=>e.dataset.c===tr.dataset.cur),j=Math.max(0,Math.min(sl.length-1,i+d));if(j!==i)charmGo(sl[j].dataset.c);}
 {
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.reveal){charmLock();render();}});}
+/* Press and hold a Today card to open that habit (Dec 15 2026, Nina: "can tapping the habit card open it"). On Today a tap ticks the
+   card, which she chose on Dec 12, so opening is a half-second hold. Moving the finger (a scroll) or lifting early cancels it. The
+   click that follows a hold is swallowed so the habit is not ticked by accident. Own habits only. */
+{let tm=0,x0=0,y0=0,held=0;const stop=()=>{if(tm){clearTimeout(tm);tm=0;}};
+ document.addEventListener('pointerdown',e=>{stop();if(ui.route!=='today'||!e.isPrimary||e.button>0)return;
+  const t=e.target.closest&&e.target.closest('.htile');if(!t||e.target.closest('[data-go],[data-act="add"],[data-act="sub"],a,input'))return;
+  const b=t.querySelector('[data-id]');const f=b&&findHabit(b.dataset.id);if(!f||f.p!==me)return;
+  x0=e.clientX;y0=e.clientY;const id=f.h.id;
+  tm=setTimeout(()=>{tm=0;haptic('tick');held=Date.now();location.hash='#habit/'+id;},500);},{passive:true});
+ document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop();},{passive:true});
+ ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,stop,{passive:true,capture:true}));
+ document.addEventListener('click',e=>{if(held&&Date.now()-held<800){held=0;e.stopPropagation();e.preventDefault();}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.htile'))e.preventDefault();});}
 /* The reveal card: only for milestones, once per habit and milestone on this phone. */
 function charmReveal(){
   const r=ui.reveal;if(!r)return '';const first=!r.shown;r.shown=true;
@@ -2472,7 +2528,7 @@ function habitCardRow(h,p){
   const dots=[];let n=0;
   for(let i=6;i>=0;i--){const k=addDays(t,-i);if(!schedOn(h,k))dots.push('<i class="o"></i>');else if(isDone(p,h,k)){n++;dots.push('<i class="on"></i>');}else dots.push('<i></i>');}
   const txt=`${s} now · ${b} best${h.perWeek?' weeks':''}${pausedOn(h,t)?' · Paused':''}`;
-  return `<div class="habit hcard"><div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">${habitIcon(h)}<div style="min-width:0">${own?`<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>`:`<div class="name">${esc(h.name)}</div>`}<div class="tags"><span>${txt}</span></div></div></div><div class="d7" role="img" aria-label="Last 7 days, ${n} done">${dots.join('')}</div></div>`;
+  return `<div class="habit hcard${own?' go':''}"${own?` data-go="habit/${h.id}"`:''}><div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">${habitIcon(h)}<div style="min-width:0">${own?`<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>`:`<div class="name">${esc(h.name)}</div>`}<div class="tags"><span>${txt}</span>${own?charmMini(p,h):''}</div></div></div><div class="d7" role="img" aria-label="Last 7 days, ${n} done">${dots.join('')}</div></div>`;
 }
 function habitsPane(hs){
   const arch=Object.values(D.habits[me]||{}).filter(h=>h.archived);
@@ -2528,6 +2584,7 @@ function viewMe(){
   const profileHtml=`  <div class="mehead">${stars([['22%','6px',15,0],['17%','56px',8,.5],['74%','20px',10,.3],['79%','72px',13,.8]])}<label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label><input id="pf" class="vh" type="file" accept="image/*" aria-label="Change photo"><div class="h1">${esc(pr.name||me)}</div><label class="link" for="pf">Change photo</label>${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div>
   ${chartCard()}
   <div class="card">${b3html}</div>
+  ${charmMeCard()}
   <div><div class="hsec" style="margin:4px 0 8px">Shared habits</div>${myShared.length?`<div class="card" style="padding:4px 16px">${myShared.map(h=>habitCardRow(h,me)).join('')}</div>`:`<div class="card"><div class="small">Nothing shared yet. Share a habit from its page and it shows here and in The Tea.</div></div>`}</div>
   ${curCard(me)}
   ${shrCard(me)}
@@ -3002,13 +3059,14 @@ function viewSetup(){
 function route(){
   const h=(location.hash||'#today').slice(1);let [r,a]=h.split('/');
   if(r==='journey'){r='habits';try{history.replaceState(null,'','#habits');}catch(x){}}
-  const prev=ui.route;const prevHash=ui.lastHash||'#today';ui.lastHash='#'+h;
+  const prev=ui.route,prevArg=ui.arg;const prevHash=ui.lastHash||'#today';ui.lastHash='#'+h;
   try{if(a)a=decodeURIComponent(a);}catch(x){}
   ui.route=r||'today';ui.arg=a||null;
   if(ui.route==='person'&&prev!=='person'&&prev!=='sky')ui.pback=prevHash;
   if(ui.route!=='sky'){if(prev==='sky'&&ui.skyBack)ui.sky=null;ui.skyBack=null;}
   if(ui.route==='today'||ui.route==='habits')ui.src=ui.route;
-  if(ui.route==='charms'&&prev!=='charms')ui.charm=null;
+  if(ui.route==='charms'&&prev!=='charms'){ui.charm=null;ui.viaBox=false;if(!ui.arg){ui.boxBack=prevHash;ui.boxTab=prev==='me'?'me':null;}else ui.boxTab=null;} // The jewel box goes back to where she came from
+  if(ui.route==='charms'&&prev==='charms'&&ui.arg&&!prevArg)ui.viaBox=true; // a habit opened from The jewel box goes back to it
   if(prev!==ui.route){ui.confirm=false;if(ui.route!=='add'&&ui.route!=='edit'&&ui.route!=='setup')ui.draft=null;if(ui.route==='edit'&&ui.draft&&ui.draft._id!==a)ui.draft=null;}
   if(prev!==ui.route||ui.lastHash!==prevHash){ui.cmt=null;ui.cmtText='';ui.vibe=null;}
   ui.enter=prev!==ui.route;render();window.scrollTo(0,0);
