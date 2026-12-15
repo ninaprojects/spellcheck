@@ -88,6 +88,58 @@ const ck = (name, ok, extra) => { checks++; if (!ok) { fails++; console.log('FAI
     const other = Object.values(uidOf).find(x => x !== uid);
     ck('rules: someone else cannot write ' + uid + "'s part", !targaryen.database(rules, seed).as({ uid: other }).update('/', mine).allowed);
   }
+  // ===== runMove (tools/move-run.mjs) against a fake database that enforces firebase-rules.json as Nina =====
+  const RUN = await import(path.join(__dirname, '..', '..', 'tools', 'move-run.mjs'));
+  const fakeDb = (tree, uid) => {
+    const parts = (p) => String(p || '').split('/').filter(Boolean);
+    const get = (p) => { let n = tree; for (const k of parts(p)) { if (n == null || typeof n !== 'object') return null; n = n[k]; } return n === undefined ? null : JSON.parse(JSON.stringify(n)); };
+    const writes = [];
+    const ref = (p) => ({
+      once: async () => ({ val: () => get(p) }),
+      orderByKey: () => ({ startAt: (a) => ({ endAt: (b) => ({ once: async () => { const o = get(p) || {}; const r = {}; for (const k of Object.keys(o).sort()) if (k >= a && k <= b) r[k] = o[k]; return { val: () => r }; } }) }) }),
+      update: async (m) => {
+        const ups = {}; for (const k in m) ups['/' + [...parts(p), ...parts(k)].join('/')] = m[k];
+        const r = targaryen.database(rules, tree).as({ uid }).update('/', ups);
+        writes.push({ n: Object.keys(ups).length, ok: r.allowed });
+        if (!r.allowed) throw new Error('PERMISSION_DENIED ' + (r.info || '').slice(0, 200));
+        tree = r.newDatabase.snapshot('/').val();
+      }
+    });
+    return { ref, writes, tree: () => tree };
+  };
+  const BIG = 'data:image/png;base64,' + 'B'.repeat(3000100);
+  const live = JSON.parse(JSON.stringify(seed));
+  live.users.uCarolina = { person: 'Carolina', at: NOW }; live.claims.Carolina = 'uCarolina';
+  live.groups.coven.members.uCarolina = { seat: '4', code: 'COVENABC', at: NOW }; live.groups.coven.seats[4] = 'uCarolina';
+  live.admins = { uNina: true };
+  live.recalData = { ...all, 'h3-pic-Lauren-big': BIG, 'h3-pic-Lauren': JSON.stringify({ big: { sh: true } }), 'recal:Nina': { old: 1 } };
+  delete live.recalData['h3-pic-Lauren-z9'];
+  const toJpeg = async () => 'data:image/jpeg;base64,' + 'C'.repeat(1000);
+  let fd = fakeDb(JSON.parse(JSON.stringify(live)), 'uNina');
+  let rep = await RUN.runMove({ db: fd, toJpeg });
+  ck('runMove dry run: clean, nothing written', !rep.stopped && rep.problems.length === 0 && fd.writes.length === 0, rep);
+  ck('runMove dry run: converts the oversize PNG in the plan', rep.converted.length === 1 && rep.converted[0].startsWith('h3-pic-Lauren-big'));
+  rep = await RUN.runMove({ db: fd, toJpeg, write: true });
+  ck('runMove write: refuses while the move window is closed', /move window/.test(rep.stopped || '') && fd.writes.length === 0, rep.stopped);
+  const notAll = JSON.parse(JSON.stringify(live)); delete notAll.claims.Kellye; notAll.move = { open: true, g: 'coven' };
+  fd = fakeDb(notAll, 'uNina'); rep = await RUN.runMove({ db: fd, toJpeg, write: true });
+  ck('runMove write: refuses until everyone has claimed', /Kellye/.test(rep.stopped || '') && fd.writes.length === 0, rep.stopped);
+  const openDb = JSON.parse(JSON.stringify(live)); openDb.move = { open: true, g: 'coven' };
+  fd = fakeDb(openDb, 'uNina'); rep = await RUN.runMove({ db: fd, toJpeg, write: true });
+  ck('runMove write: every write passes the rules as Nina in the window', !rep.stopped && fd.writes.every(w => w.ok), rep.stopped || rep.steps);
+  ck('runMove write: records go in one write after the photos', fd.writes.length >= 2 && fd.writes[fd.writes.length - 1].n === Object.keys(M.movePlan({ ...live.recalData, 'h3-pic-Lauren-big': 'x' }, { Nina: 'uNina', Kellye: 'uKellye', Lauren: 'uLauren', Carolina: 'uCarolina' }, 'coven').records).length, fd.writes);
+  ck('runMove write: read back matches', Array.isArray(rep.readBack) && rep.readBack.length === 0, rep.readBack);
+  const after = fd.tree();
+  ck('runMove write: recalData is untouched', JSON.stringify(after.recalData) === JSON.stringify(openDb.recalData));
+  ck('runMove write: the converted photo is a JPEG in pics, the original stays', /^data:image\/jpeg/.test(after.pics.uLauren.shared.big) && after.recalData['h3-pic-Lauren-big'] === BIG);
+  ck('runMove write: a private habit lands only in priv', !JSON.parse(after.users.uNina.shared.habits).h2 && !!JSON.parse(after.users.uNina.priv.habits).h2);
+  ck('runMove write: names written, account records kept', after.users.uLauren.shared.name === 'Lauren' && after.users.uLauren.person === 'Lauren');
+  const closed = JSON.parse(JSON.stringify(openDb)); closed.move.open = false; fd = fakeDb(closed, 'uNina');
+  ck('runMove write: closing the window stops it', /move window/.test((await RUN.runMove({ db: fd, toJpeg, write: true })).stopped || ''));
+  const asLauren = fakeDb(JSON.parse(JSON.stringify(openDb)), 'uLauren'); let threw = false;
+  try { const r2 = await RUN.runMove({ db: asLauren, toJpeg, write: true }); threw = !!r2.stopped; } catch (e) { threw = /PERMISSION_DENIED/.test(e.message); }
+  ck('runMove write: someone who is not the admin is refused by the rules', threw);
+
   console.log(`move_plan_test.js: ${checks} checks, ${fails} failed`);
   process.exit(fails ? 1 : 0);
 })();

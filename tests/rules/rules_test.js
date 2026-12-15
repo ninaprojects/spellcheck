@@ -164,6 +164,29 @@ ck('an admin cannot write a ticket for a group she did not make', !can(db({ ...c
 ck('a ticket needs a seat from 1 to 8', !can(db(cov, N).write('staged/Carolina', { g: 'coven', code: 'COVENABC', seat: '9' })));
 ck('the admin can take a ticket back', can(db(cov, N).write('staged/Lauren', null)));
 
+// The move window (step 6): while move/open is on (set in the console only), the admin who made the group may write
+// its members' shared and private records, photo files and group data. Nothing else, and nothing once it is closed.
+{
+  const MV = JSON.parse(JSON.stringify(raw(db({ ...base, users: { ...base.users, [L]: { person: 'Lauren', at: NOW } }, claims: { Nina: N, Lauren: L } }, N).update('/', { ...create(N, 'coven', 'the coven', 'COVENABC') }).newDatabase)));
+  MV.groups.coven.members[L] = { seat: '3', code: 'COVENABC', at: NOW }; MV.groups.coven.seats['3'] = L;
+  const IMG = 'data:image/jpeg;base64,AAAA';
+  const moveWrite = { ['/users/' + L + '/shared/habits']: '{}', ['/users/' + L + '/priv/habits']: '{}', ['/users/' + L + '/shared/name']: 'Lauren', ['/pics/' + L + '/shared/p1']: IMG, ['/pics/' + L + '/priv/p2']: IMG, ['/groups/coven/data/' + L + '/vote']: '{}' };
+  const open = { ...MV, move: { open: true, g: 'coven' } };
+  ck('move window closed: the admin cannot write a member\'s records', !can(db(MV, N).update('/', moveWrite)));
+  let r = db(open, N).update('/', moveWrite);
+  ck('move window open: the admin moves a member\'s records, photos and vote in one write', can(r), r.info);
+  ck('move window open: still no writing outside shared and priv (her name claim)', !can(db(open, N).write('users/' + L + '/person', 'Nina')));
+  ck('move window open: a member who is not the group\'s maker cannot write someone else\'s records', !can(db(open, L).write('users/' + N + '/shared/habits', '{}')));
+  ck('move window open: the admin cannot write someone outside the group', !can(db(open, N).write('users/' + E + '/shared/habits', '{}')));
+  ck('move window open: the admin cannot write a stranger\'s photos', !can(db(open, N).write('pics/' + X + '/shared/p', IMG)));
+  ck('move window open for another group: nothing', !can(db({ ...MV, move: { open: true, g: 'other' } }, N).update('/', moveWrite)));
+  ck('move window: a non-admin who made the group cannot use it', !can(db({ ...open, admins: {} }, N).update('/', moveWrite)));
+  ck('move window: nobody can open it from the app', !can(db(MV, N).write('move', { open: true, g: 'coven' })));
+  ck('move window: photo files still have to be images under the limit', !can(db(open, N).write('pics/' + L + '/shared/p3', 'hello')));
+  ck('move window: the admin can read whether it is open', can(db(open, N).read('move')) && !can(db(open, L).read('move')));
+  ck('move window: owners still write their own records as before', can(db(MV, L).write('users/' + L + '/shared/habits', '{}')));
+}
+
 // Admin list
 ck('Nina reads her own admin flag', can(db(base, N).read('admins/' + N)));
 ck('nobody can make themselves an admin', !can(db(base, E).write('admins/' + E, true)));
