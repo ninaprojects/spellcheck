@@ -174,5 +174,11 @@ ck('claim a free name', can(db(base, L).write('claims/Lauren', L)));
 ck('cannot take a claimed name', !can(db(base, E).write('claims/Nina', E)));
 ck('unknown root paths stay closed', !can(db(base, N).write('somewhere', 1)) && !can(db(base, N).read('somewhere')));
 
+// The console switch (step 6): config/dataMode is read by every phone, signed in or not, and only the console writes it
+const CFG = { ...base, config: { dataMode: 'new' } };
+ck('a signed-out phone can read the switch', can(db(CFG, null).read('config/dataMode')));
+ck('a signed-in phone can read the switch', can(db(CFG, K).read('config/dataMode')));
+ck('nobody can flip the switch from the app, not even an admin', !can(db(CFG, N).write('config/dataMode', 'old')) && !can(db(CFG, null).write('config/dataMode', 'old')) && !can(db(CFG, X).write('config', null)));
+
 console.log('rules_test.js: ' + checks + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);
