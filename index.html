@@ -885,6 +885,23 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
 .htile.pour .pundo::after{content:'';position:absolute;inset:-12px -10px}
 .htile.pour.full .pamt span{color:#fff}
 @media (prefers-color-scheme:dark){.htile.pour .plvl{background:linear-gradient(180deg,rgba(62,143,130,.35),rgba(62,143,130,.6))}.htile.pour .plvl::before{background:rgba(62,143,130,.35)}.htile.pour .pamt b{color:#7FD6C8}}
+/* One card anatomy: one status line style, names at most two lines, quiet rest days, Curtain up on the Morning Show. */
+.deck>.htile .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.htile .hst,.htile.pour .pamt{font:500 12px/1.3 'Instrument Sans',Arial,sans-serif;color:var(--sec);letter-spacing:0;text-transform:none;position:relative;z-index:2;pointer-events:none;margin-top:1px}
+.htile.pour .pamt span{color:inherit}
+.htile.full .hst,.htile.pour.full .pamt,.htile.pour.full .pamt span{color:rgba(255,255,255,.88)}
+.htile .hst .hwh{color:#8A6410}.htile.full .hst .hwh{color:#FFF3D0}
+@media (prefers-color-scheme:dark){.htile .hst .hwh{color:#F2D38A}.htile.full .hst .hwh{color:#FFF3D0}}
+.htile .hplay{display:inline-flex;align-items:center;gap:5px;color:var(--text);font-weight:600}
+.htile .hplay i{width:0;height:0;border-left:6px solid var(--pink);border-top:4px solid transparent;border-bottom:4px solid transparent}
+.htile.one.rest{border-style:dashed;background:transparent;box-shadow:none}
+.htile.one.rest::before{display:none}
+.htile.one.rest>*:not(.check){opacity:.6}
+.covdeck>.htile .small,.covdeck .htile .pwho{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Equal rows (Dec 15 2026, Nina picked A): every card in a deck matches the tallest one, so a long name or an extra line
+   ("Take the stage", "Rest day") never leaves cards of different heights. Content sits in the middle of the card. */
+.deck{grid-auto-rows:1fr}
+.deck>.htile{justify-content:center}
 /* Coven group number habits: the same pour in the coven colour. */
 .htile.pour.cov .plvl{background:linear-gradient(180deg,rgba(142,120,200,.30),rgba(142,120,200,.52))}
 .htile.pour.cov .plvl::before{background:rgba(142,120,200,.30)}
@@ -1518,12 +1535,28 @@ function habitTile(h,i,grp){
   if(paused)ctl=`<span class="done" style="color:var(--sec)">Paused</span>`;
   else if(rest)ctl=`<span class="done" style="color:var(--sec)">Rest day</span>`;
   else if(h.type==='number')return pourTile(h,i,v,done,grp);
+  else if(!grp&&h.preset==='show'&&!done)over=`<button class="check showcard" aria-label="${esc(h.name)}. Start the show" data-act="showopen" data-id="${h.id}"></button>`;
   else over=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${h.id}">${done?CHECK:''}</button>`;
+  if(!grp)return cardTile(h,i,{done,rest,paused,line,over,s});
   const more=(h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:'')+(h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):'');
   const nm=over?`<span class="name">${esc(h.name)}</span>`:`<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>`;
   const hint=!grp&&!paused&&charmTomorrow(p,h); // a charm is one day away: a quiet gold dot and "Charm tomorrow"
   const sub=grp?`${h.type==='number'?`<div class="tags"><span>${line}</span></div>`:''}<div class="small">${esc(grpLine(h,todayK()))}</div>`:`<div class="tags">${hint&&h.type!=='number'?'<span class="hwh">Charm tomorrow</span>':line?`<span>${line}</span>`:h.shared?'<span>Shared</span>':''}</div>`;
   return `<div class="habit htile${grp?' cov':''}${done?' full':''}" style="--t:${grp?[-1.5,1.5][(i||0)%2]:[-2,0,2][(i||0)%3]}deg">${over}${hint?'<i class="hdot" aria-hidden="true"></i>':''}${habitIcon(h,ui.popId===h.id)}${nm}${sub}${more}${ctl}</div>`;
+}
+/* ONE CARD ANATOMY (Dec 15 2026, Nina picked D): every personal card on Today is the same object, an icon, a short name and ONE
+   status line in one style. A preset kept under its own name shows the short name ("Move") and moves the goal ("30 min") to the
+   status line; a name she typed stays as written, at most two lines. The status line shows, first that applies: Paused, Rest day,
+   "Curtain up" on the Morning Show (its tap starts the show, which checks it off; once done, a tap unchecks it like any card; press and hold opens the page), Charm tomorrow,
+   the streak, the goal, Shared. A rest day card goes quiet (dashed, faded) and sits at the end. Rows are equal height. */
+function cardName(h){const p=presetOf(h);return p&&p.name&&h.name===p.full?p.name:h.name;}
+function cardGoal(h){const p=presetOf(h);return p&&p.amount&&h.name===p.full?p.amount:'';}
+function cardTile(h,i,o){
+  const hint=!o.paused&&charmTomorrow(me,h),show=h.preset==='show'&&!o.paused&&!o.rest&&!o.done;
+  const st=o.paused?'Paused':o.rest?'Rest day':h.preset==='ootd'&&picToday(h.id)?'Photo added':show?'<span class="hplay"><i aria-hidden="true"></i>Curtain up</span>':hint?'<span class="hwh">Charm tomorrow</span>':o.line?o.line:cardGoal(h)?esc(cardGoal(h)):h.shared?'Shared':'';
+  const nm=o.over?`<span class="name">${esc(cardName(h))}</span>`:`<button class="name" data-go="habit/${h.id}">${esc(cardName(h))}</button>`;
+  const more=h.preset==='ootd'&&!o.paused&&!o.rest?(picToday(h.id)?'':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):'';
+  return `<div class="habit htile one${o.done?' full':''}${o.rest||o.paused?' rest':''}" style="--t:${[-2,0,2][(i||0)%3]}deg">${o.over}${hint?'<i class="hdot" aria-hidden="true"></i>':''}${habitIcon(h,ui.popId===h.id)}${nm}${more||`<div class="hst">${st}</div>`}</div>`;
 }
 /* Number habits on Today: one pour (Dec 15 2026, Nina picked A). The whole card is one tap that adds one step, a wave fills the card
    up to the goal, "Oops, undo" takes the amount line's place for 5 seconds after a pour, and press and hold opens the habit like every other card. It stops
@@ -1575,7 +1608,7 @@ function viewToday(){
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
    ${charmTodayRow()}
    ${hs.length?holdHint():''}
-   ${hs.length?`<div class="deck">${hs.map((h,i)=>habitTile(h,i)).join('')}</div>`:hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
+   ${hs.length?`<div class="deck">${[...hs.filter(h=>counts(h,t)&&!pausedOn(h,t)),...hs.filter(h=>!counts(h,t)||pausedOn(h,t))].map((h,i)=>habitTile(h,i)).join('')}</div>`:hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
    <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=2+grpDue.length,cn=(chDone?1:0)+(spDone?1:0)+grpDue.filter(h=>isDone(me,h,t)).length;return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
     <div class="deck covdeck">${covTile({icon:iconEx(optIcon(ch),chDone?'dn':''),name:optName(ch),aria:optName(ch),line:covLine,done:chDone,id:chId,t:-1.5})}${hsGrp.map((h,k)=>habitTile(h,k+1,true)).join('')}${covTile({icon:'<div class="hico spl" aria-hidden="true">&#9790;</div>',name:"This week's spell",aria:'Spell',line:spell.line,done:spDone,id:spId,t:(hsGrp.length%2)?0:1.5})}</div>
