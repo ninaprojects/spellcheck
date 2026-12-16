@@ -919,6 +919,23 @@ body.typing nav{visibility:hidden}
 .gcard{padding:14px 16px}.gcard .gmeta{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
 .gfaces{display:flex}.gfaces .av{width:36px;height:36px;margin-left:-8px;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line2);font:italic 400 18px 'Instrument Serif',Georgia,serif;color:var(--text);background:var(--surface);overflow:hidden;position:relative}
 .gfaces .av:first-child{margin-left:0}.gfaces .av.more{font:600 12px 'Instrument Sans',system-ui,sans-serif;color:var(--sec)}
+.strip.door{text-decoration:none;color:inherit;min-height:44px;touch-action:manipulation}
+.top .strip.door .avs span.av{width:32px;height:32px;margin-left:-6px;overflow:visible;position:relative;color:var(--text);background:var(--surface);border:2px solid var(--bg);font:italic 400 18px 'Instrument Serif',Georgia,serif;box-shadow:0 0 0 1px var(--line2);animation:none;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.top .strip.door .avs span.av:first-child{margin-left:0}.top .strip.door .avs span.av.on{box-shadow:0 0 0 2px var(--yellow)}
+.top .strip.door .avs span.av.more{background:var(--paper);border-color:var(--line2);font:600 11px 'Instrument Sans',sans-serif}
+.top .strip.door .avs span.av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+a.gcard.go{display:block;text-decoration:none;color:inherit}
+.gfaces.seats .av.open{background:transparent;border:1.5px dashed var(--sec);box-shadow:none}
+.gfaces.seats .av.you{border-color:var(--pink)}
+.gfaces.seats .av img{width:100%;height:100%;object-fit:cover}
+.ginv{display:flex;flex-direction:column;gap:10px}.ginv .pill{align-self:stretch}
+.frlist{display:flex;flex-direction:column;gap:10px}.frrow{display:flex;align-items:center;gap:12px}
+.frrow .av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface);box-shadow:0 0 0 1px var(--line2);font:italic 400 18px 'Instrument Serif',Georgia,serif}
+.join .center{gap:12px}.join .gfaces{margin:6px 0 2px}
+.jsteps{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.jsteps li{display:flex;gap:12px;align-items:flex-start}.jsteps .jn{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFEEF5;font:600 13px 'Instrument Sans',system-ui,sans-serif}
+.jpoint{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--sec)}.jpoint span{font-size:20px;line-height:1}
+.ppltip{margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -1163,7 +1180,8 @@ async function newBoot(){
     const gm=[];
     for(const g of gids){const m=(await db.ref('groups/'+g+'/members').once('value')).val()||{};for(const x in m)if(!uids.includes(x))uids.push(x);
       let info={};try{info=(await db.ref('groups/'+g+'/info').once('value')).val()||{};}catch(e){}
-      gm.push({id:g,name:String(info.name||'').trim()||g,uids:Object.keys(m).sort((a,b)=>(+(m[a]||{}).seat||9)-(+(m[b]||{}).seat||9))});}
+      const mm=m[u.uid]||{};
+      gm.push({id:g,name:String(info.name||'').trim()||g,raw:typeof info.name==='string'?info.name:'',by:info.by||'',code:mm.code||'',seat:mm.seat||'',ats:Object.fromEntries(Object.keys(m).map(x=>[x,+(m[x]||{}).at||0])),uids:Object.keys(m).sort((a,b)=>(+(m[a]||{}).seat||9)-(+(m[b]||{}).seat||9))});}
     const uidOf={[handle]:u.uid},people=[handle];
     for(const x of uids){if(x===u.uid)continue;let n=null;try{n=(await db.ref('users/'+x+'/shared/name').once('value')).val();}catch(e){}
       if(typeof n==='string'&&n&&!uidOf[n]){uidOf[n]=x;people.push(n);}}
@@ -1171,7 +1189,8 @@ async function newBoot(){
     if(mine!==handle)await db.ref('users/'+u.uid+'/shared/name').set(handle);
     NX.uid=u.uid;NX.gids=gids;NX.home=gids[0];NX.uidOf=uidOf;
     const nameOfUid={};for(const n in uidOf)nameOfUid[uidOf[n]]=n;
-    NX.groups=gm.map(g=>({id:g.id,name:g.name,people:g.uids.map(x=>nameOfUid[x]).filter(Boolean)}));
+    NX.groups=gm.map(g=>({id:g.id,name:g.name,raw:g.raw,by:g.by,code:g.code,seat:g.seat,uids:g.uids,people:g.uids.map(x=>nameOfUid[x]).filter(Boolean),
+      joins:g.uids.filter(x=>x!==g.by&&nameOfUid[x]).map(x=>({u:x,p:nameOfUid[x],at:g.ats[x]}))}));
     me=handle;setPeople(people);DATA_NEW=true;
     return true;
   }catch(e){console.error('new data mode',e);return false;}
@@ -1511,7 +1530,7 @@ function nav(){
   const t=ui.route==='charms'&&ui.boxTab==='me'?'me':ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
   const tab=(k,label,cls,extra='')=>`<a href="#${k}" data-tab="${k}"${cls}><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[k]}</svg><span>${label}</span>${extra}</a>`;
   const dot=notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':'';
-  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections','news','groups'),dot)}</nav>`;
+  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections','news','groups','people','group','newgroup'),dot)}</nav>`;
 }
 /* Groups can be bigger than four: circle rows show up to five faces, then four and a "+N". */
 function capFaces(list){return list.length>5?[list.slice(0,4),list.length-4]:[list,0];}
@@ -1525,17 +1544,205 @@ function standGroup(){const gs=myGroups();return gs.length>1?gs.find(g=>g.id===u
 function groupRow(act,on,all){const gs=myGroups();if(gs.length<2)return '';
   return `<div class="seg grow" role="tablist" aria-label="Groups">${all?`<button class="${on?'':'on'}" data-act="${act}" data-v="">All</button>`:''}${gs.map(g=>`<button class="${on&&on.id===g.id?'on':''}" data-act="${act}" data-v="${esc(g.id)}">${esc(g.name)}</button>`).join('')}</div>`;}
 function groupFaces(ppl){const [show,more]=capFaces(ppl);return `<div class="gfaces" aria-hidden="true">${show.map(p=>`<span class="av">${avatarInner(p)}</span>`).join('')}${more?`<span class="av more">+${more}</span>`:''}</div>`;}
-function viewGroups(){
-  const gs=myGroups();
-  return sub(['#me/settings','Back'])+`<div class="body gpage"><div><div class="h1">Groups</div><div class="sec" style="margin-top:6px">The people you do this with. Each group sees what you share with it.</div></div>
-  ${gs.map(g=>`<div class="card gcard"><div class="h2">${esc(g.name)}</div><div class="gmeta">${groupFaces(g.people)}<div class="small">${g.people.length} people</div></div><div class="small">${esc(g.people.join(', '))}</div></div>`).join('')}
+/* ---------- Your people, start a group, invites (two groups, step 7, Release A, Dec 2026). Copy approved by Nina Dec 15
+   (copy library, Sign-in tab, "Invites and friends (Dec 2026)"); decisions in the project docs claude/friends-invites-dec15.md
+   and claude/friends-invites-build-plan-dec15.md. Everything here is the new data mode only, except the invite page
+   (#join/<CODE>/<seat>), which works signed out. invites/<CODE> is public by exact code (Nina chose photos and first names
+   before sign-in): the group name, and per seat a first name and a small photo, written only by whoever holds that seat
+   and kept in step by their own phone (inviteSync). Anyone signed in can start up to 3 groups (made/<uid>/1..3). Leaving a
+   group keeps the friendships. Your link carries your seat, so the invite page can say who saved the spot. ---------- */
+const GROUP_MAX=8,MADE_MAX=3,JOIN_TEA_FROM='2026-12-16';
+const INV_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',GID_ABC='abcdefghijkmnpqrstuvwxyz23456789';
+function rnd(abc,n){const a=new Uint32Array(n);try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*4e9);}return Array.from(a,x=>abc[x%abc.length]).join('');}
+function groupById(id){return myGroups().find(g=>g.id===id)||null;}
+function appUrl(){return location.origin+location.pathname;}
+function inviteUrl(g){return appUrl()+'#join/'+g.code+(g.seat?'/'+g.seat:'');}
+/* A reload, so the new mode starts again with the new group list. */
+function reopenAt(h){location.hash=h;location.reload();}
+function copyText(t){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>copyOld(t));}catch(e){}
+  return Promise.resolve(copyOld(t));
+}
+function copyOld(t){try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok;}catch(e){return false;}}
+/* Your face on invite pages: first name and a small photo (96 px), never the big one. */
+let _thumbFor='',_thumb='';
+function faceThumb(){
+  const d=(D.photo[me]||{}).d||'';if(!d)return Promise.resolve('');if(d===_thumbFor)return Promise.resolve(_thumb);
+  return new Promise(res=>{const img=new Image();img.onload=()=>{try{const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96);let u=c.toDataURL('image/jpeg',.72);if(u.length>=20000)u='';_thumbFor=d;_thumb=u;res(u);}catch(e){res('');}};img.onerror=()=>res('');img.src=d;});
+}
+async function inviteFace(){const f={f:String(me||'').slice(0,40),at:Date.now()};const p=await faceThumb();if(p)f.p=p;return f;}
+let _invSync=0;
+async function inviteSync(force){
+  if(!DATA_NEW||!loaded||!db||!me||(_invSync&&!force))return;_invSync=1;
+  try{const face=await inviteFace();
+    for(const g of myGroups()){if(!g.code||!g.seat)continue;
+      const cur=(await db.ref('invites/'+g.code).once('value')).val()||{};const up={};
+      if(g.raw&&cur.n!==g.raw)up['invites/'+g.code+'/n']=g.raw;
+      const s=(cur.s||{})[g.seat]||{};if(s.f!==face.f||(s.p||'')!==(face.p||''))up['invites/'+g.code+'/s/'+g.seat]=face;
+      if(Object.keys(up).length)await db.ref().update(up);}
+  }catch(e){console.error('invite sync',e);}
+}
+function seatFaces(ppl,open,you){return `<div class="gfaces seats" aria-hidden="true">${ppl.map(p=>`<span class="av">${typeof p==='string'?avatarInner(p):p.h}</span>`).join('')}${'<span class="av open"></span>'.repeat(Math.max(0,open))}${you?'<span class="av open you"></span>':''}</div>`;}
+function seatsLine(n){return n===1?'Room for 1 more. Fill it with someone you actually like.':`Room for ${n} more. Fill them with people you actually like.`;}
+
+/* Your people: the row of faces on every tab opens it (Nina, Dec 15). Groups, then friends outside your groups. Requests
+   and Add a friend come with friends (Release C). */
+async function loadPeople(){
+  try{
+    const [m,f]=await Promise.all([db.ref('made/'+NX.uid).once('value'),db.ref('friends/'+NX.uid).once('value')]);
+    ui.made=Object.keys(m.val()||{}).length;
+    const inG=new Set([NX.uid]);myGroups().forEach(g=>(g.uids||[]).forEach(u=>inG.add(u)));
+    const out=[];for(const x of Object.keys(f.val()||{})){if(inG.has(x))continue;let n=null;try{n=(await db.ref('users/'+x+'/shared/name').once('value')).val();}catch(e){}if(typeof n==='string'&&n)out.push(n);}
+    ui.frOut=out.sort();
+  }catch(e){console.error('your people',e);if(ui.made==null)ui.made=0;}
+  renderSoft();
+}
+function groupCard(g){return `<a class="card gcard go" href="#group/${encodeURIComponent(g.id)}"><div class="h2">${esc(g.name)}</div><div class="gmeta">${groupFaces(g.people)}<div class="small">${g.people.length} people</div></div><div class="small">${esc(g.people.join(', '))}</div></a>`;}
+function viewPeople(){
+  if(!ui.pplAsk){ui.pplAsk=1;loadPeople();}
+  const gs=myGroups(),mk=ui.made,fr=ui.frOut||[];
+  const start=mk==null?'':mk>=MADE_MAX?`<div class="small">Three groups? Ambitious. That's the max for now.</div>`:`<div class="small">You've started ${mk} of 3 groups.</div><a class="link" href="#newgroup" style="align-self:flex-start">Start a group</a>`;
+  return sub([ui.pplBack||'#today','Back'])+`<div class="body gpage"><div><div class="h1">Your people</div><div class="sec" style="margin-top:6px">Everyone you share with, in one place.</div></div>
+  <div class="h2 sh2">Groups</div>${gs.map(groupCard).join('')}${start}
+  <div class="h2 sh2">Friends</div>${fr.length?`<div class="card frlist">${fr.map(n=>`<div class="frrow"><span class="av">${esc(initial(n))}</span><span class="h2">${esc(n)}</span></div>`).join('')}</div>`:'<div class="small">Just you and your groups so far. Go recruit.</div>'}
   </div>`+nav();
 }
+/* One group: the invite sheet (faces, dashed empty seats, Send the invite) and Leave. */
+function viewGroup(id){
+  const g=groupById(id);if(!g)return viewPeople();
+  const open=GROUP_MAX-(g.uids||g.people).length;
+  const leave=myGroups().length<2?'':!ui.leaveAsk?`<button class="link" data-act="askleave" style="align-self:flex-start">Leave this group</button>`
+    :`<div style="display:flex;flex-direction:column;gap:6px"><div class="h2">Leave ${esc(g.name)}?</div><div class="small">Your history stays yours, and you'll stay friends with everyone in it.</div>${ui.leaveErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.leaveErr)}</div>`:''}<div class="row" style="justify-content:flex-start;gap:18px"><button class="link" data-act="leave" data-id="${esc(g.id)}"${ui.leaving?' disabled':''}>Leave</button><button class="link quiet" data-act="stay">Stay</button></div></div>`;
+  return sub(['#people','Back'])+`<div class="body gpage"><div class="h1">${esc(g.name)}</div>
+  <div class="card gcard ginv">${seatFaces(g.people,open)}<div class="small">${esc(g.people.join(', '))}</div>
+  ${open>0&&g.code?`<div class="sec">${seatsLine(open)}</div><button class="pill" data-act="ginvite" data-id="${esc(g.id)}">${ui.copied===g.id?'Copied':'Send the invite'}</button>`:''}
+  </div>${leave}</div>`+nav();
+}
+async function groupInvite(g){
+  const url=inviteUrl(g),title=`Join ${g.name} on Spell Check`;
+  if(navigator.share){try{await navigator.share({title,url});}catch(e){}return;}
+  if(await copyText(url)){ui.copied=g.id;render();setTimeout(()=>{ui.copied=null;renderSoft();},2500);}
+}
+async function leaveGroup(g){
+  if(!g||ui.leaving)return;ui.leaving=true;ui.leaveErr='';render();
+  const up={['groups/'+g.id+'/members/'+NX.uid]:null,['users/'+NX.uid+'/groups/'+g.id]:null};
+  if(g.seat){up['groups/'+g.id+'/seats/'+g.seat]=null;if(g.code)up['invites/'+g.code+'/s/'+g.seat]=null;}
+  try{await db.ref().update(up);ui.leaving=false;reopenAt('#people');return;}
+  catch(e){console.error('leave',e);ui.leaveErr="That didn't save. Check your connection and try again.";}
+  ui.leaving=false;render();
+}
+/* Start a group: one write makes the group, its code, your seat (seat 1), your slot and its invite record. */
+function viewNewGroup(){
+  if(!ui.pplAsk){ui.pplAsk=1;loadPeople();}
+  const at=ui.made!=null&&ui.made>=MADE_MAX;
+  return sub(['#people','Back'])+`<div class="body gpage"><div class="h1">Start a group</div>
+  ${at?`<div class="sec">Three groups? Ambitious. That's the max for now.</div>`:`<div class="field"><label for="ng-name">Name your group</label><input id="ng-name" type="text" maxlength="40" autocomplete="off" placeholder="the coven, book club, 6am run club" value="${esc(ui.ngName||'')}" data-in="ngname"></div>${ui.ngErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.ngErr)}</div>`:''}<button class="pill" data-act="ngstart"${ui.ngBusy||!String(ui.ngName||'').trim()?' disabled':''}>Start a group</button>`}
+  </div>`+nav();
+}
+async function startGroup(){
+  const name=String(ui.ngName||'').trim().slice(0,40);if(!name||ui.ngBusy||!NX.uid)return;
+  ui.ngBusy=true;ui.ngErr='';render();
+  try{
+    const made=(await db.ref('made/'+NX.uid).once('value')).val()||{};
+    const slot=['1','2','3'].find(s=>!made[s]);
+    if(!slot){ui.made=MADE_MAX;ui.ngBusy=false;render();return;}
+    const face=await inviteFace();
+    for(let i=0;i<3;i++){
+      const gid='g-'+rnd(GID_ABC,8),code=rnd(INV_ABC,8),at=Date.now();
+      const up={['groups/'+gid+'/info']:{name,by:NX.uid,at},['made/'+NX.uid+'/'+slot]:gid,['codes/'+code]:{g:gid,n:name},
+        ['groups/'+gid+'/members/'+NX.uid]:{seat:'1',code,at},['groups/'+gid+'/seats/1']:NX.uid,['users/'+NX.uid+'/groups/'+gid]:at,
+        ['invites/'+code+'/n']:name,['invites/'+code+'/s/1']:face};
+      try{await db.ref().update(up);ui.ngName='';ui.ngBusy=false;reopenAt('#group/'+gid);return;}catch(e){if(i===2)throw e;} // a clash on the id or code: try fresh ones
+    }
+  }catch(e){console.error('start group',e);ui.ngErr="That didn't save. Check your connection and try again.";}
+  ui.ngBusy=false;render();
+}
+
+/* The invite page. Works signed out: it reads only invites/<CODE>. Claim my spot keeps the invite on this phone (h3-join),
+   then sign-in, then one join write (member entry, seat, the group on your account, friends both ways with everyone seated,
+   your invite face). Claim in Safari first: the seat lives on the account, and the Home Screen app keeps its own storage. */
+function joinParts(){const p=(location.hash||'').slice(1).split('/');return {code:String(p[1]||'').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,8),seat:/^[1-8]$/.test(p[2]||'')?p[2]:''};}
+function pendingJoin(){try{const j=JSON.parse(localStorage.getItem('h3-join')||'null');return j&&j.code&&Date.now()-(+j.at||0)<864e5?j:null;}catch(e){return null;}}
+function clearJoin(){try{localStorage.removeItem('h3-join');}catch(e){}}
+async function loadInvite(code){
+  let v=null;
+  if(code.length===8&&db){try{v=(await db.ref('invites/'+code).once('value')).val();}catch(e){v=null;}}
+  if(!ui.inv||ui.inv.code!==code)return;
+  ui.inv=v&&typeof v.n==='string'&&v.n?{code,st:'ok',n:v.n,s:v.s||{}}:{code,st:'bad'};
+  if(ui.route==='join')render();
+}
+function joinShell(main,bottom){return `<div class="si join"><div class="top"><div class="brand">Spell Check</div></div><div class="center">${main}</div><div class="si-bot">${bottom||''}</div></div>`;}
+function viewJoin(){
+  if(!_siAuth&&!SI.err)siLoad();
+  const {code,seat}=joinParts();
+  if(!ui.inv||ui.inv.code!==code){ui.inv={code,st:'load'};loadInvite(code);}
+  const J=ui.inv;
+  if(J.st==='load')return joinShell('<div class="small">One second...</div>');
+  if(J.st==='bad')return joinShell(`<div class="h1 ftitle">This link has lost its magic.</div><div class="sec">Ask for a new one and we'll save you a spot.</div>`);
+  const s=J.s||{},taken=Object.keys(s).filter(k=>/^[1-8]$/.test(k)&&s[k]&&s[k].f).sort();
+  const from=seat&&s[seat]&&s[seat].f?String(s[seat].f):'';
+  const openIt=`<div class="small">Already on Spell Check? <a class="link" href="#today" data-act="openit">Open it</a></div>`;
+  if(J.st==='full'||taken.length>=GROUP_MAX)return joinShell(`<div class="h1 ftitle">${esc(J.n)} filled up while you were deciding.</div>${from?`<div class="sec">Ask ${esc(from)} to start another, we love a sequel.</div>`:''}`,openIt);
+  const face=k=>{const x=s[k],p=String(x.p||'');return {h:p.startsWith('data:image/')?`<img src="${esc(p)}" alt="">`:esc(initial(x.f))};};
+  const err=ui.joinErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.joinErr)}</div>`:'';
+  const main=`<div class="label">You're invited</div><div class="h1 ftitle">${from?`${esc(from)} saved you a spot in ${esc(J.n)}.`:esc(J.n)}</div>
+  ${seatFaces(taken.map(face),0,true)}<div class="small">${taken.length} of 8 seats taken. The dashed one is yours.</div>
+  <div class="sec" style="font-size:16px;line-height:1.45">Habits, gossip and your birth chart, all in one place. Very healthy. Very nosy.</div>
+  <div class="small">Private by default. You choose what they see, one habit at a time.</div>`;
+  return joinShell(main,`${err}<button class="pill" data-act="claimspot"${SI.busy?' disabled':''}>Claim my spot</button>${openIt}`);
+}
+function claimSpot(){
+  const {code,seat}=joinParts();if(!code)return;
+  try{localStorage.setItem('h3-join',JSON.stringify({code,seat,at:Date.now()}));}catch(e){}
+  ui.joinErr='';
+  if(SI.user&&SI.rec&&(SI.rec.person||SI.rec.name)){joinPending(SI.user);return;}
+  SI.joining=true;if(SI.user&&!SI.rec)SI.step='new';location.hash='#signin';
+}
+async function joinPending(u){
+  const pj=pendingJoin();if(!pj||!u||ui.joining)return;
+  ui.joining=true;SI.busy=true;siDraw();
+  const back='#join/'+pj.code+(pj.seat?'/'+pj.seat:'');
+  try{
+    const c=(await db.ref('codes/'+pj.code).once('value')).val();
+    if(!c||!c.g){clearJoin();ui.inv={code:pj.code,st:'bad'};location.hash=back;return;}
+    const g=c.g,rec=SI.rec||{},name=String(rec.person||rec.name||'').slice(0,40);
+    for(let i=0;i<3;i++){
+      const seats=(await db.ref('groups/'+g+'/seats').once('value')).val()||{};
+      const done=()=>{clearJoin();ui.joined={first:name.split(' ')[0],g};SI.joining=false;location.hash='#joined';};
+      if(Object.keys(seats).some(k=>seats[k]===u.uid)){done();return;} // already in this group
+      const free=['1','2','3','4','5','6','7','8'].find(k=>!seats[k]);
+      if(!free){clearJoin();ui.inv={code:pj.code,st:'full',n:c.n||(ui.inv&&ui.inv.n)||'',s:(ui.inv&&ui.inv.s)||{}};location.hash=back;return;}
+      const at=Date.now(),up={['groups/'+g+'/members/'+u.uid]:{seat:free,code:pj.code,at},['groups/'+g+'/seats/'+free]:u.uid,['users/'+u.uid+'/groups/'+g]:at,['invites/'+pj.code+'/s/'+free]:{f:name,at}};
+      for(const k in seats){const o=seats[k];if(!o||o===u.uid)continue;up['friends/'+u.uid+'/'+o]={via:g,at};up['friends/'+o+'/'+u.uid]={via:g,at};}
+      try{await db.ref().update(up);done();return;}catch(e){if(i===2)throw e;} // someone took that seat a moment ago: look again
+    }
+  }catch(e){console.error('join',e);ui.joinErr="That didn't save. Check your connection and try again.";location.hash=back;}
+  finally{ui.joining=false;SI.busy=false;siDraw();if(ui.route==='join')render();}
+}
+/* You're in: put us on the Home Screen. iOS 26 Safari keeps Share behind the three dots. Opened inside another app
+   (Instagram, a group chat), the steps can't work there; on Android it is the browser menu. */
+function inAppBrowser(){return /Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|TikTok|musical_ly|LinkedInApp|GSA\//.test(navigator.userAgent||'');}
+function viewJoined(){
+  if(isStandalone()){setTimeout(()=>reopenAt('#today'),0);return joinShell('<div class="small">One second...</div>');}
+  const nm=(ui.joined&&ui.joined.first)||String((SI.rec&&(SI.rec.person||SI.rec.name))||'').split(' ')[0];
+  const head=`<div class="h1 ftitle">You're in${nm?', '+esc(nm):''}.</div><div class="sec" style="font-size:16px;line-height:1.45">One more step and we live on your Home Screen, right next to the group chat.</div>`;
+  if(inAppBrowser())return joinShell(head+`<div class="sec">Open this page in Safari to put us on your Home Screen.</div>`,`<button class="pill" data-act="copyapp">${ui.copied==='app'?'Copied':'Copy the link'}</button>`);
+  if(/Android/i.test(navigator.userAgent||''))return joinShell(head+`<div class="sec">Tap the menu, then Add to Home screen or Install app.</div>`);
+  const st=(n,t,s)=>`<li><span class="jn">${n}</span><div><div class="h2">${t}</div>${s?`<div class="small">${s}</div>`:''}</div></li>`;
+  return joinShell(head+`<ol class="jsteps">${st(1,'Tap the three dots next to the address bar','Already see the Share button? Skip to step 2.')}${st(2,'Tap Share, then Add to Home Screen','It\'s a little way down the list. Not there? Tap Edit Actions at the bottom and add it.')}${st(3,'Leave Open as Web App on, then tap Add')}${st(4,'Open Spell Check from your Home Screen and sign in the same way','Your seat will be waiting.')}</ol>
+  <div class="small">This is how the pushes reach you. iPhone only sends them to apps on your Home Screen.</div>`,`<div class="jpoint" aria-hidden="true">The three dots are down here<span>&#8595;</span></div>`);
+}
+/* First open in the new mode: a one-time tip that the faces are the door. */
+const PPL_TIP_KEY='h3-tip-people';
+function pplTipSeen(){try{return !!localStorage.getItem(PPL_TIP_KEY);}catch(e){return true;}}
+function pplTipDone(){try{localStorage.setItem(PPL_TIP_KEY,'1');}catch(e){}}
+function pplTip(){return DATA_NEW&&!pplTipSeen()?`<div class="hint1 ppltip" role="note"><span>Those faces up top? Your people. Tap them, they won't mind.</span><button class="link" data-act="ppltip">Got it</button></div>`:'';}
 function allWord(){const n=PEOPLE.length;return n===2?'Both':n>2&&n<9?'All '+['three','four','five','six','seven','eight'][n-3]:'All '+n;}
 function friendStack(){
   const t=todayK(),chId='_coven_'+weekStart(t);
   const showed=PEOPLE.filter(p=>anyShared(p,t)),covDone=PEOPLE.filter(p=>val(p,chId,t)>=1),waiting=PEOPLE.filter(p=>!anyShared(p,t));
   const showedLine=showed.length===PEOPLE.length?`${allWord()} showed up today.`:showed.length===0?'Nobody has shown up yet today. Do one thing to go first.':(showed.includes(me)?`${showed.length} of ${PEOPLE.length} showed up. Waiting on ${list(waiting)}.`:`${showed.length} of ${PEOPLE.length} showed up. Do one thing today to join ${list(showed)}.`);
+  if(DATA_NEW)return `<a class="strip door" href="#people" data-act="door" aria-label="${esc('Your people. '+showedLine)}"><span class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<span class="av${showed.includes(p)?' on':''}">${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</span>`).join('')}${PEOPLE.length>5?`<span class="av more">+${PEOPLE.length-4}</span>`:''}</span></a>`; // the whole row is the door to Your people (Nina, Dec 15)
   return `<div class="strip" role="group" aria-label="${esc(showedLine+' '+covDone.length+' of '+PEOPLE.length+' did this week\'s coven habit.')}"><div class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+p}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${p}" aria-label="${p}'s vibe"`:` aria-label="${p}'s profile"`}>${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}${PEOPLE.length>5?`<a class="av more" href="#coven" aria-label="${PEOPLE.length-4} more in the coven">+${PEOPLE.length-4}</a>`:''}</div></div>`;
 }
 function topbar(){return `<div class="top"><div class="brand">Spell Check</div>${friendStack()}</div>`;}
@@ -1640,7 +1847,7 @@ document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(TY
 document.addEventListener('focusout',e=>{if(!(e.target.matches&&e.target.matches(TYPE_SEL)))return;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches(TYPE_SEL))return;document.body.classList.remove('typing');const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y);navPin();},300);});
 function navPin(){const n=document.querySelector('nav'),v=window.visualViewport;if(!n||!v)return;let off=0;if(!document.body.classList.contains('typing'))off=Math.round(v.offsetTop+v.height-window.innerHeight);const tf=off&&Math.abs(off)<=240?'translateY('+off+'px)':'';if(n.style.transform!==tf)n.style.transform=tf;}
 if(window.visualViewport&&navigator.maxTouchPoints>0){let vt=false;const q=()=>{if(vt)return;vt=true;requestAnimationFrame(()=>{vt=false;navPin();});};visualViewport.addEventListener('resize',q);visualViewport.addEventListener('scroll',q);window.addEventListener('scroll',q,{passive:true});}
-function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',charms:'habits',news:'me',groups:'me',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
+function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',charms:'habits',news:'me',groups:'me',people:'me',group:'me',newgroup:'me',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
 function viewToday(){
   const t=todayK();const hsAll=myHabits(me);const hs=hsAll.filter(h=>!inCovenGroup(h));const hsGrp=hsAll.filter(inCovenGroup);const grpDue=hsGrp.filter(h=>counts(h,t)&&!pausedOn(h,t));
   const wk=weekStart(t);const ch=covenHabitFor(wk);
@@ -1653,6 +1860,7 @@ function viewToday(){
   const phase=moonPhaseName(t);
   return topbar()+`<div class="body">
   ${pageHead(longDate(t),'Today')}
+  ${pplTip()}
   ${claimCard()}
   ${skyCardToday(t,phase)}
   ${brewCard(t)}
@@ -2081,6 +2289,9 @@ function charmStep(d){const tr=$app.querySelector('.chtrack');if(!tr)return;cons
    before a release is new, not catching up, so she is never shown it. To add a release: put a new entry at the TOP with a new id and
    the day it ships. Never change an id that has shipped. ---------- */
 const WHATS_NEW=[
+ {id:'2026-12-16-groups',k:'2026-12-16',nm:1,h:'Velvet rope? Lifted. Bring your people.',items:[
+  {art:'heart',t:'Your people',s:"Those faces up top open now. Go be nosy, it's encouraged."},
+  {art:'gem7',t:'Start a group',s:'Book club, run club, the group chat that never sleeps. Name it, send the link, fill the seats.'}]},
  {id:'2026-12-15-pour',k:'2026-12-15',h:'Water you waiting for',items:[
   {art:'gem14',t:'One tap pours',s:'Number habits are one tap now. Each tap pours a little in. Oops, undo if your thumb slips.'}]},
  {id:'2026-12-15-charms',k:'2026-12-15',h:'We got you something shiny',items:[
@@ -2092,7 +2303,7 @@ function newsMark(ids){try{const a=newsSeen();ids.forEach(i=>{if(!a.includes(i))
 /* The releases she has not seen. A release dated after today is not out yet. One she has no history before is marked seen quietly. */
 function newsUnseen(){
   const t=todayK(),seen=newsSeen(),days=Object.keys(D.log[me]||{}),out=[],skip=[];
-  WHATS_NEW.forEach(e=>{if(e.k>t||seen.includes(e.id))return;(days.some(k=>k<e.k)?out:skip).push(e);});
+  WHATS_NEW.forEach(e=>{if(e.k>t||seen.includes(e.id)||(e.nm&&!DATA_NEW))return;/* nm: only on phones in the new data mode, where the feature is */(days.some(k=>k<e.k)?out:skip).push(e);});
   if(skip.length)newsMark(skip.map(e=>e.id));
   return out;
 }
@@ -2113,7 +2324,7 @@ function newsSheet(){
   return `<div class="chscrim${first?' in':''}" data-act="newsclose"></div><div class="wn${first?' in':''}" role="dialog" aria-modal="true" aria-labelledby="wnh0" tabindex="-1"><div class="wnl">What's new</div>${es.map((e,i)=>`<div class="wnh" id="wnh${i}">${esc(e.h)}</div>${newsRows(e)}`).join('')}<button class="pill" data-act="newsclose">Got it</button></div>`;
 }
 function viewNews(){
-  const t=todayK(),es=WHATS_NEW.filter(e=>e.k<=t);
+  const t=todayK(),es=WHATS_NEW.filter(e=>e.k<=t&&(!e.nm||DATA_NEW));
   return sub(['#me/settings','Back'])+`<div class="body wnpage"><div class="h1">What's new</div>${es.map(e=>`<div><div class="wnd">${SHORT_DOW[wd(e.k)]} ${SHORT_MON[parse(e.k).getMonth()]} ${parse(e.k).getDate()}</div><div class="wnh">${esc(e.h)}</div>${newsRows(e)}</div>`).join('')}</div>`+nav();
 }
 /* The reveal card: only for milestones, once per habit and milestone on this phone. */
@@ -2648,6 +2859,9 @@ function buildFeed(){
     items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
   for(const p of PEOPLE){for(const e of vibeList(p)){if(e.x)continue;const k=dkey(new Date(+e.at));if(k<addDays(t,-13))continue;
     items.push({id:vibePost(p,e),at:k+'v',who:p,ms:+e.at,body:`<div class="vpost">${vibeFace(p)}<div><div class="label vlab">Vibe check</div><div class="vq">${vibeSay([p],e.t)}</div></div></div>`});}}
+  // someone took their seat in one of your groups (new data mode; founders and joins before Release A are left out)
+  for(const g of myGroups())for(const j of g.joins||[]){if(!j.at||j.p===me||!PEOPLE.includes(j.p))continue;const k=dkey(new Date(j.at));if(k<JOIN_TEA_FROM||k<addDays(t,-13))continue;
+    items.push({id:'gj:'+g.id+':'+j.u,at:k+'j',who:j.p,ms:j.at,grp:g.id,text:`${g.name} just got one better. Say hi to \u0001.`});}
   // newest day first; within a day, posts with a real time go first, newest to oldest, then the old kind order
   items.sort((a,b)=>{const da=String(a.at).slice(0,10),db=String(b.at).slice(0,10);if(da!==db)return db<da?-1:1;
     const ma=+a.ms||0,mb=+b.ms||0;if(ma!==mb)return mb-ma;return b.at<a.at?-1:1;});
@@ -2692,7 +2906,7 @@ function viewCoven(){
   const voteSheet=showOpts?`<div id="votesheet"><button class="scrim" data-act="votecancel" aria-label="Close"></button><div class="vs" role="dialog" aria-modal="true" aria-label="Next week's coven habit"><div class="label">Next week's coven habit</div><div class="serif vq">What are we doing next week?</div><div class="small">Pick one by Sunday, or we run it back like nothing happened.</div><div class="vlist" role="radiogroup">${opts}</div><div class="small">${tally}</div></div></div>`:'';
   const gl=groupsList();
   const tg=teaGroup();
-  const feed=tg?buildFeed().filter(it=>!PEOPLE.includes(it.who)||tg.people.includes(it.who)):buildFeed(); // a group narrows the feed to its people
+  const feed=tg?buildFeed().filter(it=>it.grp?it.grp===tg.id:(!PEOPLE.includes(it.who)||tg.people.includes(it.who))):buildFeed(); // a group narrows the feed to its people
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
   ${vibeRow()}
@@ -2811,7 +3025,7 @@ function viewMe(){
    <button class="mrow" data-act="birthedit" aria-expanded="${!!ui.birthOpen}"><div><div class="h2">Birth details</div><div class="small">${esc(birthSum||'Date, time and place. Makes your sky more yours.')}</div></div><span class="link" aria-hidden="true">${ui.birthOpen?'Close':(birthSum?'Edit':'Add')}</span></button>
    ${ui.birthOpen?`<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 14px"><div class="field"><label for="bd-date">Date</label><input id="bd-date" type="date" value="${esc(bd.date||'')}" data-in="birth-date"></div>${bd.noTime?'':`<div class="field"><label for="bd-time">Time, if you know it</label><input id="bd-time" type="time" value="${esc(bd.time||'')}" data-in="birth-time"></div>`}<button type="button" class="mrow" id="bd-notime" data-act="notime" role="checkbox" aria-checked="${!!bd.noTime}" style="min-height:44px;padding:4px 0;justify-content:flex-start"><span aria-hidden="true" style="width:22px;height:22px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;${bd.noTime?'background:#FFC2DC;border-color:#FFC2DC':''}">${bd.noTime?'✓':''}</span><span>I don’t know my birth time</span></button><div class="field"><label for="bd-place">Place of birth</label>${bd.placeLat!=null?`<div class="placepill"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(bd.place)}</span><button type="button" class="link" data-act="placechange">Change</button></div>`:`<input id="bd-place" type="text" value="${esc(bd.place||'')}" placeholder="Start typing a city" data-in="place-search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bd-results"><div id="bd-results" class="placelist" role="listbox"></div>${bd.place?'<div class="small">Pick a city from the list so we know exactly where.</div>':''}`}</div><div id="bd-calc" class="small" aria-live="polite"></div></div>`:''}
    <div class="mrow"><div><div class="h2">Notifications${notifNeedsAction()?'<i class="pdot" aria-label="Off"></i>':''}</div><div class="small">${esc(notifSub())}</div>${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}</div>${notifRowRight()}</div>
-   ${myGroups().length?`<a class="mrow" href="#groups"><div><div class="h2">Groups</div><div class="small">${esc(myGroups().map(g=>g.name).join(', '))}</div></div><span class="link" aria-hidden="true">Manage</span></a>`:''}
+   ${myGroups().length?`<a class="mrow" href="#people"><div><div class="h2">Groups</div><div class="small">${esc(myGroups().map(g=>g.name).join(', '))}</div></div><span class="link" aria-hidden="true">Manage</span></a>`:''}
    <a class="mrow" href="#news"><div><div class="h2">What's new</div></div><span class="link" aria-hidden="true">See all</span></a>
    <div class="vsub"><div><div class="h2">Vibe checks</div><div class="small">Nosy mode. Know the second she posts.</div></div><button type="button" class="vsw" role="switch" aria-checked="${vibePrefOn()}" aria-label="Vibe checks" data-act="vibepref"><b></b></button></div>
   </div>
@@ -3283,6 +3497,9 @@ function route(){
   if(ui.route==='person'&&prev!=='person'&&prev!=='sky')ui.pback=prevHash;
   if(ui.route!=='sky'){if(prev==='sky'&&ui.skyBack)ui.sky=null;ui.skyBack=null;}
   if(ui.route==='today'||ui.route==='habits')ui.src=ui.route;
+  if(ui.route==='people'&&prev!=='people'){ui.pplAsk=0;if(prev!=='group'&&prev!=='newgroup')ui.pplBack=prevHash;}
+  if(ui.route==='newgroup'&&prev!=='newgroup'){ui.pplAsk=0;ui.ngErr='';}
+  if(ui.route==='group'&&(prev!=='group'||prevArg!==a)){ui.leaveAsk=false;ui.leaveErr='';}
   if(ui.route==='charms'&&prev!=='charms'){ui.charm=null;ui.viaBox=false;if(!ui.arg){ui.boxBack=prevHash;ui.boxTab=prev==='me'?'me':null;}else ui.boxTab=null;} // The jewel box goes back to where she came from
   if(ui.route==='charms'&&prev==='charms'&&ui.arg&&!prevArg)ui.viaBox=true; // a habit opened from The jewel box goes back to it
   if(prev!==ui.route){ui.confirm=false;if(ui.route!=='add'&&ui.route!=='edit'&&ui.route!=='setup')ui.draft=null;if(ui.route==='edit'&&ui.draft&&ui.draft._id!==a)ui.draft=null;}
@@ -3399,7 +3616,10 @@ async function siAfter(u){
   try{
     const [r,c]=await Promise.all([db.ref('users/'+u.uid).once('value'),db.ref('claims').once('value')]);
     SI.rec=r.val();SI.claims=c.val()||{};
-    SI.step=SI.rec&&(SI.rec.person||SI.rec.name)?'done':(SI.step==='new'?'new':'claim');
+    const has=SI.rec&&(SI.rec.person||SI.rec.name);
+    SI.step=has?'done':(SI.step==='new'||pendingJoin()?'new':'claim');
+    if(has&&pendingJoin()){SI.busy=false;siDraw();joinPending(u);return;} // signed in from an invite: take the seat
+    if(has&&!me&&!NX.booting&&ui.route!=='join'&&ui.route!=='joined'&&SI.rec.groups&&(DATA_FLAG==='new'||NEW_MODE)&&!pendingJoin()){let once=false;try{once=sessionStorage.getItem('h3-si-reopen')==='1';sessionStorage.setItem('h3-si-reopen','1');}catch(e){}if(!once){reopenAt('#today');return;}} // a phone with nobody on it: start the app as this account
     if(SI.rec&&SI.rec.person){markClaimed(SI.rec.person);joinFromTicket(u,SI.rec.person);SI.reopen=DATA_FLAG==='new'&&!DATA_NEW&&!modePinned();}
   }catch(e){SI.err="We couldn't reach your account. Check your connection and try again.";}
   SI.busy=false;siDraw();
@@ -3440,7 +3660,7 @@ async function siAct(a){
   if(a==='new'){SI.step='new';siDraw();return;}
   if(a==='newsave'){const n=SI.name.trim().slice(0,40);if(!n){SI.err='Type the name you go by.';siDraw();return;}
     SI.busy=true;siDraw();
-    try{SI.rec={name:n,at:Date.now(),how:siHow(SI.user)};await db.ref('users/'+SI.user.uid).update(SI.rec);SI.step='done';}
+    try{SI.rec={name:n,at:Date.now(),how:siHow(SI.user)};await db.ref('users/'+SI.user.uid).update(SI.rec);SI.step='done';if(pendingJoin()){SI.busy=false;joinPending(SI.user);return;}}
     catch(e){SI.err="That didn't save. Check your connection and try again.";}
     SI.busy=false;siDraw();return;}
   if(a==='out'){try{const au=await siLoad();await au.signOut();}catch(e){}SI.step='start';SI.who=null;SI.rec=null;siDraw();return;}
@@ -3459,6 +3679,7 @@ function viewSignin(){
   const shell=(main,bottom)=>`<div class="si"><div class="top"><div class="brand">Spell Check</div>${back}</div><div class="center">${main}</div><div class="si-bot">${bottom}</div></div>`;
   const dots=`<div class="si-dots" aria-hidden="true"><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i><i style="background:#7CCBBE"></i></div>`;
   const s=SI.step;
+  if(ui.joining||(s==='done'&&pendingJoin()))return shell(`${dots}<div class="small">One second...</div>`,''); // taking the seat from an invite
   if(s==='phone'||s==='code'){
     const main=`${dots}<div class="h1 ftitle">${SI.linking?'Add your phone.':'Come on in.'}</div><div class="sec" style="font-size:16px;line-height:1.45">${SI.linking?'Then you can sign in with Google or your phone, and it is the same you.':'We saved you a spot. Good things happen in groups.'}</div>`;
     const bottom=s==='phone'
@@ -3496,12 +3717,15 @@ document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.targ
   else if(k==='code'){SI.code=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value!==SI.code)e.target.value=SI.code;}
   else if(k==='name')SI.name=e.target.value;});
 function render(){
-  setTimeout(writeSched,0);
+  setTimeout(writeSched,0);if(DATA_NEW&&loaded&&!_invSync)setTimeout(inviteSync,0);
   {const tab=me?tabOf(ui.route):'';if(tab!==ui.starTab){ui.starTab=tab;ui.starAt=Date.now();}}
   if(ui.picking&&Date.now()-ui.picking<120000){ui.dirty=true;return;}
   const act=document.activeElement;const keep=act&&act.dataset&&act.dataset.in?{id:act.id,s:act.selectionStart}:null;
   let html;
   if(ui.route==='signin')html=viewSignin();
+  else if(ui.route==='join')html=viewJoin();
+  else if(ui.route==='joined')html=viewJoined();
+  else if(!me&&(DATA_FLAG==='new'||NEW_MODE))html=viewSignin(); // once the switch is on, a phone with nobody on it signs in, no name picker
   else if(!me)html=viewGate();
   else{
     const needSetup=!(D.prof[me]||{}).setup&&loaded&&ui.route!=='setup'&&!ui.skipSetup;
@@ -3512,7 +3736,9 @@ function render(){
       case 'habit':html=viewDetail(ui.arg);break;
       case 'charms':html=viewCharms(ui.arg);break;
       case 'news':html=viewNews();break;
-      case 'groups':if(myGroups().length)html=viewGroups();else{ui.arg='settings';html=viewMe();}break;
+      case 'groups':case 'people':if(myGroups().length)html=viewPeople();else{ui.arg='settings';html=viewMe();}break;
+      case 'group':html=myGroups().length?viewGroup(ui.arg):viewMe();break;
+      case 'newgroup':html=myGroups().length?viewNewGroup():viewMe();break;
       case 'edit':html=viewEdit(ui.arg);break;
       case 'sky':html=viewSky();break;
       case 'coven':html=viewCoven();break;
@@ -3831,6 +4057,16 @@ document.addEventListener('click',e=>{
     case 'charmlock':charmLock();break;
     case 'newsclose':newsClose();break;
     case 'hinthold':holdHintDone();break;
+    case 'door':pplTipDone();return;
+    case 'ppltip':pplTipDone();break;
+    case 'ginvite':{const g=groupById(id);if(g)groupInvite(g);return;}
+    case 'askleave':ui.leaveAsk=true;ui.leaveErr='';break;
+    case 'stay':ui.leaveAsk=false;break;
+    case 'leave':leaveGroup(groupById(id));return;
+    case 'ngstart':startGroup();return;
+    case 'claimspot':claimSpot();return;
+    case 'openit':clearJoin();return;
+    case 'copyapp':copyText(appUrl()).then(ok=>{if(ok){ui.copied='app';render();}});return;
     case 'htab':ui.htab=id==='overall'?'overall':'habits';break;
     case 'notifon':enableNotifs(false);return;
     case 'b3edit':ui.b3edit=!ui.b3edit;break;
@@ -3929,6 +4165,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const i=e.target.dataset&&e.target.dataset.in;if(!i)return;const v=e.target.value;
+  if(i==='ngname'){ui.ngName=v;const b=document.querySelector('[data-act=ngstart]');if(b)b.disabled=!v.trim()||!!ui.ngBusy;return;}
   if(i.startsWith('big-')){const pr=D.prof[me]||(D.prof[me]={});(pr.big3||(pr.big3={}))[i.slice(4)]=v;clearTimeout(window.__bt);window.__bt=setTimeout(()=>save('prof'),500);return;}
   if(i==='place-search'){const pr=D.prof[me]||(D.prof[me]={});const bd=pr.birth||(pr.birth={});bd.place=v;delete bd.placeLat;delete bd.placeLon;delete bd.placeTz;clearTimeout(window.__bt);window.__bt=setTimeout(()=>save('prof'),500);clearTimeout(window.__pt);window.__pt=setTimeout(()=>placeSearch(v),350);return;}
   if(i.startsWith('birth-')){const pr=D.prof[me]||(D.prof[me]={});(pr.birth||(pr.birth={}))[i.slice(6)]=v;clearTimeout(window.__bt);window.__bt=setTimeout(()=>save('prof'),500);birthCalcUpdate();return;}
@@ -3958,7 +4195,7 @@ document.addEventListener('change',async e=>{
   if(e.target&&e.target.id==='cf'&&me){const f=e.target.files&&e.target.files[0];e.target.value='';pickDone();if(f)readChart(f);return;}
   if(!e.target||e.target.id!=='pf'||!me)return;
   const f=e.target.files&&e.target.files[0];pickDone();if(!f)return;
-  try{const d=await squareJpeg(f,512);D.photo[me]={d,at:Date.now()};ui.photoErr='';save('photo');render();}catch(x){console.error(x);ui.photoErr='That photo would not load. Try a different one, or a screenshot of it.';render();}
+  try{const d=await squareJpeg(f,512);D.photo[me]={d,at:Date.now()};ui.photoErr='';save('photo');render();if(DATA_NEW)inviteSync(true);}catch(x){console.error(x);ui.photoErr='That photo would not load. Try a different one, or a screenshot of it.';render();}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.brewFull){ui.brewFull=false;render();return;}if(e.key==='Escape'&&ui.voteOpen){ui.voteOpen=false;render();return;}if(e.key==='Escape'&&ui.cmt){ui.cmt=null;ui.cmtText='';render();return;}if(e.key==='Escape'&&Loc.st){Loc.close();return;}if(e.key==='Escape'&&PicSheet.st){PicSheet.close();return;}if(e.key==='Escape'&&ui.route==='sky'){const bk=ui.skyBack;ui.skyBack=null;location.hash=bk||'#today';}});
 window.addEventListener('hashchange',route);
