@@ -915,6 +915,10 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
 .rank .av{background:var(--surface);color:var(--text);border:1px solid var(--line2);font:italic 400 22px 'Instrument Serif',Georgia,serif}
 .rank .av.on{border:2px solid var(--yellow)}
 body.typing nav{visibility:hidden}
+/* Groups page (two groups, Dec 2026): overlapped faces, the same photo-first monogram as everywhere else */
+.gcard{padding:14px 16px}.gcard .gmeta{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
+.gfaces{display:flex}.gfaces .av{width:36px;height:36px;margin-left:-8px;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line2);font:italic 400 18px 'Instrument Serif',Georgia,serif;color:var(--text);background:var(--surface);overflow:hidden;position:relative}
+.gfaces .av:first-child{margin-left:0}.gfaces .av.more{font:600 12px 'Instrument Sans',system-ui,sans-serif;color:var(--sec)}
 </style>
 </head>
 <body>
@@ -1066,7 +1070,7 @@ function dataFlagCheck(){
   }).catch(()=>{});}catch(e){} // unreadable (rules not published, or offline): keep what this phone already knows
 }
 let DATA_NEW=false; // true once the new mode is running on this phone
-const NX={uid:null,gids:[],home:null,uidOf:{},parts:{},booting:NEW_MODE};
+const NX={uid:null,gids:[],home:null,uidOf:{},parts:{},booting:NEW_MODE,groups:[]};
 const SPLIT={habits:1,log:1,ts:1,pic:1}; // kinds that split into a shared part and a private part
 function sharedHid(hid){if(String(hid).startsWith('_spell_'))return true;const h=(D.habits[me]||{})[hid];return !!(h&&h.shared);}
 function splitOf(kind,v){
@@ -1156,13 +1160,18 @@ async function newBoot(){
     const gids=Object.keys(groups).sort((a,b)=>(+groups[a]||0)-(+groups[b]||0));
     if(!handle||!gids.length)return false;
     const uids=[u.uid];
-    for(const g of gids){const m=(await db.ref('groups/'+g+'/members').once('value')).val()||{};for(const x in m)if(!uids.includes(x))uids.push(x);}
+    const gm=[];
+    for(const g of gids){const m=(await db.ref('groups/'+g+'/members').once('value')).val()||{};for(const x in m)if(!uids.includes(x))uids.push(x);
+      let info={};try{info=(await db.ref('groups/'+g+'/info').once('value')).val()||{};}catch(e){}
+      gm.push({id:g,name:String(info.name||'').trim()||g,uids:Object.keys(m).sort((a,b)=>(+(m[a]||{}).seat||9)-(+(m[b]||{}).seat||9))});}
     const uidOf={[handle]:u.uid},people=[handle];
     for(const x of uids){if(x===u.uid)continue;let n=null;try{n=(await db.ref('users/'+x+'/shared/name').once('value')).val();}catch(e){}
       if(typeof n==='string'&&n&&!uidOf[n]){uidOf[n]=x;people.push(n);}}
     const mine=(await db.ref('users/'+u.uid+'/shared/name').once('value')).val();
     if(mine!==handle)await db.ref('users/'+u.uid+'/shared/name').set(handle);
     NX.uid=u.uid;NX.gids=gids;NX.home=gids[0];NX.uidOf=uidOf;
+    const nameOfUid={};for(const n in uidOf)nameOfUid[uidOf[n]]=n;
+    NX.groups=gm.map(g=>({id:g.id,name:g.name,people:g.uids.map(x=>nameOfUid[x]).filter(Boolean)}));
     me=handle;setPeople(people);DATA_NEW=true;
     return true;
   }catch(e){console.error('new data mode',e);return false;}
@@ -1502,11 +1511,26 @@ function nav(){
   const t=ui.route==='charms'&&ui.boxTab==='me'?'me':ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
   const tab=(k,label,cls,extra='')=>`<a href="#${k}" data-tab="${k}"${cls}><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[k]}</svg><span>${label}</span>${extra}</a>`;
   const dot=notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':'';
-  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections','news'),dot)}</nav>`;
+  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections','news','groups'),dot)}</nav>`;
 }
 /* Groups can be bigger than four: circle rows show up to five faces, then four and a "+N". */
 function capFaces(list){return list.length>5?[list.slice(0,4),list.length-4]:[list,0];}
 function faceOrder(first){return PEOPLE.length>5?PEOPLE.slice().sort((a,b)=>(b===me)-(a===me)||first(b)-first(a)):PEOPLE;}
+/* Groups (two groups, step 4 part two, Dec 2026; approved as drawn by Nina Dec 15). Only the new data mode knows groups.
+   With one group nothing changes on screen except the Groups row in Settings; the group rows on The Tea and Standings
+   show from two groups up. */
+function myGroups(){return DATA_NEW?NX.groups||[]:[];}
+function teaGroup(){const gs=myGroups();return gs.length>1?gs.find(g=>g.id===ui.teaG)||null:null;}
+function standGroup(){const gs=myGroups();return gs.length>1?gs.find(g=>g.id===ui.standG)||gs[0]:null;}
+function groupRow(act,on,all){const gs=myGroups();if(gs.length<2)return '';
+  return `<div class="seg grow" role="tablist" aria-label="Groups">${all?`<button class="${on?'':'on'}" data-act="${act}" data-v="">All</button>`:''}${gs.map(g=>`<button class="${on&&on.id===g.id?'on':''}" data-act="${act}" data-v="${esc(g.id)}">${esc(g.name)}</button>`).join('')}</div>`;}
+function groupFaces(ppl){const [show,more]=capFaces(ppl);return `<div class="gfaces" aria-hidden="true">${show.map(p=>`<span class="av">${avatarInner(p)}</span>`).join('')}${more?`<span class="av more">+${more}</span>`:''}</div>`;}
+function viewGroups(){
+  const gs=myGroups();
+  return sub(['#me/settings','Back'])+`<div class="body gpage"><div><div class="h1">Groups</div><div class="sec" style="margin-top:6px">The people you do this with. Each group sees what you share with it.</div></div>
+  ${gs.map(g=>`<div class="card gcard"><div class="h2">${esc(g.name)}</div><div class="gmeta">${groupFaces(g.people)}<div class="small">${g.people.length} people</div></div><div class="small">${esc(g.people.join(', '))}</div></div>`).join('')}
+  </div>`+nav();
+}
 function allWord(){const n=PEOPLE.length;return n===2?'Both':n>2&&n<9?'All '+['three','four','five','six','seven','eight'][n-3]:'All '+n;}
 function friendStack(){
   const t=todayK(),chId='_coven_'+weekStart(t);
@@ -1616,7 +1640,7 @@ document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(TY
 document.addEventListener('focusout',e=>{if(!(e.target.matches&&e.target.matches(TYPE_SEL)))return;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches(TYPE_SEL))return;document.body.classList.remove('typing');const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y);navPin();},300);});
 function navPin(){const n=document.querySelector('nav'),v=window.visualViewport;if(!n||!v)return;let off=0;if(!document.body.classList.contains('typing'))off=Math.round(v.offsetTop+v.height-window.innerHeight);const tf=off&&Math.abs(off)<=240?'translateY('+off+'px)':'';if(n.style.transform!==tf)n.style.transform=tf;}
 if(window.visualViewport&&navigator.maxTouchPoints>0){let vt=false;const q=()=>{if(vt)return;vt=true;requestAnimationFrame(()=>{vt=false;navPin();});};visualViewport.addEventListener('resize',q);visualViewport.addEventListener('scroll',q);window.addEventListener('scroll',q,{passive:true});}
-function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',charms:'habits',news:'me',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
+function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',charms:'habits',news:'me',groups:'me',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
 function viewToday(){
   const t=todayK();const hsAll=myHabits(me);const hs=hsAll.filter(h=>!inCovenGroup(h));const hsGrp=hsAll.filter(inCovenGroup);const grpDue=hsGrp.filter(h=>counts(h,t)&&!pausedOn(h,t));
   const wk=weekStart(t);const ch=covenHabitFor(wk);
@@ -2662,11 +2686,13 @@ function viewCoven(){
   }).join('');
   const voteSheet=showOpts?`<div id="votesheet"><button class="scrim" data-act="votecancel" aria-label="Close"></button><div class="vs" role="dialog" aria-modal="true" aria-label="Next week's coven habit"><div class="label">Next week's coven habit</div><div class="serif vq">What are we doing next week?</div><div class="small">Pick one by Sunday, or we run it back like nothing happened.</div><div class="vlist" role="radiogroup">${opts}</div><div class="small">${tally}</div></div></div>`:'';
   const gl=groupsList();
-  const feed=buildFeed();
+  const tg=teaGroup();
+  const feed=tg?buildFeed().filter(it=>!PEOPLE.includes(it.who)||tg.people.includes(it.who)):buildFeed(); // a group narrows the feed to its people
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
   ${vibeRow()}
   <div class="seg"><button class="on">The Tea</button><button data-go="standings">Standings</button><button data-go="photos">Photos</button></div>
+  ${groupRow('teag',tg,true)}
   <div class="card bar vcard"><div class="h2 sh2">Next week's coven habit</div><div class="row"><div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="pill vote" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
   <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
    ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(owner.h)}<div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(owner.p)}</div></div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${owner.h.id}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
@@ -2687,7 +2713,8 @@ function viewStandings(){
   const t=todayK();const week=ui.standMode==='week';
   const from=week?weekStart(t):SEASON_START;const to=week?addDays(weekStart(t),6)<t?addDays(weekStart(t),6):t:t;
   const seasonDays=Math.max(1,Math.round((parse(t)-parse(SEASON_START))/86400000)+1);
-  const rows=PEOPLE.map(p=>{const r=pointsFor(p,from,to);const sh=sharedHabits(p);const best=sh.length?Math.max(...sh.map(h=>streak(p,h))):0;
+  const sg=standGroup();
+  const rows=(sg?sg.people:PEOPLE).map(p=>{const r=pointsFor(p,from,to);const sh=sharedHabits(p);const best=sh.length?Math.max(...sh.map(h=>streak(p,h))):0;
     const dots=[];if(week){for(let i=0;i<7;i++){const k=addDays(weekStart(t),i);dots.push(k<=t&&pointsFor(p,k,k).days>0);}}
     return {p,pts:r.pts,days:r.days,best,dots};}).sort((a,b)=>b.pts-a.pts||b.days-a.days||hash(a.p)-hash(b.p));
   const gap=rows[0].pts-rows[1].pts;
@@ -2696,6 +2723,7 @@ function viewStandings(){
   ${pageHead('','Coven')}
   ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button class="on">Standings</button><button data-go="photos">Photos</button></div>
+  ${groupRow('standg',sg,false)}
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
   <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+r.p}" aria-label="${r.p}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+r.p}" style="text-decoration:none;color:inherit;display:block">${r.p}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
   <div class="h2" style="font-size:15px">${cap}</div>
@@ -2778,6 +2806,7 @@ function viewMe(){
    <button class="mrow" data-act="birthedit" aria-expanded="${!!ui.birthOpen}"><div><div class="h2">Birth details</div><div class="small">${esc(birthSum||'Date, time and place. Makes your sky more yours.')}</div></div><span class="link" aria-hidden="true">${ui.birthOpen?'Close':(birthSum?'Edit':'Add')}</span></button>
    ${ui.birthOpen?`<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 14px"><div class="field"><label for="bd-date">Date</label><input id="bd-date" type="date" value="${esc(bd.date||'')}" data-in="birth-date"></div>${bd.noTime?'':`<div class="field"><label for="bd-time">Time, if you know it</label><input id="bd-time" type="time" value="${esc(bd.time||'')}" data-in="birth-time"></div>`}<button type="button" class="mrow" id="bd-notime" data-act="notime" role="checkbox" aria-checked="${!!bd.noTime}" style="min-height:44px;padding:4px 0;justify-content:flex-start"><span aria-hidden="true" style="width:22px;height:22px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;${bd.noTime?'background:#FFC2DC;border-color:#FFC2DC':''}">${bd.noTime?'✓':''}</span><span>I don’t know my birth time</span></button><div class="field"><label for="bd-place">Place of birth</label>${bd.placeLat!=null?`<div class="placepill"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(bd.place)}</span><button type="button" class="link" data-act="placechange">Change</button></div>`:`<input id="bd-place" type="text" value="${esc(bd.place||'')}" placeholder="Start typing a city" data-in="place-search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bd-results"><div id="bd-results" class="placelist" role="listbox"></div>${bd.place?'<div class="small">Pick a city from the list so we know exactly where.</div>':''}`}</div><div id="bd-calc" class="small" aria-live="polite"></div></div>`:''}
    <div class="mrow"><div><div class="h2">Notifications${notifNeedsAction()?'<i class="pdot" aria-label="Off"></i>':''}</div><div class="small">${esc(notifSub())}</div>${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}</div>${notifRowRight()}</div>
+   ${myGroups().length?`<a class="mrow" href="#groups"><div><div class="h2">Groups</div><div class="small">${esc(myGroups().map(g=>g.name).join(', '))}</div></div><span class="link" aria-hidden="true">Manage</span></a>`:''}
    <a class="mrow" href="#news"><div><div class="h2">What's new</div></div><span class="link" aria-hidden="true">See all</span></a>
    <div class="vsub"><div><div class="h2">Vibe checks</div><div class="small">Nosy mode. Know the second she posts.</div></div><button type="button" class="vsw" role="switch" aria-checked="${vibePrefOn()}" aria-label="Vibe checks" data-act="vibepref"><b></b></button></div>
   </div>
@@ -3478,6 +3507,7 @@ function render(){
       case 'habit':html=viewDetail(ui.arg);break;
       case 'charms':html=viewCharms(ui.arg);break;
       case 'news':html=viewNews();break;
+      case 'groups':if(myGroups().length)html=viewGroups();else{ui.arg='settings';html=viewMe();}break;
       case 'edit':html=viewEdit(ui.arg);break;
       case 'sky':html=viewSky();break;
       case 'coven':html=viewCoven();break;
@@ -3865,6 +3895,8 @@ document.addEventListener('click',e=>{
     case 'shrdel':{const id=b.dataset.id;if(ui.shrDel===id){D.shr[me]=(D.shr[me]||[]).filter(x=>x.id!==id);save('shr');ui.shrDel=null;}else ui.shrDel=id;break;}
     case 'picadd':PicSheet.open({hid:b.dataset.id||null,day:todayK()});return;
     case 'picf':ui.picF=b.dataset.v;break;
+    case 'teag':ui.teaG=b.dataset.v||null;break;
+    case 'standg':ui.standG=b.dataset.v;break;
     case 'picdel':{const id=b.dataset.id;if(ui.picDel===id){picDel(id);delete (D.pic[me]||{})[id];save('pic');PD.delete(me+':'+id);PD.delete(me+':'+id+'-t');ui.picDel=null;location.hash='#photos';return;}ui.picDel=id;break;}
     case 'locopen':Loc.open(b.dataset.ctx,b.dataset.ctx==='viewer'?(ui.arg||'').slice((ui.arg||'').indexOf('.')+1):null);if(b.dataset.ctx==='viewer')render();return;
     case 'locpick':{const x=Loc.st&&Loc.st.items[+b.dataset.i];if(x)Loc.choose(x.v);return;}
