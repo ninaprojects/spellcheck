@@ -2289,6 +2289,9 @@ function charmStep(d){const tr=$app.querySelector('.chtrack');if(!tr)return;cons
    before a release is new, not catching up, so she is never shown it. To add a release: put a new entry at the TOP with a new id and
    the day it ships. Never change an id that has shipped. ---------- */
 const WHATS_NEW=[
+ {id:'2026-12-16-groups',k:'2026-12-16',nm:1,h:'Velvet rope? Lifted. Bring your people.',items:[
+  {art:'heart',t:'Your people',s:"Those faces up top open now. Go be nosy, it's encouraged."},
+  {art:'gem7',t:'Start a group',s:'Book club, run club, the group chat that never sleeps. Name it, send the link, fill the seats.'}]},
  {id:'2026-12-15-pour',k:'2026-12-15',h:'Water you waiting for',items:[
   {art:'gem14',t:'One tap pours',s:'Number habits are one tap now. Each tap pours a little in. Oops, undo if your thumb slips.'}]},
  {id:'2026-12-15-charms',k:'2026-12-15',h:'We got you something shiny',items:[
@@ -2300,7 +2303,7 @@ function newsMark(ids){try{const a=newsSeen();ids.forEach(i=>{if(!a.includes(i))
 /* The releases she has not seen. A release dated after today is not out yet. One she has no history before is marked seen quietly. */
 function newsUnseen(){
   const t=todayK(),seen=newsSeen(),days=Object.keys(D.log[me]||{}),out=[],skip=[];
-  WHATS_NEW.forEach(e=>{if(e.k>t||seen.includes(e.id))return;(days.some(k=>k<e.k)?out:skip).push(e);});
+  WHATS_NEW.forEach(e=>{if(e.k>t||seen.includes(e.id)||(e.nm&&!DATA_NEW))return;/* nm: only on phones in the new data mode, where the feature is */(days.some(k=>k<e.k)?out:skip).push(e);});
   if(skip.length)newsMark(skip.map(e=>e.id));
   return out;
 }
@@ -2321,7 +2324,7 @@ function newsSheet(){
   return `<div class="chscrim${first?' in':''}" data-act="newsclose"></div><div class="wn${first?' in':''}" role="dialog" aria-modal="true" aria-labelledby="wnh0" tabindex="-1"><div class="wnl">What's new</div>${es.map((e,i)=>`<div class="wnh" id="wnh${i}">${esc(e.h)}</div>${newsRows(e)}`).join('')}<button class="pill" data-act="newsclose">Got it</button></div>`;
 }
 function viewNews(){
-  const t=todayK(),es=WHATS_NEW.filter(e=>e.k<=t);
+  const t=todayK(),es=WHATS_NEW.filter(e=>e.k<=t&&(!e.nm||DATA_NEW));
   return sub(['#me/settings','Back'])+`<div class="body wnpage"><div class="h1">What's new</div>${es.map(e=>`<div><div class="wnd">${SHORT_DOW[wd(e.k)]} ${SHORT_MON[parse(e.k).getMonth()]} ${parse(e.k).getDate()}</div><div class="wnh">${esc(e.h)}</div>${newsRows(e)}</div>`).join('')}</div>`+nav();
 }
 /* The reveal card: only for milestones, once per habit and milestone on this phone. */

@@ -334,6 +334,21 @@ with sync_playwright() as pw:
         ck(f"{w}px You're in: no sideways scroll", pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         b.close()
 
+    # ---------- What's new (approved Dec 15): only on phones in the new mode ----------
+    wn = seed(); wn['users']['uNina']['shared']['log'] = J({'2026-12-10': {'a': 1}})
+    b, pg, errs = open_app(pw, wn, hash='#today')
+    pg.evaluate("localStorage.setItem('h3-news-test','1');localStorage.setItem('h3-news:Nina',JSON.stringify(['2026-12-15-pour','2026-12-15-charms']));NOW=()=>new Date(2026,11,17,12,0,0);render()"); pg.wait_for_timeout(600)
+    t = pg.inner_text('.wn') if pg.locator('.wn').count() else ''
+    ck("What's new: the approved headline and both lines", 'Velvet rope? Lifted. Bring your people.' in t and "Those faces up top open now. Go be nosy, it's encouraged." in t and 'Book club, run club, the group chat that never sleeps. Name it, send the link, fill the seats.' in t, t)
+    shot(pg, 'inv-whatsnew')
+    b.close()
+    b, pg, errs = open_app(pw, wn, flag=False, query='?data=old')
+    pg.evaluate("localStorage.setItem('h3-news-test','1');localStorage.setItem('h3-news:Nina',JSON.stringify(['2026-12-15-pour','2026-12-15-charms']));NOW=()=>new Date(2026,11,17,12,0,0);render()"); pg.wait_for_timeout(600)
+    ck("What's new: nothing on the old mode, and nothing marked seen there", pg.locator('.wn').count() == 0 and '2026-12-16-groups' not in (pg.evaluate("localStorage.getItem('h3-news:Nina')") or ''))
+    go(pg, '#news')
+    ck("What's new page on the old mode leaves it out", 'Velvet rope' not in body(pg))
+    b.close()
+
     # ---------- the old mode: nothing changes ----------
     b, pg, errs = open_app(pw, seed(), flag=False, query='?data=old')
     ck('old mode: the faces are still single links', pg.locator('.top a.strip.door').count() == 0 and pg.locator('.top .strip a.av').count() >= 1)
