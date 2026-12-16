@@ -967,7 +967,7 @@ function renderIdentityBanner(){
   } else {
     el.innerHTML = '';
     const pid = document.getElementById('profileIdentity');
-    if(pid) pid.innerHTML = `<div class="identity-banner">You're set up as <strong>${myIdentity}</strong>. <a href="#" id="switchIdentity">Not you?</a></div>`;
+    if(pid) pid.innerHTML = `<div class="identity-banner">You're set up as <strong>${escapeHtml(myIdentity)}</strong>. <a href="#" id="switchIdentity">Not you?</a></div>`;
     document.getElementById('switchIdentity').onclick = async (e)=>{
       e.preventDefault();
       try{ await storage.delete('recal-whoami', false); }catch(err){ /* nothing stored, fine */ }
@@ -1053,11 +1053,11 @@ async function preloadProfilePics(){
 }
 
 function avatarHtml(name, size){
-  const src = profilePicCache[name];
+  const src = safeUrl(profilePicCache[name]);
   if(src){
     return `<img src="${src}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:1px solid var(--line);vertical-align:middle;flex-shrink:0;">`;
   }
-  const initial = name.charAt(0).toUpperCase();
+  const initial = escapeHtml(String(name||'').charAt(0).toUpperCase());
   const fontSize = Math.round(size*0.42);
   return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:50%;background:var(--track-off);color:var(--text-secondary);font-family:'Inter';font-weight:600;font-size:${fontSize}px;vertical-align:middle;flex-shrink:0;">${initial}</span>`;
 }
@@ -1101,7 +1101,7 @@ function renderProfilePicSection(){
     const editableHead = isEditable();
     const hasPicHead = !!profilePicCache[currentPerson];
     const plh = (allData[currentPerson] && allData[currentPerson].placements) || {};
-    const chip = (glyph, sign, border, fill)=> sign ? `<span class="profile-chip" style="border-color:${border};background:${fill};">${glyph} ${sign}</span>` : '';
+    const chip = (glyph, sign, border, fill)=> sign ? `<span class="profile-chip" style="border-color:${border};background:${fill};">${glyph} ${escapeHtml(sign)}</span>` : '';
     el.innerHTML = `<div class="profile-head">
       <span class="profile-ring" id="profilePicPreviewWrap" style="border-color:${PERSON_COLORS[currentPerson]||'var(--pink)'};">${avatarHtml(currentPerson, 96)}</span>
       <div class="profile-name">${currentPerson}</div>
@@ -1609,11 +1609,11 @@ function renderArticlePreview(url, label){
   if(!domain){ el.innerHTML=''; return; }
   const href = url.match(/^https?:\/\//i) ? url : 'https://'+url;
   const favicon = `https://www.google.com/s2/favicons?sz=64&domain=${domain}`;
-  el.innerHTML = `<a class="link-preview" href="${href}" target="_blank" rel="noopener">
-    <img src="${favicon}" alt="">
+  el.innerHTML = `<a class="link-preview" href="${escapeHtml(href)}" target="_blank" rel="noopener">
+    <img src="${escapeHtml(favicon)}" alt="">
     <div class="lp-text">
-      <div class="lp-title">${label && label.trim() ? label.trim() : domain}</div>
-      <div class="lp-domain">${domain}</div>
+      <div class="lp-title">${escapeHtml(label && label.trim() ? label.trim() : domain)}</div>
+      <div class="lp-domain">${escapeHtml(domain)}</div>
     </div>
   </a>`;
 }
@@ -1817,7 +1817,7 @@ function placementsDefaultIsEdit(pl){
 function renderPlacementsCompact(panel, pl, editableSelf){
   const hasAny = pl.sun || pl.moon || pl.rising;
   const line = hasAny
-    ? `\u2609 ${pl.sun?signLabel(pl.sun):'\u2014'} &nbsp;\u00b7&nbsp; \u263d ${pl.moon?signLabel(pl.moon):'\u2014'} &nbsp;\u00b7&nbsp; \u2191 ${pl.rising?signLabel(pl.rising):'\u2014'}`
+    ? `\u2609 ${pl.sun?escapeHtml(signLabel(pl.sun)):'\u2014'} &nbsp;\u00b7&nbsp; \u263d ${pl.moon?escapeHtml(signLabel(pl.moon)):'\u2014'} &nbsp;\u00b7&nbsp; \u2191 ${pl.rising?escapeHtml(signLabel(pl.rising)):'\u2014'}`
     : 'Not added yet.';
   panel.innerHTML = `
     <div class="big3-compact-row">
@@ -1986,8 +1986,8 @@ async function fetchMediaMatch(kind, query){
 
 function renderMediaPreviewHtml(match){
   if(!match) return '';
-  return `<a class="link-preview media" href="${match.url}" target="_blank" rel="noopener">
-    ${match.image ? `<img src="${match.image}" alt="">` : ''}
+  return `<a class="link-preview media" href="${safeUrl(match.url)}" target="_blank" rel="noopener">
+    ${safeUrl(match.image) ? `<img src="${safeUrl(match.image)}" alt="">` : ''}
     <div class="lp-text">
       <div class="lp-title">${escapeHtml(match.title)}</div>
       <div class="lp-domain">${escapeHtml(match.subtitle)}</div>
@@ -2630,12 +2630,12 @@ function renderCovenFeed(){
         if(!dataUrl){
           try{ const res = await storage.get(e.key, true); if(res){ dataUrl = res.value; photoCache[e.key] = dataUrl; } }catch(err){ console.error(err); }
         }
-        if(!dataUrl){ slot.textContent = 'Photo unavailable'; return; }
+        if(!safeUrl(dataUrl)){ slot.textContent = 'Photo unavailable'; return; }
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.style.cssText = 'border:none;padding:0;background:none;width:100%;cursor:zoom-in;';
         btn.setAttribute('aria-label', 'Open photo');
-        btn.innerHTML = `<img class="feed-photo" src="${dataUrl}" alt="">`;
+        btn.innerHTML = `<img class="feed-photo" src="${safeUrl(dataUrl)}" alt="">`;
         btn.onclick = ()=>{
           document.getElementById('photoModalImg').src = dataUrl;
           const bits = [`${e.who}${e.day?` \u00b7 Day ${e.day}`:''}`];
@@ -3088,7 +3088,7 @@ function makeWaterRow(dd){
   box.className = 'water-box';
   const oz = dd.waterOz || 0;
   const pts = waterPoints(oz);
-  const meta = oz >= 48 ? `${oz} oz \u00b7 ${pts} pts` : `${oz} oz \u00b7 ${48-oz} to go`;
+  const meta = oz >= 48 ? `${escapeHtml(oz)} oz \u00b7 ${pts} pts` : `${escapeHtml(oz)} oz \u00b7 ${escapeHtml(48-oz)} to go`;
   let drops = '';
   for(let i=1;i<=8;i++) drops += `<div class="water-drop${oz>=i*8?' on':''}${i>6?' bonus':''}">${DROP_SVG}</div>`;
   const doneLine = oz>=64 ? 'Bonus hydration, 7 pts. Counts toward your spell.' : (oz>=48 ? 'Goal met, 6 pts. Counts toward your spell.' : '');
@@ -3274,10 +3274,10 @@ async function renderPhotoJournal(){
           if(res){ dataUrl = res.value; photoCache[item.key] = dataUrl; }
         }catch(e){ console.error(e); }
       }
-      if(!dataUrl){ cell.innerHTML = `<div class="cell-loading">\u2014</div>`; return; }
+      if(!safeUrl(dataUrl)){ cell.innerHTML = `<div class="cell-loading">\u2014</div>`; return; }
       const baseName = galleryMode==='everyone' ? `${item.person} \u00b7 Day ${item.day}` : `Day ${item.day}`;
       const captionName = item.workout ? `${baseName} \u00b7 Workout` : baseName;
-      cell.innerHTML = `<img src="${dataUrl}" alt="">${item.workout?'<div class="cell-tag">Workout</div>':''}<div class="cell-caption">${baseName}</div>`;
+      cell.innerHTML = `<img src="${safeUrl(dataUrl)}" alt="">${item.workout?'<div class="cell-tag">Workout</div>':''}<div class="cell-caption">${baseName}</div>`;
       cell.onclick = ()=>{
         document.getElementById('photoModalImg').src = dataUrl;
         const bits = [captionName];
@@ -3349,9 +3349,15 @@ function computeChapterStats(chapterId){
 }
 
 function escapeHtml(str){
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  return String(str == null ? '' : str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Only http(s) and inline image data URLs may reach src/href; anything else is dropped.
+function safeUrl(u){
+  const s = String(u == null ? '' : u).trim();
+  return /^(https?:\/\/|data:image\/)/i.test(s) ? escapeHtml(s) : '';
 }
 
 let receiptChapterId = 1;

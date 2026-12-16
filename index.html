@@ -1020,6 +1020,9 @@ const BREW_LINE='{name} answered today\'s brew. No spoilers until you do.';
 /* ---------- helpers ---------- */
 const $app=document.getElementById('app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* A person's name comes from the database in the new data mode, where anyone signed in sets their own. It is drawn in many places,
+   so names are cleaned once where they come in: no < > " (they could break out of the page's markup) and no control characters. */
+const cleanName=n=>String(n==null?'':n).replace(/[<>"\u0000-\u001f\u007f]/g,'').trim();
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
@@ -1173,7 +1176,7 @@ async function newBoot(){
     const u=await new Promise(res=>{const off=au.onAuthStateChanged(x=>{off();res(x);});});
     if(!u)return false;
     const rec=(await db.ref('users/'+u.uid).once('value')).val()||{};
-    const handle=rec.person||rec.name;const groups=rec.groups||{};
+    const handle=cleanName(rec.person||rec.name);const groups=rec.groups||{};
     const gids=Object.keys(groups).sort((a,b)=>(+groups[a]||0)-(+groups[b]||0));
     if(!handle||!gids.length)return false;
     const uids=[u.uid];
@@ -1184,7 +1187,7 @@ async function newBoot(){
       gm.push({id:g,name:String(info.name||'').trim()||g,raw:typeof info.name==='string'?info.name:'',by:info.by||'',code:mm.code||'',seat:mm.seat||'',ats:Object.fromEntries(Object.keys(m).map(x=>[x,+(m[x]||{}).at||0])),uids:Object.keys(m).sort((a,b)=>(+(m[a]||{}).seat||9)-(+(m[b]||{}).seat||9))});}
     const uidOf={[handle]:u.uid},people=[handle];
     for(const x of uids){if(x===u.uid)continue;let n=null;try{n=(await db.ref('users/'+x+'/shared/name').once('value')).val();}catch(e){}
-      if(typeof n==='string'&&n&&!uidOf[n]){uidOf[n]=x;people.push(n);}}
+      if(typeof n==='string')n=cleanName(n);if(n&&!uidOf[n]){uidOf[n]=x;people.push(n);}}
     const mine=(await db.ref('users/'+u.uid+'/shared/name').once('value')).val();
     if(mine!==handle)await db.ref('users/'+u.uid+'/shared/name').set(handle);
     NX.uid=u.uid;NX.gids=gids;NX.home=gids[0];NX.uidOf=uidOf;
@@ -1198,7 +1201,7 @@ async function newBoot(){
 }
 
 /* ---------- avatars, signs, photos ---------- */
-function avatarInner(p){const ph=(D.photo[p]||{}).d;return ph?`<img src="${esc(ph)}" alt="">`:initial(p);}
+function avatarInner(p){const ph=(D.photo[p]||{}).d;return typeof ph==='string'&&/^data:image\//.test(ph)?`<img src="${esc(ph)}" alt="">`:initial(p);}
 const SIGNS=[['Aries','♈','fire'],['Taurus','♉','earth'],['Gemini','♊','air'],['Cancer','♋','water'],['Leo','♌','fire'],['Virgo','♍','earth'],['Libra','♎','air'],['Scorpio','♏','water'],['Sagittarius','♐','fire'],['Capricorn','♑','earth'],['Aquarius','♒','air'],['Pisces','♓','water']];
 /* Drawn line icons for signs and planets. One stroke width (1.6) and one size inside the badge, so signs and planets read as one set. Nudges centre the few symbols that are drawn off-centre. */
 const SKY_ICON_PATHS={"Aries":"<path d=\"M12 21V10\"/><path d=\"M12 10C12 6 9.6 4 7 4a3 3 0 0 0 0 6\"/><path d=\"M12 10C12 6 14.4 4 17 4a3 3 0 0 1 0 6\"/>","Taurus":"<circle cx=\"12\" cy=\"15.5\" r=\"5\"/><path d=\"M5.5 4a6.5 6.5 0 0 0 13 0\"/>","Gemini":"<path d=\"M5.5 4.5c4 2.2 9 2.2 13 0\"/><path d=\"M5.5 19.5c4-2.2 9-2.2 13 0\"/><path d=\"M9 5.5v13M15 5.5v13\"/>","Cancer":"<circle cx=\"7.3\" cy=\"9.8\" r=\"2.3\"/><path d=\"M5 9.8C6.2 7 9.5 5.8 12.5 5.8c3 0 5.5 1.2 7 3.2\"/><circle cx=\"16.7\" cy=\"14.2\" r=\"2.3\"/><path d=\"M19 14.2c-1.2 2.8-4.5 4-7.5 4-3 0-5.5-1.2-7-3.2\"/>","Leo":"<circle cx=\"7.5\" cy=\"15.5\" r=\"2.7\"/><path d=\"M10 14C10 8.5 11 5 14.5 5S19 8 19 11c0 4-1.8 6-1.8 8 0 1.6 1.2 2.2 2.8 1.6\"/>","Virgo":"<path d=\"M3.5 5.5v12.5M3.5 9c0-3.8 4.8-3.8 4.8 0v9M8.3 9c0-3.8 4.8-3.8 4.8 0v7c0 2.6 1.7 3.8 3.6 3.8\"/><path d=\"M13.1 14.2c1.6-1.6 6.4-1.8 6.4 1.9 0 2.4-1.6 3.7-3.2 3.7\"/>","Libra":"<path d=\"M4.5 19.5h15\"/><path d=\"M4.5 15h4.6a4.3 4.3 0 1 1 5.8 0h4.6\"/>","Scorpio":"<path d=\"M3.5 5.5v12.5M3.5 9c0-3.8 4.8-3.8 4.8 0v9M8.3 9c0-3.8 4.8-3.8 4.8 0v8c0 2.4 1.6 3.4 3.9 3.4h2\"/><path d=\"M17.6 17.1l3 3.3-3 3.3\" transform=\"translate(0 -.9)\"/>","Sagittarius":"<path d=\"M5 19L19 5\"/><path d=\"M10 5h9v9\"/><path d=\"M6.8 12.2l5 5\"/>","Capricorn":"<path d=\"M4 5.5c2.2 1.2 3.5 4 4.2 9l.8 3.5L12.3 7c.9-2.6 4.4-2.4 4.4 1.4 0 3-1.2 4.4-1.2 6.4 0 2.3 1.5 3.6 3.2 3.2 1.8-.5 1.8-3.3 0-3.7-1.5-.3-2.8.6-3.1 2.3\"/>","Aquarius":"<path d=\"M3.5 9.5L7 6l3.5 3.5L14 6l3.5 3.5L21 6\"/><path d=\"M3.5 17L7 13.5 10.5 17 14 13.5 17.5 17 21 13.5\"/>","Pisces":"<path d=\"M6 4a8.5 8.5 0 0 1 0 16\"/><path d=\"M18 4a8.5 8.5 0 0 0 0 16\"/><path d=\"M5 12h14\"/>","Sun":"<circle cx=\"12\" cy=\"12\" r=\"6.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/>","Moon":"<path d=\"M18.5 14.4A7 7 0 1 1 9.6 5.5a5.6 5.6 0 0 0 8.9 8.9z\"/>","Rising":"<path d=\"M12 19V6\"/><path d=\"M6.5 11.5L12 6l5.5 5.5\"/>","Mercury":"<path d=\"M8.6 3.2a3.4 3.4 0 0 0 6.8 0\"/><circle cx=\"12\" cy=\"10.2\" r=\"3.6\"/><path d=\"M12 13.8V21M9 18h6\"/>","Venus":"<circle cx=\"12\" cy=\"9\" r=\"4.6\"/><path d=\"M12 13.6V21M9 17.8h6\"/>","Mars":"<circle cx=\"10.2\" cy=\"13.8\" r=\"4.6\"/><path d=\"M13.6 10.4L20 4M14.4 4H20v5.6\"/>"};
@@ -1592,7 +1595,7 @@ async function loadPeople(){
     const [m,f]=await Promise.all([db.ref('made/'+NX.uid).once('value'),db.ref('friends/'+NX.uid).once('value')]);
     ui.made=Object.keys(m.val()||{}).length;
     const inG=new Set([NX.uid]);myGroups().forEach(g=>(g.uids||[]).forEach(u=>inG.add(u)));
-    const out=[];for(const x of Object.keys(f.val()||{})){if(inG.has(x))continue;let n=null;try{n=(await db.ref('users/'+x+'/shared/name').once('value')).val();}catch(e){}if(typeof n==='string'&&n)out.push(n);}
+    const out=[];for(const x of Object.keys(f.val()||{})){if(inG.has(x))continue;let n=null;try{n=(await db.ref('users/'+x+'/shared/name').once('value')).val();}catch(e){}if(typeof n==='string')n=cleanName(n);if(n)out.push(n);}
     ui.frOut=out.sort();
   }catch(e){console.error('your people',e);if(ui.made==null)ui.made=0;}
   renderSoft();
@@ -1743,7 +1746,7 @@ function friendStack(){
   const showed=PEOPLE.filter(p=>anyShared(p,t)),covDone=PEOPLE.filter(p=>val(p,chId,t)>=1),waiting=PEOPLE.filter(p=>!anyShared(p,t));
   const showedLine=showed.length===PEOPLE.length?`${allWord()} showed up today.`:showed.length===0?'Nobody has shown up yet today. Do one thing to go first.':(showed.includes(me)?`${showed.length} of ${PEOPLE.length} showed up. Waiting on ${list(waiting)}.`:`${showed.length} of ${PEOPLE.length} showed up. Do one thing today to join ${list(showed)}.`);
   if(DATA_NEW)return `<a class="strip door" href="#people" data-act="door" aria-label="${esc('Your people. '+showedLine)}"><span class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<span class="av${showed.includes(p)?' on':''}">${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</span>`).join('')}${PEOPLE.length>5?`<span class="av more">+${PEOPLE.length-4}</span>`:''}</span></a>`; // the whole row is the door to Your people (Nina, Dec 15)
-  return `<div class="strip" role="group" aria-label="${esc(showedLine+' '+covDone.length+' of '+PEOPLE.length+' did this week\'s coven habit.')}"><div class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+p}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${p}" aria-label="${p}'s vibe"`:` aria-label="${p}'s profile"`}>${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}${PEOPLE.length>5?`<a class="av more" href="#coven" aria-label="${PEOPLE.length-4} more in the coven">+${PEOPLE.length-4}</a>`:''}</div></div>`;
+  return `<div class="strip" role="group" aria-label="${esc(showedLine+' '+covDone.length+' of '+PEOPLE.length+' did this week\'s coven habit.')}"><div class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+esc(p)}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(p)}'s vibe"`:` aria-label="${esc(p)}'s profile"`}>${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}${PEOPLE.length>5?`<a class="av more" href="#coven" aria-label="${PEOPLE.length-4} more in the coven">+${PEOPLE.length-4}</a>`:''}</div></div>`;
 }
 function topbar(){return `<div class="top"><div class="brand">Spell Check</div>${friendStack()}</div>`;}
 /* Stars twinkle for about 3 seconds when a tab opens, then fade. The Today sky card keeps them, still. A redraw never restarts them. */
@@ -1753,13 +1756,13 @@ function stars(set,stay){
 }
 const HSTARS=[['76%','4px',14,0],['87%','30px',9,.4],['64%','26px',8,.8]];
 const SKYSTARS=[['84%','14%',13,0],['91%','30%',8,.4],['76%','22%',7,.8],['7%','80%',10,.6],['90%','78%',11,.2]];
-function sub(back,right){return `<div class="top"><a class="link" href="${back[0]}">${back[1]}</a>${right||''}</div>`;}
+function sub(back,right){return `<div class="top"><a class="link" href="${esc(back[0])}">${back[1]}</a>${right||''}</div>`;}
 
 function viewGate(){
   return `<div class="center"><div class="brand">Spell Check</div>
   <div class="h1 ftitle">Welcome back. Which witch are you?</div>
   <div class="sec" style="font-size:16px;line-height:1.45">Pick your name. Round 2 stays right where it is, in the original Spell Check.</div>
-  <div style="display:flex;flex-direction:column;gap:8px">${PEOPLE.map(p=>`<button class="opt" data-act="who" data-p="${p}" style="min-height:52px;font-size:16px">${p}</button>`).join('')}</div>
+  <div style="display:flex;flex-direction:column;gap:8px">${PEOPLE.map(p=>`<button class="opt" data-act="who" data-p="${esc(p)}" style="min-height:52px;font-size:16px">${esc(p)}</button>`).join('')}</div>
   <div class="small">Private by default. You choose what the coven sees, one habit at a time.</div></div>`;
 }
 
@@ -1769,36 +1772,36 @@ function habitRow(h,grp){
   const s=streak(p,h);
   const rest=!counts(h,t);const paused=pausedOn(h,t);
   let line='';
-  if(h.perWeek){const c=weekCount(p,h,weekStart(t));line=(h.type==='number'?`${v} of ${h.target} ${esc(h.unit)} today · `:'')+`${c} of ${h.perWeek} this week`+(s?` · ${s} week${s===1?'':'s'} in a row`:'');}
-  else if(h.type==='number')line=`${v} of ${h.target} ${esc(h.unit)} today`+(s?` · ${s} day${s===1?'':'s'} in a row`:'');
+  if(h.perWeek){const c=weekCount(p,h,weekStart(t));line=(h.type==='number'?`${esc(v)} of ${esc(h.target)} ${esc(h.unit)} today · `:'')+`${c} of ${esc(h.perWeek)} this week`+(s?` · ${s} week${s===1?'':'s'} in a row`:'');}
+  else if(h.type==='number')line=`${esc(v)} of ${esc(h.target)} ${esc(h.unit)} today`+(s?` · ${s} day${s===1?'':'s'} in a row`:'');
   else line=s?`${s} day${s===1?'':'s'} in a row`:'';
   const tag=h.shared?'<span>Shared</span>':'';
   let ctl='';
   if(paused)ctl=`<span class="done" style="color:var(--sec)">Paused</span>`;
   else if(rest)ctl=`<span class="done" style="color:var(--sec)">Rest day</span>`;
   else if(h.type==='number'){
-    ctl=`<div style="display:flex;gap:8px;align-items:center"><button class="step" aria-label="Remove ${h.step} ${esc(h.unit)}" data-act="sub" data-id="${h.id}">−</button>`+(done?`<span class="done">Done</span>`:`<button class="step" aria-label="Add ${h.step} ${esc(h.unit)}" data-act="add" data-id="${h.id}">+${h.step}</button>`)+`</div>`;
-  } else ctl=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${h.id}">${done?CHECK:''}</button>`;
+    ctl=`<div style="display:flex;gap:8px;align-items:center"><button class="step" aria-label="Remove ${esc(h.step)} ${esc(h.unit)}" data-act="sub" data-id="${esc(h.id)}">−</button>`+(done?`<span class="done">Done</span>`:`<button class="step" aria-label="Add ${esc(h.step)} ${esc(h.unit)}" data-act="add" data-id="${esc(h.id)}">+${esc(h.step)}</button>`)+`</div>`;
+  } else ctl=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${esc(h.id)}">${done?CHECK:''}</button>`;
   const bar=h.type==='number'?`<div class="bar6"><div style="width:${Math.min(100,Math.round(v/h.target*100))}%"></div></div>`:'';
-  return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>${grp?`${h.type==='number'?`<div class="tags"><span>${v} of ${h.target} ${esc(h.unit)} today</span></div>`:''}<div class="small">${esc(grpLine(h,t))}</div>`:`<div class="tags">${line?`<span>${line}</span>`:''}${tag}</div>`}${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
+  return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${esc(h.id)}">${esc(h.name)}</button>${grp?`${h.type==='number'?`<div class="tags"><span>${esc(v)} of ${esc(h.target)} ${esc(h.unit)} today</span></div>`:''}<div class="small">${esc(grpLine(h,t))}</div>`:`<div class="tags">${line?`<span>${line}</span>`:''}${tag}</div>`}${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${esc(h.id)}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${esc(h.id)}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
 }
 
-function covTile(o){return `<div class="habit htile cov${o.done?' full':''}" style="--t:${o.t}deg"><button class="check${o.done?' on':''}" aria-pressed="${o.done}" aria-label="${esc(o.aria)}, mark done" data-act="cov" data-id="${o.id}">${o.done?CHECK:''}</button>${o.icon}<div class="name2">${esc(o.name)}</div><div class="small">${esc(o.line)}</div></div>`;}
+function covTile(o){return `<div class="habit htile cov${o.done?' full':''}" style="--t:${esc(o.t)}deg"><button class="check${o.done?' on':''}" aria-pressed="${o.done}" aria-label="${esc(o.aria)}, mark done" data-act="cov" data-id="${esc(o.id)}">${o.done?CHECK:''}</button>${o.icon}<div class="name2">${esc(o.name)}</div><div class="small">${esc(o.line)}</div></div>`;}
 function habitTile(h,i,grp){
   const p=me,t=todayK(),v=val(p,h.id,t),done=isDone(p,h,t),s=streak(p,h),rest=!counts(h,t),paused=pausedOn(h,t);
   let line='';
-  if(h.perWeek){const c=weekCount(p,h,weekStart(t));line=`${c} of ${h.perWeek} this week`+(s?` · ${s} week${s===1?'':'s'} in a row`:'');}
+  if(h.perWeek){const c=weekCount(p,h,weekStart(t));line=`${c} of ${esc(h.perWeek)} this week`+(s?` · ${s} week${s===1?'':'s'} in a row`:'');}
   else if(s)line=`${s} day${s===1?'':'s'} in a row`;
-  if(h.type==='number')line=`${v} of ${h.target} ${esc(h.unit)}`;
+  if(h.type==='number')line=`${esc(v)} of ${esc(h.target)} ${esc(h.unit)}`;
   let over='',ctl='';
   if(paused)ctl=`<span class="done" style="color:var(--sec)">Paused</span>`;
   else if(rest)ctl=`<span class="done" style="color:var(--sec)">Rest day</span>`;
   else if(h.type==='number')return pourTile(h,i,v,done,grp);
-  else if(!grp&&h.preset==='show'&&!done)over=`<button class="check showcard" aria-label="${esc(h.name)}. Start the show" data-act="showopen" data-id="${h.id}"></button>`;
-  else over=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${h.id}">${done?CHECK:''}</button>`;
+  else if(!grp&&h.preset==='show'&&!done)over=`<button class="check showcard" aria-label="${esc(h.name)}. Start the show" data-act="showopen" data-id="${esc(h.id)}"></button>`;
+  else over=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${esc(h.id)}">${done?CHECK:''}</button>`;
   if(!grp)return cardTile(h,i,{done,rest,paused,line,over,s});
-  const more=(h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:'')+(h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):'');
-  const nm=over?`<span class="name">${esc(h.name)}</span>`:`<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>`;
+  const more=(h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${esc(h.id)}">Take the stage</button>`:'')+(h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${esc(h.id)}">Add photo</button>`):'');
+  const nm=over?`<span class="name">${esc(h.name)}</span>`:`<button class="name" data-go="habit/${esc(h.id)}">${esc(h.name)}</button>`;
   const hint=!grp&&!paused&&charmTomorrow(p,h); // a charm is one day away: a quiet gold dot and "Charm tomorrow"
   const sub=grp?`${h.type==='number'?`<div class="tags"><span>${line}</span></div>`:''}<div class="small">${esc(grpLine(h,todayK()))}</div>`:`<div class="tags">${hint&&h.type!=='number'?'<span class="hwh">Charm tomorrow</span>':line?`<span>${line}</span>`:h.shared?'<span>Shared</span>':''}</div>`;
   return `<div class="habit htile${grp?' cov':''}${done?' full':''}" style="--t:${grp?[-1.5,1.5][(i||0)%2]:[-2,0,2][(i||0)%3]}deg">${over}${hint?'<i class="hdot" aria-hidden="true"></i>':''}${habitIcon(h,ui.popId===h.id)}${nm}${sub}${more}${ctl}</div>`;
@@ -1813,8 +1816,8 @@ function cardGoal(h){const p=presetOf(h);return p&&p.amount&&h.name===p.full?p.a
 function cardTile(h,i,o){
   const hint=!o.paused&&charmTomorrow(me,h),show=h.preset==='show'&&!o.paused&&!o.rest&&!o.done;
   const st=o.paused?'Paused':o.rest?'Rest day':h.preset==='ootd'&&picToday(h.id)?'Photo added':show?'<span class="hplay"><i aria-hidden="true"></i>Curtain up</span>':hint?'<span class="hwh">Charm tomorrow</span>':o.line?o.line:cardGoal(h)?esc(cardGoal(h)):h.shared?'Shared':'';
-  const nm=o.over?`<span class="name">${esc(cardName(h))}</span>`:`<button class="name" data-go="habit/${h.id}">${esc(cardName(h))}</button>`;
-  const more=h.preset==='ootd'&&!o.paused&&!o.rest?(picToday(h.id)?'':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):'';
+  const nm=o.over?`<span class="name">${esc(cardName(h))}</span>`:`<button class="name" data-go="habit/${esc(h.id)}">${esc(cardName(h))}</button>`;
+  const more=h.preset==='ootd'&&!o.paused&&!o.rest?(picToday(h.id)?'':`<button class="link showlink" data-act="picadd" data-id="${esc(h.id)}">Add photo</button>`):'';
   return `<div class="habit htile one${o.done?' full':''}${o.rest||o.paused?' rest':''}" style="--t:${[-2,0,2][(i||0)%3]}deg">${o.over}${hint?'<i class="hdot" aria-hidden="true"></i>':''}${habitIcon(h,ui.popId===h.id)}${nm}${more||`<div class="hst">${st}</div>`}</div>`;
 }
 /* Number habits on Today: one pour (Dec 15 2026, Nina picked A). The whole card is one tap that adds one step, a wave fills the card
@@ -1825,14 +1828,14 @@ function cardTile(h,i,o){
 const POUR_EMPTY=['Pour one out','Hydration station'],POUR_DONE=['Fully hydrated','Certified hydrated'],POUR_UNDO='Oops, undo';
 function pourPick(a,k){const day=Math.round(parse(k).getTime()/864e5);return a[(day+hash(me))%a.length];}
 function pourTile(h,i,v,done,grp){
-  const t=todayK(),water=h.preset==='water',amt=`${h.target} ${esc(h.unit)}`,pct=Math.max(0,Math.min(100,Math.round(v/h.target*100)));
+  const t=todayK(),water=h.preset==='water',amt=`${esc(h.target)} ${esc(h.unit)}`,pct=Math.max(0,Math.min(100,Math.round(v/h.target*100)));
   const undo=ui.undo&&ui.undo.id===h.id&&Date.now()<ui.undo.until&&v>0;
   let line;
   if(done)line=water?esc(pourPick([amt,...POUR_DONE],t)):amt;
   else if(!v)line=water?esc(pourPick(POUR_EMPTY,t)):`0 of ${amt}`;
-  else line=`<b>${v}</b>/${amt}`;
-  const lbl=`${esc(h.name)}, ${done?'done':'add '+h.step+' '+esc(h.unit)}. ${v} of ${amt}.`;
-  return `<div class="habit htile pour${grp?' cov':''}${done?' full':''}" style="--t:${grp?[-1.5,1.5][(i||0)%2]:[-2,0,2][(i||0)%3]}deg">${!done&&v?`<i class="plvl" style="height:${pct}%" aria-hidden="true"></i>`:''}<button class="check pourbtn" aria-label="${lbl}" data-act="pour" data-id="${h.id}"></button>${habitIcon(h,ui.popId===h.id)}<span class="name">${esc(h.name)}</span><div class="tags pamt">${undo?`<button class="link pundo" data-act="unpour" data-id="${h.id}">${POUR_UNDO}</button>`:`<span>${line}</span>`}</div>${grp?`<div class="small pwho">${esc(grpLine(h,t))}</div>`:''}</div>`;
+  else line=`<b>${esc(v)}</b>/${amt}`;
+  const lbl=`${esc(h.name)}, ${done?'done':'add '+esc(h.step)+' '+esc(h.unit)}. ${esc(v)} of ${amt}.`;
+  return `<div class="habit htile pour${grp?' cov':''}${done?' full':''}" style="--t:${grp?[-1.5,1.5][(i||0)%2]:[-2,0,2][(i||0)%3]}deg">${!done&&v?`<i class="plvl" style="height:${pct}%" aria-hidden="true"></i>`:''}<button class="check pourbtn" aria-label="${lbl}" data-act="pour" data-id="${esc(h.id)}"></button>${habitIcon(h,ui.popId===h.id)}<span class="name">${esc(h.name)}</span><div class="tags pamt">${undo?`<button class="link pundo" data-act="unpour" data-id="${esc(h.id)}">${POUR_UNDO}</button>`:`<span>${line}</span>`}</div>${grp?`<div class="small pwho">${esc(grpLine(h,t))}</div>`:''}</div>`;
 }
 function pageHead(eb,title,extra){return `<div class="pghd${eb?' dated':''}">${eb?`<div class="pgeb">${esc(eb).replace(', ',',<br>')}</div>`:''}<div class="pgtitle">${esc(title)}</div><div class="pgrule"></div>${extra||''}${eb?'':stars(HSTARS)}</div>`;}
 function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
@@ -2047,10 +2050,10 @@ function viewAdd(){
   <div style="display:flex;flex-direction:column;gap:16px"><div class="label">Start from a preset</div>${Object.keys(PRESETS).map(g=>grp(g,PRESETS[g])).join('')}</div>
   <div class="field"><label for="hn">Or name your own</label><div class="row" style="justify-content:flex-start;gap:12px"><span id="hnico">${iconEl(d.preset||d.icon||suggestIcon(d.name))}</span><input id="hn" type="text" value="${esc(d.name)}" placeholder="Sit-ups" data-in="name" style="flex:1;min-width:0"></div><div class="small" id="hnsug"${d.preset?' hidden':''}>${d.icon?'Your pick.':'Icon suggested from the name.'} <button class="link" data-act="iconpick" aria-expanded="${!!ui.iconPick}">${ui.iconPick?'Done':'Change'}</button></div>${ui.iconPick&&!d.preset?`<div class="iconrow">${Object.keys(HI).map(k=>`<button aria-label="${k}" data-act="iconset" data-id="${k}" class="${(d.icon||suggestIcon(d.name))===k?'on':''}">${iconEl(k)}</button>`).join('')}</div>`:''}</div>
   <div><div class="label">How do you count it</div><div class="seg"><button class="${d.type==='yesno'?'on':''}" data-act="dtype" data-v="yesno">Yes or no</button><button class="${d.type==='number'?'on':''}" data-act="dtype" data-v="number">A number</button></div>
-  ${d.type==='number'?`<div class="grid2" style="margin-top:10px"><div class="field"><label for="tg">Daily target</label><input id="tg" type="number" inputmode="numeric" value="${d.target}" data-in="target"></div><div class="field"><label for="un">Unit</label><input id="un" type="text" value="${esc(d.unit)}" data-in="unit"></div></div>
-  <div class="row"><span class="small">Steps of ${d.step}.</span><button class="link" data-act="stepedit" aria-expanded="${ui.stepEdit}">${ui.stepEdit?'Done':'Change'}</button></div>${ui.stepEdit?`<div class="field"><label for="st">Step size</label><input id="st" type="number" inputmode="numeric" value="${d.step}" data-in="step"></div>`:''}`:''}</div>
+  ${d.type==='number'?`<div class="grid2" style="margin-top:10px"><div class="field"><label for="tg">Daily target</label><input id="tg" type="number" inputmode="numeric" value="${esc(d.target)}" data-in="target"></div><div class="field"><label for="un">Unit</label><input id="un" type="text" value="${esc(d.unit)}" data-in="unit"></div></div>
+  <div class="row"><span class="small">Steps of ${esc(d.step)}.</span><button class="link" data-act="stepedit" aria-expanded="${ui.stepEdit}">${ui.stepEdit?'Done':'Change'}</button></div>${ui.stepEdit?`<div class="field"><label for="st">Step size</label><input id="st" type="number" inputmode="numeric" value="${esc(d.step)}" data-in="step"></div>`:''}`:''}</div>
   <div><div class="label">How often</div><div class="seg"><button class="${d.freq!=='week'?'on':''}" data-act="dfreq" data-v="days">Certain days</button><button class="${d.freq==='week'?'on':''}" data-act="dfreq" data-v="week">Times a week</button></div>
-  ${d.freq==='week'?`<div class="row" style="justify-content:flex-start;gap:16px;margin-top:8px"><button class="step" aria-label="Fewer times" data-act="dweekdn">−</button><b style="font-size:20px">${d.perWeek}</b><button class="step" aria-label="More times" data-act="dweekup">+</button><span class="sec">${d.perWeek===1?'time':'times'} a week</span></div><div class="small" style="margin-top:6px">Any days you like. Your streak counts weeks you hit it.</div>`:`<div class="days" style="margin-top:8px">${['M','T','W','T','F','S','S'].map((l,i)=>`<button class="${d.days[i]?'on':''}" aria-pressed="${!!d.days[i]}" aria-label="${DOW[i]}" data-act="dday" data-i="${i}">${l}</button>`).join('')}</div><div class="small" style="margin-top:6px">Missing a day that counts resets the streak. Other days are rest days.</div>`}</div>
+  ${d.freq==='week'?`<div class="row" style="justify-content:flex-start;gap:16px;margin-top:8px"><button class="step" aria-label="Fewer times" data-act="dweekdn">−</button><b style="font-size:20px">${esc(d.perWeek)}</b><button class="step" aria-label="More times" data-act="dweekup">+</button><span class="sec">${d.perWeek===1?'time':'times'} a week</span></div><div class="small" style="margin-top:6px">Any days you like. Your streak counts weeks you hit it.</div>`:`<div class="days" style="margin-top:8px">${['M','T','W','T','F','S','S'].map((l,i)=>`<button class="${d.days[i]?'on':''}" aria-pressed="${!!d.days[i]}" aria-label="${DOW[i]}" data-act="dday" data-i="${i}">${l}</button>`).join('')}</div><div class="small" style="margin-top:6px">Missing a day that counts resets the streak. Other days are rest days.</div>`}</div>
   <div><div class="label">Who can see it</div><div class="seg"><button class="${!d.shared?'on':''}" data-act="dshare" data-v="0">Just me</button><button class="${d.shared?'on':''}" data-act="dshare" data-v="1">The coven</button></div><div class="small" style="margin-top:6px">${shareLine(d.shared)}</div></div>
   <button class="pill" data-act="create"${d.name.trim()?'':' disabled'}>Add habit</button></div>`;
 }
@@ -2196,7 +2199,7 @@ const charmCount=n=>`${n} charm${n===1?'':'s'}`;
 function charmChain(p,h,I){
   const items=I.ev.slice(-6).map(e=>[e.c,'on']);if(I.nextM)items.push(['m'+I.nextM,'nx']);
   const total=I.ev.length,said=total?`${charmCount(total)} earned. Latest: ${esc(CH[I.ev[total-1].c].n)}.`:'No charms earned yet.';
-  return `<a class="chstrip" href="#charms/${h.id}" aria-label="${said} See all."><span class="chline">${charmStrand(items,250,30,7)}</span><span class="chn">${charmCount(total)}</span><span class="link">See all</span></a>`;
+  return `<a class="chstrip" href="#charms/${esc(h.id)}" aria-label="${said} See all."><span class="chline">${charmStrand(items,250,30,7)}</span><span class="chn">${charmCount(total)}</span><span class="link">See all</span></a>`;
 }
 /* The one charm she is closest to, on one line. The rest are in See all as empty settings with their how-to lines. */
 function charmNextCard(p,h,I){
@@ -2225,7 +2228,7 @@ function viewCharms(id){
   else{I=charmInfo(me,h);list=charmList(me,h);}
   const sel=charmPick(list,I,box?null:h.id),st=charmState(I,sel),total=I.ev.length;
   const byHabit=box?Object.values(D.habits[me]||{}).map(x=>[x,charmEvents(me,x)]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length||(a[0].created||0)-(b[0].created||0)):[];
-  const byRow=([x,ev])=>{const inner=`<span class="nm">${esc(x.name)}</span><span class="hg" aria-hidden="true">${charmKinds(ev,4).map(e=>`<svg viewBox="0 0 20 24">${charm(CH[e.c].art,10,0,20,'on')}</svg>`).join('')}<b>${ev.length}</b></span>`;return x.archived?`<div class="byh" aria-label="${esc(x.name)}, ${charmCount(ev.length)}">${inner}</div>`:`<a class="byh" href="#charms/${x.id}" aria-label="${esc(x.name)}, ${charmCount(ev.length)}">${inner}</a>`;};
+  const byRow=([x,ev])=>{const inner=`<span class="nm">${esc(x.name)}</span><span class="hg" aria-hidden="true">${charmKinds(ev,4).map(e=>`<svg viewBox="0 0 20 24">${charm(CH[e.c].art,10,0,20,'on')}</svg>`).join('')}<b>${ev.length}</b></span>`;return x.archived?`<div class="byh" aria-label="${esc(x.name)}, ${charmCount(ev.length)}">${inner}</div>`:`<a class="byh" href="#charms/${esc(x.id)}" aria-label="${esc(x.name)}, ${charmCount(ev.length)}">${inner}</a>`;};
   const sp=[[108,34],[288,44],[86,120],[306,132],[122,186],[272,182]].map(([x,y])=>`<text x="${x}" y="${y}" class="sp">&#10022;</text>`).join('');
   const cell=(c,sz)=>{const s=charmState(I,c),n=I.n[c]||0,mile=chMile(c);
     return `<button class="chcell${c===sel?' sel':''}" aria-pressed="${c===sel}" aria-label="${esc(CH[c].n)}, ${s==='on'?(n>1?`earned ${n} times`:'earned'):'not earned yet'}" data-act="charmsel" data-id="${c}"><svg viewBox="0 0 ${sz} ${sz+8}" width="${sz}" height="${sz+8}" aria-hidden="true">${charm(CH[c].art,sz/2,2,sz,s)}</svg>${mile?`<i>${c.slice(1)}</i>`:''}${n>1?`<span class="ct">&times;${n}</span>`:''}</button>`;};
@@ -2349,18 +2352,18 @@ function viewDetail(id){
     cells+=`<div role="img" aria-label="${lb}, ${k}" style="${st}"></div>`;
   }
   const restDays=DOW.filter((_,i)=>!h.days[i]);
-  const sched=h.perWeek?`${h.perWeek} time${h.perWeek===1?'':'s'} a week, any days. ${weekCount(me,h,ws)} so far this week.`:restDays.length?`Counts ${DOW.filter((_,i)=>h.days[i]).map(x=>x.slice(0,3)).join(', ')}. ${restDays.join(', ')} ${restDays.length>1?'are rest days':'is a rest day'}.`:'Counts every day.';
+  const sched=h.perWeek?`${esc(h.perWeek)} time${h.perWeek===1?'':'s'} a week, any days. ${weekCount(me,h,ws)} so far this week.`:restDays.length?`Counts ${DOW.filter((_,i)=>h.days[i]).map(x=>x.slice(0,3)).join(', ')}. ${restDays.join(', ')} ${restDays.length>1?'are rest days':'is a rest day'}.`:'Counts every day.';
   const sl=h.paused?`${s} ${U}s in a row, held safely while you are away.`:s===0?'Nothing yet. Today is a good day to start.':h.shared?`${s} ${U}${s===1?'':'s'} in a row. We noticed, and we are acting very normal about it.`:`${s} ${U}${s===1?'':'s'} in a row. Nobody knows but you.`;
-  return sub([HOME(),'Back'],`<a class="link" href="#edit/${h.id}">Edit</a>`)+`<div class="body">
-  <div class="chead"><div><div class="h1">${esc(h.name)}</div>${h.type==='number'?`<div class="sec">${h.target} ${esc(h.unit)} a day</div>`:''}</div><div class="cstreak"><b>${s}</b><span>${U}${s===1?'':'s'} in a row</span></div></div>
-  ${h.preset==='show'&&!h.paused?`<button class="pill" data-act="showopen" data-id="${h.id}">Take the stage</button>`:''}
+  return sub([HOME(),'Back'],`<a class="link" href="#edit/${esc(h.id)}">Edit</a>`)+`<div class="body">
+  <div class="chead"><div><div class="h1">${esc(h.name)}</div>${h.type==='number'?`<div class="sec">${esc(h.target)} ${esc(h.unit)} a day</div>`:''}</div><div class="cstreak"><b>${s}</b><span>${U}${s===1?'':'s'} in a row</span></div></div>
+  ${h.preset==='show'&&!h.paused?`<button class="pill" data-act="showopen" data-id="${esc(h.id)}">Take the stage</button>`:''}
   ${charmChain(me,h,CI)}
   <div><div class="h2">${sl}</div><div class="small">${sched} Longest: ${best} ${U}${best===1?'':'s'}.</div></div>
   ${charmNextCard(me,h,CI)}
   <div class="card"><div class="hsec">Last five weeks</div><div class="heat">${['M','T','W','T','F','S','S'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>
    <div class="small" style="display:flex;gap:12px;flex-wrap:wrap"><span><i class="dot" style="background:var(--h3);width:10px;height:10px"></i> Done</span><span><i class="dot" style="background:var(--soft);width:10px;height:10px"></i> Missed</span><span><i class="dot" style="border:1px solid var(--line2);width:10px;height:10px"></i> Rest day</span></div></div>
-  <div><div class="label">Who can see it</div><div class="seg"><button class="${!h.shared?'on':''}" data-act="hshare" data-v="0" data-id="${h.id}">Just me</button><button class="${h.shared?'on':''}" data-act="hshare" data-v="1" data-id="${h.id}">The coven</button></div><div class="small" style="margin-top:6px">${shareLine(h.shared)}</div></div>
-  <div class="card"><div class="hsec">Pause</div><div class="small">${h.paused?`Paused since ${longDate(h.pausedAt)}. Your streak holds.`:'Pausing holds your streak for up to 14 days. We do not ask why.'}</div><button class="link" data-act="pause" data-id="${h.id}" style="align-self:flex-start">${h.paused?'Resume now':'Pause this habit'}</button></div>
+  <div><div class="label">Who can see it</div><div class="seg"><button class="${!h.shared?'on':''}" data-act="hshare" data-v="0" data-id="${esc(h.id)}">Just me</button><button class="${h.shared?'on':''}" data-act="hshare" data-v="1" data-id="${esc(h.id)}">The coven</button></div><div class="small" style="margin-top:6px">${shareLine(h.shared)}</div></div>
+  <div class="card"><div class="hsec">Pause</div><div class="small">${h.paused?`Paused since ${longDate(h.pausedAt)}. Your streak holds.`:'Pausing holds your streak for up to 14 days. We do not ask why.'}</div><button class="link" data-act="pause" data-id="${esc(h.id)}" style="align-self:flex-start">${h.paused?'Resume now':'Pause this habit'}</button></div>
   </div>`+nav();
 }
 
@@ -2368,13 +2371,13 @@ function viewEdit(id){
   const f=findHabit(id);if(!f||f.p!==me)return `<div class="body"><a class="link" href="${HOME()}">Back</a></div>`+nav();
   const h=f.h;const d=ui.draft&&ui.draft._id===id?ui.draft:(ui.draft={_id:id,name:h.name,target:h.target,days:h.days.slice(),step:h.step,perWeek:h.perWeek||0});
   const steps=[1,2,5,8,10,25,50,100];
-  return `<div class="top"><a class="link quiet" href="#habit/${id}" data-act="cancel">Cancel</a><button class="link" data-act="saveedit" data-id="${id}">Save</button></div><div class="body">
+  return `<div class="top"><a class="link quiet" href="#habit/${esc(id)}" data-act="cancel">Cancel</a><button class="link" data-act="saveedit" data-id="${esc(id)}">Save</button></div><div class="body">
   <div class="h1">Edit habit</div>
   <div class="field"><label for="en">Name</label><input id="en" type="text" value="${esc(d.name)}" data-in="name"></div>
-  ${h.type==='number'?`<div class="field"><label for="et">Daily target</label><input id="et" type="number" inputmode="numeric" value="${d.target}" data-in="target"><div class="small">New target starts today. Past days keep the target they had.</div></div>`:''}
-  ${h.perWeek?`<div><div class="label">Times a week</div><div class="row" style="justify-content:flex-start;gap:16px;margin-top:6px"><button class="step" aria-label="Fewer times" data-act="eweekdn">−</button><b style="font-size:20px">${d.perWeek}</b><button class="step" aria-label="More times" data-act="eweekup">+</button></div><div class="small">Any days you like. Your streak counts weeks you hit it.</div></div>`:`<div><div class="label">Which days count</div><div class="days" style="margin-top:8px">${['M','T','W','T','F','S','S'].map((l,i)=>`<button class="${d.days[i]?'on':''}" aria-pressed="${!!d.days[i]}" aria-label="${DOW[i]}" data-act="dday" data-i="${i}">${l}</button>`).join('')}</div><div class="small" style="margin-top:6px">Your streak counts the schedule you have now.</div></div>`}
-  ${h.type==='number'?`<div><div class="label">Step size</div><div class="row" style="justify-content:flex-start;gap:16px;margin-top:6px"><button class="step" aria-label="Smaller step" data-act="stepdn">−</button><b style="font-size:20px">${d.step}</b><button class="step" aria-label="Bigger step" data-act="stepup">+</button></div><div class="small">Each tap on Today adds ${d.step}.</div></div>`:''}
-  ${!ui.confirm?`<button class="link" data-act="askarch" style="align-self:flex-start">Archive this habit</button>`:`<div style="display:flex;flex-direction:column;gap:6px"><div class="h2">Archive ${esc(h.name)}?</div><div class="small">Your streak stays saved, no hard feelings.</div><div class="row" style="justify-content:flex-start;gap:18px"><button class="link" data-act="archive" data-id="${id}">Archive</button><button class="link quiet" data-act="keep">Keep it</button></div></div>`}
+  ${h.type==='number'?`<div class="field"><label for="et">Daily target</label><input id="et" type="number" inputmode="numeric" value="${esc(d.target)}" data-in="target"><div class="small">New target starts today. Past days keep the target they had.</div></div>`:''}
+  ${h.perWeek?`<div><div class="label">Times a week</div><div class="row" style="justify-content:flex-start;gap:16px;margin-top:6px"><button class="step" aria-label="Fewer times" data-act="eweekdn">−</button><b style="font-size:20px">${esc(d.perWeek)}</b><button class="step" aria-label="More times" data-act="eweekup">+</button></div><div class="small">Any days you like. Your streak counts weeks you hit it.</div></div>`:`<div><div class="label">Which days count</div><div class="days" style="margin-top:8px">${['M','T','W','T','F','S','S'].map((l,i)=>`<button class="${d.days[i]?'on':''}" aria-pressed="${!!d.days[i]}" aria-label="${DOW[i]}" data-act="dday" data-i="${i}">${l}</button>`).join('')}</div><div class="small" style="margin-top:6px">Your streak counts the schedule you have now.</div></div>`}
+  ${h.type==='number'?`<div><div class="label">Step size</div><div class="row" style="justify-content:flex-start;gap:16px;margin-top:6px"><button class="step" aria-label="Smaller step" data-act="stepdn">−</button><b style="font-size:20px">${esc(d.step)}</b><button class="step" aria-label="Bigger step" data-act="stepup">+</button></div><div class="small">Each tap on Today adds ${esc(d.step)}.</div></div>`:''}
+  ${!ui.confirm?`<button class="link" data-act="askarch" style="align-self:flex-start">Archive this habit</button>`:`<div style="display:flex;flex-direction:column;gap:6px"><div class="h2">Archive ${esc(h.name)}?</div><div class="small">Your streak stays saved, no hard feelings.</div><div class="row" style="justify-content:flex-start;gap:18px"><button class="link" data-act="archive" data-id="${esc(id)}">Archive</button><button class="link quiet" data-act="keep">Keep it</button></div></div>`}
   </div>`;
 }
 
@@ -2443,7 +2446,7 @@ function skyPop(){
     else if(has)prows=`<div class="pquiet skyquiet sans">${own?'Add your birth date and place and we can read how today’s planets meet your whole chart. No birth time? That is fine.':esc(who)+' has not added her chart yet.'}${own?'<div><button type="button" class="link" data-act="birthgo">Add birth details</button></div>':''}</div>`;
   }
   const up=skyUpcoming(t);
-  return `<button class="skyscrim" data-act="skyclose" aria-label="Close"></button><div class="skybox" role="dialog" aria-modal="true" aria-label="Your sky"><div class="sbh"><div class="who">${PEOPLE.map(p=>`<button class="${who===p?'on':''}" data-act="skywho" data-p="${p}">${p}</button>`).join('')}</div><button class="link" data-act="skyclose">Close</button></div><div class="scroll">${card}
+  return `<button class="skyscrim" data-act="skyclose" aria-label="Close"></button><div class="skybox" role="dialog" aria-modal="true" aria-label="Your sky"><div class="sbh"><div class="who">${PEOPLE.map(p=>`<button class="${who===p?'on':''}" data-act="skywho" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div><button class="link" data-act="skyclose">Close</button></div><div class="scroll">${card}
    ${has||nd?`<div class="pchart"><div class="skylab hsec">In your chart today</div>${prows}</div>`:''}
    <div><div class="skylab hsec">Coming up</div>${up.map(e=>`<div class="up">${esc(e.name)}<span>${fmtShort(e.k)}</span></div>`).join('')}</div>
    ${has?'':`<div class="addbox">${own?'Your sky is built from your Sun, Moon and Rising. Add your birth details to see how today’s planets meet your chart.':esc(who)+' has not added her chart yet.'}${own?'<button type="button" class="link" data-act="birthgo">Add birth details</button>':''}</div>`}
@@ -2718,7 +2721,7 @@ function vibeRow(){
   const t=todayK(),seen=[],groups=[];
   PEOPLE.forEach(p=>{if(seen.includes(p))return;const g=vibeTwins(p);g.forEach(x=>seen.push(x));groups.push(g);});
   const face=p=>`${vibeFace(p,' vface'+(anyShared(p,t)?' on':''),true)}<span class="vnm">${p===me?'You':esc(p)}</span>`;
-  const tap=(p,inner,cls,label)=>p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(label)}">${inner}</button>`:`<a class="${cls}" href="#person/${p}" aria-label="${esc(p)}'s profile">${inner}</a>`;
+  const tap=(p,inner,cls,label)=>p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(label)}">${inner}</button>`:`<a class="${cls}" href="#person/${esc(p)}" aria-label="${esc(p)}'s profile">${inner}</a>`;
   const hearts=(p,e)=>{const n=rxCount(vibePost(p,e),'heart');return n?`<span class="vheart">&#9825; ${n}</span>`:'';};
   const pop=e=>ui.enter||Date.now()-(+e.at)<6000?' pop':'';
   return `<div class="viberow${PEOPLE.length>4?' many':''}">${groups.map(g=>{const p=g[0],e=vibeShown(p);
@@ -2728,7 +2731,7 @@ function vibeRow(){
 }
 function vibeRxFaces(id){const l=[];PEOPLE.forEach(p=>{if(p===me)return;const o=(D.rx[p]||{})[id]||{};const g=GL.filter(x=>o[x.k]).map(x=>x.g).join('');if(g)l.push(`<span class="vwho" aria-label="${esc(p)} reacted">${vibeFace(p)}<b>${g}</b></span>`);});return l.length?`<div class="vwhos">${l.join('')}</div>`:'';}
 function vibeThoughts(id){const l=cmtsFor(id);return l.length?`<div class="vthoughts">${l.map(c=>`<div class="vthought">${vibeFace(c.p)}<span class="vsaid"><b class="vh">${esc(c.p)}</b>${mentionHtml(c.t)}</span></div>`).join('')}</div>`:'';}
-function vibeHop(sel){return `<div class="vhop">${PEOPLE.map(p=>{const cls='vhopb'+(p===sel?' sel':vibeShown(p)?'':' none');const f=vibeFace(p);return p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(p)}'s vibe">${f}</button>`:`<a class="${cls}" href="#person/${p}" aria-label="${esc(p)}'s profile">${f}</a>`;}).join('')}</div>`;}
+function vibeHop(sel){return `<div class="vhop">${PEOPLE.map(p=>{const cls='vhopb'+(p===sel?' sel':vibeShown(p)?'':' none');const f=vibeFace(p);return p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(p)}'s vibe">${f}</button>`:`<a class="${cls}" href="#person/${esc(p)}" aria-label="${esc(p)}'s profile">${f}</a>`;}).join('')}</div>`;}
 function vibeLeft(e){const ms=Math.max(0,VIBE_LIFE-(Date.now()-(+e.at)));const h=Math.ceil(ms/36e5);if(ms<36e5){const m=Math.max(1,Math.ceil(ms/6e4));return `${m} minute${m===1?'':'s'} left of this behavior.`;}return `${h} hour${h===1?'':'s'} left of this behavior.`;}
 function vibeSheet(){
   const v=ui.vibe;if(!v||!me||ui.route==='signin'||ui.route==='setup')return '';
@@ -2741,7 +2744,7 @@ function vibeSheet(){
     ${can?`<button type="button" class="vtwinbtn" data-act="vibetwin" data-p="${esc(p)}">${vibeFace(p)}<span class="av vplus" aria-hidden="true">+</span><span>Twin it</span></button>`:''}
     <div class="vrx">${rxHtml(id)}</div>${vibeThoughts(id)}
     <div class="vreply"><label class="vh" for="vibe-reply">Say something nice, or at least funny</label><input id="vibe-reply" class="cmt-input" type="text" maxlength="${CMT_MAX}" autocomplete="off" enterkeyhint="send" placeholder="Say something nice, or at least funny" value="${esc(v.reply||'')}" data-in="vibereply"><button type="button" class="link" data-act="vibereply"${v.reply?'':' hidden'}>Post</button></div>
-    <a class="link" href="#person/${p}">See ${esc(p)}'s profile</a>`;
+    <a class="link" href="#person/${esc(p)}">See ${esc(p)}'s profile</a>`;
   }else if(v.mode==='twinned'){
     const g=vibeTwins(me),e=vibeShown(me);if(!e||g.length<2){ui.vibe=null;return '';}
     const who=g.filter(x=>x!==me).concat(me);
@@ -2853,10 +2856,10 @@ function buildFeed(){
     const im=safeUrl(h.i||(same?now.i:'')),sb=String(h.s||(same?now.s:'')||'');
     items.push({id,at:k+'c',who:p,ms:Date.parse(h.at),img:im||'',sq:h.f==='listening',sub:(sb&&(h.f==='listening'||h.f==='reading')&&sb!=='Book')?'by '+sb:'',text:fill(pick(CUR_LINES[h.f],id),{name:'\u0001'})+': '+h.t});}}
   for(const p of PEOPLE){for(const s of shrOf(p)){const k=s.at?dkey(new Date(s.at)):'';if(!k||k<addDays(t,-13))continue;
-    items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read${tagsOf(s,s.l,p).length?' with '+namesHtml(tagsOf(s,s.l,p)):''}.${shrLink(s)}`});}}
+    items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read${tagsOf(s,s.l,p).length?' with '+namesHtml(tagsOf(s,s.l,p)):''}.${shrLink(s)}`});}}
   for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||!m.sh||!m.day||m.day<addDays(t,-13))continue;
     const pms=+m.at||0;
-    items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+p}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
+    items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
   for(const p of PEOPLE){for(const e of vibeList(p)){if(e.x)continue;const k=dkey(new Date(+e.at));if(k<addDays(t,-13))continue;
     items.push({id:vibePost(p,e),at:k+'v',who:p,ms:+e.at,body:`<div class="vpost">${vibeFace(p)}<div><div class="label vlab">Vibe check</div><div class="vq">${vibeSay([p],e.t)}</div></div></div>`});}}
   // someone took their seat in one of your groups (new data mode; founders and joins before Release A are left out)
@@ -2884,10 +2887,10 @@ function feedItem(it){
   // render who's name bold at the start: text contains \u0001 where the name goes
   let html;
   if(it.body)html=it.body;
-  else{const nm=PEOPLE.includes(it.who)?`<a href="${it.who===me?'#me':'#person/'+it.who}" style="color:inherit;text-decoration:none"><b>${esc(it.who)}</b></a>`:'<b>'+esc(it.who)+'</b>';
+  else{const nm=PEOPLE.includes(it.who)?`<a href="${it.who===me?'#me':'#person/'+esc(it.who)}" style="color:inherit;text-decoration:none"><b>${esc(it.who)}</b></a>`:'<b>'+esc(it.who)+'</b>';
     html=it.text.includes('\u0001')?esc(it.text).split('\u0001').join(nm):nm+esc(it.text);}
   const joinable=it.join&&it.join.groupOwner!==me&&!myHabits(me).some(h=>h.groupId===it.join.groupId);
-  const right=it.join?(joinable?`<button class="chip" data-act="join" data-id="${it.join.id}">Join</button>`:`<span class="done">${it.join.groupOwner===me?'Yours':'✓ In'}</span>`):`<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[it.id]||{})[g.k];const n=rxCount(it.id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(it.id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;
+  const right=it.join?(joinable?`<button class="chip" data-act="join" data-id="${esc(it.join.id)}">Join</button>`:`<span class="done">${it.join.groupOwner===me?'Yours':'✓ In'}</span>`):`<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[it.id]||{})[g.k];const n=rxCount(it.id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(it.id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;
   const inner=`${html}${it.sub?`<div class="small fsub">${esc(it.sub)}</div>`:''}${it.bonus?`<div class="bonus">${esc(it.bonus)}</div>`:''}<div class="small fts">${esc(stampLabel(String(it.at).slice(0,10),it.ms))}</div>`;
   return `<div class="feed" data-key="${esc(it.id)}">${it.img?`<div class="fbody fcov"><img class="fimg${it.sq?' sq':''}" src="${esc(it.img)}" alt=""><div>${inner}</div></div>`:it.ico?`<div class="fbody">${iconEx(it.ico,'sm'+(it.dn?' dn':''))}<div>${inner}</div></div>`:`<div>${inner}</div>`}<div class="rxrow">${right}${cmtLink(it.id,PEOPLE.includes(it.who)?it.who:(it.join&&it.join.groupOwner)||'')}</div>${cmtBlock(it.id)}</div>`;
 }
@@ -2901,7 +2904,7 @@ function viewCoven(){
   const tally=Object.keys(votes).length+' of '+PEOPLE.length+' voted.';
   const opts=VOTE_OPTIONS.map(o=>{
     const vs=PEOPLE.filter(p=>votes[p]===o.id);
-    return `<button class="vrow${mine===o.id?' on':''}" role="radio" aria-checked="${mine===o.id}" data-act="vote" data-id="${o.id}"><span class="vmark">${mine===o.id?CHECK:''}</span>${iconEx(optIcon(o.id),'sm')}<span class="vtxt"><span class="vname">${esc(o.name)}</span><span class="vdesc">${esc(o.desc)}</span></span>${vs.length?`<span class="vdots" aria-label="${vs.length} ${vs.length>1?'votes':'vote'}">${capFaces(vs)[0].map(x=>`<span class="vdot">${initial(x)}</span>`).join('')}${capFaces(vs)[1]?`<span class="vdot">+${capFaces(vs)[1]}</span>`:''}</span>`:''}</button>`;
+    return `<button class="vrow${mine===o.id?' on':''}" role="radio" aria-checked="${mine===o.id}" data-act="vote" data-id="${esc(o.id)}"><span class="vmark">${mine===o.id?CHECK:''}</span>${iconEx(optIcon(o.id),'sm')}<span class="vtxt"><span class="vname">${esc(o.name)}</span><span class="vdesc">${esc(o.desc)}</span></span>${vs.length?`<span class="vdots" aria-label="${vs.length} ${vs.length>1?'votes':'vote'}">${capFaces(vs)[0].map(x=>`<span class="vdot">${initial(x)}</span>`).join('')}${capFaces(vs)[1]?`<span class="vdot">+${capFaces(vs)[1]}</span>`:''}</span>`:''}</button>`;
   }).join('');
   const voteSheet=showOpts?`<div id="votesheet"><button class="scrim" data-act="votecancel" aria-label="Close"></button><div class="vs" role="dialog" aria-modal="true" aria-label="Next week's coven habit"><div class="label">Next week's coven habit</div><div class="serif vq">What are we doing next week?</div><div class="small">Pick one by Sunday, or we run it back like nothing happened.</div><div class="vlist" role="radiogroup">${opts}</div><div class="small">${tally}</div></div></div>`:'';
   const gl=groupsList();
@@ -2914,7 +2917,7 @@ function viewCoven(){
   ${groupRow('teag',tg,true)}
   <div class="card bar vcard"><div class="h2 sh2">Next week's coven habit</div><div class="row"><div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="pill vote" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
   <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
-   ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(owner.h)}<div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(owner.p)}</div></div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${owner.h.id}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
+   ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(owner.h)}<div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(owner.p)}</div></div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${esc(owner.h.id)}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
   <div class="card lately"><div class="h2 sh2">Lately</div>${feed.length?feed.map(feedItem).join(''):'<div class="small" style="padding:10px 0">Quiet in here. Share a habit and finish it to get things going.</div>'}<div class="small" style="margin-top:8px">Habits only show up here when their owner shares them.</div></div>
   </div>`+nav()+voteSheet;
 }
@@ -2937,14 +2940,14 @@ function viewStandings(){
     const dots=[];if(week){for(let i=0;i<7;i++){const k=addDays(weekStart(t),i);dots.push(k<=t&&pointsFor(p,k,k).days>0);}}
     return {p,pts:r.pts,days:r.days,best,dots};}).sort((a,b)=>b.pts-a.pts||b.days-a.days||hash(a.p)-hash(b.p));
   const gap=rows[0].pts-rows[1].pts;
-  const cap=rows[0].pts===0?'Nobody has scored yet. Somebody has to go first.':gap===0?`${rows[0].p} and ${rows[1].p} are tied. Nobody is keeping score. Everybody is keeping score.`:`${rows[0].p} leads by ${gap}. Nobody is keeping score. Everybody is keeping score.`;
+  const cap=rows[0].pts===0?'Nobody has scored yet. Somebody has to go first.':gap===0?`${esc(rows[0].p)} and ${esc(rows[1].p)} are tied. Nobody is keeping score. Everybody is keeping score.`:`${esc(rows[0].p)} leads by ${gap}. Nobody is keeping score. Everybody is keeping score.`;
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
   ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button class="on">Standings</button><button data-go="photos">Photos</button></div>
   ${groupRow('standg',sg,false)}
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
-  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+r.p}" aria-label="${r.p}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+r.p}" style="text-decoration:none;color:inherit;display:block">${r.p}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
+  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+esc(r.p)}" aria-label="${esc(r.p)}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+esc(r.p)}" style="text-decoration:none;color:inherit;display:block">${esc(r.p)}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
   <div class="h2" style="font-size:15px">${cap}</div>
   <div class="small">Points are just for fun. Showed up counts any day you did one thing. Only shared habits, the coven habit and the spell count, so private habits stay private.</div></div>`+nav();
 }
@@ -2958,13 +2961,13 @@ function habitCardRow(h,p){
   const dots=[];let n=0;
   for(let i=6;i>=0;i--){const k=addDays(t,-i);if(!schedOn(h,k))dots.push('<i class="o"></i>');else if(isDone(p,h,k)){n++;dots.push('<i class="on"></i>');}else dots.push('<i></i>');}
   const txt=`${s} now · ${b} best${h.perWeek?' weeks':''}${pausedOn(h,t)?' · Paused':''}`;
-  return `<div class="habit hcard${own?' go':''}"${own?` data-go="habit/${h.id}"`:''}><div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">${habitIcon(h)}<div style="min-width:0">${own?`<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>`:`<div class="name">${esc(h.name)}</div>`}<div class="tags"><span>${txt}</span>${own?charmMini(p,h):''}</div></div></div><div class="d7" role="img" aria-label="Last 7 days, ${n} done">${dots.join('')}</div></div>`;
+  return `<div class="habit hcard${own?' go':''}"${own?` data-go="habit/${esc(h.id)}"`:''}><div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">${habitIcon(h)}<div style="min-width:0">${own?`<button class="name" data-go="habit/${esc(h.id)}">${esc(h.name)}</button>`:`<div class="name">${esc(h.name)}</div>`}<div class="tags"><span>${txt}</span>${own?charmMini(p,h):''}</div></div></div><div class="d7" role="img" aria-label="Last 7 days, ${n} done">${dots.join('')}</div></div>`;
 }
 function habitsPane(hs){
   const arch=Object.values(D.habits[me]||{}).filter(h=>h.archived);
   return (hs.length?`<div class="card" style="padding:4px 16px">${hs.map(h=>habitCardRow(h)).join('')}</div>`:`<div class="card"><div class="small">No habits yet. Add one and it shows up here.</div></div>`)
    +`<a class="pill" href="#add" id="addhabit2">Add a habit</a>`
-   +(arch.length?`<div class="card"><div class="hsec">Archived</div>${arch.map(h=>`<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h)}<div><div class="h2">${esc(h.name)}</div><div class="small">${streak(me,h)} day streak saved</div></div></div><button class="chip" data-act="unarch" data-id="${h.id}">Bring back</button></div>`).join('')}</div>`:'');
+   +(arch.length?`<div class="card"><div class="hsec">Archived</div>${arch.map(h=>`<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h)}<div><div class="h2">${esc(h.name)}</div><div class="small">${streak(me,h)} day streak saved</div></div></div><button class="chip" data-act="unarch" data-id="${esc(h.id)}">Bring back</button></div>`).join('')}</div>`:'');
 }
 function overallPane(hs){
   if(!hs.length)return `<div class="card"><div class="small">Add a habit and your month builds here.</div></div>`;
@@ -3658,7 +3661,7 @@ async function siAct(a){
     catch(e){SI.err="Your name is saved, but your account didn't finish. Try again.";}
     SI.busy=false;SI.asking=false;siDraw();return;}
   if(a==='new'){SI.step='new';siDraw();return;}
-  if(a==='newsave'){const n=SI.name.trim().slice(0,40);if(!n){SI.err='Type the name you go by.';siDraw();return;}
+  if(a==='newsave'){const n=cleanName(SI.name).slice(0,40);if(!n){SI.err='Type the name you go by.';siDraw();return;}
     SI.busy=true;siDraw();
     try{SI.rec={name:n,at:Date.now(),how:siHow(SI.user)};await db.ref('users/'+SI.user.uid).update(SI.rec);SI.step='done';if(pendingJoin()){SI.busy=false;joinPending(SI.user);return;}}
     catch(e){SI.err="That didn't save. Check your connection and try again.";}
