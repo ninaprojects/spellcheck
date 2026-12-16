@@ -28,6 +28,12 @@ with sync_playwright() as pw:
     # planet positions
     worst=p.evaluate("(T)=>{let w=0;for(const k in T)for(const pl in T[k]){let d=Math.abs(skyLon(pl,skyNoonJd(k))-T[k][pl]);d=Math.min(d,360-d);w=Math.max(w,d);}return w}",TRUTH)
     ck('planet positions within 0.05 degrees of astronomy-engine',worst<0.05,worst)
+    # Jupiter and Saturn (positions only, for the Me chart ring), against ephem
+    GIANTS={'2026-11-05':[144.882,8.989],'2026-12-15':[147.007,7.949],'2027-03-01':[139.644,13.171],'2027-06-15':[142.561,25.418],'2027-09-01':[158.026,27.419],'2027-12-20':[176.712,21.025],'2028-06-01':[168.074,36.11],'2030-01-01':[230.72,48.362]}
+    worst=p.evaluate("(T)=>{let w=0;for(const k in T)['Jupiter','Saturn'].forEach((pl,i)=>{let d=Math.abs(skyLon(pl,skyNoonJd(k))-T[k][i]);d=Math.min(d,360-d);w=Math.max(w,d);});return w}",GIANTS)
+    ck('Jupiter and Saturn within 0.2 degrees of ephem through 2030',worst<0.2,worst)
+    ck('Read your sky still has no Jupiter or Saturn rows',p.evaluate("skyPlanetRows('Nina','2026-12-15').every(r=>!/Jupiter|Saturn/.test(JSON.stringify(r)))"))
+    ck('the Moon drawing is shared',p.evaluate("(()=>{const c=skyMoonCanvas(40,90);return c.width>80&&c===skyMoonCanvas(40,90)})()"))
     # natal degrees
     nd=p.evaluate("natalDeg('Nina')")
     ck('natal degrees: Sun, Moon and Rising from full birth details',nd and all(k in nd for k in ('Sun','Moon','Rising')),nd)
