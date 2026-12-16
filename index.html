@@ -885,6 +885,13 @@ nav a[data-tab=me].on{background:rgba(233,199,122,.3)}}
 .htile.pour .pundo::after{content:'';position:absolute;inset:-12px -10px}
 .htile.pour.full .pamt span{color:#fff}
 @media (prefers-color-scheme:dark){.htile.pour .plvl{background:linear-gradient(180deg,rgba(62,143,130,.35),rgba(62,143,130,.6))}.htile.pour .plvl::before{background:rgba(62,143,130,.35)}.htile.pour .pamt b{color:#7FD6C8}}
+/* Coven group number habits: the same pour in the coven colour. */
+.htile.pour.cov .plvl{background:linear-gradient(180deg,rgba(142,120,200,.30),rgba(142,120,200,.52))}
+.htile.pour.cov .plvl::before{background:rgba(142,120,200,.30)}
+.htile.pour.cov .pamt b{color:#6B4E8A}
+.htile.pour .pwho{position:relative;z-index:2;pointer-events:none}
+.htile.pour.cov.full .pwho{color:#fff}
+@media (prefers-color-scheme:dark){.htile.pour.cov .plvl{background:linear-gradient(180deg,rgba(142,120,200,.28),rgba(142,120,200,.5))}.htile.pour.cov .plvl::before{background:rgba(142,120,200,.28)}.htile.pour.cov .pamt b{color:#CBBFE6}}
 @media (prefers-reduced-motion:reduce){.htile.pour .plvl{transition:none}}
 /* Loose ends (Dec 15, 2026). The tabs hide while typing (iOS 26 keyboard bug, see navPin). */
 /* Standings faces follow the Dec 15 faces: italic serif monogram on cream, gold ring only for whoever showed up today. */
@@ -1510,8 +1517,7 @@ function habitTile(h,i,grp){
   let over='',ctl='';
   if(paused)ctl=`<span class="done" style="color:var(--sec)">Paused</span>`;
   else if(rest)ctl=`<span class="done" style="color:var(--sec)">Rest day</span>`;
-  else if(h.type==='number'&&!grp)return pourTile(h,i,v,done);
-  else if(h.type==='number')ctl=`<div class="steps"><button class="step" aria-label="Remove ${h.step} ${esc(h.unit)}" data-act="sub" data-id="${h.id}">−</button>`+(done?`<span class="done">Done</span>`:`<button class="step" aria-label="Add ${h.step} ${esc(h.unit)}" data-act="add" data-id="${h.id}">+${h.step}</button>`)+`</div>`;
+  else if(h.type==='number')return pourTile(h,i,v,done,grp);
   else over=`<button class="check${done?' on':''}${done&&ui.popId===h.id?' pop':''}" aria-pressed="${done}" aria-label="${esc(h.name)}, mark done" data-act="tog" data-id="${h.id}">${done?CHECK:''}</button>`;
   const more=(h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${h.id}">Take the stage</button>`:'')+(h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${h.id}">Add photo</button>`):'');
   const nm=over?`<span class="name">${esc(h.name)}</span>`:`<button class="name" data-go="habit/${h.id}">${esc(h.name)}</button>`;
@@ -1521,11 +1527,12 @@ function habitTile(h,i,grp){
 }
 /* Number habits on Today: one pour (Dec 15 2026, Nina picked A). The whole card is one tap that adds one step, a wave fills the card
    up to the goal, "Oops, undo" takes the amount line's place for 5 seconds after a pour, and press and hold opens the habit like every other card. It stops
-   at the goal (the app already caps it there). New lines only for the water preset; other number habits keep "v of target unit".
+   at the goal (the app already caps it there). Coven group number habits work the same, with a lavender wave and the
+   who-is-done line under the amount (Dec 15 2026, Nina). New lines only for the water preset; other number habits keep "v of target unit".
    Lines are Approved in the copy library ("Number habit cards (Dec 2026)") and rotate one per day in her own order. */
 const POUR_EMPTY=['Pour one out','Hydration station'],POUR_DONE=['Fully hydrated','Certified hydrated'],POUR_UNDO='Oops, undo';
 function pourPick(a,k){const day=Math.round(parse(k).getTime()/864e5);return a[(day+hash(me))%a.length];}
-function pourTile(h,i,v,done){
+function pourTile(h,i,v,done,grp){
   const t=todayK(),water=h.preset==='water',amt=`${h.target} ${esc(h.unit)}`,pct=Math.max(0,Math.min(100,Math.round(v/h.target*100)));
   const undo=ui.undo&&ui.undo.id===h.id&&Date.now()<ui.undo.until&&v>0;
   let line;
@@ -1533,7 +1540,7 @@ function pourTile(h,i,v,done){
   else if(!v)line=water?esc(pourPick(POUR_EMPTY,t)):`0 of ${amt}`;
   else line=`<b>${v}</b>/${amt}`;
   const lbl=`${esc(h.name)}, ${done?'done':'add '+h.step+' '+esc(h.unit)}. ${v} of ${amt}.`;
-  return `<div class="habit htile pour${done?' full':''}" style="--t:${[-2,0,2][(i||0)%3]}deg">${!done&&v?`<i class="plvl" style="height:${pct}%" aria-hidden="true"></i>`:''}<button class="check pourbtn" aria-label="${lbl}" data-act="pour" data-id="${h.id}"></button>${habitIcon(h,ui.popId===h.id)}<span class="name">${esc(h.name)}</span><div class="tags pamt">${undo?`<button class="link pundo" data-act="unpour" data-id="${h.id}">${POUR_UNDO}</button>`:`<span>${line}</span>`}</div></div>`;
+  return `<div class="habit htile pour${grp?' cov':''}${done?' full':''}" style="--t:${grp?[-1.5,1.5][(i||0)%2]:[-2,0,2][(i||0)%3]}deg">${!done&&v?`<i class="plvl" style="height:${pct}%" aria-hidden="true"></i>`:''}<button class="check pourbtn" aria-label="${lbl}" data-act="pour" data-id="${h.id}"></button>${habitIcon(h,ui.popId===h.id)}<span class="name">${esc(h.name)}</span><div class="tags pamt">${undo?`<button class="link pundo" data-act="unpour" data-id="${h.id}">${POUR_UNDO}</button>`:`<span>${line}</span>`}</div>${grp?`<div class="small pwho">${esc(grpLine(h,t))}</div>`:''}</div>`;
 }
 function pageHead(eb,title,extra){return `<div class="pghd${eb?' dated':''}">${eb?`<div class="pgeb">${esc(eb).replace(', ',',<br>')}</div>`:''}<div class="pgtitle">${esc(title)}</div><div class="pgrule"></div>${extra||''}${eb?'':stars(HSTARS)}</div>`;}
 function updatePhead(){const h=document.querySelector('.pghd');if(!h)return;const p=Math.max(0,Math.min(1,(window.scrollY||0)/40));h.style.setProperty('--p',p.toFixed(3));h.classList.toggle('c',p>=1);}
