@@ -1037,9 +1037,36 @@ function keyFor(kind,p){return 'recalData/h3-'+kind+'-'+p;}
      pics/<uid>/shared|priv/<id>     photo files, outside users/ so a read of everyone's records never pulls photos
    Values stay JSON text, the same shapes as today. Until the coven moves over (step 6) the new mode ALSO writes the
    old paths, so pushes and anyone on the old mode never miss a save. Reads in the new mode come only from new paths. ---------- */
-const NEW_MODE=(()=>{try{const q=new URLSearchParams(location.search).get('data');if(q==='new')localStorage.setItem('h3-data','new');if(q==='old')localStorage.removeItem('h3-data');return localStorage.getItem('h3-data')==='new';}catch(e){return false;}})();
+/* THE CONSOLE SWITCH (step 6, Dec 2026, Nina chose it Dec 15): config/dataMode in the database, set by hand in the Firebase
+   console, decides the mode for every phone. 'new' moves every phone that is signed in and in a group to the new mode;
+   anything else leaves everyone on the old mode. Each open reads it (dataFlagCheck) and remembers it on the phone
+   (h3-data-flag), so the next open starts in the right mode straight away. When it changes, the phone reopens once,
+   only if nobody is typing in the first seconds after opening; otherwise the change waits for the next open.
+   One phone can be pinned with ?data=new or ?data=old (kept as h3-data); ?data=auto hands it back to the switch.
+   Until the old data closes, the new mode still saves a copy to recalData, so flipping back loses nothing. */
+const NEW_MODE=(()=>{try{const q=new URLSearchParams(location.search).get('data');if(q==='new'||q==='old')localStorage.setItem('h3-data',q);if(q==='auto')localStorage.removeItem('h3-data');const o=localStorage.getItem('h3-data');if(o==='new'||o==='old')return o==='new';return localStorage.getItem('h3-data-flag')==='new';}catch(e){return false;}})();
+function modePinned(){try{const o=localStorage.getItem('h3-data');return o==='new'||o==='old'?o:null;}catch(e){return null;}}
+let DATA_FLAG=(()=>{try{return localStorage.getItem('h3-data-flag')==='new'?'new':'old';}catch(e){return 'old';}})();
+const BOOT_AT=Date.now();
+function dataFlagReloadOk(){
+  const el=document.activeElement,tag=el&&el.tagName;
+  return Date.now()-BOOT_AT<15000&&!pending&&tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT'&&ui.route!=='signin';
+}
+function dataFlagCheck(){
+  if(!db)return;
+  try{db.ref('config/dataMode').once('value').then(sn=>{
+    const v=sn.val()==='new'?'new':'old';
+    const was=DATA_FLAG;DATA_FLAG=v;
+    try{localStorage.setItem('h3-data-flag',v);}catch(e){return;}
+    if(v===was||modePinned())return;
+    // The switch moved since this phone last looked: reopen once it is safe (no save in flight, nobody typing), within the
+    // first 15 seconds. Past that, it waits for the next open.
+    const tryReopen=()=>{if(dataFlagReloadOk())location.reload();else if(Date.now()-BOOT_AT<15000)setTimeout(tryReopen,500);};
+    renderSoft();tryReopen();
+  }).catch(()=>{});}catch(e){} // unreadable (rules not published, or offline): keep what this phone already knows
+}
 let DATA_NEW=false; // true once the new mode is running on this phone
-const NX={uid:null,gids:[],home:null,uidOf:{},parts:{}};
+const NX={uid:null,gids:[],home:null,uidOf:{},parts:{},booting:NEW_MODE};
 const SPLIT={habits:1,log:1,ts:1,pic:1}; // kinds that split into a shared part and a private part
 function sharedHid(hid){if(String(hid).startsWith('_spell_'))return true;const h=(D.habits[me]||{})[hid];return !!(h&&h.shared);}
 function splitOf(kind,v){
@@ -1139,6 +1166,7 @@ async function newBoot(){
     me=handle;setPeople(people);DATA_NEW=true;
     return true;
   }catch(e){console.error('new data mode',e);return false;}
+  finally{NX.booting=false;}
 }
 
 /* ---------- avatars, signs, photos ---------- */
@@ -3272,7 +3300,9 @@ const CLAIM_LINES=[
 ];
 function claimedHere(p){try{return localStorage.getItem('h3-claimed:'+p)==='1';}catch(e){return false;}}
 function markClaimed(p){try{localStorage.setItem('h3-claimed:'+p,'1');}catch(e){}}
-function needsClaim(){return !!me&&COVEN.includes(me)&&!DATA_NEW&&!claimedHere(me);}
+/* Once the console switch is on, a coven phone left on the old mode (signed out, or never signed in here) shows the card
+   again, so her saves land where everyone now reads. Not while the new mode is still starting, and not on a pinned phone. */
+function needsClaim(){return !!me&&COVEN.includes(me)&&!DATA_NEW&&!NX.booting&&(!claimedHere(me)||(DATA_FLAG==='new'&&!modePinned()));}
 function claimLine(k){const day=Math.round(parse(k).getTime()/864e5);return CLAIM_LINES[(day+hash(me))%CLAIM_LINES.length];}
 function claimCard(){
   if(!needsClaim())return '';
@@ -3336,7 +3366,7 @@ async function siAfter(u){
     const [r,c]=await Promise.all([db.ref('users/'+u.uid).once('value'),db.ref('claims').once('value')]);
     SI.rec=r.val();SI.claims=c.val()||{};
     SI.step=SI.rec&&(SI.rec.person||SI.rec.name)?'done':(SI.step==='new'?'new':'claim');
-    if(SI.rec&&SI.rec.person){markClaimed(SI.rec.person);joinFromTicket(u,SI.rec.person);}
+    if(SI.rec&&SI.rec.person){markClaimed(SI.rec.person);joinFromTicket(u,SI.rec.person);SI.reopen=DATA_FLAG==='new'&&!DATA_NEW&&!modePinned();}
   }catch(e){SI.err="We couldn't reach your account. Check your connection and try again.";}
   SI.busy=false;siDraw();
 }
@@ -3370,7 +3400,7 @@ async function siAct(a){
   if(a==='claim'){const p=SI.who,u=SI.user;if(!p||!u||!COVEN.includes(p))return;SI.busy=true;siDraw();
     try{await db.ref('claims/'+p).set(u.uid);}
     catch(e){SI.busy=false;SI.asking=false;SI.err=`Someone already claimed ${p}. If that was a mistake, ask Nina.`;try{SI.claims=(await db.ref('claims').once('value')).val()||{};}catch(x){}siDraw();return;}
-    try{SI.rec={person:p,at:Date.now(),how:siHow(u)};await db.ref('users/'+u.uid).update(SI.rec);SI.step='done';markClaimed(p);await joinFromTicket(u,p);}
+    try{SI.rec={person:p,at:Date.now(),how:siHow(u)};await db.ref('users/'+u.uid).update(SI.rec);SI.step='done';markClaimed(p);await joinFromTicket(u,p);SI.reopen=DATA_FLAG==='new'&&!DATA_NEW&&!modePinned();}
     catch(e){SI.err="Your name is saved, but your account didn't finish. Try again.";}
     SI.busy=false;SI.asking=false;siDraw();return;}
   if(a==='new'){SI.step='new';siDraw();return;}
@@ -3425,6 +3455,7 @@ function viewSignin(){
   const main=`${dots}<div class="h1 ftitle">Come on in.</div><div class="sec" style="font-size:16px;line-height:1.45">We saved you a spot. Good things happen in groups.</div>`;
   return shell(main,`<div class="label">Sign in with</div>${err}${b('google','Google','pill si-ghost')}${b('phone','Phone #','pill si-ghost')}${loading?'<div class="small">One second...</div>':''}${foot}`);
 }
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#siback');if(!t||!SI.reopen)return;e.preventDefault();location.hash='#today';location.reload();}); // signed in while the switch is on: reopen in the new mode
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-si]');if(!t||t.disabled)return;e.preventDefault();siAct(t.dataset.si);});
 document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.sin;if(!k)return;
   if(k==='phone'){const f=siFmt(e.target.value);SI.phone=f;if(e.target.value!==f){e.target.value=f;try{e.target.setSelectionRange(f.length,f.length);}catch(x){}}}
@@ -3903,8 +3934,9 @@ function refreshNotifToken(){ // keeps this phone's push address fresh. One addr
     if(isStandalone()&&Date.now()-at>43200000)enableNotifs(true);
   }catch(e){}
 }
-if(NEW_MODE)newBoot().then(()=>{if(me){startSyncOnce();render();setTimeout(refreshNotifToken,1500);}}); // new data mode, or the old one if it can't start
+if(NEW_MODE)newBoot().then(()=>{if(me){startSyncOnce();setTimeout(refreshNotifToken,1500);}render();}); // new data mode, or the old one if it can't start
 else if(me){startSyncOnce();setTimeout(refreshNotifToken,1500);}
+dataFlagCheck(); // the console switch: config/dataMode
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.error('SW',e)));}
 route();
 try{const q=new URLSearchParams(location.search);if(q.get('push')==='tea'&&me){const pk=q.get('post')||'';history.replaceState(null,'',location.pathname+'#coven');setTimeout(()=>openPostFromPush(pk),300);}}catch(e){}

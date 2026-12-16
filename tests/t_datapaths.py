@@ -195,7 +195,7 @@ console.log(JSON.stringify({bad,n}));
     # ?data=old turns it off again
     b, pg, errs = open_app(pw, '?data=new'); pg.wait_for_function('DATA_NEW===true', timeout=5000); b.close()
     b, pg, errs = open_app(pw, '?data=old')
-    ck('?data=old turns the new mode off', pg.evaluate('DATA_NEW') is False and pg.evaluate("localStorage.getItem('h3-data')") is None)
+    ck('?data=old turns the new mode off (and pins this phone to the old mode, t_dataswitch.py)', pg.evaluate('DATA_NEW') is False and pg.evaluate("localStorage.getItem('h3-data')") == 'old')
     b.close()
 
 print(f'\n{checks} checks, {fails} failed')
