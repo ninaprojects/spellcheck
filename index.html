@@ -1753,7 +1753,10 @@ const SKY_ASP=[[0,'conjunction'],[60,'sextile'],[90,'square'],[120,'trine'],[180
 const SKY_KEP={Mercury:[0.38709927,0.00000037,0.20563593,0.00001906,7.00497902,-0.00594749,252.25032350,149472.67411175,77.45779628,0.16047689,48.33076593,-0.12534081],
 Venus:[0.72333566,0.00000390,0.00677672,-0.00004107,3.39467605,-0.00078890,181.97909950,58517.81538729,131.60246718,0.00268329,76.67984255,-0.27769418],
 Earth:[1.00000261,0.00000562,0.01671123,-0.00004392,-0.00001531,-0.01294668,100.46457166,35999.37244981,102.93768193,0.32327364,0,0],
-Mars:[1.52371034,0.00001847,0.09339410,0.00007882,1.84969142,-0.00813131,-4.55343205,19140.30268499,-23.94362959,0.44441088,49.55953891,-0.29257343]};
+Mars:[1.52371034,0.00001847,0.09339410,0.00007882,1.84969142,-0.00813131,-4.55343205,19140.30268499,-23.94362959,0.44441088,49.55953891,-0.29257343],
+/* Jupiter and Saturn: positions only (the Me chart ring). They have no rows in Read your sky. Good to about 0.1 degrees through 2030. */
+Jupiter:[5.20288700,0.00011607,0.04838624,-0.00013253,1.30439695,-0.00183714,34.39644051,3034.74612775,14.72847983,0.21252668,100.47390909,0.20469106],
+Saturn:[9.53667594,-0.00125060,0.05386179,-0.00050991,2.48599187,0.00193609,49.95424423,1222.49362201,92.59887831,-0.41897216,113.66242448,-0.28867794]};
 function skyHelio(p,T){const k=SKY_KEP[p];const a=k[0]+k[1]*T,e=k[2]+k[3]*T,I=bcR(k[4]+k[5]*T),L=k[6]+k[7]*T,w=k[8]+k[9]*T,O=k[10]+k[11]*T;
   const om=bcR(w-O),M=bcR(bcN(L-w));let E=M+e*Math.sin(M);for(let i=0;i<8;i++)E=E-(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
   const x=a*(Math.cos(E)-e),y=a*Math.sqrt(1-e*e)*Math.sin(E),Or=bcR(O);
@@ -2277,6 +2280,25 @@ const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>1-Math.pow(1-clamp(v),3),inout=
 let skySeen=false,scene=null;
 const _moon={};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),toHex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+/* The one true-phase Moon drawing. r = radius in CSS px, elong = Moon minus Sun in degrees (0 new, 180 full). Returns a canvas to drawImage at 2r x 2r. Read your sky uses it; anything else that shows the real Moon should too, so they always match. */
+const _moonCv=new Map();
+function skyMoonCanvas(r,elong,dpr){dpr=dpr||Math.min(devicePixelRatio||1,2);
+  const n=Math.ceil(r*2*dpr*1.15),key=n+':'+Math.round(elong/2);let cv=_moonCv.get(key);if(cv)return cv;
+  cv=document.createElement('canvas');cv.width=cv.height=n;const q=cv.getContext('2d'),im=q.createImageData(n,n);
+  const h=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);};
+  const vn=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=t=>t*t*(3-2*t);return (h(i,j)*(1-s(u))+h(i+1,j)*s(u))*(1-s(v))+(h(i,j+1)*(1-s(u))+h(i+1,j+1)*s(u))*s(v);};
+  const maria=[[-.35,-.38,.34],[.08,-.42,.2],[.34,-.18,.24],[.46,.1,.2],[-.56,.05,.3],[-.2,.28,.19],[.22,.02,.14]];
+  const e=Math.round(elong/2)*2*Math.PI/180,lx=Math.sin(e),lz=-Math.cos(e);
+  for(let py=0;py<n;py++)for(let px=0;px<n;px++){const u=(px+.5)/n*2-1,v=(py+.5)/n*2-1,d=u*u+v*v;if(d>1)continue;const z=Math.sqrt(1-d);
+    const al=.9+.1*vn(u*5+9,v*5+3)+.07*vn(u*14,v*14)-.1,wu=u+.12*(vn(u*4,v*4)-.5),wv=v+.12*(vn(u*4+7,v*4+7)-.5);
+    let m=0;for(const [a,b,s] of maria){const t=Math.max(0,1-Math.hypot(wu-a,wv-b)/s);m=Math.max(m,Math.min(1,t*1.8));}
+    const sun=u*lx+z*lz,t0=clamp((sun+.04)/.3),lit=t0*t0*(3-2*t0)*(.8+.2*Math.pow(Math.max(0,sun),.3)),o=(py*n+px)*4;
+    /* earthlight: the dark side stays a soft blue with its seas showing; the lit limb is warm ivory */
+    const mm=m*(.55+.45*vn(u*7+3,v*7+11)),earth=(1-mm*.24)*(al+.08*vn(u*9,v*9))*(.8+.45*Math.pow(1-z,2)),lum=(al-mm*.2)*(1+.3*Math.pow(1-z,2));
+    im.data[o]=Math.min(255,54*earth*(1-lit)+255*lum*lit);im.data[o+1]=Math.min(255,66*earth*(1-lit)+250*lum*lit);im.data[o+2]=Math.min(255,104*earth*(1-lit)+240*lum*lit);
+    im.data[o+3]=255*Math.min(1,(1-Math.sqrt(d))*n/2);}
+  q.putImageData(im,0,0);if(_moonCv.size>80)_moonCv.clear();_moonCv.set(key,cv);return cv;
+}
 function skyScene(sky,settledAlready){
   const base=todayK(),who=ui.sky||me,nd=natalDeg(who)||{},jd=skyNoonJd(base);
   const _rows={},rowsFor=(w,d)=>_rows[w+d]||(_rows[w+d]=skyPlanetRows(w,d));
@@ -2333,24 +2355,7 @@ function skyScene(sky,settledAlready){
   const circle=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);};
   const caps=(txt,x,y,size,track)=>{g.font=`600 ${size}px 'Instrument Sans',sans-serif`;if('letterSpacing' in g)g.letterSpacing=track+'px';g.fillText(txt.toUpperCase(),x,y);if('letterSpacing' in g)g.letterSpacing='0px';};
   /* the moon: shaded like the real one, at its true phase from the Sun and Moon longitudes */
-  const mcache=new Map();
-  function moonBody(r,elong){
-    const n=Math.ceil(r*2*dpr*1.15),key=n+':'+Math.round(elong/2);let cv=mcache.get(key);if(cv)return cv;
-    cv=document.createElement('canvas');cv.width=cv.height=n;const q=cv.getContext('2d'),im=q.createImageData(n,n);
-    const h=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);};
-    const vn=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=t=>t*t*(3-2*t);return (h(i,j)*(1-s(u))+h(i+1,j)*s(u))*(1-s(v))+(h(i,j+1)*(1-s(u))+h(i+1,j+1)*s(u))*s(v);};
-    const maria=[[-.35,-.38,.34],[.08,-.42,.2],[.34,-.18,.24],[.46,.1,.2],[-.56,.05,.3],[-.2,.28,.19],[.22,.02,.14]];
-    const e=Math.round(elong/2)*2*Math.PI/180,lx=Math.sin(e),lz=-Math.cos(e);
-    for(let py=0;py<n;py++)for(let px=0;px<n;px++){const u=(px+.5)/n*2-1,v=(py+.5)/n*2-1,d=u*u+v*v;if(d>1)continue;const z=Math.sqrt(1-d);
-      const al=.9+.1*vn(u*5+9,v*5+3)+.07*vn(u*14,v*14)-.1,wu=u+.12*(vn(u*4,v*4)-.5),wv=v+.12*(vn(u*4+7,v*4+7)-.5);
-      let m=0;for(const [a,b,s] of maria){const t=Math.max(0,1-Math.hypot(wu-a,wv-b)/s);m=Math.max(m,Math.min(1,t*1.8));}
-      const sun=u*lx+z*lz,t0=clamp((sun+.04)/.3),lit=t0*t0*(3-2*t0)*(.8+.2*Math.pow(Math.max(0,sun),.3)),o=(py*n+px)*4;
-      /* earthlight: the dark side stays a soft blue with its seas showing; the lit limb is warm ivory */
-      const mm=m*(.55+.45*vn(u*7+3,v*7+11)),earth=(1-mm*.24)*(al+.08*vn(u*9,v*9))*(.8+.45*Math.pow(1-z,2)),lum=(al-mm*.2)*(1+.3*Math.pow(1-z,2));
-      im.data[o]=Math.min(255,54*earth*(1-lit)+255*lum*lit);im.data[o+1]=Math.min(255,66*earth*(1-lit)+250*lum*lit);im.data[o+2]=Math.min(255,104*earth*(1-lit)+240*lum*lit);
-      im.data[o+3]=255*Math.min(1,(1-Math.sqrt(d))*n/2);}
-    q.putImageData(im,0,0);if(mcache.size>80)mcache.clear();mcache.set(key,cv);return cv;
-  }
+  const moonBody=(r,elong)=>skyMoonCanvas(r,elong,dpr);
   function pearl(x,y,r,elong,alpha){
     if(elong>5&&elong<355)elong=Math.max(34,Math.min(326,elong));
     const k=(1-Math.cos(elong*Math.PI/180))/2;g.save();g.globalAlpha=alpha;
