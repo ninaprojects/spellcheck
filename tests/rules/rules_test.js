@@ -47,7 +47,7 @@ let r = db(base, N).update('/', create(N, 'test-one', 'Test one', 'ABCD2345'));
 ck('Nina (admin) can create a group with code, member and seat', can(r), r.info);
 let d1 = r.newDatabase;
 r = db(base, E).update('/', create(E, 'erin-grp', 'Erin group', 'EEEE2345'));
-ck('a non-admin cannot create a group', !can(r));
+ck('a non-admin cannot create a group without a slot', !can(r));
 ck('bad group id is refused', !can(db(base, N).update('/', create(N, 'Bad Id!', 'x', 'ABCD2346'))));
 ck('bad code shape is refused', !can(db(base, N).update('/', create(N, 'test-two', 'x', 'abc'))));
 ck('creator cannot reuse a code that exists', !can(db(d1, N).update('/', create(N, 'test-two', 'x', 'ABCD2345'))));
@@ -196,6 +196,51 @@ ck('Nina cannot change admins from the app', !can(db(base, N).write('admins/' + 
 ck('claim a free name', can(db(base, L).write('claims/Lauren', L)));
 ck('cannot take a claimed name', !can(db(base, E).write('claims/Nina', E)));
 ck('unknown root paths stay closed', !can(db(base, N).write('somewhere', 1)) && !can(db(base, N).read('somewhere')));
+
+// Start a group and invites (two groups, step 7, Release A): anyone signed in can start up to 3 groups, one numbered slot
+// each (made/<uid>/1..3, written once, never removed). invites/<CODE> is public by exact code: the group name and, per
+// seat, a first name and a small photo, written only by whoever holds that seat.
+const start = (uid, gid, name, code, slot, f) => ({
+  ...create(uid, gid, name, code),
+  ['made/' + uid + '/' + slot]: gid,
+  ['users/' + uid + '/groups/' + gid]: NOW,
+  ['invites/' + code + '/n']: name,
+  ['invites/' + code + '/s/1']: { f: f || 'Erin', at: NOW }
+});
+r = db(base, E).update('/', start(E, 'g-erin1', 'Run club', 'RUNC2345', 1));
+ck('Erin starts a group in slot 1, with its invite record', can(r), r.info);
+let s1 = r.newDatabase;
+ck('Erin reads her own slots', can(db(s1, E).read('made/' + E)));
+ck('nobody else reads her slots', !can(db(s1, N).read('made/' + E)));
+ck('a slot cannot be reused', !can(db(s1, E).update('/', start(E, 'g-erin2', 'Two', 'TWOO2345', 1))));
+ck('a slot cannot be removed', !can(db(s1, E).write('made/' + E + '/1', null)));
+ck('slot 4 does not exist', !can(db(s1, E).update('/', start(E, 'g-erin4', 'Four', 'FOUR2345', 4))));
+ck('a slot cannot point at someone else\'s group', !can(db(d1, E).write('made/' + E + '/2', 'test-one')));
+ck('a group without a slot is refused', !can(db(s1, E).update('/', create(E, 'g-noslot', 'No', 'NOSL2345'))));
+let s3 = s1;
+[2, 3].forEach(n => { const res = db(s3, E).update('/', start(E, 'g-erin' + (n + 1), 'G' + n, 'GGG' + n + '2345', n)); if (!res.allowed) ck('slot ' + n, false, res.info); s3 = res.newDatabase; });
+ck('three groups started', Object.keys(s3.snapshot('made/' + E).val() || {}).length === 3);
+let fourth = false; for (let n = 1; n <= 4; n++) if (db(s3, E).update('/', start(E, 'g-erin9', 'Nine', 'NINE2345', n)).allowed) fourth = true;
+ck('a fourth group is refused in every slot', !fourth);
+ck('anyone can read an invite by its code, signed out too', can(db(s1, null).read('invites/RUNC2345')) && can(db(s1, X).read('invites/RUNC2345')));
+ck('nobody can list invites', !can(db(s1, null).read('invites')) && !can(db(s1, E).read('invites')));
+ck('the invite name must match the group name', !can(db(s1, E).write('invites/RUNC2345/n', 'Something else')));
+ck('a stranger cannot write the invite name', !can(db(s1, X).write('invites/RUNC2345/n', 'Run club')));
+ck('a seat holder updates their own invite face', can(db(s1, E).write('invites/RUNC2345/s/1', { f: 'Erin', p: IMG, at: NOW })));
+ck('nobody else can write that seat', !can(db(s1, X).write('invites/RUNC2345/s/1', { f: 'X', at: NOW })) && !can(db(s1, X).write('invites/RUNC2345/s/2', { f: 'X', at: NOW })));
+ck('an invite photo has a small size limit', !can(db(s1, E).write('invites/RUNC2345/s/1', { f: 'Erin', p: 'data:image/jpeg;base64,' + 'A'.repeat(20000), at: NOW })));
+ck('an invite photo must be an image', !can(db(s1, E).write('invites/RUNC2345/s/1', { f: 'Erin', p: 'hello', at: NOW })));
+ck('nothing else goes in an invite', !can(db(s1, E).write('invites/RUNC2345/s/1', { f: 'Erin', at: NOW, uid: E })) && !can(db(s1, E).write('invites/RUNC2345/x', 1)));
+r = db(s1, O).update('/', { ...join(O, 'g-erin1', 'RUNC2345', 2, [E]), ['users/' + O + '/name']: 'Olivia', ['users/' + O + '/at']: NOW, ['users/' + O + '/groups/g-erin1']: NOW, 'invites/RUNC2345/s/2': { f: 'Olivia', at: NOW } });
+ck('Olivia joins and adds her invite face in one write', can(r), r.info);
+let s2 = r.newDatabase;
+ck('Olivia reads her friends list', can(db(s2, O).read('friends/' + O)));
+ck('nobody reads someone else\'s friends list', !can(db(s2, E).read('friends/' + O)) && !can(db(s2, X).read('friends/' + O)));
+r = db(s2, O).update('/', { ['groups/g-erin1/members/' + O]: null, 'groups/g-erin1/seats/2': null, ['users/' + O + '/groups/g-erin1']: null, 'invites/RUNC2345/s/2': null });
+ck('Olivia leaves and takes her invite face with her', can(r), r.info);
+ck('the friendship stays when she leaves', r.allowed && r.newDatabase.snapshot('friends/' + O + '/' + E).exists());
+ck('Erin cannot remove Olivia\'s invite face', !can(db(s2, E).write('invites/RUNC2345/s/2', null)));
+ck('the admin still starts groups the old way', can(db(base, N).update('/', create(N, 'admin-grp', 'Admin', 'ADMN2345'))));
 
 // The console switch (step 6): config/dataMode is read by every phone, signed in or not, and only the console writes it
 const CFG = { ...base, config: { dataMode: 'new' } };
