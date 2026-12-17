@@ -87,5 +87,14 @@ for l in out:
 if r.returncode != 0:
     ok = False
 
+# 5. Stored script injection: hostile names, habit fields and links are drawn as text on every screen
+r = subprocess.run(['node', os.path.join(HERE, 'escape_test.mjs')], capture_output=True, text=True)
+out = [l for l in r.stdout.splitlines() if l.startswith('PASS') or l.startswith('FAIL') or 'checks,' in l]
+print('escape_test.mjs: ' + (out[-1] if out else r.stderr[-300:]))
+for l in out:
+    if l.startswith('FAIL'): print('   ' + l)
+if r.returncode != 0:
+    ok = False
+
 print('\nALL PASSED' if ok else '\nSOMETHING FAILED')
 sys.exit(0 if ok else 1)

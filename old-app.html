@@ -1535,7 +1535,7 @@ function renderIdentityBanner(){
   } else {
     el.innerHTML = '';
     const pid = document.getElementById('profileIdentity');
-    if(pid) pid.innerHTML = `<div class="identity-banner">You're set up as <strong>${myIdentity}</strong>. <a href="#" id="switchIdentity">Not you?</a></div>`;
+    if(pid) pid.innerHTML = `<div class="identity-banner">You're set up as <strong>${escapeHtml(myIdentity)}</strong>. <a href="#" id="switchIdentity">Not you?</a></div>`;
     document.getElementById('switchIdentity').onclick = async (e)=>{
       e.preventDefault();
       try{ await storage.delete('recal-whoami', false); }catch(err){ /* nothing stored, fine */ }
@@ -1677,11 +1677,11 @@ async function preloadProfilePics(){
 }
 
 function avatarHtml(name, size){
-  const src = profilePicCache[name];
+  const src = safeUrl(profilePicCache[name]);
   if(src){
     return `<img src="${src}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:1px solid var(--line);vertical-align:middle;flex-shrink:0;">`;
   }
-  const initial = name.charAt(0).toUpperCase();
+  const initial = escapeHtml(String(name||'').charAt(0).toUpperCase());
   const fontSize = Math.round(size*0.42);
   return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:50%;background:var(--track-off);color:var(--text-secondary);font-family:'Inter';font-weight:600;font-size:${fontSize}px;vertical-align:middle;flex-shrink:0;">${initial}</span>`;
 }
@@ -2647,11 +2647,11 @@ function renderArticlePreview(url, label){
   if(!domain){ el.innerHTML=''; return; }
   const href = url.match(/^https?:\/\//i) ? url : 'https://'+url;
   const favicon = `https://www.google.com/s2/favicons?sz=64&domain=${domain}`;
-  el.innerHTML = `<a class="link-preview" href="${href}" target="_blank" rel="noopener">
-    <img src="${favicon}" alt="">
+  el.innerHTML = `<a class="link-preview" href="${escapeHtml(href)}" target="_blank" rel="noopener">
+    <img src="${escapeHtml(favicon)}" alt="">
     <div class="lp-text">
-      <div class="lp-title">${label && label.trim() ? label.trim() : domain}</div>
-      <div class="lp-domain">${domain}</div>
+      <div class="lp-title">${escapeHtml(label && label.trim() ? label.trim() : domain)}</div>
+      <div class="lp-domain">${escapeHtml(domain)}</div>
     </div>
   </a>`;
 }
@@ -3016,7 +3016,7 @@ function placementsDefaultIsEdit(pl){
 
 function renderPlacementsCompact(panel, pl, editableSelf){
   const hasAny = pl.sun || pl.moon || pl.rising;
-  const b3 = (kind, sign)=> `<div class="b3-col"><div class="b3-label b3-${kind}">${kind}</div><div class="b3-sign">${sign ? signBadge(sign, 34) : '<span class="b3-none"></span>'}<span>${sign || '\u2014'}</span></div></div>`;
+  const b3 = (kind, sign)=> `<div class="b3-col"><div class="b3-label b3-${kind}">${kind}</div><div class="b3-sign">${sign ? signBadge(sign, 34) : '<span class="b3-none"></span>'}<span>${escapeHtml(sign || '\u2014')}</span></div></div>`;
   const line = hasAny
     ? `${b3('Sun', pl.sun)}${b3('Moon', pl.moon)}${b3('Rising', pl.rising)}`
     : 'Not added yet.';
@@ -3174,8 +3174,8 @@ function renderPlacements(){
 
 function renderMediaPreviewHtml(match){
   if(!match) return '';
-  return `<a class="link-preview media" href="${match.url}" target="_blank" rel="noopener">
-    ${match.image ? `<img src="${match.image}" alt="">` : ''}
+  return `<a class="link-preview media" href="${safeUrl(match.url)}" target="_blank" rel="noopener">
+    ${safeUrl(match.image) ? `<img src="${safeUrl(match.image)}" alt="">` : ''}
     <div class="lp-text">
       <div class="lp-title">${escapeHtml(match.title)}</div>
       <div class="lp-domain">${escapeHtml(match.subtitle)}</div>
@@ -4337,7 +4337,7 @@ function openWriteLetterSheet(){
     return;
   }
   const others = PEOPLE.filter(p=> p !== myIdentity);
-  const toOptions = [`<option value="${myIdentity}">Me</option>`]
+  const toOptions = [`<option value="${escapeHtml(myIdentity)}">Me</option>`]
     .concat(others.map(p=> `<option value="${p}">${p}</option>`))
     .concat([`<option value="all">All of us</option>`])
     .join('');
@@ -4724,7 +4724,7 @@ function renderLettersWaiting(){
       </div>`;
     } else {
       let title;
-      if(n === 1) title = ready[0].from === myIdentity ? 'You wrote yourself something.' : `${ready[0].from} wrote you something.`;
+      if(n === 1) title = ready[0].from === myIdentity ? 'You wrote yourself something.' : `${escapeHtml(ready[0].from)} wrote you something.`;
       else title = `${n <= 4 ? COUNT_WORDS[n] : n} letters are waiting for you.`;
       const body = LW_A_BODY[lwPick('a:' + day, LW_A_BODY.length)];
       html += `<div class="lw-card eclipse${unsealing?' lw-unseal':''}" role="region" aria-label="Letters waiting">
@@ -5185,12 +5185,12 @@ function renderCovenFeed(){
         if(!dataUrl){
           try{ const res = await storage.get(e.key, true); if(res){ dataUrl = res.value; photoCache[e.key] = dataUrl; } }catch(err){ console.error(err); }
         }
-        if(!dataUrl){ slot.textContent = 'Photo unavailable'; return; }
+        if(!safeUrl(dataUrl)){ slot.textContent = 'Photo unavailable'; return; }
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.style.cssText = 'border:none;padding:0;background:none;width:100%;cursor:zoom-in;';
         btn.setAttribute('aria-label', 'Open photo');
-        btn.innerHTML = `<img class="feed-photo" src="${dataUrl}" alt="">`;
+        btn.innerHTML = `<img class="feed-photo" src="${safeUrl(dataUrl)}" alt="">`;
         btn.onclick = ()=>{
           document.getElementById('photoModalImg').src = dataUrl;
           const bits = [`${e.who}${e.day?` \u00b7 Day ${e.day}`:''}`];
@@ -5698,7 +5698,7 @@ function makeWaterRow(dd){
   const shape = 'M34 8h24v14c0 6 20 12 20 36v112c0 8-6 14-14 14H28c-8 0-14-6-14-14V58c0-24 20-30 20-36z';
   box.innerHTML = `
     <div class="bottle-row">
-      <div class="bottle" role="img" aria-label="Water bottle, ${oz} ounces">
+      <div class="bottle" role="img" aria-label="Water bottle, ${escapeHtml(oz)} ounces">
         <svg viewBox="0 0 92 190" aria-hidden="true">
           <defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs>
           <path d="${shape}" fill="#F4FAFF" stroke="#B9DAFF" stroke-width="3"/>
@@ -5709,7 +5709,7 @@ function makeWaterRow(dd){
         <span class="mk" style="top:30px;">bonus 64</span><span class="mk" style="top:48px;">goal 48</span>
       </div>
       <div class="water-side">
-        <div class="water-read">${oz} oz</div>
+        <div class="water-read">${escapeHtml(oz)} oz</div>
         <div class="water-sub">Water \u00b7 ${sub}</div>
         <div class="water-btns row">
           <button type="button" class="water-btn minus" aria-label="Remove 8 ounces">\u22128</button>
@@ -6013,10 +6013,10 @@ async function renderPhotoJournal(){
           if(res){ dataUrl = res.value; photoCache[item.key] = dataUrl; }
         }catch(e){ console.error(e); }
       }
-      if(!dataUrl){ cell.innerHTML = `<div class="cell-loading">\u2014</div>`; return; }
+      if(!safeUrl(dataUrl)){ cell.innerHTML = `<div class="cell-loading">\u2014</div>`; return; }
       const baseName = galleryMode==='everyone' ? `${item.person} \u00b7 Day ${item.day}` : `Day ${item.day}`;
       const captionName = item.workout ? `${baseName} \u00b7 Workout` : baseName;
-      cell.innerHTML = `<img src="${dataUrl}" alt="">${item.workout?'<div class="cell-tag">Workout</div>':''}<div class="cell-caption">${baseName}</div>`;
+      cell.innerHTML = `<img src="${safeUrl(dataUrl)}" alt="">${item.workout?'<div class="cell-tag">Workout</div>':''}<div class="cell-caption">${baseName}</div>`;
       cell.onclick = ()=>{
         document.getElementById('photoModalImg').src = dataUrl;
         const bits = [captionName];
@@ -6081,9 +6081,15 @@ function computeChapterStats(chapterId){
 }
 
 function escapeHtml(str){
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  return String(str == null ? '' : str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Only http(s) and inline image data URLs may reach src/href; anything else is dropped.
+function safeUrl(u){
+  const s = String(u == null ? '' : u).trim();
+  return /^(https?:\/\/|data:image\/)/i.test(s) ? escapeHtml(s) : '';
 }
 
 // ---- What we conjured: the coven receipt at the bottom of each Journey chapter ----
