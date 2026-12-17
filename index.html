@@ -645,8 +645,10 @@ body{word-spacing:.02em}
 /* claim card */
 .claimcard{border:1px solid var(--edge);border-radius:20px;background:var(--paper);padding:14px 16px 16px!important}
 /* brew */
-.brewcard{border-radius:20px;background:#2A1C47}
-.brewcard:not(#brewsheet .bs) .brewstar,.brewcard .brewmoon{display:none}
+/* Dec 16, 2026 (Nina picked C): the night gradient and stars are back on Today's brew. No moon, the sky card above has it. Two stars sit off the ends of the question lines. */
+.brewcard{border-radius:20px;background:radial-gradient(120% 90% at 85% 0%,#4a2f78 0,transparent 55%),radial-gradient(90% 60% at 0% 100%,#2c1f52 0,transparent 60%),#1B1630}
+.brewcard .brewmoon{display:none}
+.brewcard .brewstar.nt1{top:70%!important}.brewcard .brewstar.nt2{top:12%!important}.brewmini .brewstar.nt2{top:92%!important}.brewmini .brewstar.nt3{top:84%!important}
 .brewcard .label{color:#FFC94F}.brewcard .bq{font-size:23px!important;margin-right:0!important;text-wrap:pretty}
 .brewcard .con .ln{width:0;display:none}.brewcard .con .n{margin-left:-4px;background:#2A1C47}.brewcard .con .n:first-child{margin-left:0}.brewcard .con .n.on{background:#FFC94F}
 /* habit cards on Today */
@@ -1342,7 +1344,7 @@ function haptic(kind){
     _hl.click();if(kind==='done')setTimeout(()=>{try{_hl.click();}catch(e){}},90);
   }catch(e){}
 }
-const BREW_STARS=[[8,14,9,0,3.4],[41,9,11,2.2,3.8,1],[34,88,10,0.3,3.6],[52,72,5,1.9,4],[78,84,7,2.9,3.4,1],[90,48,5,0.9,4.8],[86,92,4,2.4,4.1],[4,52,4,3.1,4.5],[62,10,6,1.2,4.3],[84,70,4,0.8,4.9],[95,28,5,2.1,4.0],[20,94,5,1.6,3.3,1],[60,92,4,3.0,4.4],[91,40,12,2.5,3.6,1],[5,30,4,1.9,4.6]].map(([x,y,z,d,u,g])=>`<span class="brewstar sp${g?' g':''}" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-delay:${d}s;animation-duration:${u}s"></span>`).join('');
+const BREW_STARS=[[8,14,9,0,3.4],[41,9,11,2.2,3.8,1],[34,88,10,0.3,3.6],[52,72,5,1.9,4],[78,84,7,2.9,3.4,1],[90,48,5,0.9,4.8],[86,92,4,2.4,4.1],[4,52,4,3.1,4.5],[62,10,6,1.2,4.3],[84,70,4,0.8,4.9],[95,28,5,2.1,4.0],[20,94,5,1.6,3.3,1],[60,92,4,3.0,4.4],[91,40,12,2.5,3.6,1],[5,30,4,1.9,4.6]].map(([x,y,z,d,u,g])=>`<span class="brewstar sp${g?' g':''}${x===91&&y===40?' nt1':x===95&&y===28?' nt2':x===90&&y===48?' nt3':''}" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-delay:${d}s;animation-duration:${u}s"></span>`).join('');
 function moonFrac(k){const P=29.530588861;const jd=parse(k).getTime()/86400000+2440587.5+0.5;return (((jd-2451550.09766)%P+P)%P)/P;}
 function moonSvg(k){
   const f=moonFrac(k),wax=f<.5,ff=wax?f:1-f,kk=Math.cos(2*Math.PI*ff),r=60,rx=Math.abs(kk)*r;

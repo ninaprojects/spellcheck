@@ -40,7 +40,12 @@ with sync_playwright() as pw:
         ck(f'{w} tap opens the pop-out with the question and her answer',pa.locator('.brewmini').count()==1 and 'A very long' in sh and 'Not yet' in sh,sh)
         ck(f'{w} pop-out has stars and four dots, no sky line',pa.locator('#brewsheet .skytag').count()==0 and pa.locator('#brewsheet .brewstar').count()>3 and pa.locator('#brewsheet .con .n').count()==4)
         ck(f'{w} unanswered card has no sky line',pu.locator('.brewcard .skytag').count()==0)
-        ck(f'{w} slim row keeps its stars',pa.locator('.brewmini .brewstar').count()>3)
+        VIS="(sel=>[...document.querySelectorAll(sel)].filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).length)"
+        ck(f'{w} slim row stars can be seen, not just in the page',pa.evaluate(VIS+"('.brewmini .brewstar')")>3,pa.evaluate(VIS+"('.brewmini .brewstar')"))
+        ck(f'{w} full card stars can be seen (Dec 16, option C)',pu.evaluate(VIS+"('.brewcard .brewstar')")>3,pu.evaluate(VIS+"('.brewcard .brewstar')"))
+        ck(f'{w} full card has no moon (the sky card has it)',pu.evaluate(VIS+"('.brewcard .brewmoon')")==0)
+        ck(f'{w} brew card has the night gradient, not flat',all('radial-gradient' in q.evaluate("getComputedStyle(document.querySelector('.brewcard')).backgroundImage") for q in (pu,pa)))
+        ck(f'{w} no brew star sits on the question line ends',pu.evaluate("document.querySelectorAll('.brewcard .brewstar.nt1,.brewcard .brewstar.nt2').length")==2 and pu.evaluate("getComputedStyle(document.querySelector('.brewcard .brewstar.nt1')).top")!='40%')
         ck(f'{w} pop-out fits the screen and does not scroll sideways',pa.evaluate("(()=>{const r=document.querySelector('#brewsheet .bs').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()"))
         pa.keyboard.press('Escape'); pa.wait_for_timeout(200)
         ck(f'{w} Escape closes the pop-out',pa.locator('#brewsheet').count()==0)
