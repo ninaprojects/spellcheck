@@ -3,6 +3,7 @@ Tap opens the full card, Hide folds it, Edit opens the box, Save folds it. Unans
 import os, json
 from datetime import datetime
 from playwright.sync_api import sync_playwright
+from brewseed import BREW_SEED
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -12,6 +13,7 @@ def ck(name,ok,detail=''):
     if not ok: fails+=1; print('FAIL',name,str(detail)[:300])
 LONG='A very long answer about a morning run and a slow coffee and a quiet walk with the dog around the whole block twice'
 def seed(page,mine):
+    page.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
     page.add_init_script("""localStorage.setItem('h3-whoami','Nina');localStorage.setItem('h3c-prof-Nina',JSON.stringify({setup:true}));
       localStorage.setItem('h3c-habits-Nina',JSON.stringify({a:{id:'a',name:'Move',type:'yesno',days:[1,1,1,1,1,1,1],shared:true,created:1,createdDay:'2026-11-01',preset:'move'}}));""")
     if mine: page.add_init_script("localStorage.setItem('h3c-qa-Nina',%s);"%json.dumps(json.dumps({'2026-11-10':{'t':LONG,'at':1}})))

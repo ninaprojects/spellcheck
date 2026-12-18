@@ -6,6 +6,7 @@ firebase-rules.json (targaryen, tests/rules) as the signed-in person, and must b
 Runs on a fake Firebase and a fake sign-in inside the page. Never touches the real database."""
 import os, sys, json, subprocess, tempfile
 from playwright.sync_api import sync_playwright
+from brewseed import BREW_SEED
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.abspath(os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE, '..', 'index.html')))
 fails = 0; checks = 0
@@ -81,6 +82,7 @@ def open_app(pw, query='', user='uNina', tree=None, hash='#today'):
             else: route.abort()
         else: route.continue_()
     pg.route('**/*', handler)
+    pg.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
     pg.add_init_script("window.__SEED=%s;window.__USER=%s;localStorage.setItem('h3-whoami','Nina');localStorage.setItem('h3c-prof-Nina',%s);localStorage.setItem('h3c-habits-Nina',%s);"
                        % (J(J(tree or seed())), J(user), J(J(PROF)), J(J({'a': HAB_A, 'b': HAB_B}))))
     pg.goto('file://' + APP + query + hash); pg.wait_for_timeout(900)

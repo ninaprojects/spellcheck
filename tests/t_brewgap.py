@@ -10,12 +10,14 @@ def ck(name,ok,detail=None):
     checks+=1
     if not ok: fails+=1; print('FAIL',name,'' if detail is None else str(detail)[:300])
 import os
+from brewseed import BREW_SEED
 APP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html')
 with sync_playwright() as pw:
     b=pw.chromium.launch();p=b.new_page(viewport={'width':390,'height':900});errs=[]
     p.on('pageerror',lambda e:errs.append(str(e)))
     p.route('**/*',lambda q: q.abort() if q.request.url.startswith('http') else q.continue_())
     p.clock.install(time=datetime.datetime(2026,12,12,9,0,0))
+    p.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
     p.add_init_script("localStorage.setItem('h3-whoami','Nina');localStorage.setItem('h3c-prof-Nina',JSON.stringify({setup:true}))")
     p.goto('file://'+os.path.abspath(APP)+'#today');p.wait_for_selector('#app');p.wait_for_timeout(800)
     days=p.evaluate("(()=>{const o=[];let k='2026-12-12';while(k<='2027-01-01'){o.push([k,brewQ(k)]);k=addDays(k,1)}return o})()")
