@@ -4,6 +4,7 @@ italic serif (class hsec). Small caps stay for labels: eyebrows, field labels, t
 Clock pinned to Nov 10 2026, Firebase blocked. Never touches the real database."""
 import os, json, datetime
 from playwright.sync_api import sync_playwright
+from brewseed import BREW_SEED
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -18,6 +19,7 @@ def go(b,w,h):
     ctx=b.new_context(viewport={'width':w,'height':900}); p=ctx.new_page(); errs=[]
     p.on('pageerror',lambda e: errs.append(str(e)))
     p.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+    p.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
     p.clock.install(time=datetime.datetime(2026,11,10,13,0,0)); p.add_init_script(SEED)
     p.goto('file://'+os.path.abspath(APP)+h); p.wait_for_selector('nav',timeout=15000); p.wait_for_timeout(600)
     return ctx,p,errs

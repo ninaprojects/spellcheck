@@ -3,6 +3,7 @@ Runs with Firebase blocked, so the app uses its local cache only. Never touches 
 import os, json, sys
 from datetime import datetime
 from playwright.sync_api import sync_playwright
+from brewseed import BREW_SEED
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -11,6 +12,7 @@ def ck(name,ok,detail=''):
     checks+=1
     if not ok: fails+=1; print('FAIL',name, detail if detail else '')
 def seed(page, others=None):
+    page.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
     page.add_init_script("""
       localStorage.setItem('h3-whoami','Nina');
       localStorage.setItem('h3c-prof-Nina',JSON.stringify({setup:true,big3:{sun:'Libra',moon:'Pisces',rising:''}}));

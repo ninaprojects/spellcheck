@@ -3,6 +3,7 @@ Currently updates in The Tea, and the new onboarding line. Clock pinned to Wed N
 by an in-memory stub. Never touches the real database."""
 import os, json, datetime
 from playwright.sync_api import sync_playwright
+from brewseed import BREW_SEED
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -33,6 +34,7 @@ def new(b,w,stub=True):
     page=ctx.new_page(); page.clock.install(time=datetime.datetime(2026,11,11,12,0,0))
     page.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
     if stub: page.add_init_script(STUB)
+    page.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
     page.add_init_script(INIT)
     errs=[]; page.on('pageerror',lambda e: errs.append(str(e)))
     return ctx,page,errs

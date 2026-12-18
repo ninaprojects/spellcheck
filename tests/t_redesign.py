@@ -3,6 +3,7 @@ Bigger groups: up to five faces in a circle row, then four and "+N"; the vibe ro
 counts say "of N" for the real group size; Spill it stays on the brew card."""
 import os, json, datetime
 from playwright.sync_api import sync_playwright
+from brewseed import BREW_SEED
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -18,6 +19,7 @@ def mk(b,w,scheme,hash,day=(2026,12,12,9,30),motion='no-preference'):
     ctx=b.new_context(viewport={'width':w,'height':800},color_scheme=scheme,reduced_motion=motion); p=ctx.new_page()
     p.clock.install(time=datetime.datetime(*day))
     p.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+    p.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
     p.add_init_script(INIT); errs=[]; p.on('pageerror',lambda e: errs.append(str(e)))
     p.goto('file://'+os.path.abspath(APP)+'#'+hash); p.wait_for_timeout(600)
     return ctx,p,errs

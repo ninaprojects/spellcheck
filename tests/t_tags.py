@@ -4,6 +4,7 @@ Clock pinned to Wed Dec 9 2026 4:10pm, no network, never touches the real databa
 import os, json, datetime, tempfile
 from playwright.sync_api import sync_playwright
 from PIL import Image
+from brewseed import BREW_SEED
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -26,6 +27,7 @@ with sync_playwright() as pw:
         ctx=b.new_context(viewport={'width':w,'height':850}); page=ctx.new_page()
         page.clock.install(time=datetime.datetime(2026,12,9,16,10,0))
         page.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+        page.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
         page.add_init_script(INIT)
         errs=[]; page.on('pageerror',lambda e: errs.append(str(e)))
         page.goto('file://'+os.path.abspath(APP)+'#today'); page.wait_for_selector('.habit')
@@ -107,6 +109,7 @@ with sync_playwright() as pw:
     ctx=b.new_context(viewport={'width':390,'height':850}); page=ctx.new_page()
     page.clock.install(time=datetime.datetime(2026,12,9,16,10,0))
     page.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+    page.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
     page.add_init_script(INIT+"""localStorage.setItem('h3c-pic-Kellye',JSON.stringify({k1:{day:'2026-12-09',hid:'',cap:'twins',at:1,sh:true,tg:['Nina']},k2:{day:'2026-12-09',hid:'',cap:'@Nina private',at:2,sh:false}}));""")
     page.goto('file://'+os.path.abspath(APP)+'#me'); page.wait_for_timeout(500)
     ck('her own Me profile shows photos she is tagged in, never private ones',page.locator('.tagsec .pcell').count()==1)
@@ -114,6 +117,7 @@ with sync_playwright() as pw:
     ctx=b.new_context(viewport={'width':390,'height':850}); page=ctx.new_page()
     page.clock.install(time=datetime.datetime(2026,12,9,16,10,0))
     page.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+    page.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
     page.add_init_script(INIT+"""localStorage.setItem('h3c-pic-Nina',JSON.stringify({n1:{day:'2026-12-08',hid:'o',cap:'hi',at:1,sh:true,tg:['Kellye']},n2:{day:'2026-12-08',hid:'p',cap:'',at:2,sh:false}}));""")
     errs=[]; page.on('pageerror',lambda e: errs.append(str(e)))
     page.goto('file://'+os.path.abspath(APP)+'#photo/Nina.n1'); page.wait_for_timeout(500)

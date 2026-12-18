@@ -4,6 +4,7 @@ whoever showed up today, never all yellow); opening Spill it brings Save and Can
 tabs are never moved."""
 import os, json, datetime
 from playwright.sync_api import sync_playwright
+from brewseed import BREW_SEED
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -18,6 +19,7 @@ def mk(b,w,scheme,hash,h=800):
     ctx=b.new_context(viewport={'width':w,'height':h},color_scheme=scheme,has_touch=True,is_mobile=True); p=ctx.new_page()
     p.clock.install(time=datetime.datetime(2026,12,15,9,30))
     p.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+    p.add_init_script(BREW_SEED) # the brew questions, from brew.json (file:// pages cannot fetch it)
     p.add_init_script(INIT); errs=[]; p.on('pageerror',lambda e: errs.append(str(e)))
     p.goto('file://'+os.path.abspath(APP)+'#'+hash); p.wait_for_timeout(600)
     return ctx,p,errs

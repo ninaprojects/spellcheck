@@ -992,31 +992,18 @@ const L_MILE={
 const CUR_LINES={reading:['{name} opened a new chapter','{name} turned a new page','{name} is deep in a new one'],watching:['{name} hit play on something new','{name} is on the couch with a new one','{name} queued up something new'],listening:['{name}\'s soundtrack just changed','{name} has a new one on repeat','{name} is setting the mood']};
 const L_GROUP=['{name} started {habit}. Peer pressure, but make it healthy.','{name} wants a {habit} club. Membership is free and mildly mandatory.','{name} started {habit}. Join before it gets awkward.','Group habit alert. {name} started {habit} and your presence is requested.'];
 const L_MOON=['{name} cast the {event} spell. The moon is taking credit.','{name} did the {event} spell. The tides are impressed.','{event} week. {name} cast the spell and the moon noticed.','{name} cast the {event} spell. Very lunar of them.','The moon is up to nonsense and {name} is in on it.','{name} cast the {event} spell. Feral behavior. We are proud.','{event}: everyone is acting unwell, and {name} cast the spell anyway.','{name} cast the {event} spell and did not ask anyone\'s permission.'];
-/* Brew questions. The 28 below were approved by Nina on Nov 5 2026. The card shows now that BREW_LIVE is true (turned on Nov 10 2026).
-   Add ?brew=preview to the URL to see the card early. The dated sky questions further down are still drafts and only show in preview. */
+/* Brew questions live in brew.json (Dec 17 2026, Nina: so the Monday brew sync never touches this script, and so a native app can
+   get new questions without an App Store update). The card shows while BREW_LIVE is true (turned on Nov 10 2026). Add ?brew=preview to
+   the URL to see the dated sky questions, which are still drafts. The app reads brew.json when it opens (brewLoad) and keeps the last good
+   copy on the phone (h3-brew), so it opens instantly and works offline. Until a copy is in hand BREW_OK is false: brewQ answers null and
+   writeSched writes nothing, so the push Worker never gets an empty brew schedule. */
 const BREW_LIVE=true;
 const BREW_PREVIEW=/[?&]brew=preview/.test(location.search);
-const Q_PHASE={
- 'New Moon':['Who or what are you entertaining this week? Names optional, details encouraged.','What is your plot twist this week, and who is in on it?',['New moon, blank page. What are you starting, and who gets the first look?','2026-12-12'],['What is the wish you are not saying out loud yet, and who would you tell first?','2026-12-12'],['New moon, new rumors. What do you want people saying about you by spring?','2026-12-15']],
- 'Waxing crescent':['What is making you glow this week? Tell us everything, or just enough.','What are you building in secret? Give us the trailer.',['What tiny thing have you started that could turn into a whole personality?','2026-12-12'],['What are you trying for the first time, even if you are bad at it? We will cheer.','2026-12-12'],['What is your tiny hope this week, the one you are playing very cool about?','2026-12-12'],['The moon is showing a little ankle. Give us a tiny peek at what you are up to.','2026-12-15'],['What new thing has you acting like a founding member after exactly one try?','2026-12-15']],
- 'First quarter':['What did you almost bail on this week, and did you?','What is the main quest you keep dodging for a side quest?',['Half moon, half the work. What is the hardest part you are pretending is easy?','2026-12-12'],['What did you do this week that past you would have called impossible?','2026-12-12']],
- 'Waxing gibbous':['What is 90 percent done and living rent free in your head until it is finished?','What did you eat this week that deserves a standing ovation?',['What are you rehearsing in the shower right now? Give us the opening line.','2026-12-12'],['What are you so close to finishing you can taste it?','2026-12-12'],['Almost a full moon. What are you about to finish, and how are you celebrating?','2026-12-12'],['Pick your walk-out song for this week. Go.','2026-12-12'],['If this week had an entrance song, what would be playing?','2026-12-12']],
- 'Full Moon':['Full moon means no filter. What is the thing you would only say in this group?','What was your main character moment this week? Please include the soundtrack.',['Full moon, full receipts. What did you do this week that you would absolutely do again?','2026-12-12']],
- 'Waning gibbous':['Who deserves their flowers this week? Say it here, then go tell them.','What did you learn the hard way this week, so the rest of us do not have to?',['Who made you laugh the hardest this week, and what did they say?','2026-12-12']],
- 'Last quarter':['What is getting blocked, muted, or left on read this week? Habits count.','What did you outgrow this week? Pour one out.',['What has been the loudest voice in your head this week, and did you let it win?','2026-12-12'],['What did you say no to this week, and how good did it feel?','2026-12-12'],['What are you quietly retiring this week? A habit, a hobby, a pair of shoes.','2026-12-12']],
- 'Waning crescent':['Describe your perfect do-nothing day. Snacks and pajamas are mandatory.','What song has been on repeat this week? Embarrassing is welcome.',['Last sliver of the moon. What are you leaving behind, and does it deserve a goodbye text?','2026-12-12'],['What did you finally put down this week? A grudge, a tab, a heavy bag, anything.','2026-12-12'],['The moon is running on fumes. What is still getting your full effort?','2026-12-15'],['The moon is clocking out early. What are you officially no longer available for?','2026-12-15']]
-};
-const Q_SEASON={
- sco:['Scorpio season loves a secret. What are you not telling anyone yet?','What are you obsessed with right now, and does it text back?','Who in your life has the best poker face?','What would you do with one day of total power? Be specific.'],
- sag:['What is the most spontaneous thing you want to do before the year ends?','Sagittarius says what everyone is thinking. What are you thinking?','What was the funniest thing that happened to you this week? Embellish it.','What did you change your mind about this year?','What is the most unhinged thing on your bucket list?','Where would you go tomorrow if flights were free?','What is the luckiest thing that ever happened to you?','What risk are you glad you took?','What are you weirdly overconfident about?','What is one rule you are tired of following?','What could you give a surprisingly good talk on, for no reason?','What is the best advice you ignored?','What is a truth you are ready to say out loud?','What is the funniest travel disaster you have lived through?',['It\'s Sagittarius season, so winging it counts as a plan. What did you wing this week, and did you stick the landing?','2026-12-12'],['Sagittarius season is a bad influence with great intentions. Who is yours?','2026-12-12'],['Pour the mimosa, lose the filter. What are we finding out about you?','2026-12-12'],['Sagittarius season believes in luck. What are you crossing your fingers for before the year ends?','2026-12-12'],['Main quest who? Sagittarius season is for side quests. What is yours right now?','2026-12-12'],['Sagittarius season turns every errand into a side quest. What was your best one this year?','2026-12-12'],['Which one of us deserves a compliment right now, and what is it?','2026-12-12'],['What compliment have you been sitting on for someone in your life? Spill it here, then send it to them.','2026-12-12'],['Sagittarius season is honest to a fault. Give someone in this group a compliment they did not see coming.','2026-12-12']],
- cap:['Capricorn season is here and everyone suddenly has a five-year plan. What long game are you quietly playing?','Santa has a list and so do the Capricorns. What\'s at the top of yours?','What is your most Capricorn habit? Spreadsheets, schedules and color-coding all count.','Leftovers count as meal prep. What else are you calling discipline this week?',['Capricorn season is climbing season. What is your next rung, and who is holding the ladder?','2026-12-12'],['Capricorn season calls for a performance review. Give yourself one, and be generous.','2026-12-15'],['Capricorn season loves a boss. What are you the CEO of, even though nobody else applied?','2026-12-15']]
-};
+let Q_PHASE={},Q_SEASON={},SKY_Q={},SKY_RX_Q='',BREW_OK=false;
 /* Sign seasons (Sun entering the sign), Pacific dates checked Nov 5 2026. After Jan 19 2027 the moon phase pool runs every day until Aquarius questions are written. */
 function brewSeason(k){return k<='2026-11-21'?'sco':k<='2026-12-20'?'sag':k<='2027-01-19'?'cap':null;}
 /* Sky tags for the brew card. Dates are Pacific, checked against two sources and an astronomy library on Nov 5 2026. Later dates need re-checking before use. */
 const SKY_DAYS={'2026-11-08':'New Moon in Scorpio','2026-11-13':'Mercury and Venus turn forward','2026-11-22':'Sun enters Sagittarius','2026-11-24':'Full Moon in Gemini','2026-12-08':'New Moon in Sagittarius','2026-12-10':'Saturn turns forward','2026-12-21':'Sun enters Capricorn','2026-12-23':'Full Moon in Cancer'};
-const SKY_Q={'2026-11-08':'Scorpio runs the steamy stuff. What are you hoping to get into this month?','2026-11-13':'Everything is moving forward again. What have you been waiting to get back to?','2026-11-22':'Sagittarius season wants a plan and a plane ticket. Where to, and who is coming?','2026-11-24':'Full moon in Gemini, the talkative sign. Whose text are you leaving on read?','2026-12-08':'What are you about to be unreasonably brave about?','2026-12-10':'What did you say you would do, and are now actually going to do?','2026-12-21':'Longest night of the year. What are you building next year, and who is on the crew?','2026-12-23':'Full moon in Cancer, the homebody sign. Who makes you feel most at home?'};
-const SKY_RX_Q='Which ex is back in your head, and is it a visit or a stay?';
 const BREW_LINE='{name} answered today\'s brew. No spoilers until you do.';
 
 /* ---------- helpers ---------- */
@@ -1478,7 +1465,23 @@ function brewPick(i,k){ // walks the days from the start so a question is never 
   }
   return _bq.map[i];
 }
+/* brewApply takes brew.json's contents; anything malformed is ignored and the copy already in hand stays. */
+function brewApply(j){
+  if(!j||typeof j!=='object'||!j.phase||typeof j.phase!=='object'||!j.season||typeof j.season!=='object')return false;
+  Q_PHASE=j.phase;Q_SEASON=j.season;SKY_Q=(j.sky&&typeof j.sky==='object')?j.sky:{};SKY_RX_Q=typeof j.skyRx==='string'?j.skyRx:'';
+  _bq.used=new Set();_bq.at=-1;_bq.map={};BREW_OK=true;return true;
+}
+function brewLoad(){
+  let had='';try{had=localStorage.getItem('h3-brew')||'';if(had&&!brewApply(JSON.parse(had)))had='';}catch(e){had='';}
+  if(location.protocol==='file:')return; // a page opened from a file cannot fetch; the tests put the copy in h3-brew
+  fetch('brew.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('brew '+r.status);return r.text();}).then(t=>{
+    if(t===had)return;let j;try{j=JSON.parse(t);}catch(e){console.error('brew.json',e);return;}
+    if(!brewApply(j))return;try{localStorage.setItem('h3-brew',t);}catch(e){}
+    if(typeof renderSoft==='function')renderSoft();_schedAt=0;writeSched();
+  }).catch(e=>{if(!BREW_OK)console.warn('brew.json not loaded',e&&e.message);});
+}
 function brewQ(k){
+  if(!BREW_OK)return null;
   const i=Math.round((parse(k)-parse(SEASON_START))/86400000);if(i<0)return null;
   if(BREW_PREVIEW&&SKY_Q[k])return SKY_Q[k]; // dated drafts show only in preview until approved
   if(BREW_PREVIEW&&k>='2026-11-05'&&k<='2026-11-12')return SKY_RX_Q;
@@ -3533,7 +3536,7 @@ async function placeSearch(q){
    of the questions or the sky lines, so it can never drift from the app. Each person writes only her own record, quietly. */
 let _schedAt=0,_schedLast='';
 function writeSched(){
-  if(!me||!loaded||!db||BREW_PREVIEW||Date.now()-_schedAt<60000)return;_schedAt=Date.now();
+  if(!me||!loaded||!db||!BREW_OK||BREW_PREVIEW||Date.now()-_schedAt<60000)return;_schedAt=Date.now(); // no brew copy yet: write nothing, never an empty brew
   try{const t=todayK(),o={brew:{},sky:{}};try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(z)o.tz=z;}catch(e){}/* her time zone: the push Worker sends at her local time */
     for(let i=0;i<7;i++){const k=addDays(t,i);const q=brewQ(k);if(q)o.brew[k]=q;}
     for(let i=0;i<14;i++){const k=addDays(t,i);const ev=SKY_DAYS[k]||((moonEvents(k,k)[0]||{}).name)||'';if(!ev&&wd(k)!==2)continue;
@@ -4213,6 +4216,7 @@ function refreshNotifToken(){ // keeps this phone's push address fresh. One addr
     if(isStandalone()&&Date.now()-at>43200000)enableNotifs(true);
   }catch(e){}
 }
+brewLoad(); // the brew questions: the phone's copy now, brew.json a moment later
 if(NEW_MODE)newBoot().then(()=>{if(me){startSyncOnce();setTimeout(refreshNotifToken,1500);}render();}); // new data mode, or the old one if it can't start
 else if(me){startSyncOnce();setTimeout(refreshNotifToken,1500);}
 dataFlagCheck(); // the console switch: config/dataMode
