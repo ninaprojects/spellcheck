@@ -90,12 +90,12 @@ const ck = (name, ok, extra) => { checks++; if (!ok) { fails++; console.log('FAI
   }
   // ===== runMove (tools/move-run.mjs) against a fake database that enforces firebase-rules.json as Nina =====
   const RUN = await import(path.join(__dirname, '..', '..', 'tools', 'move-run.mjs'));
-  const fakeDb = (tree, uid) => {
+  const fakeDb = (tree, uid, enforceReads = false) => {
     const parts = (p) => String(p || '').split('/').filter(Boolean);
     const get = (p) => { let n = tree; for (const k of parts(p)) { if (n == null || typeof n !== 'object') return null; n = n[k]; } return n === undefined ? null : JSON.parse(JSON.stringify(n)); };
     const writes = [];
     const ref = (p) => ({
-      once: async () => ({ val: () => get(p) }),
+      once: async () => { if (enforceReads && !targaryen.database(rules, tree).as({ uid }).read('/' + parts(p).join('/')).allowed) throw new Error('PERMISSION_DENIED read ' + p); return { val: () => get(p) }; },
       orderByKey: () => ({ startAt: (a) => ({ endAt: (b) => ({ once: async () => { const o = get(p) || {}; const r = {}; for (const k of Object.keys(o).sort()) if (k >= a && k <= b) r[k] = o[k]; return { val: () => r }; } }) }) }),
       update: async (m) => {
         const ups = {}; for (const k in m) ups['/' + [...parts(p), ...parts(k)].join('/')] = m[k];
@@ -134,6 +134,14 @@ const ck = (name, ok, extra) => { checks++; if (!ok) { fails++; console.log('FAI
   ck('runMove write: the converted photo is a JPEG in pics, the original stays', /^data:image\/jpeg/.test(after.pics.uLauren.shared.big) && after.recalData['h3-pic-Lauren-big'] === BIG);
   ck('runMove write: a private habit lands only in priv', !JSON.parse(after.users.uNina.shared.habits).h2 && !!JSON.parse(after.users.uNina.priv.habits).h2);
   ck('runMove write: names written, account records kept', after.users.uLauren.shared.name === 'Lauren' && after.users.uLauren.person === 'Lauren');
+  // Reads follow the rules too: Nina cannot read the other three's private parts, and the read-back must not crash on them
+  // (it did until Dec 18, 2026, because this fake database used to allow every read).
+  fd = fakeDb(JSON.parse(JSON.stringify(openDb)), 'uNina', true); rep = await RUN.runMove({ db: fd, toJpeg, write: true });
+  ck('runMove write, reads enforced: finishes without a crash and without a stop', !rep.stopped && Array.isArray(rep.readBack), rep.stopped || rep.steps);
+  ck('runMove write, reads enforced: nothing mismatched', rep.readBack.length === 0, rep.readBack);
+  ck('runMove write, reads enforced: private parts of the others are counted as not readable', rep.unreadable > 0 && rep.matched > 0, { matched: rep.matched, unreadable: rep.unreadable });
+  const runSrc = require('fs').readFileSync(path.join(__dirname, '..', '..', 'tools', 'move-run.mjs'), 'utf8');
+  ck('move-run.mjs: the range end is the escape, never the raw character', !runSrc.includes('\uf8ff') && runSrc.includes("endAt('h3-\\uf8ff')"));
   const closed = JSON.parse(JSON.stringify(openDb)); closed.move.open = false; fd = fakeDb(closed, 'uNina');
   ck('runMove write: closing the window stops it', /move window/.test((await RUN.runMove({ db: fd, toJpeg, write: true })).stopped || ''));
   const asLauren = fakeDb(JSON.parse(JSON.stringify(openDb)), 'uLauren'); let threw = false;

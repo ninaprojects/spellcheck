@@ -6,8 +6,12 @@
 // which is the only place it can be set) and every coven member claimed and seated. Then:
 //   1. photo files, one write per person (files never change, so a repeat writes the same bytes)
 //   2. every record, in ONE write, so nobody is ever half moved
-//   3. reads everything back and compares it with the snapshot
+//   3. reads back everything this sign-in may read and compares it with the snapshot
 // recalData is never written or deleted here. Closing it is a later step, after the app and the Worker switch.
+//
+// The range end below is written as the escape \\uf8ff on purpose. As a raw character it is invisible and gets dropped when the
+// code is pasted into a page, and the query then matches nothing (found on move night, Dec 18, 2026). Since the content security
+// policy (PR #127) this file cannot be loaded into the app page as a file, so pasting it is how it runs.
 //
 // A photo too big for the rules (Lauren's Dec 11 photo was saved as a 4.2 MB PNG) is converted to JPEG at the same
 // size first (toJpeg), and the report says so. The original stays in recalData.
@@ -44,7 +48,7 @@ export async function runMove({ db, write = false, people = COVEN, home = 'coven
   }
 
   // Only the h3 records: the Round 1 and Round 2 archives stay where they are.
-  const all = (await val(db.ref('recalData').orderByKey().startAt('h3-').endAt('h3-'))) || {};
+  const all = (await val(db.ref('recalData').orderByKey().startAt('h3-').endAt('h3-\uf8ff'))) || {};
   report.steps.push('read ' + Object.keys(all).length + ' h3 records');
 
   for (const k of Object.keys(all)) {
@@ -73,9 +77,15 @@ export async function runMove({ db, write = false, people = COVEN, home = 'coven
   await db.ref().update(plan.records);
   report.steps.push('records: ' + Object.keys(plan.records).length + ' in one write');
 
-  const bad = [];
-  for (const [k, v] of Object.entries({ ...plan.records, ...plan.pics })) { const got = await val(db.ref(k)); if (got !== v) bad.push(k); }
-  report.readBack = bad;
-  report.steps.push(bad.length ? 'READ BACK FAILED for ' + bad.length + ' paths' : 'read back: every path matches');
+  // Read back what this sign-in may read. Other people's private parts (users/<uid>/priv, pics/<uid>/priv) are writable in the
+  // move window but never readable by the admin, so a refused read is counted, not treated as a failure: the write itself was
+  // accepted by the rules. (Move night, Dec 18, 2026: 88 matched, 14 were not readable, 0 mismatched.)
+  const bad = []; let matched = 0, unreadable = 0;
+  for (const [k, v] of Object.entries({ ...plan.records, ...plan.pics })) {
+    let got; try { got = await val(db.ref(k)); } catch (e) { unreadable++; continue; }
+    if (got === v) matched++; else bad.push(k);
+  }
+  report.readBack = bad; report.matched = matched; report.unreadable = unreadable;
+  report.steps.push(bad.length ? 'READ BACK FAILED for ' + bad.length + ' paths' : 'read back: ' + matched + ' match, ' + unreadable + ' not readable by this sign-in, 0 mismatches');
   return report;
 }
