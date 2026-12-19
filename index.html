@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-C5bQu09egMIEb06fnU1/HzcyyO3G+tb5iDtO8KnExT8=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-F5kweZKCNUJsxbooSYz0076dA8jNsMULlTLU9VGQyp4=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1083,6 +1083,11 @@ function dataFlagCheck(){
   }).catch(()=>{});}catch(e){} // unreadable (rules not published, or offline): keep what this phone already knows
 }
 let DATA_NEW=false; // true once the new mode is running on this phone
+/* THE INVITES HOLD (Nina, Dec 18, 2026): Release A (the faces door, Your people, Start a group, Send the invite, the invite page,
+   the invite faces and its What's new card) stays hidden after the console switch, because native and the first week come before
+   anyone new joins (roadmap steps 6c and 7). With the hold on, the new mode looks like the old one. To bring Release A back, change
+   false to true here. Tests turn it on with h3-invites-test, in automated browsers only, so no phone can switch it on. */
+const INVITES_ON=false||(()=>{try{return !!navigator.webdriver&&!!localStorage.getItem('h3-invites-test');}catch(e){return false;}})();
 const NX={uid:null,gids:[],home:null,uidOf:{},parts:{},booting:NEW_MODE,groups:[]};
 const SPLIT={habits:1,log:1,ts:1,pic:1}; // kinds that split into a shared part and a private part
 function sharedHid(hid){if(String(hid).startsWith('_spell_'))return true;const h=(D.habits[me]||{})[hid];return !!(h&&h.shared);}
@@ -1585,7 +1590,7 @@ function faceThumb(){
 async function inviteFace(){const f={f:String(me||'').slice(0,40),at:Date.now()};const p=await faceThumb();if(p)f.p=p;return f;}
 let _invSync=0;
 async function inviteSync(force){
-  if(!DATA_NEW||!loaded||!db||!me||(_invSync&&!force))return;_invSync=1;
+  if(!INVITES_ON||!DATA_NEW||!loaded||!db||!me||(_invSync&&!force))return;_invSync=1;
   try{const face=await inviteFace();
     for(const g of myGroups()){if(!g.code||!g.seat)continue;
       const cur=(await db.ref('invites/'+g.code).once('value')).val()||{};const up={};
@@ -1674,7 +1679,7 @@ async function startGroup(){
    then sign-in, then one join write (member entry, seat, the group on your account, friends both ways with everyone seated,
    your invite face). Claim in Safari first: the seat lives on the account, and the Home Screen app keeps its own storage. */
 function joinParts(){const p=(location.hash||'').slice(1).split('/');return {code:String(p[1]||'').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,8),seat:/^[1-8]$/.test(p[2]||'')?p[2]:''};}
-function pendingJoin(){try{const j=JSON.parse(localStorage.getItem('h3-join')||'null');return j&&j.code&&Date.now()-(+j.at||0)<864e5?j:null;}catch(e){return null;}}
+function pendingJoin(){if(!INVITES_ON)return null;try{const j=JSON.parse(localStorage.getItem('h3-join')||'null');return j&&j.code&&Date.now()-(+j.at||0)<864e5?j:null;}catch(e){return null;}}
 function clearJoin(){try{localStorage.removeItem('h3-join');}catch(e){}}
 async function loadInvite(code){
   let v=null;
@@ -1685,6 +1690,7 @@ async function loadInvite(code){
 }
 function joinShell(main,bottom){return `<div class="si join"><div class="top"><div class="brand">Spell Check</div></div><div class="center">${main}</div><div class="si-bot">${bottom||''}</div></div>`;}
 function viewJoin(){
+  if(!INVITES_ON)return joinShell(`<div class="h1 ftitle">This link has lost its magic.</div><div class="sec">Ask for a new one and we'll save you a spot.</div>`); // the invites hold
   if(!_siAuth&&!SI.err)siLoad();
   const {code,seat}=joinParts();
   if(!ui.inv||ui.inv.code!==code){ui.inv={code,st:'load'};loadInvite(code);}
@@ -1748,13 +1754,13 @@ function viewJoined(){
 const PPL_TIP_KEY='h3-tip-people';
 function pplTipSeen(){try{return !!localStorage.getItem(PPL_TIP_KEY);}catch(e){return true;}}
 function pplTipDone(){try{localStorage.setItem(PPL_TIP_KEY,'1');}catch(e){}}
-function pplTip(){return DATA_NEW&&!pplTipSeen()?`<div class="hint1 ppltip" role="note"><span>Those faces up top? Your people. Tap them, they won't mind.</span><button class="link" data-act="ppltip">Got it</button></div>`:'';}
+function pplTip(){return DATA_NEW&&INVITES_ON&&!pplTipSeen()?`<div class="hint1 ppltip" role="note"><span>Those faces up top? Your people. Tap them, they won't mind.</span><button class="link" data-act="ppltip">Got it</button></div>`:'';}
 function allWord(){const n=PEOPLE.length;return n===2?'Both':n>2&&n<9?'All '+['three','four','five','six','seven','eight'][n-3]:'All '+n;}
 function friendStack(){
   const t=todayK(),chId='_coven_'+weekStart(t);
   const showed=PEOPLE.filter(p=>anyShared(p,t)),covDone=PEOPLE.filter(p=>val(p,chId,t)>=1),waiting=PEOPLE.filter(p=>!anyShared(p,t));
   const showedLine=showed.length===PEOPLE.length?`${allWord()} showed up today.`:showed.length===0?'Nobody has shown up yet today. Do one thing to go first.':(showed.includes(me)?`${showed.length} of ${PEOPLE.length} showed up. Waiting on ${list(waiting)}.`:`${showed.length} of ${PEOPLE.length} showed up. Do one thing today to join ${list(showed)}.`);
-  if(DATA_NEW)return `<a class="strip door" href="#people" data-act="door" aria-label="${esc('Your people. '+showedLine)}"><span class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<span class="av${showed.includes(p)?' on':''}">${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</span>`).join('')}${PEOPLE.length>5?`<span class="av more">+${PEOPLE.length-4}</span>`:''}</span></a>`; // the whole row is the door to Your people (Nina, Dec 15)
+  if(DATA_NEW&&INVITES_ON)return `<a class="strip door" href="#people" data-act="door" aria-label="${esc('Your people. '+showedLine)}"><span class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<span class="av${showed.includes(p)?' on':''}">${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</span>`).join('')}${PEOPLE.length>5?`<span class="av more">+${PEOPLE.length-4}</span>`:''}</span></a>`; // the whole row is the door to Your people (Nina, Dec 15)
   return `<div class="strip" role="group" aria-label="${esc(showedLine+' '+covDone.length+' of '+PEOPLE.length+' did this week\'s coven habit.')}"><div class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+esc(p)}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(p)}'s vibe"`:` aria-label="${esc(p)}'s profile"`}>${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}${PEOPLE.length>5?`<a class="av more" href="#coven" aria-label="${PEOPLE.length-4} more in the coven">+${PEOPLE.length-4}</a>`:''}</div></div>`;
 }
 function topbar(){return `<div class="top"><div class="brand">Spell Check</div>${friendStack()}</div>`;}
@@ -2315,7 +2321,7 @@ function newsMark(ids){try{const a=newsSeen();ids.forEach(i=>{if(!a.includes(i))
 /* The releases she has not seen. A release dated after today is not out yet. One she has no history before is marked seen quietly. */
 function newsUnseen(){
   const t=todayK(),seen=newsSeen(),days=Object.keys(D.log[me]||{}),out=[],skip=[];
-  WHATS_NEW.forEach(e=>{if(e.k>t||seen.includes(e.id)||(e.nm&&!DATA_NEW))return;/* nm: only on phones in the new data mode, where the feature is */(days.some(k=>k<e.k)?out:skip).push(e);});
+  WHATS_NEW.forEach(e=>{if(e.k>t||seen.includes(e.id)||(e.nm&&!(DATA_NEW&&INVITES_ON)))return;/* nm: only on phones in the new data mode, where the feature is */(days.some(k=>k<e.k)?out:skip).push(e);});
   if(skip.length)newsMark(skip.map(e=>e.id));
   return out;
 }
@@ -2336,7 +2342,7 @@ function newsSheet(){
   return `<div class="chscrim${first?' in':''}" data-act="newsclose"></div><div class="wn${first?' in':''}" role="dialog" aria-modal="true" aria-labelledby="wnh0" tabindex="-1"><div class="wnl">What's new</div>${es.map((e,i)=>`<div class="wnh" id="wnh${i}">${esc(e.h)}</div>${newsRows(e)}`).join('')}<button class="pill" data-act="newsclose">Got it</button></div>`;
 }
 function viewNews(){
-  const t=todayK(),es=WHATS_NEW.filter(e=>e.k<=t&&(!e.nm||DATA_NEW));
+  const t=todayK(),es=WHATS_NEW.filter(e=>e.k<=t&&(!e.nm||(DATA_NEW&&INVITES_ON)));
   return sub(['#me/settings','Back'])+`<div class="body wnpage"><div class="h1">What's new</div>${es.map(e=>`<div><div class="wnd">${SHORT_DOW[wd(e.k)]} ${SHORT_MON[parse(e.k).getMonth()]} ${parse(e.k).getDate()}</div><div class="wnh">${esc(e.h)}</div>${newsRows(e)}</div>`).join('')}</div>`+nav();
 }
 /* The reveal card: only for milestones, once per habit and milestone on this phone. */
@@ -3037,7 +3043,7 @@ function viewMe(){
    <button class="mrow" data-act="birthedit" aria-expanded="${!!ui.birthOpen}"><div><div class="h2">Birth details</div><div class="small">${esc(birthSum||'Date, time and place. Makes your sky more yours.')}</div></div><span class="link" aria-hidden="true">${ui.birthOpen?'Close':(birthSum?'Edit':'Add')}</span></button>
    ${ui.birthOpen?`<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 14px"><div class="field"><label for="bd-date">Date</label><input id="bd-date" type="date" value="${esc(bd.date||'')}" data-in="birth-date"></div>${bd.noTime?'':`<div class="field"><label for="bd-time">Time, if you know it</label><input id="bd-time" type="time" value="${esc(bd.time||'')}" data-in="birth-time"></div>`}<button type="button" class="mrow" id="bd-notime" data-act="notime" role="checkbox" aria-checked="${!!bd.noTime}" style="min-height:44px;padding:4px 0;justify-content:flex-start"><span aria-hidden="true" style="width:22px;height:22px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;${bd.noTime?'background:#FFC2DC;border-color:#FFC2DC':''}">${bd.noTime?'✓':''}</span><span>I don’t know my birth time</span></button><div class="field"><label for="bd-place">Place of birth</label>${bd.placeLat!=null?`<div class="placepill"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(bd.place)}</span><button type="button" class="link" data-act="placechange">Change</button></div>`:`<input id="bd-place" type="text" value="${esc(bd.place||'')}" placeholder="Start typing a city" data-in="place-search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bd-results"><div id="bd-results" class="placelist" role="listbox"></div>${bd.place?'<div class="small">Pick a city from the list so we know exactly where.</div>':''}`}</div><div id="bd-calc" class="small" aria-live="polite"></div></div>`:''}
    <div class="mrow"><div><div class="h2">Notifications${notifNeedsAction()?'<i class="pdot" aria-label="Off"></i>':''}</div><div class="small">${esc(notifSub())}</div>${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}</div>${notifRowRight()}</div>
-   ${myGroups().length?`<a class="mrow" href="#people"><div><div class="h2">Groups</div><div class="small">${esc(myGroups().map(g=>g.name).join(', '))}</div></div><span class="link" aria-hidden="true">Manage</span></a>`:''}
+   ${INVITES_ON&&myGroups().length?`<a class="mrow" href="#people"><div><div class="h2">Groups</div><div class="small">${esc(myGroups().map(g=>g.name).join(', '))}</div></div><span class="link" aria-hidden="true">Manage</span></a>`:''}
    <a class="mrow" href="#news"><div><div class="h2">What's new</div></div><span class="link" aria-hidden="true">See all</span></a>
    <div class="vsub"><div><div class="h2">Vibe checks</div><div class="small">Nosy mode. Know the second she posts.</div></div><button type="button" class="vsw" role="switch" aria-checked="${vibePrefOn()}" aria-label="Vibe checks" data-act="vibepref"><b></b></button></div>
   </div>
@@ -3748,9 +3754,9 @@ function render(){
       case 'habit':html=viewDetail(ui.arg);break;
       case 'charms':html=viewCharms(ui.arg);break;
       case 'news':html=viewNews();break;
-      case 'groups':case 'people':if(myGroups().length)html=viewPeople();else{ui.arg='settings';html=viewMe();}break;
-      case 'group':html=myGroups().length?viewGroup(ui.arg):viewMe();break;
-      case 'newgroup':html=myGroups().length?viewNewGroup():viewMe();break;
+      case 'groups':case 'people':if(INVITES_ON&&myGroups().length)html=viewPeople();else{ui.arg='settings';html=viewMe();}break;
+      case 'group':html=INVITES_ON&&myGroups().length?viewGroup(ui.arg):viewMe();break;
+      case 'newgroup':html=INVITES_ON&&myGroups().length?viewNewGroup():viewMe();break;
       case 'edit':html=viewEdit(ui.arg);break;
       case 'sky':html=viewSky();break;
       case 'coven':html=viewCoven();break;
