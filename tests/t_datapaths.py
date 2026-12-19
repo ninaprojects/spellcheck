@@ -7,6 +7,7 @@ Runs on a fake Firebase and a fake sign-in inside the page. Never touches the re
 import os, sys, json, subprocess, tempfile
 from playwright.sync_api import sync_playwright
 from brewseed import BREW_SEED
+from pwwait import wait_js
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.abspath(os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE, '..', 'index.html')))
 fails = 0; checks = 0
@@ -112,7 +113,7 @@ with sync_playwright() as pw:
 
     # ---------- new mode ----------
     b, pg, errs = open_app(pw, '?data=new')
-    pg.wait_for_function('DATA_NEW===true', timeout=5000)
+    wait_js(pg, 'DATA_NEW===true', timeout=5000)
     today = pg.evaluate('todayK()')
     ck('new mode: starts when signed in and in a group', pg.evaluate('DATA_NEW') is True)
     ck('new mode: the switch is remembered on this phone', pg.evaluate("localStorage.getItem('h3-data')") == 'new')
@@ -195,7 +196,7 @@ console.log(JSON.stringify({bad,n}));
         b.close()
 
     # ?data=old turns it off again
-    b, pg, errs = open_app(pw, '?data=new'); pg.wait_for_function('DATA_NEW===true', timeout=5000); b.close()
+    b, pg, errs = open_app(pw, '?data=new'); wait_js(pg, 'DATA_NEW===true', timeout=5000); b.close()
     b, pg, errs = open_app(pw, '?data=old')
     ck('?data=old turns the new mode off (and pins this phone to the old mode, t_dataswitch.py)', pg.evaluate('DATA_NEW') is False and pg.evaluate("localStorage.getItem('h3-data')") == 'old')
     b.close()

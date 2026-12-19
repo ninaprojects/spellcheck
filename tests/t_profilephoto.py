@@ -3,6 +3,7 @@ A friend's data arriving redraws the page, which used to rebuild the hidden file
 import os, json, datetime, tempfile
 from playwright.sync_api import sync_playwright
 from PIL import Image
+from pwwait import wait_js
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -29,7 +30,7 @@ with sync_playwright() as pw:
         # a friend's update redraws the page while the picker is open
         for _ in range(3): page.evaluate("render()")
         ck(f'{w} input survives redraws while the picker is open',page.evaluate("document.getElementById('pf')===window.__pf"))
-        fc.value.set_files(good); page.wait_for_function("localStorage.getItem('h3c-photo-Nina')")
+        fc.value.set_files(good); wait_js(page, "localStorage.getItem('h3c-photo-Nina')")
         ph=json.loads(page.evaluate("localStorage.getItem('h3c-photo-Nina')"))
         ck(f'{w} photo saved as a small JPEG',ph['d'].startswith('data:image/jpeg') and len(ph['d'])<120000)
         page.wait_for_selector('.phbig img')

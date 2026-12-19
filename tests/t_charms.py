@@ -4,6 +4,7 @@ charm that floats up on Today, the "Charm tomorrow" hint, and the approved wordi
 Runs with Firebase blocked, on the local cache, with the clock pinned. Never touches the real database."""
 import os, json, sys, datetime as dt
 from playwright.sync_api import sync_playwright
+from pwwait import wait_js
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -133,7 +134,7 @@ with sync_playwright() as pw:
     page.evaluate("localStorage.removeItem('h3-hint-hold');render()"); ck('(reset for the next check: the hint is back)',page.locator('.hint1').count()==1)
     # ---- opening a habit from its card (Dec 15 2026) ----
     go(page,'#habits','.hcard')
-    page.locator('.hcard').first.locator('.d7').click(); page.wait_for_function("location.hash==='#habit/a'")
+    page.locator('.hcard').first.locator('.d7').click(); wait_js(page, "location.hash==='#habit/a'")
     ck('Habits tab: tapping anywhere on the card opens the habit',page.locator('.chead .h1').inner_text()=='Move')
     go(page,'#today','.deck')
     hold=lambda id,ms,dx=0:page.evaluate("""([id,dx])=>{const t=document.querySelector('.deck [data-id="'+id+'"]').closest('.htile'),r=t.getBoundingClientRect(),o={bubbles:true,isPrimary:true,button:0,clientX:r.left+20,clientY:r.top+20};t.dispatchEvent(new PointerEvent('pointerdown',o));if(dx)t.dispatchEvent(new PointerEvent('pointermove',Object.assign({},o,{clientX:o.clientX+dx})));}""",[id,dx]) or page.clock.run_for(ms)
@@ -142,26 +143,26 @@ with sync_playwright() as pw:
     ck('Today: a short press does not open the habit',page.evaluate("location.hash")=='#today')
     hold('c',600,30); ck('Today: moving the finger (a scroll) cancels the hold',page.evaluate("location.hash")=='#today')
     page.evaluate("document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))")
-    hold('c',600); page.wait_for_function("location.hash==='#habit/c'")
+    hold('c',600); wait_js(page, "location.hash==='#habit/c'")
     ck('Today: press and hold a card opens that habit',page.locator('.chead .h1').inner_text()=='Stretch')
     ck('using the hold once also retires the hint',page.evaluate("localStorage.getItem('h3-hint-hold')")=='1')
     page.evaluate("document.querySelector('.top a.link').click()"); page.clock.run_for(100)
     ck('the tap that ends a hold lands on nothing: it does not press Back or tick anything',page.evaluate("location.hash")=='#habit/c' and page.evaluate("isDone('Nina',D.habits.Nina.c,todayK())")==was)
-    page.clock.run_for(1000); page.evaluate("document.querySelector('.top a.link').click()"); page.wait_for_function("location.hash!=='#habit/c'")
+    page.clock.run_for(1000); page.evaluate("document.querySelector('.top a.link').click()"); wait_js(page, "location.hash!=='#habit/c'")
     ck('and the next tap works as usual',True)
     go(page,'#today','.deck'); page.clock.run_for(1000)
     page.click('.deck [data-act=tog][data-id=c]'); ck('Today: a plain tap still ticks',page.evaluate("isDone('Nina',D.habits.Nina.c,todayK())")!=was)
     page.click('.deck [data-act=tog][data-id=c]')
     go(page,'#me','.jbx')
     # ---- The jewel box: every habit together ----
-    page.click('.jbx'); page.wait_for_function("document.querySelector('.chall .h1')&&document.querySelector('.chall .h1').textContent==='The jewel box'")
+    page.click('.jbx'); wait_js(page, "document.querySelector('.chall .h1')&&document.querySelector('.chall .h1').textContent==='The jewel box'")
     ck('The jewel box: title, total, the big charm and all ten compartments',page.locator('.chall .h1').inner_text()=='The jewel box' and page.locator('.chall .chcount').inner_text().strip().lower()=='15 charms' and page.locator('.chslide').count()==10 and page.locator('.chcell').count()==10)
     ck('The jewel box: counts add up across habits',page.evaluate("(()=>{const n={};charmAll('Nina').forEach(e=>{n[e.c]=(n[e.c]||0)+1;});return [...document.querySelectorAll('.chslide')].every(s=>+s.dataset.x===(n[s.dataset.c]||0));})()"))
     ck('The jewel box: opened from Me, the Me tab stays lit and Back goes to Me',page.locator('nav a.on').get_attribute('data-tab')=='me' and page.locator('.top a.link').first.get_attribute('href')=='#me')
     rows=page.locator('.bycard .byh'); ck('The jewel box: a row per habit with charms, most first, each 44px and a link',rows.count()==page.evaluate("Object.values(D.habits.Nina).filter(h=>charmEvents('Nina',h).length).length") and rows.first.get_attribute('href')=='#charms/a' and 'Move' in rows.first.inner_text() and page.evaluate("[...document.querySelectorAll('.byh')].every(r=>r.getBoundingClientRect().height>=44)"))
-    rows.first.click(); page.wait_for_function("location.hash==='#charms/a'&&document.querySelector('.chall .h1')&&document.querySelector('.chall .h1').textContent==='Move'")
+    rows.first.click(); wait_js(page, "location.hash==='#charms/a'&&document.querySelector('.chall .h1')&&document.querySelector('.chall .h1').textContent==='Move'")
     ck('a habit opened from The jewel box goes back to it',page.locator('.chall .h1').inner_text()=='Move' and page.locator('.top a.link').first.get_attribute('href')=='#charms' and page.locator('.bycard').count()==0)
-    go(page,'#today','.deck'); page.click('.chstrip.today'); page.wait_for_function("document.querySelector('.chall .h1')&&document.querySelector('.chall .h1').textContent==='The jewel box'")
+    go(page,'#today','.deck'); page.click('.chstrip.today'); wait_js(page, "document.querySelector('.chall .h1')&&document.querySelector('.chall .h1').textContent==='The jewel box'")
     ck('The jewel box: opened from Today, Back goes to Today',page.locator('.top a.link').first.get_attribute('href')=='#today' and page.locator('nav a.on').get_attribute('data-tab')=='today')
     page.evaluate("D.habits.Kellye={k1:{id:'k1',name:'Yoga',type:'yesno',days:[1,1,1,1,1,1,1],shared:true,created:1,createdDay:'2026-11-09'}};D.log.Kellye={'2026-11-24':{k1:1},'2026-12-08':{k1:1}};location.hash='#person/Kellye'"); page.wait_for_timeout(400)
     ck('charms stay private: nothing of them on a friend\'s page',page.locator('.hg').count()==0 and page.locator('.chstrip').count()==0 and page.locator('.jbx').count()==0)
@@ -171,7 +172,7 @@ with sync_playwright() as pw:
         go(p2,'#charms/a','.chtray')
         def title_is(pg,s):
             pg.clock.run_for(900)
-            try: pg.wait_for_function("s=>document.querySelector('.chhero .cht').textContent.startsWith(s)",arg=s,timeout=4000); return True
+            try: wait_js(pg, "s=>document.querySelector('.chhero .cht').textContent.startsWith(s)",arg=s,timeout=4000); return True
             except Exception: return False
         ck(f'{w} See all: ten compartments, the big one starts on the latest charm',p2.locator('.chcell').count()==10 and p2.locator('.chslide').count()==10 and p2.locator('.chhero .cht').inner_text().startswith('Clean slate'))
         ck(f'{w} the earned line is the cheeky one, with sparkles',p2.locator('.chhero .chs').inner_text()=='Done while the Moon was hiding' and 'lit' in p2.locator('.chhero').get_attribute('class'))

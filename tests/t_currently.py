@@ -2,6 +2,7 @@
 Clock pinned to Wed Nov 11 2026. Firebase blocked. The media Worker is mocked. Never touches the real database."""
 import os, json, datetime
 from playwright.sync_api import sync_playwright
+from pwwait import wait_js
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -99,7 +100,7 @@ with sync_playwright() as pw:
         ctx.close()
     # search down
     ctx,page,errs=new(b,390,'down'); load(page,'#me')
-    page.fill('#cur-listening','abc'); page.wait_for_function("document.getElementById('curres-listening').textContent.includes('not available')",timeout=4000)
+    page.fill('#cur-listening','abc'); wait_js(page, "document.getElementById('curres-listening').textContent.includes('not available')",timeout=4000)
     ck('search down: says so and offers typed','not available' in page.locator('#curres-listening').text_content())
     ctx.close()
     # empty profile

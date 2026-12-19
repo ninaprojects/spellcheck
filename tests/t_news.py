@@ -3,6 +3,7 @@ the Settings link, and the approved wording word for word. Runs with Firebase bl
 Never touches the real database."""
 import os, json, sys, datetime as dt
 from playwright.sync_api import sync_playwright
+from pwwait import wait_js
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -47,7 +48,7 @@ with sync_playwright() as pw:
     # ---- the page and the Settings link ----
     page.evaluate("location.hash='#me/settings'"); page.wait_for_selector('a.mrow[href="#news"]')
     row=page.locator('a.mrow[href="#news"]'); ck("Settings has a What's new row, 44px or more",row.locator('.h2').inner_text()=="What's new" and page.evaluate("document.querySelector('a.mrow[href=\"#news\"]').getBoundingClientRect().height")>=44)
-    row.click(); page.wait_for_function("location.hash==='#news'&&!!document.querySelector('.wnpage')")
+    row.click(); wait_js(page, "location.hash==='#news'&&!!document.querySelector('.wnpage')")
     ck("the What's new page: title, date, headlines and the four items",page.locator('.wnpage .h1').inner_text()=="What's new" and page.locator('.wnpage .wnd').first.inner_text().strip().lower()=='tue dec 15' and page.locator('.wnpage .wnh').all_inner_texts()==['Water you waiting for','We got you something shiny'] and page.locator('.wnpage .wnr').count()==4)
     ck('the page keeps the Me tab lit and goes back to Settings',page.locator('nav a.on').get_attribute('data-tab')=='me' and page.locator('.top a.link').first.get_attribute('href')=='#me/settings')
     ck('the page does not open the pop-up',page.locator('.wn').count()==0 and page.evaluate("document.documentElement.scrollWidth")<=390)
