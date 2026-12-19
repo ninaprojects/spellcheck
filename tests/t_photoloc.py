@@ -3,6 +3,7 @@ Clock pinned Nov 11 2026. Place and city lookups mocked. Never touches the real 
 import os, json, datetime, tempfile
 from playwright.sync_api import sync_playwright
 from PIL import Image
+from pwwait import wait_js
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -88,7 +89,7 @@ with sync_playwright() as pw:
     # lookups down: still can type
     ctx,page,seen,errs=setup(b,390,over_ok=False)
     page.click('.pill[data-act=picadd]'); page.set_input_files('#ps-lib',plain); page.wait_for_selector('#picsheet .prev')
-    page.click('#picsheet [data-act=locopen]'); page.wait_for_function("document.querySelector('#picsheet .loc-sub').textContent.includes('Couldn')")
+    page.click('#picsheet [data-act=locopen]'); wait_js(page, "document.querySelector('#picsheet .loc-sub').textContent.includes('Couldn')")
     ck('places down says so and offers the city','Just the city' in page.locator('#picsheet').text_content())
     page.fill('#loc-typed','Home'); page.click('#picsheet [data-act=locuse]')
     ck('places down: typing still works',page.locator('#picsheet .loc-text').text_content()=='Home')
@@ -96,7 +97,7 @@ with sync_playwright() as pw:
     # no device location, no GPS
     ctx,page,seen,errs=setup(b,390,geo=False)
     page.click('.pill[data-act=picadd]'); page.set_input_files('#ps-lib',plain); page.wait_for_selector('#picsheet .prev')
-    page.click('#picsheet [data-act=locopen]'); page.wait_for_function("document.querySelector('#picsheet .loc-sub').textContent.includes('type a place')",timeout=15000)
+    page.click('#picsheet [data-act=locopen]'); wait_js(page, "document.querySelector('#picsheet .loc-sub').textContent.includes('type a place')",timeout=15000)
     ck('no location at all: type a place offered',page.locator('#loc-typed').count()==1)
     page.keyboard.press('Escape'); ck('Escape closes the panel first',page.locator('#picsheet .loc-panel').count()==0 and page.locator('#picsheet:not([hidden])').count()==1)
     ctx.close(); b.close()

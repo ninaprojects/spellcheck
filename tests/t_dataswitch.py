@@ -5,6 +5,7 @@ A coven phone left on the old mode while the switch is on shows the claim card a
 Runs on a fake Firebase and a fake sign-in inside the page. Never touches the real database."""
 import os, json
 from playwright.sync_api import sync_playwright
+from pwwait import wait_js
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.abspath(os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE, '..', 'index.html')))
 fails = 0; checks = 0
@@ -82,7 +83,7 @@ def open_app(pw, flag, query='', user='uNina', cache=None, pinned=None, claimed=
     return b, pg, errs
 
 def settle(pg, loads, ms=8000):
-    try: pg.wait_for_function(f"+sessionStorage.getItem('loads')>={loads}&&document.readyState==='complete'", timeout=ms)
+    try: wait_js(pg, f"+sessionStorage.getItem('loads')>={loads}&&document.readyState==='complete'", timeout=ms)
     except Exception: pass
     pg.wait_for_timeout(900)
 
