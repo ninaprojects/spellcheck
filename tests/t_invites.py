@@ -77,7 +77,7 @@ STUB = r"""
 })();
 """
 
-def open_app(pw, tree, user='uNina', who='Nina', hash='#today', query='', ua=None, flag=True, width=390):
+def open_app(pw, tree, user='uNina', who='Nina', hash='#today', query='', ua=None, flag=True, width=390, invites=True):
     b = pw.chromium.launch()
     ctx = b.new_context(viewport={'width': width, 'height': 844}, device_scale_factor=2 if SHOTS else 1, **({'user_agent': ua} if ua else {}))
     pg = ctx.new_page()
@@ -90,7 +90,7 @@ def open_app(pw, tree, user='uNina', who='Nina', hash='#today', query='', ua=Non
             else: route.abort()
         else: route.continue_()
     pg.route('**/*', handler)
-    init = "window.__SEED=%s;window.__USER=%s;window.__SHARED=[];navigator.share=(o)=>{window.__SHARED.push(o);return Promise.resolve();};" % (J(J(tree)), J(user))
+    init = ("localStorage.setItem('h3-invites-test','1');" if invites else '') + "window.__SEED=%s;window.__USER=%s;window.__SHARED=[];navigator.share=(o)=>{window.__SHARED.push(o);return Promise.resolve();};" % (J(J(tree)), J(user))
     if flag: init += "localStorage.setItem('h3-data-flag','new');"
     if who: init += "localStorage.setItem('h3-whoami',%s);localStorage.setItem('h3-claimed:'+%s,'1');localStorage.setItem('h3c-prof-'+%s,%s);" % (J(who), J(who), J(who), J(J(PROF)))
     pg.add_init_script(init)
@@ -356,6 +356,36 @@ with sync_playwright() as pw:
     go(pg, '#people')
     ck('old mode: #people falls back to Settings', 'Your people' not in body(pg))
     ck('old mode: no errors', not errs, errs)
+    b.close()
+
+    # ---------- THE INVITES HOLD (Nina, Dec 18, 2026): with the hold on, the new mode shows none of Release A ----------
+    ck('the hold is on in the shipped file', 'const INVITES_ON=false||' in open(APP, encoding='utf-8').read())
+    b, pg, errs = open_app(pw, seed(friends_out=True), invites=False)
+    ck('hold: the new mode is running', pg.evaluate('DATA_NEW') is True and pg.evaluate('INVITES_ON') is False)
+    ck('hold: the faces are not a door', pg.locator('.top a.strip.door').count() == 0)
+    ck('hold: each face opens that person again', pg.locator('.top .strip a.av').count() >= 2 and pg.locator('.top .strip a.av[href="#person/Lauren"]').count() == 1)
+    ck('hold: no tip about the faces', 'Your people' not in body(pg), body(pg)[:200])
+    pg.wait_for_timeout(600)
+    ck('hold: no invite face or group name is saved', not any(k.startswith('invites/') for k in ups(pg)), [k for k in ups(pg) if k.startswith('invites/')])
+    go(pg, '#me/settings')
+    ck('hold: no Groups row in Settings', pg.locator('a.mrow[href="#people"]').count() == 0)
+    for h in ['#people', '#groups', '#group/coven', '#newgroup']:
+        go(pg, h)
+        t = body(pg)
+        ck('hold: %s shows Me, not Your people' % h, 'Start a group' not in t and 'Send the invite' not in t and 'Your people' not in t and pg.locator('.gcard').count() == 0, t[:200])
+    go(pg, '#news')
+    ck("hold: the What's new page leaves the invites entry out", 'Velvet rope' not in body(pg) and 'Water you waiting for' in body(pg), body(pg)[:300])
+    ck('hold: the invites entry is not waiting to pop up', pg.evaluate("newsUnseen().every(e=>!e.nm)"))
+    ck('hold: no page errors', not errs, errs)
+    b.close()
+    # a working invite link reads as a dead link, signed out, and asks the database nothing
+    b, pg, errs = open_app(pw, seed(), user=None, who=None, hash='#join/SAGEABCD/2', invites=False)
+    t = body(pg)
+    ck('hold: an invite link shows the lost-its-magic page', 'This link has lost its magic.' in t and 'saved you a spot' not in t and 'Erin' not in t, t[:300])
+    ck('hold: no Claim my spot button', pg.locator('[data-act=claimspot]').count() == 0)
+    pg.evaluate("localStorage.setItem('h3-join',JSON.stringify({code:'SAGEABCD',seat:'2',at:Date.now()}))")
+    ck('hold: an invite kept on the phone is ignored', pg.evaluate('pendingJoin()') is None)
+    ck('hold: no page errors on the invite page', not errs, errs)
     b.close()
 
 print('t_invites.py: %d checks, %d failed' % (checks, fails))

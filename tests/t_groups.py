@@ -75,7 +75,7 @@ def open_app(pw, tree, query='?data=new', width=390, hash='#today'):
             else: route.abort()
         else: route.continue_()
     pg.route('**/*', handler)
-    pg.add_init_script("window.__SEED=%s;window.__USER='uNina';localStorage.setItem('h3-whoami','Nina');localStorage.setItem('h3-claimed:Nina','1');localStorage.setItem('h3c-prof-Nina',%s);"
+    pg.add_init_script("localStorage.setItem('h3-invites-test','1');window.__SEED=%s;window.__USER='uNina';localStorage.setItem('h3-whoami','Nina');localStorage.setItem('h3-claimed:Nina','1');localStorage.setItem('h3c-prof-Nina',%s);"
                        % (J(J(tree)), J(J(PROF))))
     pg.goto('file://' + APP + query + hash); pg.wait_for_timeout(1200)
     return b, pg, errs
