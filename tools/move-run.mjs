@@ -34,7 +34,8 @@ export async function runMove({ db, write = false, people = COVEN, home = 'coven
   const val = async (ref) => (await ref.once('value')).val();
   const stop = (why) => { report.stopped = why; log('STOPPED: ' + why); return report; };
 
-  const claims = (await val(db.ref('claims'))) || {};
+  const claims = {}; // one name at a time: the list of names is not readable (unique names, Dec 21, 2026)
+  for (const p of people) claims[p] = await val(db.ref('claims/' + p));
   const members = (await val(db.ref('groups/' + home + '/members'))) || {};
   const uidOf = {}, missing = [];
   for (const p of people) { const u = claims[p]; if (u && members[u]) uidOf[p] = u; else missing.push(p + (u ? ' (claimed, not seated)' : ' (not claimed)')); }

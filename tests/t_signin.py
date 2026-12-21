@@ -42,8 +42,8 @@ window.__authCalls = 0;
   };
   window.firebase = {
     initializeApp(){},
-    database(){ return { ref(path){ return {
-      once(){ return Promise.resolve(snap(read(path))); },
+    database(){ return { ref(path){ path = path || ''; return {
+      once(){ window.__READS=(window.__READS||[]); window.__READS.push(path); return Promise.resolve(snap(read(path))); },
       on(evt, cb){ setTimeout(()=>cb(snap(read(path))),0); }, off(){},
       set(v){ window.__SETS=(window.__SETS||[]); window.__SETS.push(path);
         if(path.indexOf('claims/')===0){ const p=path.slice(7);
@@ -52,6 +52,16 @@ window.__authCalls = 0;
           if(v.person && S['claims/'+v.person]!==user.uid) return Promise.reject(new Error('PERMISSION_DENIED')); }
         S[path]=v; return Promise.resolve(); },
       update(o){ window.__SETS=(window.__SETS||[]); window.__SETS.push(path); // the app updates the account record, never overwrites it
+        if(path===''){ // one write from the root, as in firebase-rules.json: a name and its claim land together or not at all
+          if(!user) return Promise.reject(new Error('PERMISSION_DENIED'));
+          const own='users/'+user.uid+'/', rec={}; let nm=null;
+          for(const k in o){ if(k.indexOf(own)===0){ rec[k.slice(own.length)]=o[k]; if(k===own+'name') nm=o[k]; } else if(k.indexOf('claims/')!==0) return Promise.reject(new Error('PERMISSION_DENIED')); }
+          for(const k in o){ if(k.indexOf('claims/')!==0) continue; const key=k.slice(7);
+            if(window.__race===key){ S[k]='racer'; window.__race=null; }
+            if(o[k]!==user.uid || (S[k]!==undefined && S[k]!==user.uid) || ['nina','kellye','lauren','carolina'].includes(key)) return Promise.reject(new Error('PERMISSION_DENIED')); }
+          if(nm!==null){ const key=nm.toLowerCase().replace(/[.#$\[\]\/]/g,''); const held=('claims/'+key in o)?o['claims/'+key]:S['claims/'+key]; if(held!==user.uid) return Promise.reject(new Error('PERMISSION_DENIED')); }
+          for(const k in o){ if(k.indexOf('claims/')===0) S[k]=o[k]; }
+          S['users/'+user.uid]=Object.assign({}, S['users/'+user.uid]||{}, rec); return Promise.resolve(); }
         if(path.indexOf('users/')===0){ if(!user || path!=='users/'+user.uid) return Promise.reject(new Error('PERMISSION_DENIED'));
           if(o.person && S['claims/'+o.person]!==user.uid) return Promise.reject(new Error('PERMISSION_DENIED')); }
         S[path]=Object.assign({}, S[path]||{}, o); return Promise.resolve(); },
@@ -143,11 +153,51 @@ with sync_playwright() as pw:
         ck(f'{w} empty name is caught',"Type the name" in T(p,'.si [role=alert]'))
         p.fill('#si-name','Erin'); p.click('[data-si=newsave]'); p.wait_for_selector("text=You're in, Erin.")
         S=p.evaluate('window.__S')
-        ck(f'{w} new person saved with no claim',(S.get('users/uG') or {}).get('name')=='Erin' and 'claims/Erin' not in S)
+        ck(f'{w} new person saved with their claim, in lower case',(S.get('users/uG') or {}).get('name')=='Erin' and S.get('claims/erin')=='uG' and 'claims/Erin' not in S)
+        ck(f'{w} the list of names is never read','claims' not in p.evaluate('window.__READS'),p.evaluate('window.__READS'))
         ck(f'{w} offers a phone as a second way in',p.locator('[data-si=addphone]').count()==1)
         p.click('[data-si=out]'); p.wait_for_selector('text=Come on in.')
         ck(f'{w} sign out goes back to the start',T(p,'.si .h1')=='Come on in.')
         ck(f'{w} no page errors (google)',not errs,errs)
         p.context.close()
+    # Unique names (roadmap step 2 part A, Dec 21, 2026): a taken name keeps them on the step with a fresh line each try
+    LINES=["Plot twist: there's already an Olivia. Add a last initial so we can tell you apart.",
+           'There can only be one Olivia here, and they got here first. Try a last initial or a nickname.',
+           'Two Olivias at one table? Not this season. Add a last initial or a nickname.',
+           'Olivia is spoken for. A last initial or a nickname will do the trick.']
+    for w in (360,390,430):
+        p,errs=new_page(b,w,{'claims/olivia':'someoneElse','claims/Nina':'uNina'})
+        p.goto('file://'+os.path.abspath(APP)+'#signin'); p.wait_for_timeout(400)
+        p.click('[data-si=google]'); p.wait_for_selector('text=Which witch are you?')
+        p.click('[data-si=new]'); p.wait_for_selector('#si-name')
+        seen=[]
+        for typed in ('Olivia','olivia','Olivia.','OLIVIA','Olivia'):
+            p.fill('#si-name',typed); p.click('[data-si=newsave]'); p.wait_for_timeout(250)
+            seen.append(T(p,'.si [role=alert]'))
+        exp=[LINES[0],LINES[1].replace('Olivia','olivia'),LINES[2],LINES[3].replace('Olivia','OLIVIA'),LINES[0]]
+        ck(f'{w} taken in any case or with a period, the four lines in order, then round again',seen==exp,seen)
+        ck(f'{w} they stay on the name step with what they typed',p.locator('#si-name').input_value()=='Olivia' and p.locator('text=Welcome in.').count()==1)
+        S=p.evaluate('window.__S')
+        ck(f'{w} nothing was saved for a taken name','users/uG' not in S and S.get('claims/olivia')=='someoneElse',S)
+        p.fill('#si-name','lauren'); p.click('[data-si=newsave]'); p.wait_for_timeout(250)
+        ck(f'{w} a coven name is taken for a new person too',T(p,'.si [role=alert]')=='There can only be one lauren here, and they got here first. Try a last initial or a nickname.',T(p,'.si [role=alert]'))
+        ck(f'{w} the taken line wraps on a small screen',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        # someone grabs the name between the check and the save
+        p.evaluate("window.__race='jo r'")
+        p.fill('#si-name','Jo  R'); p.click('[data-si=newsave]'); p.wait_for_timeout(300)
+        t=T(p,'.si [role=alert]')
+        ck(f'{w} a name taken a moment ago gets the taken line, not an error',"Jo R" in t and "didn't save" not in t,t)
+        p.fill('#si-name','Olivia R.'); p.click('[data-si=newsave]'); p.wait_for_selector("text=You're in, Olivia R..")
+        S=p.evaluate('window.__S')
+        ck(f'{w} a different name saves with its claim',(S.get('users/uG') or {}).get('name')=='Olivia R.' and S.get('claims/olivia r')=='uG',S)
+        ck(f'{w} the list of names is never read (taken flow)','claims' not in p.evaluate('window.__READS'))
+        ck(f'{w} no page errors (taken)',not errs,errs)
+        p.context.close()
+    p,errs=new_page(b,390); p.goto('file://'+os.path.abspath(APP)+'#signin'); p.wait_for_timeout(300)
+    pl=p.evaluate("['James','Max','Inez','Sasha','Mitch','Kellye','Lauren V'].map(namePlural)")
+    ck('plurals for the Not this season line',pl==['Jameses','Maxes','Inezes','Sashas','Mitches','Kellyes','Lauren Vs'],pl)
+    ck('name keys match the rules',p.evaluate("[nameKey('Lauren V.'),nameKey('A#b$c[d]e/f'),nameKey('ZOË')]")==['lauren v','abcdef','zoë'])
+    ck('names are tidied before saving',p.evaluate("[nameClean('  Jo   R  '),nameClean('<b>Al</b>'),nameClean('x'.repeat(50)).length]")==['Jo R','bAl/b',40])
+    p.context.close()
 print('t_signin:','FAIL' if fails else 'PASS')
 raise SystemExit(1 if fails else 0)
