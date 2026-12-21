@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-eeLQUTnvhFpxTisp3nzu9+cp801DCbdbeO6g35FqKhc=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-TtQ9Oz/gyq4OW9csXspnH9vgZEQ8nYl1tiAcHiFHJDQ=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -954,7 +954,7 @@ a.gcard.go{display:block;text-decoration:none;color:inherit}
    recalData/h3-<kind>-<Person>. Each person writes only her own records.
    The Round 1 and Round 2 apps are read-only archives (round1.html, old-app.html).
    ============================================================ */
-const COVEN=['Nina','Kellye','Lauren','Carolina']; // the four names that can be claimed at sign-in
+const COVEN=['Nina','Kellye','Lauren','Carolina']; // the coven's four names: the picker at sign-in, and taken in every spelling for anyone new
 let PEOPLE=COVEN.slice(); // the new data mode replaces this with your groups' members (setPeople)
 const SEASON_START='2026-11-05';
 const FB={apiKey:"AIzaSyBMsNA93P1g8ND5OLMPFh6uSBSEDlOz8mk",authDomain:"cast-and-check.firebaseapp.com",projectId:"cast-and-check",storageBucket:"cast-and-check.firebasestorage.app",messagingSenderId:"936031353099",appId:"1:936031353099:web:312bb33e8939843497ca0e",databaseURL:"https://cast-and-check-default-rtdb.firebaseio.com/"};
@@ -3649,7 +3649,7 @@ async function joinFromTicket(u,p){
 /* ---------- Sign-in (two groups, step 2b, Dec 2026). Hidden at #signin until the coven moves to accounts (step 6).
    Firebase sign-in loads only when this page opens, so nobody else pays for it. It writes only users/<uid> and
    claims/<Person>, never recalData. Google uses the popup (tested in the iPhone Home Screen app, Dec 8). ---------- */
-const SI={step:'start',phone:'',code:'',err:'',busy:false,who:null,asking:false,user:null,rec:null,claims:{},conf:null,ver:null,linking:false,name:''};
+const SI={takenN:0,step:'start',phone:'',code:'',err:'',busy:false,who:null,asking:false,user:null,rec:null,claims:{},conf:null,ver:null,linking:false,name:''};
 const SI_TEXT={
   'auth/invalid-phone-number':"That number doesn't look right. Check it and try again.",
   'auth/missing-phone-number':'Type your phone number first.',
@@ -3662,6 +3662,26 @@ const SI_TEXT={
   'auth/popup-blocked':'The Google window was blocked. Try again.',
   'auth/operation-not-allowed':"That way of signing in isn't switched on yet."
 };
+/* ---------- Unique names (roadmap step 2 part A, decided by Nina Dec 20, 2026, built Dec 21). A name belongs to one
+   person. Anyone signing in as someone new claims claims/<key> in the same write as users/<uid>/name, where the key is
+   the name in lower case without . # $ [ ] / (nameKey; firebase-rules.json does the same, so change both together).
+   The four coven names stay as they were (claims/Nina and so on) and are taken in every spelling. Claims are read one
+   name at a time, never as a list, so nobody can browse who uses Spell Check. Lines approved by Nina Dec 21, all four,
+   shown in order, one per try (NAME_TAKEN). ---------- */
+const NAME_TAKEN=[
+ "Plot twist: there's already {a} {name}. Add a last initial so we can tell you apart.",
+ 'There can only be one {name} here, and they got here first. Try a last initial or a nickname.',
+ 'Two {names} at one table? Not this season. Add a last initial or a nickname.',
+ '{name} is spoken for. A last initial or a nickname will do the trick.'
+];
+function nameKey(n){return String(n==null?'':n).toLowerCase().replace(/[.#$\[\]\/]/g,'');}
+function nameClean(n){return cleanName(n).replace(/\s+/g,' ').slice(0,40).trim();} // the rules refuse leading, trailing or double spaces
+function namePlural(n){return /(s|x|z|ch|sh)$/i.test(n)?n+'es':n+'s';}
+function nameTaken(n){const t=NAME_TAKEN[(SI.takenN||0)%NAME_TAKEN.length];SI.takenN=(SI.takenN||0)+1;
+  const v=n.replace(/\.+$/,'')||n; // "Olivia." reads as Olivia inside the line
+  return fill(t,{name:v,names:namePlural(v),a:/^[aeiou]/i.test(v)?'an':'a'});}
+async function nameHolder(k){if(COVEN.some(p=>p.toLowerCase()===k))return 'coven';const v=(await db.ref('claims/'+k).once('value')).val();return typeof v==='string'?v:null;}
+async function covenClaims(){const o={};const r=await Promise.all(COVEN.map(p=>db.ref('claims/'+p).once('value')));COVEN.forEach((p,i)=>{const v=r[i].val();if(v)o[p]=v;});return o;}
 function siErr(e){const c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';return SI_TEXT[c]||'Something went wrong. Try again.';}
 function siFmt(v){let d=String(v||'').replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);d=d.slice(0,10);if(!d)return '';if(d.length<4)return '('+d;if(d.length<7)return '('+d.slice(0,3)+') '+d.slice(3);return '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);}
 function siE164(v){let d=String(v||'').replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);return d.length===10?'+1'+d:null;}
@@ -3680,8 +3700,8 @@ function siDraw(){if(ui.route==='signin')render();}
 function siHas(u,p){return !!(u&&(u.providerData||[]).some(x=>x.providerId===p));}
 async function siAfter(u){
   try{
-    const [r,c]=await Promise.all([db.ref('users/'+u.uid).once('value'),db.ref('claims').once('value')]);
-    SI.rec=r.val();SI.claims=c.val()||{};
+    const [r,c]=await Promise.all([db.ref('users/'+u.uid).once('value'),covenClaims()]);
+    SI.rec=r.val();SI.claims=c;
     const has=SI.rec&&(SI.rec.person||SI.rec.name);
     SI.step=has?'done':(SI.step==='new'||pendingJoin()?'new':'claim');
     if(has&&pendingJoin()){SI.busy=false;siDraw();joinPending(u);return;} // signed in from an invite: take the seat
@@ -3719,15 +3739,21 @@ async function siAct(a){
   if(a==='noask'){SI.asking=false;siDraw();return;}
   if(a==='claim'){const p=SI.who,u=SI.user;if(!p||!u||!COVEN.includes(p))return;SI.busy=true;siDraw();
     try{await db.ref('claims/'+p).set(u.uid);}
-    catch(e){SI.busy=false;SI.asking=false;SI.err=`Someone already claimed ${p}. If that was a mistake, ask Nina.`;try{SI.claims=(await db.ref('claims').once('value')).val()||{};}catch(x){}siDraw();return;}
+    catch(e){SI.busy=false;SI.asking=false;SI.err=`Someone already claimed ${p}. If that was a mistake, ask Nina.`;try{SI.claims=await covenClaims();}catch(x){}siDraw();return;}
     try{SI.rec={person:p,at:Date.now(),how:siHow(u)};await db.ref('users/'+u.uid).update(SI.rec);SI.step='done';markClaimed(p);await joinFromTicket(u,p);SI.reopen=DATA_FLAG==='new'&&!DATA_NEW&&!modePinned();}
     catch(e){SI.err="Your name is saved, but your account didn't finish. Try again.";}
     SI.busy=false;SI.asking=false;siDraw();return;}
   if(a==='new'){SI.step='new';siDraw();return;}
-  if(a==='newsave'){const n=cleanName(SI.name).slice(0,40);if(!n){SI.err='Type the name you go by.';siDraw();return;}
+  if(a==='newsave'){const n=nameClean(SI.name),k=nameKey(n),u=SI.user;if(!n||!k){SI.err='Type the name you go by.';siDraw();return;}
     SI.busy=true;siDraw();
-    try{SI.rec={name:n,at:Date.now(),how:siHow(SI.user)};await db.ref('users/'+SI.user.uid).update(SI.rec);SI.step='done';if(pendingJoin()){SI.busy=false;joinPending(SI.user);return;}}
-    catch(e){SI.err="That didn't save. Check your connection and try again.";}
+    let held=null;
+    try{held=await nameHolder(k);}catch(e){SI.err="That didn't save. Check your connection and try again.";SI.busy=false;siDraw();return;}
+    if(held&&held!==u.uid){SI.err=nameTaken(n);SI.busy=false;siDraw();return;} // they keep what they typed and try another
+    try{const rec={name:n,at:Date.now(),how:siHow(u)},up={};for(const f in rec)up['users/'+u.uid+'/'+f]=rec[f];
+      if(held!==u.uid)up['claims/'+k]=u.uid; // the name and its claim land together or not at all
+      await db.ref().update(up);SI.rec=Object.assign({},SI.rec||{},rec);SI.step='done';if(pendingJoin()){SI.busy=false;joinPending(u);return;}}
+    catch(e){let h=null;try{h=await nameHolder(k);}catch(x){} // someone else took it a moment ago, or the save failed
+      SI.err=h&&h!==u.uid?nameTaken(n):"That didn't save. Check your connection and try again.";}
     SI.busy=false;siDraw();return;}
   if(a==='out'){try{const au=await siLoad();await au.signOut();}catch(e){}SI.step='start';SI.who=null;SI.rec=null;siDraw();return;}
 }

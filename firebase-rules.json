@@ -18,11 +18,14 @@
           ".validate": "newData.isString() && root.child('claims').child(newData.val()).val() === auth.uid"
         },
         "name": {
-          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40 && !newData.val().beginsWith(' ') && !newData.val().endsWith(' ') && !newData.val().contains('  ') && newData.parent().parent().parent().child('claims').child(newData.val().toLowerCase().replace('.', '').replace('#', '').replace('$', '').replace('[', '').replace(']', '').replace('/', '')).val() === auth.uid"
         },
         "shared": {
           ".read": "auth != null && (auth.uid === $uid || root.child('friends').child($uid).child(auth.uid).exists())",
-          ".write": "auth != null && root.child('move').child('open').val() === true && root.child('admins').child(auth.uid).val() === true && root.child('groups').child(root.child('move').child('g').val()).child('info').child('by').val() === auth.uid && root.child('groups').child(root.child('move').child('g').val()).child('members').child($uid).exists()"
+          ".write": "auth != null && root.child('move').child('open').val() === true && root.child('admins').child(auth.uid).val() === true && root.child('groups').child(root.child('move').child('g').val()).child('info').child('by').val() === auth.uid && root.child('groups').child(root.child('move').child('g').val()).child('members').child($uid).exists()",
+          "name": {
+            ".validate": "newData.isString() && (newData.val() === newData.parent().parent().child('person').val() || newData.val() === newData.parent().parent().child('name').val())"
+          }
         },
         "priv": {
           ".write": "auth != null && root.child('move').child('open').val() === true && root.child('admins').child(auth.uid).val() === true && root.child('groups').child(root.child('move').child('g').val()).child('info').child('by').val() === auth.uid && root.child('groups').child(root.child('move').child('g').val()).child('members').child($uid).exists()"
@@ -30,10 +33,10 @@
       }
     },
     "claims": {
-      ".read": "auth != null",
       "$person": {
-        ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
-        ".validate": "$person === 'Nina' || $person === 'Kellye' || $person === 'Lauren' || $person === 'Carolina'"
+        ".read": "auth != null",
+        ".write": "auth != null && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)",
+        ".validate": "$person === 'Nina' || $person === 'Kellye' || $person === 'Lauren' || $person === 'Carolina' || ($person === $person.toLowerCase() && $person !== 'nina' && $person !== 'kellye' && $person !== 'lauren' && $person !== 'carolina' && newData.parent().parent().child('users').child(auth.uid).child('name').isString() && newData.parent().parent().child('users').child(auth.uid).child('name').val().toLowerCase().replace('.', '').replace('#', '').replace('$', '').replace('[', '').replace(']', '').replace('/', '') === $person)"
       }
     },
     "codes": {

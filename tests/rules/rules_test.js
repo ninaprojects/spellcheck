@@ -195,6 +195,34 @@ ck('Nina cannot change admins from the app', !can(db(base, N).write('admins/' + 
 // Sign-in records from step 2b still behave
 ck('claim a free name', can(db(base, L).write('claims/Lauren', L)));
 ck('cannot take a claimed name', !can(db(base, E).write('claims/Nina', E)));
+// Unique names (roadmap step 2 part A, Dec 21, 2026): a name belongs to one person. A new person's name and its claim,
+// claims/<name in lower case without . # $ [ ] />, land in one write. The coven's four names are taken in every spelling.
+{
+  const nm = (uid, name, key) => ({ ['users/' + uid + '/name']: name, ['users/' + uid + '/at']: NOW, ['claims/' + key]: uid });
+  const C = { ...base, claims: { Nina: N, Lauren: L, Kellye: K, Carolina: 'uCaro' }, users: { ...base.users, [O]: undefined } };
+  delete C.users[O];
+  r = db(C, O).update('/', nm(O, 'Olivia', 'olivia'));
+  ck('names: a new person saves a name and claims it in one write', can(r), r.info);
+  const C2 = r.newDatabase;
+  ck('names: nobody else can take it', !can(db(C2, X).update('/', nm(X, 'Olivia', 'olivia'))));
+  ck('names: not in another case either', !can(db(C2, X).update('/', nm(X, 'OLIVIA', 'olivia'))) && !can(db(C2, X).update('/', nm(X, 'olivia', 'olivia'))));
+  ck('names: not with a period either', !can(db(C2, X).update('/', nm(X, 'Olivia.', 'olivia'))));
+  ck('names: the claim key must be the name as typed, lowered', !can(db(C, X).update('/', nm(X, 'Olivia', 'Olivia'))) && !can(db(C, X).update('/', nm(X, 'Olivia', 'olivia r'))));
+  ck('names: a claim must match your own name', !can(db(C, X).write('claims/olivia', X)) && !can(db(C, X).write('claims/someone', X)));
+  ck('names: a name cannot be saved without its claim', !can(db(C, X).update('/', { ['users/' + X + '/name']: 'Zed', ['users/' + X + '/at']: NOW })));
+  ck('names: a name cannot use a claim held by someone else', !can(db(C2, X).update('/', { ['users/' + X + '/name']: 'Olivia', ['users/' + X + '/at']: NOW })));
+  ck('names: the coven names are taken in any spelling', ['lauren', 'nina', 'kellye', 'carolina'].every(k => !can(db(C, X).update('/', nm(X, k[0].toUpperCase() + k.slice(1), k)))) && !can(db(C, X).update('/', nm(X, 'Lauren.', 'lauren'))));
+  r = db(C, X).update('/', nm(X, 'Lauren V.', 'lauren v'));
+  ck('names: a different name like Lauren V. is fine', can(r), r.info);
+  ck('names: no leading, trailing or double spaces', !can(db(C, X).update('/', nm(X, ' Zed', ' zed'))) && !can(db(C, X).update('/', nm(X, 'Zed ', 'zed '))) && !can(db(C, X).update('/', nm(X, 'Ze  d', 'ze  d'))));
+  ck('names: saving your own claimed name again is fine', can(db(C2, O).update('/', nm(O, 'Olivia', 'olivia'))));
+  ck('names: a claim cannot be removed or handed over', !can(db(C2, O).write('claims/olivia', null)) && !can(db(C2, O).write('claims/olivia', X)));
+  ck('names: one name can be looked up when signed in', can(db(C2, X).read('claims/olivia')) && !can(db(C2, null).read('claims/olivia')));
+  ck('names: the list of names cannot be read', !can(db(C2, X).read('claims')) && !can(db(C2, N).read('claims')));
+  ck('names: the coven claims still work as before', can(db({ ...base, claims: {} }, L).write('claims/Lauren', L)));
+  ck('names: the name friends see must be your own', can(db(C2, O).write('users/' + O + '/shared/name', 'Olivia')) && !can(db(C2, O).write('users/' + O + '/shared/name', 'Lauren')) && can(db(base, N).write('users/' + N + '/shared/name', 'Nina')) && !can(db(base, N).write('users/' + N + '/shared/name', 'Nina R')));
+  ck('names: accounts keep saving other things', can(db(base, E).update('/', { ['users/' + E + '/how']: 'phone' })));
+}
 ck('unknown root paths stay closed', !can(db(base, N).write('somewhere', 1)) && !can(db(base, N).read('somewhere')));
 
 // Start a group and invites (two groups, step 7, Release A): anyone signed in can start up to 3 groups, one numbered slot
@@ -231,7 +259,7 @@ ck('nobody else can write that seat', !can(db(s1, X).write('invites/RUNC2345/s/1
 ck('an invite photo has a small size limit', !can(db(s1, E).write('invites/RUNC2345/s/1', { f: 'Erin', p: 'data:image/jpeg;base64,' + 'A'.repeat(20000), at: NOW })));
 ck('an invite photo must be an image', !can(db(s1, E).write('invites/RUNC2345/s/1', { f: 'Erin', p: 'hello', at: NOW })));
 ck('nothing else goes in an invite', !can(db(s1, E).write('invites/RUNC2345/s/1', { f: 'Erin', at: NOW, uid: E })) && !can(db(s1, E).write('invites/RUNC2345/x', 1)));
-r = db(s1, O).update('/', { ...join(O, 'g-erin1', 'RUNC2345', 2, [E]), ['users/' + O + '/name']: 'Olivia', ['users/' + O + '/at']: NOW, ['users/' + O + '/groups/g-erin1']: NOW, 'invites/RUNC2345/s/2': { f: 'Olivia', at: NOW } });
+r = db(s1, O).update('/', { ...join(O, 'g-erin1', 'RUNC2345', 2, [E]), ['users/' + O + '/name']: 'Olivia', 'claims/olivia': O, ['users/' + O + '/at']: NOW, ['users/' + O + '/groups/g-erin1']: NOW, 'invites/RUNC2345/s/2': { f: 'Olivia', at: NOW } });
 ck('Olivia joins and adds her invite face in one write', can(r), r.info);
 let s2 = r.newDatabase;
 ck('Olivia reads her friends list', can(db(s2, O).read('friends/' + O)));
