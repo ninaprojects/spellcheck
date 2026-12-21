@@ -520,9 +520,10 @@ export async function habitsRun(env, now, opts = {}) {
       if (_calls + (token ? 1 : 2) > CALL_LIMIT - SEND_RESERVE) { queueLater(list.slice(i)); break; }
       try {
         if (!token) token = await getAccessToken(env);
-        await sendPush(env, token, tok, msg);
+        await sendPush(env, token, tok, { ...msg, k: msg.k || job });
         sent.push({ owner: person, job, ...msg });
         logSend(person, job, true);
+        tallySent(st, date, person, msg.k || job);
       } catch (e) { console.error(job, 'send failed for', person, e && e.message); logSend(person, job, false, e && e.message); }
     }
   };
@@ -1055,14 +1056,18 @@ export async function h3CommentsRun(env, now, opts = {}) {
       const tagged = items.find(i => i.role === 'tag');
       if (tagged) { // being tagged wins: the tag push, about that comment's post
         const copy = await loadCopy();
-        outbox.push({ person, tok, msg: { ...h3Fill(h3Pick(copy.TG, tagged.uid + person), { who: tagged.author, where: 'a comment' }, tagged.uid + person), target: 'post:' + tagged.eventKey } });
-      } else outbox.push({ person, tok, msg: composeComments(items) });
+        outbox.push({ person, tok, msg: { ...h3Fill(h3Pick(copy.TG, tagged.uid + person), { who: tagged.author, where: 'a comment' }, tagged.uid + person), target: 'post:' + tagged.eventKey, k: 'tag' } });
+      } else outbox.push({ person, tok, msg: { ...composeComments(items), k: 'comments' } });
     }
     // Claiming and sending must fit in this run's call budget, or the claimed pushes would be lost.
     // If they do not fit, claim nothing: the next minute starts with a fresh budget and sends them then.
     const need = 1 + (outbox.length ? 1 + outbox.length : 0);
     if (outbox.length && _calls + need > CALL_LIMIT) { console.log('h3 comments: busy minute, sending', outbox.length, 'next run'); return; }
-    if (changed) await writeKey(H3C_STATE_KEY, { init: true, seen: kept }, true); // claim before sending
+    // The sent tally (usage counter, Dec 20, 2026) rides along in this same claim write, so it costs no extra call.
+    // Here it counts pushes handed to sending, since the claim is saved first.
+    const tally = { sent: st.sent };
+    for (const { person, msg } of outbox) tallySent(tally, h3Date(now), person, msg.k);
+    if (changed) await writeKey(H3C_STATE_KEY, { init: true, seen: kept, ...(tally.sent ? { sent: tally.sent } : {}) }, true); // claim before sending
     if (!outbox.length) return;
     const token = await getAccessToken(env);
     for (const { person, tok, msg } of outbox) {
@@ -1104,12 +1109,29 @@ async function fetchAccessToken(env) {
   if (!r.ok) throw new Error('token ' + r.status + ' ' + (await r.text()).slice(0, 200));
   return (await r.json()).access_token;
 }
+// The usage counter (roadmap 1c, Nina Dec 18, 2026): every push carries a short kind (k, the job without its h3 prefix),
+// which sw.js hands to the app when the push is tapped. Data-only, like the rest; nothing on screen changes.
+export function pushKind(job) {
+  return String(job || '').replace(/^h3/, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'other';
+}
+// Pushes sent, per day (Pacific), person and kind, so taps can be read as tap rates. Kept in the Worker state that is
+// already saved after sending (h3-push-state > sent, and h3-cmt-push-state > sent for comment pushes): no extra calls.
+// Only the last 30 days are kept.
+export function tallySent(obj, day, person, job) {
+  const all = obj.sent = (obj.sent && typeof obj.sent === 'object') ? obj.sent : {};
+  const d = all[day] = all[day] || {};
+  const p = d[person] = d[person] || {};
+  const k = pushKind(job);
+  p[k] = (p[k] || 0) + 1;
+  const oldest = h3Add(day, -29);
+  for (const x of Object.keys(all)) if (x < oldest) delete all[x];
+}
 async function sendPush(env, accessToken, deviceToken, msg) {
   const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
   const r = await bfetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
     method: 'POST',
     headers: { 'authorization': 'Bearer ' + accessToken, 'content-type': 'application/json' },
-    body: JSON.stringify({ message: { token: deviceToken, data: { title: msg.title, body: msg.body, ...(msg.target ? { target: String(msg.target) } : {}) } } })
+    body: JSON.stringify({ message: { token: deviceToken, data: { title: msg.title, body: msg.body, ...(msg.target ? { target: String(msg.target) } : {}), ...(msg.k ? { k: pushKind(msg.k) } : {}) } } })
   });
   if (!r.ok) throw new Error('fcm ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }

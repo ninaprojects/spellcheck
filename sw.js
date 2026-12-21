@@ -49,11 +49,12 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Spell Check';
   const body = data.body || '';
   const target = String(data.target || '');
+  const k = String(data.k || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16); // what kind of push, for the usage counter
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       icon: 'icon-192.png',
-      data: { letters: isLetterPush(title) || target === 'letters', target }
+      data: { letters: isLetterPush(title) || target === 'letters', target, k }
     })
   );
 });
@@ -68,15 +69,17 @@ self.addEventListener('notificationclick', (event) => {
   const tgt = String(nd.target || '');
   const post = tgt.indexOf('post:') === 0 ? tgt.slice(5) : null; // a push about one post carries its id
   const tea = post !== null || tgt === 'tea';
-  const path = letters ? './index.html?push=letters#profile/letters'
-    : tea ? './index.html?push=tea' + (post ? '&post=' + encodeURIComponent(post) : '') + '#coven/tea'
-    : './';
+  const pk = String(nd.k || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'other'; // the push kind, counted by the app's usage counter (pt)
+  const path = letters ? './index.html?push=letters&pt=' + pk + '#profile/letters'
+    : tea ? './index.html?push=tea' + (post ? '&post=' + encodeURIComponent(post) : '') + '&pt=' + pk + '#coven/tea'
+    : './?pt=' + pk;
   const target = new URL(path, self.registration.scope).href;
   event.waitUntil((async () => {
     const wins = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const w of wins) {
       if (w.url && w.url.startsWith(self.registration.scope)) {
         try { await w.focus(); } catch (e) {}
+        try { w.postMessage({ type: 'push-tap', k: pk }); } catch (e) {}
         if (letters) { try { w.postMessage({ type: 'open-letters' }); } catch (e) {} }
         else if (tea) { try { w.postMessage({ type: 'open-post', key: post }); } catch (e) {} }
         return;

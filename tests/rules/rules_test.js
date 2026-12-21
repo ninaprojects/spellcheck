@@ -248,5 +248,23 @@ ck('a signed-out phone can read the switch', can(db(CFG, null).read('config/data
 ck('a signed-in phone can read the switch', can(db(CFG, K).read('config/dataMode')));
 ck('nobody can flip the switch from the app, not even an admin', !can(db(CFG, N).write('config/dataMode', 'old')) && !can(db(CFG, null).write('config/dataMode', 'old')) && !can(db(CFG, X).write('config', null)));
 
+// The usage counter (roadmap 1c, Dec 20, 2026): each account adds only to its own counts, only known count names and
+// only numbers, and only an admin (Nina) can read any of it, so nobody sees anyone's counts, their own included.
+{
+  const U = { ...base, usage: { [K]: { '2026-12-20': { open: 2 } }, [L]: { '2026-12-20': { open: 1 } } } };
+  ck('usage: a person adds to her own count', can(db(U, K).write('usage/' + K + '/2026-12-20/open', 3)));
+  ck('usage: a multi-path update of her own counts works', can(db(U, K).update('/', { ['/usage/' + K + '/2026-12-21/open']: 1, ['/usage/' + K + '/2026-12-21/o_morn']: 1, ['/usage/' + K + '/2026-12-21/app_home']: 1, ['/usage/' + K + '/2026-12-21/p_brew']: 1, ['/usage/' + K + '/2026-12-21/v_Ab3dE6gH']: 1, ['/usage/' + K + '/2026-12-21/notif_on']: 1 })));
+  ck('usage: she cannot write anyone else\'s counts', !can(db(U, K).write('usage/' + L + '/2026-12-20/open', 5)));
+  ck('usage: signed out writes nothing', !can(db(U, null).write('usage/' + K + '/2026-12-20/open', 5)));
+  ck('usage: only known count names', !can(db(U, K).write('usage/' + K + '/2026-12-20/note', 1)) && !can(db(U, K).write('usage/' + K + '/2026-12-20/p_Brew', 1)) && !can(db(U, K).write('usage/' + K + '/2026-12-20/tab_secret', 1)));
+  ck('usage: only numbers, never text', !can(db(U, K).write('usage/' + K + '/2026-12-20/open', 'hello')) && !can(db(U, K).write('usage/' + K + '/2026-12-20/open', -1)) && !can(db(U, K).write('usage/' + K + '/2026-12-20/open', { a: 1 })));
+  ck('usage: only date-shaped days', !can(db(U, K).write('usage/' + K + '/today/open', 1)) && !can(db(U, K).write('usage/' + K + '/2026-12-20x/open', 1)));
+  ck('usage: she can clear her own old day', can(db(U, K).write('usage/' + K + '/2026-12-20', null)));
+  ck('usage: she cannot wipe her whole record or anyone\'s', !can(db(U, K).write('usage/' + K, null)) && !can(db(U, K).write('usage', null)) && !can(db(U, K).write('usage/' + L + '/2026-12-20', null)));
+  ck('usage: the admin (Nina) reads everyone\'s counts', can(db(U, N).read('usage')) && can(db(U, N).read('usage/' + K)));
+  ck('usage: a person cannot read her own counts or anyone else\'s', !can(db(U, K).read('usage/' + K)) && !can(db(U, K).read('usage/' + L)) && !can(db(U, K).read('usage')));
+  ck('usage: signed out reads nothing', !can(db(U, null).read('usage')) && !can(db(U, null).read('usage/' + K + '/2026-12-20')));
+}
+
 console.log('rules_test.js: ' + checks + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);
