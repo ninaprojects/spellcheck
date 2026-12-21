@@ -53,7 +53,7 @@ globalThis.fetch = async (url, opts = {}) => {
   if (url.startsWith('https://oauth2.googleapis.com/token')) return new Response(JSON.stringify({ access_token: 'fake-access-token' }), { status: 200 });
   if (url.includes('fcm.googleapis.com')) {
     const m = JSON.parse(opts.body).message;
-    pushes.push({ to: m.token.replace('token-', ''), title: m.data.title, body: m.data.body, target: m.data.target });
+    pushes.push({ to: m.token.replace('token-', ''), title: m.data.title, body: m.data.body, target: m.data.target, k: m.data.k, keys: Object.keys(m.data), notification: 'notification' in m });
     return new Response('{}', { status: 200 });
   }
   return new Response('not mocked: ' + url, { status: 500 });
@@ -869,6 +869,42 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
   await runH('2026-11-17T16:35:00Z');
   check('local: no repeat of a push already sent under the old record', pushes.length === 2 && !pushes.some(x => x.to === 'Nina' || x.to === 'Lauren'), pushes.map(x => x.to));
   check('local: still under the call budget', W.callsUsed() < 46, W.callsUsed());
+}
+// ===== the usage counter: push kind and the sent tally (Dec 20, 2026) =====
+{
+  const habit = (o) => Object.assign({ id: 'h' + Math.random().toString(36).slice(2, 7), name: 'Read', type: 'yesno', target: 1, days: [1, 1, 1, 1, 1, 1, 1], archived: false }, o);
+  check('pushKind: the job without h3, letters and digits only', W.pushKind('h3brewanswer') === 'brewanswer' && W.pushKind('oneOffLauren') === 'oneofflauren' && W.pushKind('') === 'other' && W.pushKind('h3<x>') === 'x');
+  const t = {};
+  W.tallySent(t, '2026-11-20', 'Nina', 'h3brew'); W.tallySent(t, '2026-11-20', 'Nina', 'h3brew'); W.tallySent(t, '2026-11-20', 'Kellye', 'h3sky');
+  check('tallySent: counts per day, person and kind', t.sent['2026-11-20'].Nina.brew === 2 && t.sent['2026-11-20'].Kellye.sky === 1, t);
+  W.tallySent(t, '2026-12-20', 'Nina', 'h3vibe');
+  check('tallySent: keeps only the last 30 days', !t.sent['2026-11-20'] && t.sent['2026-12-20'].Nina.vibe === 1, Object.keys(t.sent));
+  // a scheduled push carries its kind, stays data-only, and is tallied in the state it already saves
+  resetWorld();
+  put('h3-habits-Nina', { r1: habit({ id: 'r1' }) });
+  pushes = []; await W.habitsRun(env, at('2026-11-06T03:30:00Z'), { fresh: true }); // Thu Nov 5, 7:30pm Pacific: the evening nudge
+  const calls1 = W.callsUsed();
+  check('usage: the evening nudge carries its kind', pushes.length === 1 && pushes[0].k === 'nudge', pushes);
+  check('usage: still data-only, only title, body, target and kind', pushes.every(x => !x.notification && x.keys.every(k => ['title', 'body', 'target', 'k'].includes(k))), pushes);
+  const st1 = JSON.parse(store['h3-push-state']);
+  check('usage: the sent tally is in the push state', st1.sent && st1.sent['2026-11-05'] && st1.sent['2026-11-05'].Nina.nudge === 1, st1.sent);
+  check('usage: the tally costs no extra calls (still under the budget)', calls1 < 46, calls1);
+  // comment pushes: kind and tally in the comment state
+  const NOW = '2026-11-12T20:00:00Z'; const ms = (iso, mins = 0) => new Date(iso).getTime() - mins * 60000;
+  resetWorld();
+  put('h3-cmt-Lauren', { 'pic:Kellye:k1': [{ id: 'c0', t: 'old', at: ms(NOW, 30) }] });
+  await W.h3CommentsRun(env, at(NOW), { fresh: true });
+  put('h3-cmt-Lauren', { 'pic:Kellye:k1': [{ id: 'c0', t: 'old', at: ms(NOW, 30) }, { id: 'c1', t: 'yes', at: ms(NOW, 1) }] });
+  put('h3-cmt-Carolina', { 'pic:Nina:n1': [{ id: 'c2', t: '@Lauren look', at: ms(NOW, 0), tg: ['Lauren'] }] });
+  pushes = []; await W.h3CommentsRun(env, at(NOW), { fresh: true });
+  const pk = pushes.find(x => x.to === 'Kellye'), pl = pushes.find(x => x.to === 'Lauren');
+  check('usage: a comment push carries the comments kind', pk && pk.k === 'comments', pushes);
+  check('usage: a tag push carries the tag kind', pl && pl.k === 'tag', pushes);
+  const cs = JSON.parse(store['h3-cmt-push-state']);
+  check('usage: comment pushes are tallied in the comment state', cs.sent && cs.sent['2026-11-12'].Kellye.comments === 1 && cs.sent['2026-11-12'].Lauren.tag === 1 && Array.isArray(cs.seen), cs);
+  pushes = []; await W.h3CommentsRun(env, at(NOW), { fresh: true });
+  const cs2 = JSON.parse(store['h3-cmt-push-state']);
+  check('usage: a quiet run keeps the comment tally as it was', pushes.length === 0 && cs2.sent && cs2.sent['2026-11-12'].Kellye.comments === 1, cs2.sent);
 }
 console.log('\n' + results.length + ' checks, ' + results.filter(x => !x).length + ' failed');
 process.exit(results.every(Boolean) ? 0 : 1);

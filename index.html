@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-PUO17es7+uB9pHifh1RERK46sQs8YTZLz/fdS4/nCBs=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-eeLQUTnvhFpxTisp3nzu9+cp801DCbdbeO6g35FqKhc=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1116,7 +1116,7 @@ let pending=0;
 function setSync(t){const el=document.getElementById('sync');if(el)el.textContent=t;}
 function track(pr,quiet){
   pending++;if(!quiet)setSync('Saving');
-  return pr.then(()=>{pending--;if(!pending&&!quiet)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');console.error(e);throw e;});
+  return pr.then(()=>{pending--;if(!pending&&!quiet)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');console.error(e);try{usage('fail');}catch(x){}throw e;});
 }
 function save(kind){
   if(!me)return;
@@ -1228,6 +1228,52 @@ function setRaw(path,value){ // tracked write for keys outside the h3 namespace 
   return track(db.ref(path).set(value));
 }
 function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}}
+/* ---------- THE USAGE COUNTER (roadmap step 1c, decided by Nina Dec 18, 2026, built Dec 20) ----------
+   Small daily counts per person in usage/<uid>/<local date>/<name>, readable only by an admin (Nina), never anything
+   typed. Signed-in phones only (the new data mode). Silent on purpose: no note, no switch, no Saving status. Each count
+   is a database increment, batched every few seconds, so offline counts go through later. Kept 180 days: once a day a
+   phone clears its own days 181 to 210 back. The names below are the only ones the rules accept (USAGE_RE). */
+const USAGE_RE=/^(open|o_(morn|aft|eve|late)|app_(home|web|native)|notif_(on|ask|blocked|ios|na)|v_[A-Za-z0-9]{8}|sky|sky_(morn|aft|eve|late)|skyf|tab_(today|tea|standings|photos|habits|me)|push|p_[a-z0-9]{1,16}|fail|err)$/;
+const USAGE_GAP=300000,USAGE_KEEP=180;
+const U={q:{},t:null,errs:0,routed:false};
+function usageBucket(h){return h>=5&&h<12?'morn':h>=12&&h<17?'aft':h>=17&&h<22?'eve':'late';}
+function usageApp(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return 'native';}catch(e){}return isStandalone()?'home':'web';}
+function usageVer(){ // the app's own script fingerprint (the policy's sha256), so every release has its own id
+  try{const m=/sha256-([A-Za-z0-9+/=]+)/.exec(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content);return (m[1].replace(/[^A-Za-z0-9]/g,'')+'00000000').slice(0,8);}catch(e){return '00000000';}
+}
+function usageNotif(){try{const s=notifState();return s==='unsupported'?'na':s;}catch(e){return 'na';}}
+function usage(k,n){
+  if(!USAGE_RE.test(k))return;
+  const key=todayK()+'/'+k;U.q[key]=(U.q[key]||0)+(n||1);
+  if(!U.t)U.t=setTimeout(usageFlush,4000);
+}
+function usageFlush(){
+  U.t=null;
+  if(NX.booting)return void(U.t=setTimeout(usageFlush,4000)); // the new mode is still starting: hold the counts
+  if(!DATA_NEW||!NX.uid||!db){U.q={};return;} // old mode and signed-out phones are not counted
+  let inc=null;try{inc=firebase.database.ServerValue.increment;}catch(e){}
+  if(typeof inc!=='function'){U.q={};return;}
+  const up={};for(const k in U.q)up['usage/'+NX.uid+'/'+k]=inc(U.q[k]);U.q={};
+  try{const t=todayK();if(localStorage.getItem('h3-u-prune')!==t){localStorage.setItem('h3-u-prune',t);for(let i=USAGE_KEEP+1;i<=USAGE_KEEP+30;i++)up['usage/'+NX.uid+'/'+addDays(t,-i)]=null;}}catch(e){}
+  if(Object.keys(up).length)db.ref().update(up).catch(e=>console.error('usage',e)); // never track(): the counter is silent and never counts its own failures
+}
+function usageSeen(){try{localStorage.setItem('h3-u-seen',String(Date.now()));}catch(e){}}
+function usageOpen(){ // an open: the app comes on screen after 5 minutes or more away (a reload or a quick switch is not a new open)
+  let last=0;try{last=+localStorage.getItem('h3-u-seen')||0;}catch(e){}
+  usageSeen();if(Date.now()-last<USAGE_GAP)return;
+  U.opened=true;usage('open');usage('o_'+usageBucket(NOW().getHours()));usage('app_'+usageApp());usage('notif_'+usageNotif());usage('v_'+usageVer());
+}
+function usagePush(k){k=String(k||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16)||'other';usage('push');usage('p_'+k);}
+function usageRoute(prev){ // a tab or Read your sky coming on screen
+  const r=ui.route;
+  const first=!U.routed&&U.opened;U.routed=true; // the screen the app opens on counts too, unless this load was only a reload
+  if(r==='sky'){if(prev!=='sky'||first){if(ui.sky&&ui.sky!==me)usage('skyf');else{usage('sky');usage('sky_'+usageBucket(NOW().getHours()));}}return;}
+  if(r===prev&&!first)return;
+  const tab={today:'today',coven:'tea',standings:'standings',photos:'photos',habits:'habits',me:'me'}[r];
+  if(tab)usage('tab_'+tab);
+}
+window.addEventListener('error',()=>{if(U.errs++<20)usage('err');}); // a count only, never the message
+window.addEventListener('unhandledrejection',()=>{if(U.errs++<20)usage('err');});
 async function enableNotifs(quiet){
   if(!me||!db)return;
   const wasOn=notifState()==='on';
@@ -3233,7 +3279,7 @@ function openPostFromPush(key){
     if(++n<12)setTimeout(tryFind,250);};
   setTimeout(tryFind,150);
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open-post')openPostFromPush(d.key||'');});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='push-tap')usagePush(d.k);if(d.type==='open-post')openPostFromPush(d.key||'');});
 function rxHtml(id){return `<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[id]||{})[g.k];const n=rxCount(id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;}
 function viewPhotos(){
   const f=ui.picF==='mine'?'mine':'all';const list=picList(f);const months={};
@@ -3524,6 +3570,7 @@ function route(){
   if(prev!==ui.route){ui.confirm=false;if(ui.route!=='add'&&ui.route!=='edit'&&ui.route!=='setup')ui.draft=null;if(ui.route==='edit'&&ui.draft&&ui.draft._id!==a)ui.draft=null;}
   if(prev!==ui.route||ui.lastHash!==prevHash){ui.cmt=null;ui.cmtText='';ui.vibe=null;}
   ui.enter=prev!==ui.route;render();window.scrollTo(0,0);
+  try{usageRoute(prev);}catch(e){}
 }
 
 /* ---------- birth place search (Open-Meteo geocoding: free, no key, city level) ---------- */
@@ -4232,11 +4279,13 @@ if(NEW_MODE)newBoot().then(()=>{if(me){startSyncOnce();setTimeout(refreshNotifTo
 else if(me){startSyncOnce();setTimeout(refreshNotifToken,1500);}
 dataFlagCheck(); // the console switch: config/dataMode
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.error('SW',e)));}
+usageOpen();
+try{const q=new URLSearchParams(location.search);if(q.has('pt')){usagePush(q.get('pt'));q.delete('pt');const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);}}catch(e){} // a push tap that opened the app
 route();
 try{const q=new URLSearchParams(location.search);if(q.get('push')==='tea'&&me){const pk=q.get('post')||'';history.replaceState(null,'',location.pathname+'#coven');setTimeout(()=>openPostFromPush(pk),300);}}catch(e){}
 // midnight rollover and tab refocus
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();refreshNotifToken();}});
-setInterval(()=>{if(!document.hidden&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){usageOpen();render();refreshNotifToken();}else{usageSeen();if(U.t){clearTimeout(U.t);usageFlush();}}});
+setInterval(()=>{if(!document.hidden){usageSeen();if(!(document.activeElement&&document.activeElement.tagName==='INPUT'))render();}},60000);
 
 </script>
 </body>

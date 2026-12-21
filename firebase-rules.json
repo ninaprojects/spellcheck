@@ -191,6 +191,18 @@
         }
       }
     },
+    "usage": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        "$day": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)",
+          "$k": {
+            ".validate": "$k.matches(/^(open|o_(morn|aft|eve|late)|app_(home|web|native)|notif_(on|ask|blocked|ios|na)|v_[A-Za-z0-9]{8}|sky|sky_(morn|aft|eve|late)|skyf|tab_(today|tea|standings|photos|habits|me)|push|p_[a-z0-9]{1,16}|fail|err)$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+          }
+        }
+      }
+    },
     "config": {
       ".read": true,
       ".write": false

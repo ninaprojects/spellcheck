@@ -22,6 +22,8 @@ How it reads data: two key-range reads (`orderBy="$key"`) fetch every `h3-*` rec
 
 The Worker holds no copy of the brew questions or the sky lines. The app writes `h3-sched-<Name>` (each person her own): her time zone, the brew question for the next 7 days and her sky days for the next 14, with her headline. If nobody has opened the app in a week, there is no brew push; if she has not opened it in two weeks, or has no Sun sign, there is no sky push.
 
+Usage counter (Dec 20, 2026, roadmap 1c): every push carries a short kind, `k` (the job without its `h3` prefix, so `brew`, `sky`, `vibe`, `comments`, `tag` and so on; `pushKind`), next to `title`, `body` and `target`. It is still data-only and nothing on screen changes. `sw.js` keeps it on the notification and hands it to the app on a tap, so the app can count taps by kind. The Worker also keeps a tally of pushes sent, `sent[<Pacific date>][<Name>][<kind>]`, for the last 30 days (`tallySent`): in `h3-push-state` for every push from `habitsRun` (counted after FCM accepts it, saved in the write the run already makes), and in `h3-cmt-push-state` for comment and tag pushes (counted when claimed, in the claim write). Neither adds a call.
+
 State: `h3-push-state` (`sched` per job and day, `morn`/`eve` line memory, `setLast` for keeping near-duplicate sets apart, `come` for comeback, `soc` for what the social job has already seen). The first run after this version deploys marks everything that already exists as seen and sends nothing from the social job.
 
 GH, CM and CU in `push-copy.json` must match `L_GROUP`, `L_MILE` and `CUR_LINES` in `index.html` word for word and in order. `tests/worker_test.mjs` checks this.
