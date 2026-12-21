@@ -679,6 +679,31 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
   check('one-off Lauren: respects her Coven activity switch', !pushes.some(isIt), pushes);
   check('one-off Lauren: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
 }
+// --- one-time push to everyone: the winter solstice, 5pm local (Dec 21, 2026) ---
+{
+  const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
+  const isIt = x => x.title === W.ONE_OFF_SOLSTICE.msg.title;
+  const kellyeMT = () => put('h3-sched-Kellye', { tz: 'America/Denver' });
+  resetWorld(); kellyeMT();
+  await runH('2026-12-21T23:55:00Z'); // 3:55pm Pacific, 4:55pm Mountain
+  check('solstice: nothing before 5pm local', !pushes.some(isIt), pushes);
+  await runH('2026-12-22T00:01:00Z'); // 4:01pm Pacific, 5:01pm Mountain
+  check('solstice: Kellye gets it at her 5pm', pushes.filter(isIt).length === 1 && pushes.find(isIt).to === 'Kellye', pushes);
+  await runH('2026-12-22T01:01:00Z'); // 5:01pm Pacific
+  const to = pushes.filter(isIt).map(x => x.to).sort().join();
+  check('solstice: the other three get it at their 5pm, Kellye not again', to === 'Carolina,Lauren,Nina', to);
+  await runH('2026-12-22T01:06:00Z');
+  check('solstice: never repeats', !pushes.some(isIt), pushes);
+  check('solstice: the approved words', W.ONE_OFF_SOLSTICE.msg.title === 'Lights out, candles on \u2726' && W.ONE_OFF_SOLSTICE.msg.body === 'The darkest night of the year is the turning point. Light a candle, wish big, and let the sun do the rest.');
+  check('solstice: no em dashes', !/[\u2013\u2014]/.test(W.ONE_OFF_SOLSTICE.msg.title + W.ONE_OFF_SOLSTICE.msg.body));
+  resetWorld(); await runH('2026-12-22T06:01:00Z'); // 10:01pm Pacific
+  check('solstice: nothing after 10pm local', !pushes.some(isIt), pushes);
+  resetWorld(); await runH('2026-12-23T01:01:00Z');
+  check('solstice: other days, nothing', !pushes.some(isIt), pushes);
+  resetWorld(); put('recal-notif-prefs:Lauren', { activity: false }); await runH('2026-12-22T01:01:00Z');
+  check('solstice: respects the Coven activity switch', pushes.some(isIt) && !pushes.some(x => isIt(x) && x.to === 'Lauren'), pushes);
+  check('solstice: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
+}
 // --- one-time push to Kellye: claim your name (Dec 15, 2026) ---
 {
   const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
