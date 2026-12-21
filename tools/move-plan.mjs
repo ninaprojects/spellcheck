@@ -26,7 +26,7 @@ const parse = (raw) => { if (raw == null) return null; if (typeof raw !== 'strin
 
 // Same rule as sharedHid in index.html, but for any person: the weekly spell is always shared, a habit is shared when its
 // shared flag is set, and anything else (a private habit, or a habit since deleted) stays private.
-function sharedHidOf(habits) { return (hid) => String(hid).startsWith('_spell_') || !!(habits && habits[hid] && habits[hid].shared); }
+function sharedHidOf(habits) { return (hid) => String(hid).startsWith('_spell_') || String(hid).startsWith('_sol_') || !!(habits && habits[hid] && habits[hid].shared); }
 
 export function splitFor(kind, v, habits) {
   const s = {}, q = {}; v = v || {};

@@ -1,6 +1,8 @@
-"""The winter solstice tag on Today's sky card (index.html, SKY_DAYS). On Dec 21, 2026 the tag names the solstice
-and keeps the sign change, fits inside the card at phone width, and other days are unchanged. Every outside request
-is blocked. Never touches the real database."""
+"""The winter solstice (index.html, SKY_DAYS, SOLSTICE_DAYS, solCard, SOL_TEA). On Dec 21, 2026 the sky tag names the
+solstice and keeps the sign change, the sky card wears Gold night with a sun mark, and Today has the full-width Solstice
+spell: tapping lights it, the who's-in line follows, the tick is saved as shared, The Tea posts an approved line, the
+coven ring does not change, Reduce Motion stills it, and nothing shows on other days. Every outside request is blocked.
+Never touches the real database."""
 import os, sys, json, datetime, tempfile
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +38,54 @@ with sync_playwright() as pw:
     ck('Dec 23 tag is unchanged', t2 == 'Full Moon in Cancer', t2)
     t3, fit3, _ = tag_on(b, 21, w=320)
     ck('the tag still fits at 320px', fit3)
+    b.close()
+
+def today(b, day, motion=None, w=375):
+    kw={'reduced_motion':motion} if motion else {}
+    ctx = b.new_context(viewport={'width': w, 'height': 900}, has_touch=True, **kw); p = ctx.new_page()
+    p.clock.install(time=datetime.datetime(2026, 12, day, 17, 0))
+    p.route('**/*', lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+    p.add_init_script(INIT); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
+    p.goto('file://' + APP + '#today'); p.wait_for_selector('.covdeck'); p.clock.run_for(500)
+    return ctx, p, errs
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch()
+    ctx, p, errs = today(b, 21)
+    ck('Dec 21: the sky card wears Gold night', p.evaluate("document.querySelector('.tc').classList.contains('sol')"))
+    ck('Dec 21: the sky tag has the sun mark', p.evaluate("!!document.querySelector('.tc .tag .solsun svg')"))
+    ck('Dec 21: the Solstice spell card shows above the coven row', p.evaluate("(()=>{const s=document.querySelector('.solx'),d=document.querySelector('.covdeck');return !!s&&!!(s.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)})()"))
+    ck('the card has the approved words', p.evaluate("document.querySelector('.solx .sollab').textContent==='Tonight only'&&document.querySelector('.solx .solttl').textContent==='Solstice spell'&&document.querySelector('.solx .solrit').textContent===SOL_RITUAL"))
+    ck('nobody lit yet line', p.evaluate("document.querySelector('.solx .solwho').textContent")=='Nobody\u2019s lit theirs yet. Go first.')
+    ring0 = p.evaluate("document.querySelector('.cring b').textContent")
+    fits = p.evaluate("(()=>{const c=document.querySelector('.solx').getBoundingClientRect();return [...document.querySelectorAll('.solx .solrit,.solx .solwho,.solx .solttl')].every(e=>{const r=e.getBoundingClientRect();return r.left>=c.left&&r.right<=c.right+1})})()")
+    ck('the words fit inside the card at 375px', fits)
+    ck('the candle button is 44px', p.evaluate("Math.round(document.querySelector('.solck').getBoundingClientRect().width)")==44)
+    p.click('.solck'); p.clock.run_for(300)
+    ck('a tap lights it', p.evaluate("document.querySelector('.solx').classList.contains('on')&&val('Nina','_sol_2026-12-21','2026-12-21')===1"))
+    ck('the burst plays right after the tap', p.evaluate("document.querySelectorAll('.solburst .solsp').length")==10)
+    ck('the tick is saved as shared', p.evaluate("sharedHid('_sol_2026-12-21')"))
+    ck('the coven ring does not change', p.evaluate("document.querySelector('.cring b').textContent")==ring0)
+    ck('who line after Nina lights it', p.evaluate("document.querySelector('.solx .solwho').textContent")=='Nina lit theirs. Waiting on Kellye, Lauren and Carolina.')
+    p.evaluate("location.hash='#coven'"); p.wait_for_selector('.covsub, .feed, .tea', timeout=5000) if False else p.clock.run_for(800)
+    tea = p.evaluate("document.body.innerText")
+    ck('The Tea posts an approved solstice line', any(x.replace('{name}','Nina') in tea for x in p.evaluate("SOL_TEA")), tea[:400])
+    p.evaluate("location.hash='#today'"); p.clock.run_for(2500)
+    ck('the burst does not replay on a later redraw', p.evaluate("document.querySelectorAll('.solburst .solsp').length")==0)
+    p.click('.solck'); p.clock.run_for(300)
+    ck('a second tap unlights it', p.evaluate("!document.querySelector('.solx').classList.contains('on')&&!(val('Nina','_sol_2026-12-21','2026-12-21')>=1)"))
+    ck('no page errors', not errs, errs)
+    ctx.close()
+    ctx, p, errs = today(b, 21, motion='reduce')
+    ck('Reduce Motion: the card does not move', p.evaluate("getComputedStyle(document.querySelector('.solx .solfl')).animationName==='none'&&getComputedStyle(document.querySelector('.solx'),'::before').animationName==='none'"))
+    ctx.close()
+    for d in (20, 22):
+        ctx, p, errs = today(b, d)
+        ck(f'Dec {d}: no Solstice spell and no Gold night', p.evaluate("!document.querySelector('.solx')&&!document.querySelector('.tc.sol')"))
+        ctx.close()
+    ctx, p, errs = today(b, 21, w=320)
+    ck('320px: the words still fit', p.evaluate("(()=>{const c=document.querySelector('.solx').getBoundingClientRect();return [...document.querySelectorAll('.solx .solrit,.solx .solwho')].every(e=>{const r=e.getBoundingClientRect();return r.left>=c.left&&r.right<=c.right+1})})()"))
+    ctx.close()
     b.close()
 print(f'{checks - fails}/{checks} checks, {fails} failed')
 sys.exit(1 if fails else 0)

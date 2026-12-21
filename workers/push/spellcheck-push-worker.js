@@ -485,6 +485,14 @@ export const ONE_OFF_KELLYE = {
   msg: { title: 'We\u2019re not moving without you \u2726', body: 'The coven packed everything but you. Claim your name, Kellye. Two minutes, and we promise to be gentle.' }
 };
 
+// One-time push (Nina, Dec 21, 2026): the winter solstice. Goes out once per person at 5pm on Dec 21 at her own local time
+// (from 5pm to 9:59pm, so a late Worker run still catches it), under her Coven activity switch. No target, so a tap opens
+// Today, where the Solstice spell card is. Line approved by Nina in chat (option 3).
+export const ONE_OFF_SOLSTICE = {
+  date: '2026-12-21', from: 17, to: 22,
+  msg: { title: 'Lights out, candles on \u2726', body: 'The darkest night of the year is the turning point. Light a candle, wish big, and let the sun do the rest.' }
+};
+
 // One-time test push (Nina, Dec 1, 2026): proves her new phone address works. Plain on purpose, it is a test.
 // Goes out once, on the first Worker run after this version is deployed, to Nina only, under her Coven activity switch.
 export const ONE_OFF_NINA_TEST = {
@@ -558,6 +566,27 @@ export async function habitsRun(env, now, opts = {}) {
   const zoneOf = async p => { const s = await schedOf(p); return validZone(s && s.tz) || PT; };
   const local = {};
   for (const p of PEOPLE) { const z = await zoneOf(p); local[p] = { tz: z, date: zoneDate(now, z), hour: zoneHour(now, z), dow: zoneDow(now, z) }; }
+  {
+    const O = ONE_OFF_SOLSTICE;
+    const solDone = ((st.oneOff || {}).solstice) || {};
+    const solDue = PEOPLE.filter(p => !solDone[p] && local[p].date === O.date && local[p].hour >= O.from && local[p].hour < O.to);
+    if (solDue.length) await guard('oneOffSolstice', async () => {
+      st.oneOff = st.oneOff || {};
+      const done = st.oneOff.solstice = st.oneOff.solstice || {};
+      const outbox = [];
+      for (const who of solDue) {
+        if (done[who]) continue;
+        if (!(await prefsOf(who)).activity) { console.log(who, 'has Coven activity off, solstice push skipped.'); done[who] = 'off'; changed = true; continue; }
+        const tok = await readRaw('recal-fcm-token:' + who);
+        if (!tok) { console.log('No device token for', who, ', solstice push skipped.'); done[who] = 'no-token'; changed = true; continue; }
+        done[who] = 'sent';
+        outbox.push({ person: who, msg: { ...O.msg, k: 'solstice' }, tok, job: 'oneOffSolstice' });
+      }
+      if (!outbox.length) return;
+      try { await saveState(); } catch (e) { for (const o of outbox) delete done[o.person]; console.error('oneOffSolstice could not save state, not sending:', e && e.message); return; }
+      await send(outbox);
+    });
+  }
   const WINDOWS = [
     ['h3sky', 8, 12], ['h3morning', 8, 12], ['h3brew', 12, 22], ['h3nudge', 19, 22],
     ['h3vote', 18, 22, 'Sun', H3_JOBS_ON.vote], ['h3result', 8, 12, 'Mon', H3_JOBS_ON.result], ['h3recap', 17, 22, 'Sun'],

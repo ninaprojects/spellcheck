@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MKGGL5Z6y+4n3i58y6Mtu8EFS9amPUpjNXVCqdt1JaI=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8KSyr+PZTamWFycDQh5L4/pjK3UCJ3gGle/iYVCW/IA=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -261,6 +261,29 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .tc.teal{--bg1:#0F3B3F;--bg2:#1D5B5B;--bd:#FFC94F;--ol:rgba(255,201,79,.4);--tag:#FFC94F;--ink:#F6F1DC;--ink2:#E4EEE6;--halo:rgba(255,201,79,.9);--glow:rgba(255,201,79,.5);--lk:#F6F1DC}
 .tc .m{position:absolute;top:-18px;width:58px;height:58px;border-radius:50%;box-shadow:0 0 0 6px rgba(255,255,255,.18),0 0 26px 7px var(--glow);pointer-events:none}
 .tc{--dark:#EAD7B0}.tc.full{--dark:#C9D1F2}.tc.new{--dark:#081C33}.tc.retro{--dark:#F2B9A6}.tc.teal{--dark:#0A2A2D}.tc .m svg>circle{fill:var(--dark);stroke:var(--halo)}.skybox .scroll>*{flex:none}
+/* The winter solstice (Dec 21 2026, Nina picked Gold night and the glowing card). */
+.tc.sol{--bg1:#1A1230;--bg2:#5A3320;--bd:#FFB347;--ol:rgba(255,179,71,.45);--tag:#FFC26B;--ink:#FFF1DC;--ink2:#F3E3CF;--halo:rgba(255,179,71,.9);--glow:rgba(255,160,60,.6);--lk:#FFF1DC;--dark:#1A1230;background:radial-gradient(90% 55% at 50% 110%,rgba(255,196,90,.9) 0%,rgba(255,140,50,.5) 35%,rgba(0,0,0,0) 65%),radial-gradient(40% 30% at 85% 10%,rgba(255,220,150,.25),rgba(0,0,0,0) 70%),linear-gradient(170deg,#0D0820 0%,#24143A 50%,#5A2E1C 100%)!important;box-shadow:0 0 0 1.5px #FFC94F,0 0 0 5px rgba(255,201,79,.18),0 0 30px rgba(255,170,70,.5)!important}
+.tc.sol .tk[style*="left:76%"]{left:95%!important;top:48%!important}.tc.sol .solsun{display:inline-block;width:20px;height:20px;vertical-align:-3px;margin-right:6px;color:var(--tag)}.tc.sol .solsun svg{width:100%;height:100%}
+.solx{position:relative;margin:4px 0 12px;border-radius:22px;padding:16px 70px 16px 18px;color:#FFF1DC;isolation:isolate;background:radial-gradient(90% 55% at 50% 110%,rgba(255,196,90,.9) 0%,rgba(255,140,50,.5) 35%,rgba(0,0,0,0) 65%),radial-gradient(40% 30% at 85% 10%,rgba(255,220,150,.25),rgba(0,0,0,0) 70%),linear-gradient(170deg,#0D0820 0%,#24143A 50%,#5A2E1C 100%);box-shadow:0 0 0 1.5px #FFC94F,0 0 0 5px rgba(255,201,79,.18)}
+.solx::before{content:'';position:absolute;inset:0;border-radius:22px;z-index:-1;box-shadow:0 0 34px 6px rgba(255,170,70,.7);animation:solGlow 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes solGlow{0%,100%{opacity:.45}45%{opacity:1}55%{opacity:.8}62%{opacity:.95}}
+.solx .solrise{position:absolute;left:0;right:0;bottom:0;height:60%;border-radius:0 0 22px 22px;z-index:-1;background:radial-gradient(80% 70% at 50% 105%,rgba(255,200,110,.55),rgba(0,0,0,0) 70%);opacity:0;pointer-events:none}
+.solx.on .solrise{opacity:1}.solx.fx .solrise{animation:solRise 1.6s ease-out both}
+@keyframes solRise{from{opacity:0;transform:translateY(20%)}to{opacity:1;transform:none}}
+.solx .sollab{font:600 11px/1 'Instrument Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#FFC26B}
+.solx .solttl{font:400 26px/1.1 'Instrument Serif',serif;margin:8px 0 6px;color:#FFF6E0}
+.solx .solrit{font:400 15px/1.4 'Instrument Sans',sans-serif;color:#F3E3CF;margin-right:-52px}
+.solx .solwho{font:500 13px/1.35 'Instrument Sans',sans-serif;color:#FFD9A0;margin:10px -52px 0 0}
+.solx .solck{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:1.5px solid #FFC94F;display:flex;align-items:center;justify-content:center;background:rgba(255,201,79,.08);padding:0;cursor:pointer;touch-action:manipulation}
+.solx .solck .solfl{width:22px;height:22px;stroke:#FFC94F;transform-origin:50% 80%;animation:solFlick 1.7s ease-in-out infinite}
+.solx.on .solck{background:#FFC94F}.solx.on .solck .solfl{stroke:#2A1638}.solx.fx .solck{animation:solPop .5s ease-out}
+@keyframes solPop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes solFlick{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.05,1.09) rotate(-3deg)}60%{transform:scale(.97,1.03) rotate(2deg)}}
+.solx .solst{position:absolute;width:10px;height:10px;z-index:0;opacity:.2;pointer-events:none;animation:solTw 3s ease-in-out infinite}.solx .solst svg{display:block;width:100%;height:100%;fill:#FFD27A}
+@keyframes solTw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+.solburst{position:fixed;z-index:60;width:0;height:0;pointer-events:none}.solburst .solsp{position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:#FFE29A;box-shadow:0 0 8px 2px rgba(255,210,120,.9);opacity:0;pointer-events:none;animation:solBurst 1s ease-out forwards}
+@keyframes solBurst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+@media (prefers-reduced-motion:reduce){.solx::before,.solx .solrise,.solx .solck,.solx .solfl,.solx .solst{animation:none!important}.solx::before{opacity:.8}.solx .solst{opacity:.7}.solburst{display:none}}
 .tc .m.l{left:-18px}.tc .m.r{right:-18px}
 .tc .tag{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:18px;line-height:1.1;color:var(--tag);max-width:70%}
 .tc .mood{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:18px;line-height:1.15;color:var(--ink)}
@@ -1009,6 +1032,12 @@ let Q_PHASE={},Q_SEASON={},SKY_Q={},SKY_RX_Q='',BREW_OK=false;
 function brewSeason(k){return k<='2026-11-21'?'sco':k<='2026-12-20'?'sag':k<='2027-01-19'?'cap':null;}
 /* Sky tags for the brew card. Dates are Pacific, checked against two sources and an astronomy library on Nov 5 2026. Later dates need re-checking before use. */
 const SKY_DAYS={'2026-11-08':'New Moon in Scorpio','2026-11-13':'Mercury and Venus turn forward','2026-11-22':'Sun enters Sagittarius','2026-11-24':'Full Moon in Gemini','2026-12-08':'New Moon in Sagittarius','2026-12-10':'Saturn turns forward','2026-12-21':'Winter solstice, Sun enters Capricorn','2026-12-23':'Full Moon in Cancer'};
+/* The winter solstice (Nina, Dec 21 2026): on these dates Today gets the Solstice spell, one full-width card above the coven row,
+   and the sky cards wear the Gold night look (skyKind 'sol'). A tick is '_sol_<date>' in her log, like the weekly spell's
+   '_spell_' ids, so it counts as showing up but never toward the coven ring. Every line here was approved by Nina in chat, Dec 21. */
+const SOLSTICE_DAYS={'2026-12-21':1};
+const SOL_RITUAL='Longest night, and tomorrow the sun turns back. Lights off, candle on, and wish big for 2027. Be greedy. Capricorn season rewards the long game.';
+const SOL_TEA=['{name} is lit. Solstice candle, that is.','Candle lit, wish made. {name} has front row seats to the sun\'s comeback tour.','{name} made a greedy little wish for 2027. Candle lit, no notes.'];
 const BREW_LINE='{name} answered today\'s brew. No spoilers until you do.';
 
 /* ---------- helpers ---------- */
@@ -1091,7 +1120,7 @@ let DATA_NEW=false; // true once the new mode is running on this phone
 const INVITES_ON=false||(()=>{try{return !!navigator.webdriver&&!!localStorage.getItem('h3-invites-test');}catch(e){return false;}})();
 const NX={uid:null,gids:[],home:null,uidOf:{},parts:{},booting:NEW_MODE,groups:[]};
 const SPLIT={habits:1,log:1,ts:1,pic:1}; // kinds that split into a shared part and a private part
-function sharedHid(hid){if(String(hid).startsWith('_spell_'))return true;const h=(D.habits[me]||{})[hid];return !!(h&&h.shared);}
+function sharedHid(hid){if(String(hid).startsWith('_spell_')||String(hid).startsWith('_sol_'))return true;const h=(D.habits[me]||{})[hid];return !!(h&&h.shared);}
 function splitOf(kind,v){
   const s={},q={};v=v||{};
   if(kind==='habits'){for(const id in v)(v[id]&&v[id].shared?s:q)[id]=v[id];}
@@ -1936,7 +1965,7 @@ function viewToday(){
    ${hs.length?`<div class="deck">${[...hs.filter(h=>counts(h,t)&&!pausedOn(h,t)),...hs.filter(h=>!counts(h,t)||pausedOn(h,t))].map((h,i)=>habitTile(h,i)).join('')}</div>`:hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
    <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=2+grpDue.length,cn=(chDone?1:0)+(spDone?1:0)+grpDue.filter(h=>isDone(me,h,t)).length;return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
-    <div class="deck covdeck">${covTile({icon:iconEx(optIcon(ch),chDone?'dn':''),name:optName(ch),aria:optName(ch),line:covLine,done:chDone,id:chId,t:-1.5})}${hsGrp.map((h,k)=>habitTile(h,k+1,true)).join('')}${covTile({icon:'<div class="hico spl" aria-hidden="true">&#9790;</div>',name:"This week's spell",aria:'Spell',line:spell.line,done:spDone,id:spId,t:(hsGrp.length%2)?0:1.5})}</div>
+    ${solCard(t)}<div class="deck covdeck">${covTile({icon:iconEx(optIcon(ch),chDone?'dn':''),name:optName(ch),aria:optName(ch),line:covLine,done:chDone,id:chId,t:-1.5})}${hsGrp.map((h,k)=>habitTile(h,k+1,true)).join('')}${covTile({icon:'<div class="hico spl" aria-hidden="true">&#9790;</div>',name:"This week's spell",aria:'Spell',line:spell.line,done:spDone,id:spId,t:(hsGrp.length%2)?0:1.5})}</div>
    </div>
   </div>
   <a class="link" href="#me" style="align-self:flex-start">Share what you are into</a>
@@ -2446,7 +2475,7 @@ function viewEdit(id){
 /* Event kind for the card colour: eclipse teal, new or full moon periwinkle, retrograde start or end coral. Ordinary days stay warm cream to pink. */
 /* A New or Full Moon on day k by its true time. The table wins: within two days of a listed one, nothing is added. */
 function skyPhase(k){for(let i=-2;i<=2;i++)if(/(New|Full) Moon/.test(SKY_DAYS[addDays(k,i)]||''))return null;return quarterEvents(k,k).find(e=>/^(New|Full)/.test(e.name))||null;}
-function skyKind(k){const e=SKY_DAYS[k]||'';if(/eclipse/i.test(e))return 'teal';if(/New Moon/.test(e))return 'new';if(/Full Moon/.test(e))return 'full';if(/turn/i.test(e))return 'retro';if(!e){const ev=skyPhase(k);if(ev)return /New/.test(ev.name)?'new':'full';}return '';}
+function skyKind(k){const e=SKY_DAYS[k]||'';if(/solstice/i.test(e))return 'sol';if(/eclipse/i.test(e))return 'teal';if(/New Moon/.test(e))return 'new';if(/Full Moon/.test(e))return 'full';if(/turn/i.test(e))return 'retro';if(!e){const ev=skyPhase(k);if(ev)return /New/.test(ev.name)?'new':'full';}return '';}
 function skyTagToday(k){const e=SKY_DAYS[k];if(e)return e;const ev=skyPhase(k);return ev?`${ev.name} in ${moonSign(k)}`:`Moon in ${moonSign(k)}`;}
 function skyMoonEl(k){const m=moonSvg(k);const wax=moonFrac(k)<.5;return `<span class="m ${wax?'l':'r'}" aria-hidden="true">${m.svg}</span>`;}
 function skyVibe(k){return fcPick(FC.TONE[moonSign(k)],k+'|tone');}
@@ -2462,7 +2491,23 @@ function birthAsk(){
 }
 function skyCardToday(t,phase){
   const kind=skyKind(t);const rx=!SKY_DAYS[t]&&t>='2026-11-05'&&t<='2026-11-12'?'Mercury and Venus backing up':'';
-  return `<div><div class="skylab hsec">Your sky today</div><div class="tc ${kind} today">${stars(SKYSTARS,true)}${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a>${birthAsk()}</div></div>`;
+  return `<div><div class="skylab hsec">Your sky today</div><div class="tc ${kind} today">${stars(SKYSTARS,true)}${skyMoonEl(t)}<span class="tag">${kind==='sol'?`<span class="solsun" aria-hidden="true">${skyIcon('Sun')}</span>`:''}${esc(skyTagToday(t))}</span>${rx?`<span class="rxtag">${esc(rx)}</span>`:''}<div class="mood">${esc(Object.keys(natalOf(me)).length?forecastFor(me,t).headline:skyVibe(t))}</div><a class="tlink" href="#sky">Read your sky</a>${birthAsk()}</div></div>`;
+}
+function solCard(t){
+  if(!SOLSTICE_DAYS[t])return '';
+  const id='_sol_'+t;const on=val(me,id,t)>=1;const fx=on&&ui.solFx&&Date.now()-ui.solFx<1600;
+  const d=PEOPLE.filter(p=>val(p,id,t)>=1),w=PEOPLE.filter(p=>!d.includes(p));
+  const who=!d.length?'Nobody\u2019s lit theirs yet. Go first.':!w.length?'The whole coven is lit.':`${list(d)} lit theirs. Waiting on ${list(w)}.`;
+  const st=[[48,4,0],[62,23,1.1],[78,8,.5],[90,94,1.8],[66,94,2.4],[40,94,.9]].map(([x,y,dl])=>`<span class="solst" style="left:${x}%;top:${y}%;animation-delay:-${dl}s" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 1L12 8 19 10 12 12 10 19 8 12 1 10 8 8z"/></svg></span>`).join('');
+  return `<div class="solx${on?' on':''}${fx?' fx':''}"><div class="solrise" aria-hidden="true"></div>${st}<button class="solck" aria-pressed="${on}" aria-label="Solstice spell, ${on?'lit':'light it'}" data-act="cov" data-id="${id}"><svg class="solfl" viewBox="0 0 24 24" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2 3 4 4.5 4 7.5a4 4 0 0 1-8 0C8 8 10 6.5 12 3z"/><path d="M12 9.5c.9 1.2 1.6 2 1.6 3.1a1.6 1.6 0 0 1-3.2 0c0-1.1.7-1.9 1.6-3.1z"/><path d="M9 21h6M12 15.5V21"/></svg></button><div class="sollab">Tonight only</div><div class="solttl">Solstice spell</div><div class="solrit">${esc(SOL_RITUAL)}</div><div class="solwho">${esc(who)}</div></div>`;
+}
+/* The spark burst when a candle is lit. It lives outside #app, like charmFloat, so a redraw never replays it. */
+function solBurst(){
+  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;}catch(e){}
+  const b=document.querySelector('.solx .solck');if(!b)return;const r=b.getBoundingClientRect();
+  const el=document.createElement('div');el.className='solburst';el.setAttribute('aria-hidden','true');el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top+r.height/2)+'px';
+  el.innerHTML=Array.from({length:10},(_,a)=>`<i class="solsp" style="--dx:${Math.round(72*Math.cos(a*Math.PI/5))}px;--dy:${Math.round(72*Math.sin(a*Math.PI/5))}px"></i>`).join('');
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1100);
 }
 function skyUpcoming(t){
   const out=Object.keys(SKY_DAYS).filter(k=>k>=t).sort().map(k=>({k,name:SKY_DAYS[k]}));
@@ -2490,7 +2535,7 @@ function skyPop(){
   let tab='';
   if(hh){const txt=(ev?houseText(ev,moon,hh,who,t):null)||skyRowLine('Rising',natal,moon,who,t);
     if(txt)tab=`<div class="tctab"><div><div class="tctab-k">${poss} ${bcOrd(hh)} house</div><div class="tctab-t">${esc(txt)}</div></div></div>`;}
-  const card=`<div class="tc ${kind}${tab?' hastab':''}">${skyMoonEl(t)}<span class="tag">${esc(skyTagToday(t))}</span><div class="mood">${esc(has?fcS.headline:skyVibe(t))}</div>${tab}</div>`;
+  const card=`<div class="tc ${kind}${tab?' hastab':''}">${skyMoonEl(t)}<span class="tag">${kind==='sol'?`<span class="solsun" aria-hidden="true">${skyIcon('Sun')}</span>`:''}${esc(skyTagToday(t))}</span><div class="mood">${esc(has?fcS.headline:skyVibe(t))}</div>${tab}</div>`;
   /* In your chart today: up to 3 planet rows (serif headline, line, timeline with a Moon-phase mark), or a quiet line
      plus a Next up card. */
   const nd=natalDeg(who);
@@ -2890,6 +2935,7 @@ function buildFeed(){
       for(const id of Object.keys(logs[k]||{})){
         if(!logs[k][id])continue;
         if(id.startsWith('_spell_')){items.push({id:'sp:'+p+k,at:k+'m',ms:((D.ts[p]||{})[k]||{})[id],who:p,text:fill(pick(L_MOON,p+k),{name:'\u0001',event:weekSpell(k).name})});continue;}
+        if(id.startsWith('_sol_')){items.push({id:'sl:'+p+k,at:k+'m',ms:((D.ts[p]||{})[k]||{})[id],who:p,text:fill(pick(SOL_TEA,p+k),{name:'\u0001'})});continue;}
         if(id.startsWith('_'))continue;
         const f=findHabit(id);if(!f||f.p!==p||!f.h.shared)continue;
         const h=f.h;if(!isDone(p,h,k))continue;
@@ -4173,7 +4219,7 @@ document.addEventListener('click',e=>{
     case 'placechange':{const pr=D.prof[me]||(D.prof[me]={});const bd=pr.birth||(pr.birth={});delete bd.placeLat;delete bd.placeLon;delete bd.placeTz;save('prof');setTimeout(()=>{const x=document.getElementById('bd-place');if(x){x.focus();x.select();}},0);break;}
 
     case 'sub':{const f=findHabit(id);setVal(id,t,Math.max(0,val(me,id,t)-f.h.step));break;}
-    case 'cov':if(id.startsWith('_spell_')){const ds=spellDays(me,id,t);if(ds.length)ds.forEach(k=>setVal(id,k,0));else setVal(id,t,1);}else setVal(id,t,val(me,id,t)>=1?0:1);break;
+    case 'cov':if(id.startsWith('_sol_')&&val(me,id,t)<1){ui.solFx=Date.now();setTimeout(solBurst,0);}if(id.startsWith('_spell_')){const ds=spellDays(me,id,t);if(ds.length)ds.forEach(k=>setVal(id,k,0));else setVal(id,t,1);}else setVal(id,t,val(me,id,t)>=1?0:1);break;
     case 'preset':{const p=ALLP.find(x=>x.id===id);const d=ui.draft;d.preset=id;d.icon=null;ui.iconGo=id;d.name=p.full;d.type=p.type;if(p.target){d.target=p.target;d.unit=p.unit;d.step=p.step;d.stepTouched=true;}else{d.target=1;}break;}
     case 'dtype':ui.draft.type=b.dataset.v;if(b.dataset.v==='number'&&ui.draft.target<2){ui.draft.target=100;ui.draft.unit='reps';ui.draft.step=10;}break;
     case 'brewopen':ui.brewOpen=true;ui.brewFull=false;{const m0=brewAns(me,t);ui.brewText=m0?m0.t:'';}haptic('tap');setTimeout(()=>clearNav(document.querySelector('[data-act=brewsave]')),0);break;
