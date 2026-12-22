@@ -15,7 +15,7 @@ const ck = (name, ok, extra) => { checks++; if (!ok) { fails++; console.log('FAI
   const habitsN = { h1: { name: 'Walk', shared: true }, h2: { name: 'Therapy', shared: false } };
   const all = {
     'h3-habits-Nina': JSON.stringify(habitsN),
-    'h3-log-Nina': JSON.stringify({ '2026-12-01': { h1: 1, h2: 1, _spell_w49: 1, gone: 1 }, '2026-12-02': { h2: 1 } }),
+    'h3-log-Nina': JSON.stringify({ '2026-12-01': { h1: 1, h2: 1, _spell_w49: 1, '_coven_2026-11-30': 1, gone: 1 }, '2026-12-02': { h2: 1 } }),
     'h3-ts-Nina': JSON.stringify({ '2026-12-01': { h1: 111, h2: 222 } }),
     'h3-pic-Nina': JSON.stringify({ p1: { sh: true, hid: 'h1' }, p2: { sh: false, hid: 'h2' } }),
     'h3-pic-Nina-p1': IMG, 'h3-pic-Nina-p1-t': IMG, 'h3-pic-Nina-p2': IMG, 'h3-pic-Nina-p2-t': IMG, 'h3-pic-Nina-orphan': IMG,
@@ -44,6 +44,7 @@ const ck = (name, ok, extra) => { checks++; if (!ok) { fails++; console.log('FAI
   const sl = JSON.parse(R['users/uNina/shared/log']), ql = JSON.parse(R['users/uNina/priv/log']);
   ck('check-ins follow their habit', sl['2026-12-01'].h1 === 1 && !sl['2026-12-01'].h2 && ql['2026-12-01'].h2 === 1 && ql['2026-12-02'].h2 === 1 && !sl['2026-12-02']);
   ck('the weekly spell is shared', sl['2026-12-01']._spell_w49 === 1);
+  ck('the coven habit is shared', sl['2026-12-01']['_coven_2026-11-30'] === 1 && !ql['2026-12-01']['_coven_2026-11-30']);
   ck('a check-in for a deleted habit stays private', ql['2026-12-01'].gone === 1 && !sl['2026-12-01'].gone);
   ck('done times follow their habit', JSON.parse(R['users/uNina/shared/ts'])['2026-12-01'].h1 === 111 && JSON.parse(R['users/uNina/priv/ts'])['2026-12-01'].h2 === 222);
   ck('vote goes to the home group', R['groups/coven/data/uNina/vote'] === all['h3-vote-Nina'] && !R['users/uNina/shared/vote']);
@@ -55,7 +56,7 @@ const ck = (name, ok, extra) => { checks++; if (!ok) { fails++; console.log('FAI
   ck('a non-image is skipped and reported', !Object.keys(P).some(k => k.includes('z9')) && plan.report.skipped.some(s => s.includes('h3-pic-Lauren-z9')));
   ck('worker state, push addresses and old rounds are not moved', !Object.values(R).includes(all['h3-push-state']) && plan.report.notMoved.includes('h3-habits-Erin') && !plan.report.notMoved.includes('h3-push-state'));
   ck('someone with no account yet is skipped and reported', (() => { const p2 = M.movePlan(all, { Nina: 'uNina', Kellye: '' }, 'coven'); return p2.report.skipped.some(s => s.startsWith('Kellye')) && !Object.keys(p2.records).some(k => k.includes('undefined')); })());
-  ck('the plan never changes the snapshot', all['h3-log-Nina'] === JSON.stringify({ '2026-12-01': { h1: 1, h2: 1, _spell_w49: 1, gone: 1 }, '2026-12-02': { h2: 1 } }));
+  ck('the plan never changes the snapshot', all['h3-log-Nina'] === JSON.stringify({ '2026-12-01': { h1: 1, h2: 1, _spell_w49: 1, '_coven_2026-11-30': 1, gone: 1 }, '2026-12-02': { h2: 1 } }));
   ck('a broken record is left in place and reported', (() => { const p3 = M.movePlan({ ...all, 'h3-qa-Nina': '{oops' }, { Nina: 'uNina' }, 'coven'); return !p3.records['users/uNina/shared/qa'] && p3.report.skipped.some(s => s.includes('h3-qa-Nina')); })());
   ck('checkPlan catches a dropped record', M.checkPlan(all, uidOf, 'coven', { records: { ...R, 'users/uNina/shared/qa': undefined }, pics: P }).some(s => s.includes('qa')));
   ck('checkPlan catches a private habit leaking into shared', (() => { const bad = { ...R, 'users/uNina/shared/habits': JSON.stringify(habitsN) }; return M.checkPlan(all, uidOf, 'coven', { records: bad, pics: P }).some(s => s.includes('private habit h2')); })());
