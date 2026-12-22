@@ -24,9 +24,9 @@ const WORKER_STATE = new Set(['h3-push-state', 'h3-cmt-push-state']);
 
 const parse = (raw) => { if (raw == null) return null; if (typeof raw !== 'string') return raw; try { return JSON.parse(raw); } catch (e) { return undefined; } };
 
-// Same rule as sharedHid in index.html, but for any person: the weekly spell is always shared, a habit is shared when its
+// Same rule as sharedHid in index.html, but for any person: the weekly spell, a big sky day and the coven habit are always shared, a habit is shared when its
 // shared flag is set, and anything else (a private habit, or a habit since deleted) stays private.
-function sharedHidOf(habits) { return (hid) => String(hid).startsWith('_spell_') || String(hid).startsWith('_sol_') || !!(habits && habits[hid] && habits[hid].shared); }
+function sharedHidOf(habits) { return (hid) => String(hid).startsWith('_spell_') || String(hid).startsWith('_sol_') || String(hid).startsWith('_coven_') || !!(habits && habits[hid] && habits[hid].shared); }
 
 export function splitFor(kind, v, habits) {
   const s = {}, q = {}; v = v || {};
@@ -113,7 +113,7 @@ export function checkPlan(all, uidOf, home, plan) {
         const sharedPart = JSON.parse(s), habits = parse(all['h3-habits-' + p]) || {};
         if (kind === 'habits') for (const id in sharedPart) if (!(sharedPart[id] && sharedPart[id].shared)) problems.push(p + ' habits: private habit ' + id + ' in the shared part');
         if (kind === 'pic') for (const id in sharedPart) if (!(sharedPart[id] && sharedPart[id].sh)) problems.push(p + ' pic: private photo ' + id + ' in the shared part');
-        if (kind === 'log' || kind === 'ts') for (const day in sharedPart) for (const hid in sharedPart[day]) if (!(String(hid).startsWith('_spell_') || (habits[hid] && habits[hid].shared))) problems.push(p + ' ' + kind + ': private habit ' + hid + ' on ' + day + ' in the shared part');
+        if (kind === 'log' || kind === 'ts') for (const day in sharedPart) for (const hid in sharedPart[day]) if (!sharedHidOf(habits)(hid)) problems.push(p + ' ' + kind + ': private habit ' + hid + ' on ' + day + ' in the shared part');
       } else {
         const v = plan.records[pathFor(kind, uid, home)];
         if (v == null) { problems.push(p + ' ' + kind + ': missing'); continue; }
