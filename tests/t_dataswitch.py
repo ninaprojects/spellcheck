@@ -49,6 +49,7 @@ STUB = r"""
     off() {},
     set(v) { W.push(parts(p).join('/')); put(p, v); return Promise.resolve(); },
     update(o) { const base = parts(p).join('/'); for (const k in o) { const kk = (base ? base + '/' : '') + parts(k).join('/'); W.push(kk); put(kk, o[k]); } return Promise.resolve(); },
+    transaction(fn) { const v = fn(get(p)); if (v === undefined) return Promise.resolve({ committed: false }); W.push(parts(p).join('/')); put(p, v); return Promise.resolve({ committed: true }); },
     remove() { put(p, null); return Promise.resolve(); }
   });
   const user = window.__USER ? { uid: window.__USER, providerData: [{ providerId: 'google.com' }] } : null;

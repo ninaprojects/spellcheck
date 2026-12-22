@@ -67,6 +67,7 @@ STUB = r"""
     set(v) { W.push({ op: 'set', path: parts(p).join('/'), value: v }); put(p, v); keep(); fire(p); return Promise.resolve(); },
     update(o) { const base = parts(p).join('/'); const ups = {}; for (const k in o) ups[(base ? base + '/' : '') + parts(k).join('/')] = o[k];
       W.push({ op: 'update', path: base, value: ups }); for (const k in ups) put(k, ups[k]); keep(); for (const k in ups) fire(k); return Promise.resolve(); },
+    transaction(fn) { const v = fn(get(p)); if (v === undefined) return Promise.resolve({ committed: false }); W.push({ op: 'set', path: parts(p).join('/'), value: v }); put(p, v); keep(); fire(p); return Promise.resolve({ committed: true }); },
     remove() { W.push({ op: 'remove', path: parts(p).join('/') }); put(p, null); keep(); fire(p); return Promise.resolve(); }
   });
   const user = window.__USER ? { uid: window.__USER, providerData: [{ providerId: 'google.com' }] } : null;

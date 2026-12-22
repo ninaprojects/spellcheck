@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-KY0LPhsEhjUUIb5WfXjIPOizyWc3e6fZbpVaO6xOW5w=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-sHIGGwpCyIC8oOY9wXBHuKusmj7CqmEgr9/P+N3oQCg=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1120,12 +1120,12 @@ let DATA_NEW=false; // true once the new mode is running on this phone
    anyone new joins (roadmap steps 6c and 7). With the hold on, the new mode looks like the old one. To bring Release A back, change
    false to true here. Tests turn it on with h3-invites-test, in automated browsers only, so no phone can switch it on. */
 const INVITES_ON=false||(()=>{try{return !!navigator.webdriver&&!!localStorage.getItem('h3-invites-test');}catch(e){return false;}})();
-const NX={uid:null,gids:[],home:null,uidOf:{},parts:{},booting:NEW_MODE,groups:[]};
+const NX={uid:null,gids:[],home:null,uidOf:{},parts:{},old:{},check:[],booting:NEW_MODE,groups:[]};
 const SPLIT={habits:1,log:1,ts:1,pic:1}; // kinds that split into a shared part and a private part
 /* Ticks that are not habits (the weekly spell, a big sky day, the week's coven habit) are always shared. A new kind of tick goes here AND in
    sharedHidOf in tools/move-plan.mjs (t_covenshare.py checks). The coven habit was missing until Dec 21, 2026, so its ticks were saved as
-   private; the next check-in on each phone re-splits the whole log, which moves the older ones across by itself. */
-function sharedHid(hid){if(['_spell_','_sol_','_coven_'].some(x=>String(hid).startsWith(x)))return true;const h=(D.habits[me]||{})[hid];return !!(h&&h.shared);}
+   private; tidyParts moves the older ones across the next time each phone opens. */
+function sharedHid(hid,hs){if(['_spell_','_sol_','_coven_'].some(x=>String(hid).startsWith(x)))return true;const h=(hs||D.habits[me]||{})[hid];return !!(h&&h.shared);}
 function splitOf(kind,v){
   const s={},q={};v=v||{};
   if(kind==='habits'){for(const id in v)(v[id]&&v[id].shared?s:q)[id]=v[id];}
@@ -1147,10 +1147,11 @@ function newPath(kind,p,part){
 function cacheGet(kind,p){try{const v=(NEW_MODE&&localStorage.getItem('h3n-'+kind+'-'+p))||localStorage.getItem('h3c-'+kind+'-'+p);return v?JSON.parse(v):null;}catch(e){return null;}} // a phone switching to the new mode starts from what it already has
 function cacheSet(kind,p,v){try{localStorage.setItem((NEW_MODE?'h3n-':'h3c-')+kind+'-'+p,JSON.stringify(v));}catch(e){}}
 let pending=0;
-function setSync(t){const el=document.getElementById('sync');if(el)el.textContent=t;}
+let badTil=0; // a "Not saved" stays readable for 4 seconds, even when another save finishes right after it
+function setSync(t){if(t.startsWith('Not saved'))badTil=Date.now()+4000;else if(Date.now()<badTil)return;const el=document.getElementById('sync');if(el)el.textContent=t;}
 function track(pr,quiet){
   pending++;if(!quiet)setSync('Saving');
-  return pr.then(()=>{pending--;if(!pending&&!quiet)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');console.error(e);try{usage('fail');}catch(x){}throw e;});
+  return pr.then(()=>{pending--;if(!pending&&!quiet)setSync('Saved');caughtUp();setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');console.error(e);try{usage('fail');}catch(x){}caughtUp();throw e;});
 }
 function save(kind){
   if(!me)return;
@@ -1158,17 +1159,82 @@ function save(kind){
   cacheSet(kind,me,v);
   if(!db)return;
   track(db.ref(keyFor(kind,me)).set(JSON.stringify(v))).catch(()=>{});
-  if(DATA_NEW)saveNew(kind,v);
+  if(DATA_NEW&&TICKS[kind])NX.old[kind]=sameText(v); // the new places get the one tick (saveTick), and the old copy is corrected after (tickMerge)
+  else if(DATA_NEW)saveNew(kind,v);
 }
-/* One multi-path write, so the shared and private parts never disagree. Saving habits re-splits the check-ins and done
-   times too, because switching a habit between shared and private moves its history with it. */
+/* One multi-path write, so the shared and private parts never disagree. Check-ins and done times never go through here (see ONE
+   TICK AT A TIME): switching a habit's sharing moves its own history afterwards, in tidyParts. */
 function saveNew(kind,v){
   const up={};
-  const put=(k,val)=>{if(SPLIT[k]){const [a,b]=splitOf(k,val);up[newPath(k,me,'shared')]=JSON.stringify(a);up[newPath(k,me,'priv')]=JSON.stringify(b);}else{const pth=newPath(k,me);if(pth)up[pth]=JSON.stringify(val);}};
-  put(kind,v);
-  if(kind==='habits'){put('log',D.log[me]||{});put('ts',D.ts[me]||{});}
+  if(SPLIT[kind]){const [a,b]=splitOf(kind,v);up[newPath(kind,me,'shared')]=JSON.stringify(a);up[newPath(kind,me,'priv')]=JSON.stringify(b);}
+  else{const pth=newPath(kind,me);if(pth)up[pth]=JSON.stringify(v);}
   if(!Object.keys(up).length)return;
   track(db.ref().update(up)).catch(()=>{});
+}
+/* ---------- ONE TICK AT A TIME (new mode, Dec 21, 2026, Nina). The same person can tick on two devices (this app and the iPhone app).
+   Saving the whole log from memory let a screen that had not caught up erase the other device's ticks. So a check-in (log) and its
+   done time (ts) change ONE entry in the latest saved record, through a database transaction: if the record changed in between, the
+   database hands back the newer one and the change runs again on that. Nothing else in the record is touched, and a record that
+   cannot be read is never written over. Never write users/<uid>/shared|priv/log or ts any other way: a plain set or update there
+   also cancels a tick on its way. Test: t_onetick.py. ---------- */
+const TICKS={log:1,ts:1};
+const sortDeep=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sortDeep(v[k])])):v;
+const sameText=v=>JSON.stringify(sortDeep(Object.fromEntries(Object.entries(v||{}).filter(([,row])=>row&&Object.keys(row).length)))); // key order and empty days do not count as a difference
+function changePart(kind,part,change){ // change(record, again): again is true when an earlier try may already have landed
+  let again=false;
+  const run=()=>db.ref(newPath(kind,me,part)).transaction(raw=>{
+    let v={};
+    if(raw!=null&&raw!==''){try{v=typeof raw==='string'?JSON.parse(raw):raw;}catch(e){return;}if(!v||typeof v!=='object'||Array.isArray(v))return;}
+    change(v,again);
+    for(const d in v)if(!v[d]||!Object.keys(v[d]).length)delete v[d];
+    return JSON.stringify(v);
+  },undefined,false).then(r=>{if(!r.committed)throw new Error('unreadable '+kind+', nothing written');},e=>{
+    if(/disconnect/i.test(String(e&&e.message||e))){again=true;return run();} // the line dropped mid save: try again once it is back
+    throw e;
+  });
+  return run();
+}
+/* Changes one entry. set(current, again) gives the new value; undefined removes it. */
+function saveTick(kind,hid,k,set){
+  const right=sharedHid(hid)?'shared':'priv',other=right==='shared'?'priv':'shared';
+  const inOther=()=>{const p=NX.parts[kind],row=p&&((other==='shared'?p.s:p.q)||{})[k];return !!row&&hid in row;};
+  const cut=kind==='ts'?addDays(todayK(),-60):'';
+  track(changePart(kind,right,(v,again)=>{
+    const row=v[k]||(v[k]={}),x=set(row[hid],again);
+    if(x===undefined)delete row[hid];else row[hid]=x;
+    if(cut)Object.keys(v).forEach(d=>{if(d<cut)delete v[d];}); // done times older than 60 days are dropped, as before
+  }).then(()=>inOther()?changePart(kind,other,v=>{if(v[k])delete v[k][hid];}):null)
+    .catch(e=>{const p=NX.parts[kind];if(p)p.wait=true;throw e;})).catch(()=>{}); // refused: the screen goes back to what is really saved
+}
+/* A record that arrived while a save was running waits here, then goes on screen once nothing is being saved. */
+function tickMerge(kind){
+  const p=NX.parts[kind];if(!DATA_NEW||!p||p.n!==3||!p.wait||pending)return;p.wait=false;
+  const m=mergeParts(kind,p.s,p.q);D[kind][me]=m;cacheSet(kind,me,m);
+  if(NX.old[kind]!==undefined&&NX.old[kind]!==sameText(m)){NX.old[kind]=sameText(m);track(db.ref(keyFor(kind,me)).set(JSON.stringify(m)),true).catch(()=>{});} // the old copy follows what was really saved
+}
+function caughtUp(){
+  if(!DATA_NEW||pending)return;
+  const w=['log','ts'].filter(k=>NX.parts[k]&&NX.parts[k].wait);
+  if(w.length){w.forEach(tickMerge);renderSoft();}
+  if(!pending&&NX.check.length&&!['log','ts'].some(k=>!NX.parts[k]||NX.parts[k].n!==3||NX.parts[k].wait))NX.check.splice(0).forEach(c=>stampDone(c[0],c[1])); // done only once the other device's part is counted
+  if(!pending)tidyParts();
+}
+/* Moves entries that sit in the wrong part: a habit's history after its sharing was switched, and coven ticks from before Dec 21, 2026,
+   which were saved as private. Added to the right part first, then taken out of the wrong one, so nothing is ever missing. When both
+   parts hold an entry the private one wins, the same as mergeParts. An entry for a habit it does not know stays where it is. */
+function tidyParts(){
+  const H=NX.parts.habits;
+  if(!DATA_NEW||!db||pending||NX.tidyOff||!H||H.n!==3||['log','ts'].some(k=>!NX.parts[k]||NX.parts[k].n!==3||NX.parts[k].wait))return;
+  const hs=mergeParts('habits',H.s,H.q),shared=hid=>sharedHid(hid,hs),known=hid=>!!hs[hid]||shared(hid);
+  const jobs=[];
+  ['log','ts'].forEach(kind=>[['priv','shared',NX.parts[kind].q],['shared','priv',NX.parts[kind].s]].forEach(([from,to,rec])=>{
+    const mv=[];for(const d in rec||{})for(const hid in rec[d]||{})if(known(hid)&&shared(hid)===(to==='shared'))mv.push([d,hid,rec[d][hid]]);
+    if(mv.length)jobs.push(()=>changePart(kind,to,v=>mv.forEach(([d,hid,x])=>{const row=v[d]||(v[d]={});if(to==='shared'||row[hid]===undefined)row[hid]=x;}))
+      .then(()=>changePart(kind,from,v=>mv.forEach(([d,hid])=>{if(v[d])delete v[d][hid];}))));
+  }));
+  if(!jobs.length){NX.tidyN=0;return;}
+  if((NX.tidyN=(NX.tidyN||0)+1)>5){NX.tidyOff=true;return;} // never loop: the next open tries again
+  track(jobs.reduce((p,j)=>p.then(j),Promise.resolve()),true).catch(()=>{NX.tidyOff=true;});
 }
 function applyRemote(kind,p,raw){
   let v=null;try{v=raw?(typeof raw==='string'?JSON.parse(raw):raw):null;}catch(e){}
@@ -1189,10 +1255,12 @@ function startSync(){
     if(p===me&&SPLIT[kind]){ // your own split kinds: listen to both parts and merge them
       const parts=NX.parts[kind]={s:null,q:null,n:0};
       ['shared','priv'].forEach(part=>db.ref(newPath(kind,p,part)).on('value',sn=>{
-        if(pending)return;let v=null;try{v=sn.val()?JSON.parse(sn.val()):null;}catch(e){}
+        let v=null;try{v=sn.val()?JSON.parse(sn.val()):null;}catch(e){}
         parts[part==='shared'?'s':'q']=v||{};parts.n|=part==='shared'?1:2;
+        if(TICKS[kind]){parts.wait=true;if(NX.profIn)loaded=true;caughtUp();return;}
+        if(pending)return;
         if(parts.n===3){const m=mergeParts(kind,parts.s,parts.q);D[kind][p]=m;cacheSet(kind,p,m);}
-        if(NX.profIn)loaded=true;renderSoft();
+        if(NX.profIn)loaded=true;renderSoft();caughtUp();
       },e=>console.error(e)));
       return;
     }
@@ -1489,9 +1557,16 @@ function bestStreak(p,h){
 /* The weekly spell is one tick for the whole week: once done on any day of the week it stays done until the week ends (Nina, Dec 12 2026). Each tick is still logged on the day it happened, so The Tea and pushes are unchanged. */
 function spellDays(p,id,t){const out=[];for(let k=weekStart(t);k<=t;k=addDays(k,1))if(val(p,id,k)>=1)out.push(k);return out;}
 function setVal(hid,k,v){
+  const was=val(me,hid,k);
   const l=D.log[me]||(D.log[me]={});(l[k]||(l[k]={}))[hid]=v;
   if(!v)delete l[k][hid];
   save('log');
+  if(DATA_NEW&&db){
+    const f=findHabit(hid),h=f&&f.p===me&&f.h.type==='number'?f.h:null;
+    // A number habit adds or takes off its step from what is saved now, so a pour on each device counts both. If a try may already have landed, "at least" (or "at most") this much, so it never counts twice.
+    saveTick('log',hid,k,(cur,again)=>{let x=v;if(h){const c=+cur||0;x=again?(v>was?Math.max(c,v):Math.min(c,v)):Math.max(0,Math.min(Math.max(+h.target||0,v),c+v-was));}return x||undefined;});
+    NX.check.push([hid,k]);
+  }
   stampDone(hid,k);
 }
 /* When a habit becomes done, remember the time (h3-ts-<Person>: {day:{habitId:ms}}) so The Tea can show it. Additive: the log itself is unchanged. Undoing clears it. Entries older than 60 days are dropped. */
@@ -1502,7 +1577,8 @@ function stampDone(hid,k){
   const done=spell?val(me,hid,k)>=1:isDone(me,f.h,k);
   if(done&&!(t[k]&&t[k][hid])){(t[k]||(t[k]={}))[hid]=Date.now();ch=true;}
   else if(!done&&t[k]&&t[k][hid]){delete t[k][hid];if(!Object.keys(t[k]).length)delete t[k];ch=true;}
-  if(ch){const old=addDays(todayK(),-60);Object.keys(t).forEach(d=>{if(d<old)delete t[d];});save('ts');}
+  if(ch){const old=addDays(todayK(),-60);Object.keys(t).forEach(d=>{if(d<old)delete t[d];});save('ts');
+    if(DATA_NEW&&db){const at=done?t[k][hid]:0;saveTick('ts',hid,k,cur=>done?(cur||at):undefined);}}
 }
 const SHORT_DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],SHORT_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 /* Label under a Tea post: the day (Today, Yesterday, Mon Nov 30), plus the time when we know it and it falls on that same day. */
