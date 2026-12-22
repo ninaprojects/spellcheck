@@ -49,8 +49,25 @@ def today(b, day, motion=None, w=375):
     p.goto('file://' + APP + '#today'); p.wait_for_selector('.covdeck'); p.clock.run_for(500)
     return ctx, p, errs
 
+def order(p):
+    return p.evaluate("buildFeed().map(x=>x.id)")
+
 with sync_playwright() as pw:
     b = pw.chromium.launch()
+    # The Tea: a candle sorts by when it was lit, not under every timed post of the day (Nina, Dec 21)
+    ctx, p, errs = today(b, 21)
+    p.evaluate("(()=>{const at=new Date(2026,11,21,11,0).getTime();D.log.Lauren={'2026-12-21':{'_spell_2026-12-21':1}};D.ts.Lauren={'2026-12-21':{'_spell_2026-12-21':at}};})()")
+    p.click('.solx'); p.clock.run_for(300)
+    ck('the tick saves its time', p.evaluate("D.ts.Nina['2026-12-21']['_sol_2026-12-21']>0"))
+    ck('The Tea: a new candle is the top post', order(p)[0] == 'sl:Nina2026-12-21', order(p))
+    p.evaluate("delete D.ts.Nina['2026-12-21']")
+    ck('The Tea: a candle lit before the fix still sorts above the morning', order(p)[0] == 'sl:Nina2026-12-21', order(p))
+    ck('and claims no time', p.evaluate("buildFeed()[0].ms===undefined"))
+    p.evaluate("location.hash='#coven'"); p.clock.run_for(800)
+    ck('the top post draws without errors', not errs and p.evaluate("SOL_TEA.some(l=>document.body.innerText.includes(l.replace('{name}','Nina')))"), errs)
+    p.evaluate("location.hash='#today'"); p.clock.run_for(800); p.click('.solx'); p.clock.run_for(300)
+    ck('unlighting takes the post and the time away', p.evaluate("!((D.ts.Nina||{})['2026-12-21']||{})['_sol_2026-12-21']") and 'sl:Nina2026-12-21' not in order(p))
+    ctx.close()
     ctx, p, errs = today(b, 21)
     ck('Dec 21: the sky card wears Gold night', p.evaluate("document.querySelector('.tc').classList.contains('sol')"))
     ck('Dec 21: the sky tag has the sun mark', p.evaluate("!!document.querySelector('.tc .tag .solsun svg')"))

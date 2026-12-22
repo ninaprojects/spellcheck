@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-YKD9fNbjePgDZEKDU2VWzd/8d+ge8An10lMzEjliq3A=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bR8IU0caFM7qxW7MPkmx0B+Wi1whc5o4xU6N8MFYODs=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1493,7 +1493,7 @@ function setVal(hid,k,v){
 }
 /* When a habit becomes done, remember the time (h3-ts-<Person>: {day:{habitId:ms}}) so The Tea can show it. Additive: the log itself is unchanged. Undoing clears it. Entries older than 60 days are dropped. */
 function stampDone(hid,k){
-  const spell=hid.startsWith('_spell_'); // the moon spell is not a habit, but its post shows a time too
+  const spell=hid.startsWith('_spell_')||hid.startsWith('_sol_'); // the moon and solstice spells are not habits, but their posts show a time too
   const f=spell?null:findHabit(hid);if(!spell&&(!f||f.p!==me))return;
   const t=D.ts[me]||(D.ts[me]={});let ch=false;
   const done=spell?val(me,hid,k)>=1:isDone(me,f.h,k);
@@ -2937,7 +2937,7 @@ function buildFeed(){
       for(const id of Object.keys(logs[k]||{})){
         if(!logs[k][id])continue;
         if(id.startsWith('_spell_')){items.push({id:'sp:'+p+k,at:k+'m',ms:((D.ts[p]||{})[k]||{})[id],who:p,text:fill(pick(L_MOON,p+k),{name:'\u0001',event:weekSpell(k).name})});continue;}
-        if(id.startsWith('_sol_')){items.push({id:'sl:'+p+k,at:k+'m',ms:((D.ts[p]||{})[k]||{})[id],who:p,text:fill(pick(SOL_TEA,p+k),{name:'\u0001'})});continue;}
+        if(id.startsWith('_sol_')){items.push({id:'sl:'+p+k,at:k+'m',ms:((D.ts[p]||{})[k]||{})[id],o:parse(k).getTime()+61200000,who:p,text:fill(pick(SOL_TEA,p+k),{name:'\u0001'})});continue;}
         if(id.startsWith('_'))continue;
         const f=findHabit(id);if(!f||f.p!==p||!f.h.shared)continue;
         const h=f.h;if(!isDone(p,h,k))continue;
@@ -2975,9 +2975,10 @@ function buildFeed(){
   // someone took their seat in one of your groups (new data mode; founders and joins before Release A are left out)
   for(const g of myGroups())for(const j of g.joins||[]){if(!j.at||j.p===me||!PEOPLE.includes(j.p))continue;const k=dkey(new Date(j.at));if(k<JOIN_TEA_FROM||k<addDays(t,-13))continue;
     items.push({id:'gj:'+g.id+':'+j.u,at:k+'j',who:j.p,ms:j.at,grp:g.id,text:`${g.name} just got one better. Say hi to \u0001.`});}
+  // o: where a post with no saved time sorts (candles lit before Dec 21, 6pm saved none); it never shows as a time
   // newest day first; within a day, posts with a real time go first, newest to oldest, then the old kind order
   items.sort((a,b)=>{const da=String(a.at).slice(0,10),db=String(b.at).slice(0,10);if(da!==db)return db<da?-1:1;
-    const ma=+a.ms||0,mb=+b.ms||0;if(ma!==mb)return mb-ma;return b.at<a.at?-1:1;});
+    const ma=+a.ms||+a.o||0,mb=+b.ms||+b.o||0;if(ma!==mb)return mb-ma;return b.at<a.at?-1:1;});
   return items.slice(0,25);
 }
 function streakAt(p,h,k){
