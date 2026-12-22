@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-r7Hj1YJPqGlQvEAaK26Ef0zkg6g1zYKdYcMwSkmwHY0=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8H5mxdTfSNdngAQs8LV0giBNFizEvSv1QpqN3l05snI=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -2863,14 +2863,22 @@ function viewSky(){return viewToday()+skyPop();}
    changed, tw the friend she twinned (the push Worker reads it), x cleared. Add fields only, never rename. ---------- */
 const VIBE_MAX=40,VIBE_LIFE=864e5,VIBE_QUIET=30*60000;
 const VIBES=[['cozy','Cozy',[
-    "in airplane mode","on the couch in an official capacity","a blanket with opinions","80 percent soup","in a soft launch of bedtime","a screensaver",
-    "steeping, please allow ten minutes","best friends with the radiator","medium rare","at capacity for anything with a zipper","the human version of a Sunday","letting the soup handle it",
-    "buffering","dressed for a nap and overqualified","taking the scenic route to getting up","quiet as a library with snacks","accepting hugs and baked goods only","on a gentle loop",
-    "rereading a favorite, crying on schedule","living like a cat in a sunny window","a lap cat with a phone plan","giving the houseplants a pep talk","snowed in, weather permitting","on the floor because it felt right",
-    "dim, warm, and slightly buttered","home before the streetlights","cozy like a Taurus with a full fridge","somewhere between a nap and a novel","letting the Moon handle the night shift","interim president of doing nothing",
-    "starting a puzzle with no exit plan","simmering on low","a lighthouse, but for snacks","pausing the show to discuss the show","dreamy enough to pass for a Pisces","cozy to a degree that needs a permit",
-    "currently a loaf","at a sleepover for one","eating cereal at a romantic hour","on do not disturb, spiritually","warm, fed, and impossible to reach","as still as a very content pond",
-    "guarding the leftovers like a Cancer","listening to rain sounds during rain","softer than the butter left out","melting, but in a nice way","playing one sad song, happily","closed for fluffing",
+    "in airplane mode","on the couch in an official capacity","a blanket with opinions","a houseplant in good light","half human, half throw pillow","on cloud nine, lower level",
+    "80 percent soup","in a soft launch of bedtime","a screensaver","a teapot with boundaries","the last warm cookie","a very slow morning",
+    "steeping, please allow ten minutes","best friends with the radiator","medium rare","unplugged and loving it","in hibernation, forward all mail","a bookmark in a long novel",
+    "at capacity for anything with a zipper","the human version of a Sunday","letting the soup handle it","a snow globe at rest","rainy day ready","powered by toast and gossip",
+    "buffering","dressed for a nap and overqualified","taking the scenic route to getting up","a small bear with big lunch plans","basically a cardigan","humming along with the fridge",
+    "quiet as a library with snacks","accepting hugs and baked goods only","on a gentle loop","on porch time","in the comfort food chapter","low tide",
+    "rereading a favorite, crying on schedule","living like a cat in a sunny window","a lap cat with a phone plan","one page in and already dreaming","an unlit candle with potential","the opposite of a spin class",
+    "giving the houseplants a pep talk","snowed in, weather permitting","on the floor because it felt right","on hour three of a good nothing","as useful as a decorative pillow","plush",
+    "dim, warm, and slightly buttered","home before the streetlights","cozy like a Taurus with a full fridge","a night in, personified","stationed near the snacks","gentle, like a cat with no enemies",
+    "somewhere between a nap and a novel","letting the Moon handle the night shift","interim president of doing nothing","a retired pirate with a nice blanket","moving at the speed of honey","parked",
+    "starting a puzzle with no exit plan","simmering on low","a lighthouse, but for snacks","the final boss of staying in","a cinnamon roll, center piece","taking calls from the dog only",
+    "pausing the show to discuss the show","dreamy enough to pass for a Pisces","cozy to a degree that needs a permit","a foggy window with a heart on it","in the robe with pockets","a closed sign with a nice font",
+    "currently a loaf","at a sleepover for one","eating cereal at a romantic hour","halfway through a perfect sigh","an old song on a slow radio","watching snow that isn't there",
+    "on do not disturb, spiritually","warm, fed, and impossible to reach","as still as a very content pond","letting the rice cooker lead","nocturnal, but politely","the quiet car on the train",
+    "guarding the leftovers like a Cancer","listening to rain sounds during rain","softer than the butter left out","as cozy as the Moon in Cancer","toasted on both sides","in a loving standoff with the alarm",
+    "melting, but in a nice way","playing one sad song, happily","closed for fluffing","a campfire without the camping","on island time, the island is the bed","fluent in napping",
     "reheating her tea for the third time","in the robe until someone files a report","ordering in like a responsible adult","watching it rain like she's in a movie","a puddle with excellent taste","keeping the big light off forever",
     "horizontal for the rest of the season","folding nothing, sitting on everything","being very Cancer about her couch","in her moon era and staying indoors","asleep before the movie picked a plot","building a nest, do not disturb",
     "slow cooking both dinner and herself","accepting snacks but not visitors","in pajamas that have seen things","on hold with her own to-do list","tucked in like a little burrito royalty","scrolling recipes she'll never make",
@@ -2881,14 +2889,22 @@ const VIBES=[['cozy','Cozy',[
     "under a weighted blanket by choice","reading the same page four times","answering no calls until tomorrow","in a relationship with her heating pad","hibernating like a certified Taurus","pretending she didn't hear the doorbell",
     "wearing socks with a mission","refusing to leave the warm spot","letting the candle do all the work","on her second mug and third pillow","canceling plans in a soft voice","under the dog and unable to move"]],
   ['thriving','Thriving',[
-    "in bloom","the plot twist everyone rooted for","having a suspiciously good day","five stars, would be again","winning an argument in the shower","the sequel that's better",
-    "walking like there's a soundtrack","parallel parking in one try","a standing ovation in sneakers","at the farmers market with a tote","sparkling, possibly carbonated","the friend with snacks and a charger",
-    "on the good timeline","saying \"let's circle back\" to drama","holding a plank and a conversation","a limited edition","up on water and down on nonsense","louder than the good speakers",
-    "dressed for the promotion","remembering names like a politician","thriving, source: look","as happy as a Virgo with a label maker","the reason the playlist slaps","at brunch with nothing to complain about",
-    "golden hour with legs","making plans and then attending them","accepting a compliment on the first try","two for two and feeling lucky","ahead of schedule and out of control","a green flag in a great jacket",
-    "singing the right words, for once","charged to 100 percent, phone included","employee of the month, self appointed","strutting like a Leo in good lighting","best in show","waving at babies and dogs equally",
-    "undefeated since breakfast","having the kind of day that needs a hat","out of bed and into something fabulous","on Jupiter's good side","being the calm one, please document it","zero drama, extra guac",
-    "letting Venus pick the outfit","growing basil and a little smug","a whole parade, light traffic","back from a run and speaking in podcasts","peaking, please hold","the good angle in every group photo",
+    "in bloom","the plot twist everyone rooted for","having a suspiciously good day","the main course","a power ballad","hot sauce in a small bottle",
+    "five stars, would be again","winning an argument in the shower","the sequel that's better","running on compliments","a first class upgrade","the punchline and the applause",
+    "walking like there's a soundtrack","parallel parking in one try","a standing ovation in sneakers","a walking good omen","everybody's emergency contact","a good Monday, against all odds",
+    "at the farmers market with a tote","sparkling, possibly carbonated","the friend with snacks and a charger","fresh from the compliment factory","dressed like there's a red carpet","one for the highlight reel",
+    "on the good timeline","saying \"let's circle back\" to drama","holding a plank and a conversation","giving the mirror a little wave","the encore","a rooftop at sunset",
+    "a limited edition","up on water and down on nonsense","louder than the good speakers","blue ribbon material","on a winning streak with the toaster","high fiving strangers, respectfully",
+    "dressed for the promotion","remembering names like a politician","thriving, source: look","on top of it, whatever it is","lucky like a Sagittarius on vacation","in the group chat hall of fame",
+    "as happy as a Virgo with a label maker","the reason the playlist slaps","at brunch with nothing to complain about","a disco ball at noon","farm fresh","the whole bouquet",
+    "golden hour with legs","making plans and then attending them","accepting a compliment on the first try","taking a bow at the crosswalk","as solid as a Capricorn with a plan","a firework with good manners",
+    "two for two and feeling lucky","ahead of schedule and out of control","a green flag in a great jacket","the upgrade nobody had to pay for","in full color","doing numbers, emotionally",
+    "singing the right words, for once","charged to 100 percent, phone included","employee of the month, self appointed","the bonus track everyone replays","trophy shelf ready","cleared for takeoff",
+    "strutting like a Leo in good lighting","best in show","waving at babies and dogs equally","on the front page of a good day","unbothered in three languages","the final answer",
+    "undefeated since breakfast","having the kind of day that needs a hat","out of bed and into something fabulous","somebody's role model by accident","sunny with a chance of snacks","twelve out of ten",
+    "on Jupiter's good side","being the calm one, please document it","zero drama, extra guac","getting a slow clap from the universe","the good news","wearing plot armor",
+    "letting Venus pick the outfit","growing basil and a little smug","a whole parade, light traffic","a glow stick, freshly cracked","in a very good paragraph","the top of the agenda",
+    "back from a run and speaking in podcasts","peaking, please hold","the good angle in every group photo","a lucky penny, heads up","making the elevator feel like a stage","having the last slice and the last word",
     "stretching before it's required","saying no and sleeping fine after","wearing the outfit she was saving","up before the alarm and suspicious of it","returning things before the deadline","buying herself the good flowers",
     "in a clean car, briefly","taking the stairs to prove a point","eating a vegetable on purpose","having a Leo hair day","finally using the fancy candle","emptying the dishwasher like a hero",
     "calling her mom back first try","on a streak and acting humble about it","flossed, so basically untouchable","getting sunlight like a happy fern","negotiating like a Libra with a deadline","finishing what she started, shocking all",
@@ -2899,14 +2915,22 @@ const VIBES=[['cozy','Cozy',[
     "hydrated and slightly smug","on time and acting like it's normal","humming while she does the dishes","glowing like the moon owes her money","organized enough to scare a Virgo","leaving the party right when she wanted",
     "meal prepped and a little unbearable","texting back within the hour, a miracle","in her main character walk","so moisturized she could slide away","making the bed like a person with a plan","paid her bills and wants applause"]],
   ['chaos','Chaos',[
-    "a group project with no leader","leaving a voicemail in this economy","arguing with the GPS and losing","loading, then crashing, then dancing","cooking with confidence and no recipe","three raccoons in a trench coat",
-    "waving back at someone else's wave","telling a story with nine side plots","the plot hole","pushing a door that says pull","a pop-up ad in human form","in the wrong meeting and staying",
-    "off script and delighted","naming the robot vacuum and its enemies","losing a staring contest with a pigeon","on side quest number eleven","ten minutes into a five hour rabbit hole","a smoke alarm with good taste",
-    "crying at a commercial for paper towels","talking like a Gemini in two group chats","technically supervised","letting the horoscope pick dinner","Mercury retrograde's favorite child","taking a shortcut that took an hour",
-    "season finale levels of busy","making an entrance through the exit","starting a rumor about a houseplant","fine, in the loosest sense","answering \"you too\" to the waiter","an unskippable cutscene",
-    "bringing a ukulele into this","assigning everyone a fake job title","a shopping cart with one bad wheel","two coupons deep and feeling dangerous","seven notifications from freedom","misreading the invite and overdressing",
-    "banned from making the itinerary","texting \"here\" from the shower","writing a strongly worded review of soup","all gas, no calendar","crafting like an Aquarius with glue","the wild card and the dealer",
-    "adopting a chair from the sidewalk","clapping when the plane lands","due for a firmware update","pitching a musical about the group chat","as steady as a card table","at war with a jar lid",
+    "a group project with no leader","leaving a voicemail in this economy","arguing with the GPS and losing","a browser with music playing somewhere","the reason there's a sign","a kazoo solo",
+    "loading, then crashing, then dancing","cooking with confidence and no recipe","three raccoons in a trench coat","unsupervised at the craft store","in a committee of one, and it's split","autocorrect with a driver's license",
+    "waving back at someone else's wave","telling a story with nine side plots","the plot hole","a cautionary tale with great hair","legally a hurricane","plan C",
+    "pushing a door that says pull","a pop-up ad in human form","in the wrong meeting and staying","an escape room with no clues","a blender with the lid off","the typo in the tattoo",
+    "off script and delighted","naming the robot vacuum and its enemies","losing a staring contest with a pigeon","on the run from a calendar reminder","a confetti cannon indoors","the wrong kind of early",
+    "on side quest number eleven","ten minutes into a five hour rabbit hole","a smoke alarm with good taste","a squirrel with a credit card","mid monologue, please wait","a magic trick gone slightly right",
+    "crying at a commercial for paper towels","talking like a Gemini in two group chats","technically supervised","the cousin who brought fireworks","speedrunning a simple errand","a fire drill with snacks",
+    "letting the horoscope pick dinner","Mercury retrograde's favorite child","taking a shortcut that took an hour","the intrusive thought that won","bold like an Aries with the aux cord","as chill as a goose",
+    "season finale levels of busy","making an entrance through the exit","starting a rumor about a houseplant","on thin ice with the librarian","a piñata at the worst moment","ninety percent typos",
+    "fine, in the loosest sense","answering \"you too\" to the waiter","an unskippable cutscene","the group's most unreliable narrator","improvising the instructions","a marching band in a hallway",
+    "bringing a ukulele into this","assigning everyone a fake job title","a shopping cart with one bad wheel","a jump scare in cute shoes","historically unprepared","a draft that got sent",
+    "two coupons deep and feeling dangerous","seven notifications from freedom","misreading the invite and overdressing","a bouncy castle in high wind","low battery, high volume","one glue stick from a breakthrough",
+    "banned from making the itinerary","texting \"here\" from the shower","writing a strongly worded review of soup","in a bidding war over a lamp","a wasp at the picnic, but fun","a soap opera with no commercials",
+    "all gas, no calendar","crafting like an Aquarius with glue","the wild card and the dealer","winging it with borrowed wings","the reason for the meeting","everyone's alibi, somehow",
+    "adopting a chair from the sidewalk","clapping when the plane lands","due for a firmware update","nine lives in, still curious","the plus one who started a conga line","a walking spoiler alert",
+    "pitching a musical about the group chat","as steady as a card table","at war with a jar lid","lost in a corn maze by choice","a fortune cookie with bad advice","the loudest person at the library",
     "signing up for a class at 2 am","dancing in the kitchen with a hot pan","lost in the parking garage again","saying five minutes and meaning forty","buying a tent with no camping plans","narrating her own bad decision",
     "in a fight with a fitted sheet","reading the group chat from the top down","wearing two different socks with pride","blaming retrograde for user error","inventing a dinner nobody will repeat","starting a feud with a parking meter",
     "on her third outfit and already late","googling if a llama can be a pet","redecorating instead of sleeping","befriending a stranger's dog, then them","answering an email from August","making a spreadsheet about a crush",
@@ -2917,14 +2941,22 @@ const VIBES=[['cozy','Cozy',[
     "one espresso past reasonable","packing an hour before the flight","texting the group before thinking","making a Gemini look consistent","one tab away from a new personality","assembling furniture without the manual",
     "sending a podcast of a voice note","looking for the phone she's holding","committing to a bit nobody asked for","letting an Aries make the plan","dyeing something, details to follow","ordering dessert before a real meal"]],
   ['spicy','Spicy',[
-    "a slow song","overdressed now, underdressed later","in silk for no stated reason","trouble, gift wrapped","the plus one and the main event","extra hot, no foam",
-    "wearing a turtleneck for legal reasons","rearranging the furniture, by accident","rated R for reasons","accepting applications for a back rub","a cliffhanger in a good coat","biting a lip about it",
-    "on the list and after hours","very flexible, schedule wise","late to brunch with excellent posture","the second drink's best idea","a bad influence with good references","all eye contact, no alibi",
-    "sending a wink with a read receipt","at the bar making somebody nervous","feral but well dressed","in Scorpio hours with the lights low","someone's 2 am thought","known to the concierge by now",
-    "a red flag in red lipstick","calling it a nap with air quotes","unzipped emotionally, for now","fashionably undone","blaming Mars for the messy hair","not innocent, just quiet",
-    "a little breathless about the stairs","warm from the wine and the company","the deleted scene","sharing dessert and nothing else, yet","a match near something flammable","looking respectfully, then again",
-    "Venus with a late checkout","two texts away from a sleepover","the voice note nobody plays on speaker","off the record","in need of a cold shower and a snack","medium spicy, heading up",
-    "smelling like somebody else's cologne","flirting like a Libra who can't decide","the reason for the dress code","whispering something that isn't a secret","velvet, basically","in trouble and enjoying the view",
+    "a slow song","overdressed now, underdressed later","in silk for no stated reason","a bad idea in a good outfit","dessert first","a candlelit misunderstanding",
+    "trouble, gift wrapped","the plus one and the main event","extra hot, no foam","red wine on a white couch","the plot, the twist, and the robe","smoke, no mirrors",
+    "wearing a turtleneck for legal reasons","rearranging the furniture, by accident","rated R for reasons","a saxophone solo","the after party","one of the last two at the bar",
+    "accepting applications for a back rub","a cliffhanger in a good coat","biting a lip about it","a secret with great lighting","midnight in heels","slightly unbuttoned",
+    "on the list and after hours","very flexible, schedule wise","late to brunch with excellent posture","hot gossip, source protected","a love letter with no return address","backstage with no pass",
+    "the second drink's best idea","a bad influence with good references","all eye contact, no alibi","good at bad decisions","a long weekend in one evening","on page 69 of a nice book",
+    "sending a wink with a read receipt","at the bar making somebody nervous","feral but well dressed","lace, with a backbone","one song from a mistake","the opposite of small talk",
+    "in Scorpio hours with the lights low","someone's 2 am thought","known to the concierge by now","a whisper with a following","hotter than the leftovers","in a staring contest, both winning",
+    "a red flag in red lipstick","calling it a nap with air quotes","unzipped emotionally, for now","the chapter nobody reads aloud","magnetic like a Scorpio in an elevator","a locked door with music behind it",
+    "fashionably undone","blaming Mars for the messy hair","not innocent, just quiet","flushed, must be the soup","a kiss on the wrong cheek","someone's excuse for being late",
+    "a little breathless about the stairs","warm from the wine and the company","the deleted scene","suspiciously good at massages","the last button","a hotel bar at 11 pm",
+    "sharing dessert and nothing else, yet","a match near something flammable","looking respectfully, then again","two truths and a hickey","a raised eyebrow with a passport","after dark, by appointment",
+    "Venus with a late checkout","two texts away from a sleepover","the voice note nobody plays on speaker","Mars in a little black dress","perfume on a scarf","one elevator ride from a story",
+    "off the record","in need of a cold shower and a snack","medium spicy, heading up","leaning in for no reason at all","taking the compliment and the jacket","seated very close, for the menu",
+    "smelling like somebody else's cologne","flirting like a Libra who can't decide","the reason for the dress code","the group chat's top story","a door left slightly open","champagne in the wrong glasses",
+    "whispering something that isn't a secret","velvet, basically","in trouble and enjoying the view","the rumor and the confirmation","a slow burn with a short fuse","the reason for the second toothbrush",
     "hiding a hickey under seasonal knitwear","still hearing that one compliment","in the coat that causes problems","winking when a wave would have done","saving a certain photo for research","skipping the small talk tonight",
     "reapplying perfume for a reason","running a bath built for two","too busy kissing to check the group","wearing the black dress on a weeknight","letting the candles get ideas","taking the long way out of his place",
     "answering the door in a towel","saying goodnight and not meaning it","in a Mars mood and keeping it private","turning her phone face down a lot","freshly kissed and terrible at hiding it","slow dancing with nobody watching",
@@ -2935,8 +2967,8 @@ const VIBES=[['cozy','Cozy',[
     "still thinking about last night","dressed to be noticed by one person","ignoring her alarm for a good reason","a Scorpio about it, no further questions","missing an earring and not asking where","giving Venus something to talk about",
     "wearing his hoodie and nothing to report","leaving someone on read for sport","in lipstick with intentions","blushing at a notification","sharing a blanket, allegedly innocently","home late with a very good alibi"]]];
 const VIBE_PAGE=6;
-/* Each tab holds 102 lines in 34 groups of three. Six groups show at a time, newest first, and one swaps every
-   day, so a line stays six days, then rests four weeks. Days count from Dec 16, 2026 on the phone's own date. */
+/* Each tab holds 150 lines in 50 groups of three. Six groups show at a time, newest first, and one swaps every
+   day, so a line stays six days, then rests 44. Days count from Dec 16, 2026 on the phone's own date. */
 const VIBE_SET=3,VIBE_SETS=6;
 function vibeDay(d){d=d||new Date();return Math.max(0,Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,16))/864e5));}
 function vibeLines(c,n){const g=c[2].length/VIBE_SET,out=[];for(let i=0;i<VIBE_SETS;i++){const at=(((n-i)%g+g)%g)*VIBE_SET;out.push(...c[2].slice(at,at+VIBE_SET));}return out;}

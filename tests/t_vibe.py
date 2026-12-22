@@ -50,12 +50,12 @@ with sync_playwright() as pw:
         ck(f'{w} the time stamp lines up under the words, not the avatar',page.evaluate("(()=>{const f=document.querySelector('.feed[data-key^=\\'vb:\\']');return Math.abs(f.querySelector('.fts').getBoundingClientRect().left-f.querySelector('.vq').getBoundingClientRect().left)<1.5})()"))
         ck(f'{w} The Tea has a vibe post per live or recent vibe',page.locator('.feed[data-key^="vb:"]').count()==3)
         pool=page.evaluate("VIBES.map(c=>c[2])")
-        ck(f'{w} each tab holds 102 lines, none twice, none over 40',all(len(p)==102 for p in pool) and len({x.lower() for p in pool for x in p})==408 and all(len(x)<=40 for p in pool for x in p))
-        dy=page.evaluate("Array.from({length:69},(_,n)=>VIBES.map(c=>vibeLines(c,n)))")
-        ok=all(len(set(a))==18 for r in dy for a in r) and all(dy[n+1][c][3:]==dy[n][c][:15] and not set(dy[n+1][c][:3])&set(dy[n][c]) for n in range(68) for c in range(4))
+        ck(f'{w} each tab holds 150 lines, none twice, none over 40',all(len(p)==150 for p in pool) and len({x.lower() for p in pool for x in p})==600 and all(len(x)<=40 for p in pool for x in p))
+        dy=page.evaluate("Array.from({length:101},(_,n)=>VIBES.map(c=>vibeLines(c,n)))")
+        ok=all(len(set(a))==18 for r in dy for a in r) and all(dy[n+1][c][3:]==dy[n][c][:15] and not set(dy[n+1][c][:3])&set(dy[n][c]) for n in range(100) for c in range(4))
         ck(f'{w} three new lines a day, shown first',ok)
-        runs=lambda x,c:[n for n in range(5,39) if x in dy[n][c]]
-        ck(f'{w} each line shows six days in every 34, so it rests four weeks',all(len(runs(x,c))==6 and all((x in dy[n][c])==(x in dy[n+34][c]) for n in range(35)) for c in range(4) for x in pool[c]))
+        runs=lambda x,c:[n for n in range(5,55) if x in dy[n][c]]
+        ck(f'{w} each line shows six days in every 50, so it rests over four weeks',all(len(runs(x,c))==6 and all((x in dy[n][c])==(x in dy[n+50][c]) for n in range(51)) for c in range(4) for x in pool[c]))
         ck(f'{w} the swap happens at midnight on her own date',page.evaluate("[[11,21,23,59],[11,22,0,0],[11,22,23,59],[11,23,0,0]].map(([m,d,h,i])=>vibeDay(new Date(2026,m,d,h,i)))")==[5,6,6,7] and page.evaluate("[13,14,15].map(d=>vibeDay(new Date(2027,2,d,12)))")==[87,88,89])
         # composer
         page.click('.viberow [data-p=Nina]')
