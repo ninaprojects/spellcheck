@@ -49,6 +49,7 @@ STUB = r"""
     once() { return Promise.resolve(snap(get(p))); }, on(e, cb) { setTimeout(() => cb(snap(get(p))), 0); }, off() {},
     set(v) { W.push({ op: 'set', path: parts(p).join('/'), value: v }); put(p, v); return Promise.resolve(); },
     update(o) { const base = parts(p).join('/'); const ups = {}; for (const k in o) ups[(base ? base + '/' : '') + parts(k).join('/')] = o[k]; W.push({ op: 'update', path: base, value: ups }); for (const k in ups) put(k, ups[k]); return Promise.resolve(); },
+    transaction(fn) { const v = fn(get(p)); if (v === undefined) return Promise.resolve({ committed: false }); W.push({ op: 'set', path: parts(p).join('/'), value: v }); put(p, v); return Promise.resolve({ committed: true }); },
     remove() { W.push({ op: 'remove', path: parts(p).join('/') }); put(p, null); return Promise.resolve(); }
   });
   let user = window.__USER ? { uid: window.__USER, providerData: [{ providerId: 'google.com' }], reload() { return Promise.resolve(); } } : null;
