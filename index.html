@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Csd9IC8PmTrOSetI6hquwezTRpqSISREyMnFJArBBF4=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/GXH1IN89SmRPWLdna0vH1+xoXKfkWqx01tacvp4jNA=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -971,6 +971,8 @@ a.gcard.go{display:block;text-decoration:none;color:inherit}
 .ppltip{margin:0 0 4px}
 /* The invite page wears the iPhone app's sky (Nina, Dec 24, 2026). --y is the foot of the headline, set by joinSky(): the dark part of the sky ends there. */
 .jsky{--y:60%;--up:#fff;--low:#231C3A;--btn:#231C3A;--btnw:#fff;--text:var(--low);--sec:var(--low);position:relative;isolation:isolate;color:var(--low)}
+/* As tall as the screen with Safari's bars showing. 100vh is taller than that on an iPhone, so the page could slide up under the clock. */
+.si.jsky{min-height:100svh}html:has(.jsky) body,html:has(.jsky) #app{min-height:100svh}
 .jsky[data-sky=morning]{--up:#231C3A}.jsky[data-sky=late]{--low:#fff;--btn:#FBF6EC;--btnw:#231C3A}
 .jbg{position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw - 1px);width:calc(100vw + 1px);overflow:hidden;pointer-events:none}
 /* Safari on iOS 26 and 27 colours the space behind its floating bar from the page background, so that is the foot of the sky, and the status bar
@@ -990,7 +992,10 @@ a.gcard.go{display:block;text-decoration:none;color:inherit}
 .jface .av+.av{margin-left:-12px}.jface .av img{width:100%;height:100%;object-fit:cover}
 .jring{flex:none;position:relative;width:104px;height:104px;margin-left:22px;display:flex;align-items:center;justify-content:center;font:italic 400 26px 'Instrument Serif',Georgia,serif;color:var(--up)}.jring svg{position:absolute;inset:0}
 .jsky .si-bot{padding:0 20px calc(26px + env(safe-area-inset-bottom));gap:12px}.jsky .pill{min-height:52px;background:var(--btn);color:var(--btnw)}
+@media (max-height:690px) and (min-width:351px){.jbg img{top:46px;width:128px;height:128px}.jbg .orb{right:-78px;top:18px;width:192px;height:192px}.jface{margin:86px 0 18px}}
 @media (max-width:350px){.jbg img{right:-40px;top:42px;width:120px;height:120px}.jbg .orb{right:-68px;top:14px;width:176px;height:176px}.jface .av{width:60px;height:60px;font-size:34px}.jring{margin-left:14px}.jsky .ftitle{font-size:40px}}
+/* On a phone too small to show it all, what slides up fades under the bar instead of being cut. */
+@supports (animation-timeline:scroll()){.jhead::after{content:'';position:absolute;left:0;right:0;top:100%;height:44px;opacity:0;pointer-events:none;background:inherit;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);animation:jfade linear both;animation-timeline:scroll();animation-range:0 24px}@keyframes jfade{from{opacity:0}to{opacity:1}}}
 html:has(.jsky),body:has(.jsky){overflow-x:clip}body:has(.jsky)::before,body:has(.jsky)::after{display:none}
 html:has(.jsky[data-sky=morning]),body:has(.jsky[data-sky=morning]){background:#FFF0DC}html:has(.jsky[data-sky=afternoon]),body:has(.jsky[data-sky=afternoon]){background:#F2F8FD}html:has(.jsky[data-sky=evening]),body:has(.jsky[data-sky=evening]){background:#FBE6D6}html:has(.jsky[data-sky=late]),body:has(.jsky[data-sky=late]){background:#38448C}
 </style>
@@ -1955,7 +1960,15 @@ function joinShellSky(main,bottom){
   if(t==='evening'||t==='late')for(let i=0;i<24;i++)stars+=`<i class="st" style="left:${(r()*100).toFixed(1)}%;top:${(r()*34).toFixed(1)}%;width:${(1+r()*1.3).toFixed(1)}px;aspect-ratio:1;opacity:${(.35+r()*.5).toFixed(2)}"></i>`;
   setTimeout(joinSky,0);
   return `<div class="si join jsky" data-sky="${t}"><div class="jbg" aria-hidden="true">${JSKY[t].map(([x,y,w,c])=>`<i class="pl" style="left:${x}%;top:${y};width:${w}px;background:${c}"></i>`).join('')}${stars}<i class="orb"></i><img src="${joinMoon()}" alt=""></div><div class="jhead" aria-hidden="true"></div><div class="top"><div class="brand">Spell Check</div></div><div class="center">${main}</div><div class="si-bot">${bottom||''}</div></div>`;}
-function joinSky(){const j=document.querySelector('.jsky'),h=j&&j.querySelector('.ftitle');if(h)j.style.setProperty('--y',Math.round(h.getBoundingClientRect().bottom-j.getBoundingClientRect().top)+'px');}
+/* The invite opens at its top. Safari can put back an old scroll position, or keep one from before the fonts arrived. For the first three
+   seconds, and only until someone touches the page, every new measurement also goes back up. */
+let _jtop=0,_jhand=false;
+for(const e of ['touchstart','wheel','keydown'])addEventListener(e,()=>{_jhand=true;},{passive:true});
+function joinTop(){
+  if(!_jtop){_jtop=Date.now();try{history.scrollRestoration='manual';}catch(e){}addEventListener('load',joinTop,{once:true});}
+  if(!_jhand&&Date.now()-_jtop<3000&&window.scrollY)window.scrollTo(0,0);
+}
+function joinSky(){const j=document.querySelector('.jsky'),h=j&&j.querySelector('.ftitle');if(j)joinTop();if(h)j.style.setProperty('--y',Math.round(h.getBoundingClientRect().bottom-j.getBoundingClientRect().top)+'px');}
 addEventListener('resize',joinSky);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(joinSky);
 function viewJoin(){
   if(INVITES_ON&&!_siAuth&&!SI.err)siLoad();
