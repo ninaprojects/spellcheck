@@ -35,7 +35,7 @@
     "claims": {
       "$person": {
         ".read": "auth != null",
-        ".write": "auth != null && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)",
+        ".write": "auth != null && ((newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)) || (!newData.exists() && data.val() === auth.uid && $person === $person.toLowerCase() && !newData.parent().parent().child('users').child(auth.uid).exists()))",
         ".validate": "$person === 'Nina' || $person === 'Kellye' || $person === 'Lauren' || $person === 'Carolina' || ($person === $person.toLowerCase() && $person !== 'nina' && $person !== 'kellye' && $person !== 'lauren' && $person !== 'carolina' && newData.parent().parent().child('users').child(auth.uid).child('name').isString() && newData.parent().parent().child('users').child(auth.uid).child('name').val().toLowerCase().replace('.', '').replace('#', '').replace('$', '').replace('[', '').replace(']', '').replace('/', '') === $person)"
       }
     },
@@ -119,7 +119,7 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         "$slot": {
-          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+          ".write": "auth != null && auth.uid === $uid && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && !newData.parent().parent().parent().child('users').child(auth.uid).exists()))",
           ".validate": "$slot.matches(/^[1-3]$/) && newData.isString() && newData.parent().parent().parent().child('groups').child(newData.val()).child('info').child('by').val() === $uid"
         }
       }
@@ -197,6 +197,7 @@
     "usage": {
       ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$uid": {
+        ".write": "auth != null && auth.uid === $uid && !newData.exists() && root.child('users').child(auth.uid).exists() && !newData.parent().parent().child('users').child(auth.uid).exists()",
         "$day": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)",

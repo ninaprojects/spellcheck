@@ -307,5 +307,29 @@ ck('nobody can flip the switch from the app, not even an admin', !can(db(CFG, N)
   ck('usage: signed out reads nothing', !can(db(U, null).read('usage')) && !can(db(U, null).read('usage/' + K + '/2026-12-20')));
 }
 
+// Deleting an account (Dec 24, 2026): everything of hers goes in one write, the name included, so somebody else can have it.
+{
+  const start = db(base, N).update('/', { ...create(N, 'sage', 'sagechicks', 'SAGE2345'), 'invites/SAGE2345/n': 'sagechicks', 'invites/SAGE2345/s/1': { f: 'Nina', at: NOW } }).newDatabase;
+  const inn = db(start, O).update('/', { ...join(O, 'sage', 'SAGE2345', 2, [N]), ['users/' + O]: { name: 'Olivia', at: NOW, groups: { sage: NOW }, shared: { name: 'Olivia' }, priv: { log: '{}' } },
+    'claims/olivia': O, 'invites/SAGE2345/s/2': { f: 'Olivia', at: NOW }, ['usage/' + O + '/2026-12-24/open']: 2 });
+  ck('delete: the person is set up', can(inn), inn.info);
+  let D = db(inn.newDatabase, O).write('groups/sage/data/' + O + '/vote', '{}').newDatabase;
+  D = db(D, O).write('pics/' + O + '/shared/p1', 'data:image/jpeg;base64,xx').newDatabase;
+  const gone = { ['users/' + O]: null, 'claims/olivia': null, ['pics/' + O]: null, ['usage/' + O]: null, ['groups/sage/members/' + O]: null, 'groups/sage/seats/2': null,
+    ['groups/sage/data/' + O]: null, 'invites/SAGE2345/s/2': null, ['friends/' + O + '/' + N]: null, ['friends/' + N + '/' + O]: null };
+  const all = db(D, O).update('/', gone);
+  ck('delete: everything goes in one write', can(all), all.info);
+  const left = JSON.stringify(raw(all.newDatabase));
+  ck('delete: nothing of theirs is left', !left.includes(O) && !left.includes('Olivia'), left);
+  ck('delete: the group and Nina are untouched', !!raw(all.newDatabase).groups.sage.members[N] && raw(all.newDatabase).users[N].person === 'Nina');
+  ck('delete: the next person can have the name', can(db(all.newDatabase, X).update('/', { ['users/' + X + '/name']: 'Olivia', 'claims/olivia': X })));
+  ck('delete: a name cannot be let go while the account stays', !can(db(D, O).write('claims/olivia', null)));
+  ck('delete: nor the counts', !can(db(D, O).write('usage/' + O, null)));
+  ck('delete: nobody else can do it', !can(db(D, X).update('/', gone)) && !can(db(D, N).update('/', gone)));
+  ck('delete: a coven name is never let go', !can(db(base, N).update('/', { ['users/' + N]: null, 'claims/Nina': null })));
+  const S = db(base, E).update('/', { ...create(E, 'erin-grp', 'Erin group', 'EEEE2345'), ['made/' + E + '/1']: 'erin-grp' }).newDatabase;
+  ck('delete: a used group slot goes only with the account', !can(db(S, E).write('made/' + E + '/1', null)) && can(db(S, E).update('/', { ['users/' + E]: null, ['made/' + E + '/1']: null })));
+}
+
 console.log('rules_test.js: ' + checks + ' checks, ' + fails + ' failed');
 process.exit(fails ? 1 : 0);
