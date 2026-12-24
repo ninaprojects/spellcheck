@@ -81,6 +81,9 @@ const send = async (W, pathAndQuery, { origin = APP, ip, method = 'GET' } = {}) 
     const r = await send(W, '/tmdb?q=Legends', { origin });
     check('refused: ' + label, r.status === 403 && r.calls === 0 && !r.cors, r);
   }
+  const phone = await send(W, '/googlebooks?q=harbor&list=1', { origin: 'app://com.ninaprojects.spellcheck' });
+  check('the iPhone app is answered', phone.status === 200 && phone.body.results.length === 5, phone);
+  for (const bad of ['app://com.ninaprojects.spellcheck.evil', 'com.ninaprojects.spellcheck']) check('refused: ' + bad, (await send(W, '/googlebooks?q=harbor&list=1', { origin: bad })).status === 403);
   const pre = await W.fetch(new Request('https://spellcheck.example/tmdb?q=x', { method: 'OPTIONS', headers: { Origin: APP } }), env);
   check('CORS preflight from the app is answered', pre.status === 200 && pre.headers.get('Access-Control-Allow-Origin') === APP);
   const preBad = await W.fetch(new Request('https://spellcheck.example/tmdb?q=x', { method: 'OPTIONS', headers: { Origin: 'https://evil.example' } }), env);
