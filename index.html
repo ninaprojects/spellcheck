@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-vDv9df+KtTtsIZmg7XsCk5IbH/PDaSsyGQKpfWkm/5w=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-d/N9H3xnkgGHRX6ofc4ZVt1FkiLmGTrLiYcx01uJAqE=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -968,6 +968,27 @@ a.gcard.go{display:block;text-decoration:none;color:inherit}
 .jsteps li{display:flex;gap:12px;align-items:flex-start}.jsteps .jn{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFEEF5;font:600 13px 'Instrument Sans',system-ui,sans-serif}
 .jpoint{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--sec)}.jpoint span{font-size:20px;line-height:1}
 .ppltip{margin:0 0 4px}
+/* The invite page wears the iPhone app's sky (Nina, Dec 24, 2026). --y is the foot of the headline, set by joinSky(): the dark part of the sky ends there. */
+.jsky{--y:60%;--up:#fff;--low:#231C3A;--btn:#231C3A;--btnw:#fff;--text:var(--low);--sec:var(--low);position:relative;isolation:isolate;color:var(--low)}
+.jsky[data-sky=morning]{--up:#231C3A}.jsky[data-sky=late]{--low:#fff;--btn:#FBF6EC;--btnw:#231C3A}
+.jbg{position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);overflow:hidden;pointer-events:none}
+.jsky[data-sky=morning] .jbg{background:linear-gradient(180deg,#8DB4EA 0,#A9C3F0 24%,#CFCBEE 44%,#F3CBD3 60%,#FBD6B8 76%,#FFF0DC 100%)}
+.jsky[data-sky=afternoon] .jbg{background:linear-gradient(180deg,#2566C6 0,#2F70CD 30%,#3974CD calc(var(--y) - 20px),#8CC0F2 calc(var(--y) + 44px),#C2E0F8 82%,#F2F8FD 100%)}
+.jsky[data-sky=evening] .jbg{background:linear-gradient(180deg,#38356F 0,#4A4084 34%,#674D90 calc(var(--y) - 26px),#C08BA8 calc(var(--y) + 34px),#EAB79F calc(var(--y) + 100px),#FBE6D6 100%)}
+.jsky[data-sky=late] .jbg{background:linear-gradient(180deg,#1A1F4E 0,#222A62 40%,#2C377A 72%,#38448C 100%)}
+.jbg i{position:absolute;border-radius:50%}.jbg .pl{opacity:.36;filter:blur(34px);aspect-ratio:10/7;transform:translate(-50%,-50%)}.jbg .st{background:#fff}
+.jbg .orb{right:-88px;top:-20px;width:252px;height:252px;border:1.5px solid rgba(255,255,255,.15)}.jsky[data-sky=morning] .orb{border-color:rgba(255,255,255,.5)}
+.jbg img{position:absolute;right:-46px;top:22px;width:168px;height:168px;filter:drop-shadow(0 0 26px rgba(255,246,220,.45))}
+.jsky .brand{color:var(--up)}.jsky .center{padding:0 20px;gap:0;justify-content:flex-start}.jsky .center::before{content:'';flex:1.45}.jsky .center::after{content:'';flex:.55;min-height:24px}
+.jsky .ftitle{font-size:46px;line-height:1.08;color:var(--up);overflow-wrap:anywhere}.jsky:not([data-sky=morning]) .ftitle{text-shadow:0 1px 14px rgba(20,14,60,.28)}
+.jsky .sec{margin-top:16px;font-size:16px;font-weight:500;line-height:1.42}.jsky .small{font-weight:500;line-height:1.45}.jsky .center .small{margin-top:10px}
+.jface{display:flex;align-items:center;margin:100px 0 22px}.jface .av{flex:none;border:0;width:76px;height:76px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#FBF6EC;color:#231C3A;font:italic 400 43px 'Instrument Serif',Georgia,serif;box-shadow:inset 0 0 0 1px rgba(35,28,58,.22)}
+.jface .av+.av{margin-left:-12px}.jface .av img{width:100%;height:100%;object-fit:cover}
+.jring{flex:none;position:relative;width:104px;height:104px;margin-left:22px;display:flex;align-items:center;justify-content:center;font:italic 400 26px 'Instrument Serif',Georgia,serif;color:var(--up)}.jring svg{position:absolute;inset:0}
+.jsky .si-bot{padding:0 20px calc(26px + env(safe-area-inset-bottom));gap:12px}.jsky .pill{min-height:52px;background:var(--btn);color:var(--btnw)}
+@media (max-width:350px){.jface .av{width:60px;height:60px;font-size:34px}.jring{margin-left:14px}.jsky .ftitle{font-size:40px}}
+body:has(.jsky){overflow-x:clip}body:has(.jsky)::before,body:has(.jsky)::after{display:none}
+body:has(.jsky[data-sky=morning]){background:#8DB4EA}body:has(.jsky[data-sky=afternoon]){background:#2566C6}body:has(.jsky[data-sky=evening]){background:#38356F}body:has(.jsky[data-sky=late]){background:#1A1F4E}
 </style>
 </head>
 <body>
@@ -1885,30 +1906,45 @@ async function loadInvite(code){
   if(ui.route==='join')render();
 }
 function joinShell(main,bottom){return `<div class="si join"><div class="top"><div class="brand">Spell Check</div></div><div class="center">${main}</div><div class="si-bot">${bottom||''}</div></div>`;}
+/* The iPhone app's four skies, by the phone's own hour (SkyTime and SkyBackground in Skies.swift), with tonight's real Moon. */
+const JSKY={morning:[[12,'26%',240,'#7FB2F5'],[84,'46%',220,'#FFC2D6'],[16,'62%',240,'#FFB7B4'],[76,'74%',240,'#FFDB92']],
+  afternoon:[[12,'26%',220,'#3E8BF5'],[82,'40%',200,'#6F9BFF'],[24,'calc(var(--y) + 90px)',240,'#78C8FF'],[74,'80%',220,'#FFEBB4']],
+  evening:[[10,'30%',220,'#966EFF'],[82,'34%',180,'#FF82D2'],[14,'calc(var(--y) + 90px)',240,'#FF96BE'],[78,'78%',220,'#FFBE78']],
+  late:[[12,'34%',220,'#825AFF'],[82,'40%',200,'#468CFF'],[18,'66%',240,'#AA6EFF'],[76,'76%',220,'#3CAAD2']]};
+function skyHour(){const h=new Date().getHours();return h>=5&&h<12?'morning':h>=12&&h<17?'afternoon':h>=17&&h<21?'evening':'late';}
+let _jmoon={};
+function joinMoon(){const k=todayK();if(_jmoon.k!==k)_jmoon={k,src:skyMoonCanvas(84,((moonLon(k)-skyLon('Sun',skyNoonJd(k)))%360+360)%360,2).toDataURL()};return _jmoon.src;}
+function joinShellSky(main,bottom){
+  const t=skyHour();let n=7,stars='';const r=()=>(n=n*16807%2147483647)/2147483647;
+  if(t==='evening'||t==='late')for(let i=0;i<24;i++)stars+=`<i class="st" style="left:${(r()*100).toFixed(1)}%;top:${(r()*34).toFixed(1)}%;width:${(1+r()*1.3).toFixed(1)}px;aspect-ratio:1;opacity:${(.35+r()*.5).toFixed(2)}"></i>`;
+  setTimeout(joinSky,0);
+  return `<div class="si join jsky" data-sky="${t}"><div class="jbg" aria-hidden="true">${JSKY[t].map(([x,y,w,c])=>`<i class="pl" style="left:${x}%;top:${y};width:${w}px;background:${c}"></i>`).join('')}${stars}<i class="orb"></i><img src="${joinMoon()}" alt=""></div><div class="top"><div class="brand">Spell Check</div></div><div class="center">${main}</div><div class="si-bot">${bottom||''}</div></div>`;}
+function joinSky(){const j=document.querySelector('.jsky'),h=j&&j.querySelector('.ftitle');if(h)j.style.setProperty('--y',Math.round(h.getBoundingClientRect().bottom-j.getBoundingClientRect().top)+'px');}
+addEventListener('resize',joinSky);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(joinSky);
 function viewJoin(){
   if(INVITES_ON&&!_siAuth&&!SI.err)siLoad();
   const {code,seat}=joinParts();
   if(!ui.inv||ui.inv.code!==code){ui.inv={code,st:'load'};loadInvite(code);}
   const J=ui.inv;
-  if(J.st==='load')return joinShell('<div class="small">One second...</div>');
-  if(J.st==='bad')return joinShell(`<div class="h1 ftitle">This link has lost its magic.</div><div class="sec">Ask for a new one and we'll save you a spot.</div>`);
+  if(J.st==='load')return joinShellSky('<div class="small">One second...</div>');
+  if(J.st==='bad')return joinShellSky(`<div class="h1 ftitle">This link has lost its magic.</div><div class="sec">Ask for a new one and we'll save you a spot.</div>`);
   const s=J.s||{},taken=Object.keys(s).filter(k=>/^[1-8]$/.test(k)&&s[k]&&s[k].f).sort();
   const from=seat&&s[seat]&&s[seat].f?String(s[seat].f):'';
   const openIt=!INVITES_ON?'':`<div class="small">Already on Spell Check? <a class="link" href="#today" data-act="openit">Open it</a></div>`;
-  if(J.st==='full'||taken.length>=GROUP_MAX)return joinShell(`<div class="h1 ftitle">${esc(J.n)} filled up while you were deciding.</div>${from?`<div class="sec">Ask ${esc(from)} to start another, we love a sequel.</div>`:''}`,openIt);
+  if(J.st==='full'||taken.length>=GROUP_MAX)return joinShellSky(`<div class="h1 ftitle">${esc(J.n)} filled up while you were deciding.</div>${from?`<div class="sec">Ask ${esc(from)} to start another, we love a sequel.</div>`:''}`,openIt);
   const face=k=>{const x=s[k],p=String(x.p||'');return {h:p.startsWith('data:image/')?`<img src="${esc(p)}" alt="">`:esc(initial(x.f))};};
   const err=ui.joinErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.joinErr)}</div>`:'';
-  const main=`<div class="label">You're invited</div><div class="h1 ftitle">${from?`${esc(from)} saved you a spot in ${esc(J.n)}.`:esc(J.n)}</div>
-  ${seatFaces(taken.map(face),0,true)}<div class="small">${taken.length} of 8 seats taken. The dashed one is yours.</div>
-  <div class="sec" style="font-size:16px;line-height:1.45">Habits, gossip and your birth chart, all in one place. Very healthy. Very nosy.</div>
+  const main=`<div class="jface" aria-hidden="true">${taken.slice(0,3).map(k=>`<span class="av">${face(k).h}</span>`).join('')}<span class="jring"><svg viewBox="0 0 104 104" fill="none"><circle cx="52" cy="52" r="47" stroke="#7A4E10" stroke-width="4.6"/><circle cx="52" cy="52" r="47" stroke="#F5D48E" stroke-width="3.4" stroke-dasharray="5.4 1.6"/></svg><span style="position:relative">You</span></span></div>
+  <div class="h1 ftitle">${from?`${esc(from)} saved you a spot in ${esc(J.n)}.`:esc(J.n)}</div>
+  <div class="sec">Habits, gossip and your birth chart, all in one place. Very healthy. Very nosy.</div>
   <div class="small">Private by default. You choose what they see, one habit at a time.</div>`;
-  if(!INVITES_ON)return joinShell(main,joinInApp(code,seat));
-  return joinShell(main,`${err}<button class="pill" data-act="claimspot"${SI.busy?' disabled':''}>Claim my spot</button>${openIt}`);
+  if(!INVITES_ON)return joinShellSky(main,joinInApp(code,seat));
+  return joinShellSky(main,`${err}<button class="pill" data-act="claimspot"${SI.busy?' disabled':''}>Claim my spot</button>${openIt}`);
 }
 /* The invites hold: the spot is claimed in the iPhone app, which reads this same address (InviteLink in Newcomer.swift). Safari asks
    before it opens the app, and shows an error when the app is not installed yet, so the line under the button says what comes first. */
 function joinInApp(code,seat){return `<a class="pill" href="com.ninaprojects.spellcheck://join/${esc(code)}${seat?'/'+esc(seat):''}">Claim my spot</a>
-  <div class="small">First time? Install Spell Check from TestFlight on your iPhone, then come back and tap this.</div>`;} // DRAFT copy
+  <div class="small">First time? Install Spell Check from TestFlight on your iPhone, then come back and tap this.</div>`;}
 function claimSpot(){
   if(!INVITES_ON)return;
   const {code,seat}=joinParts();if(!code)return;
