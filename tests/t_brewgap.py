@@ -2,14 +2,14 @@
 Questions added later carry a start date (['question','YYYY-MM-DD']) and only fill days from that date on, never
 empty days already past. Checks: every day Dec 12 2026 to Jan 1 2027 has a question, no question repeats, past
 empty days stay empty, and the card shows on Today. Clock pinned to Dec 12 2026, Firebase blocked."""
-import datetime
+import datetime, os, time
+os.environ['TZ']='America/Los_Angeles'; time.tzset() # the Moon turns on a different date in other zones, and with it the question
 from playwright.sync_api import sync_playwright
 fails=0; checks=0
 def ck(name,ok,detail=None):
     global fails,checks
     checks+=1
     if not ok: fails+=1; print('FAIL',name,'' if detail is None else str(detail)[:300])
-import os
 from brewseed import BREW_SEED
 APP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html')
 with sync_playwright() as pw:

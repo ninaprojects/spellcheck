@@ -1,9 +1,11 @@
 """Push refresh (Nov 2026), app side (index.html): the schedule the push Worker reads (h3-sched-<Person>),
 Currently updates in The Tea, and the new onboarding line. Clock pinned to Wed Nov 11 2026, Firebase replaced
 by an in-memory stub. Never touches the real database."""
-import os, json, datetime
+import os, json, datetime, time
+os.environ['TZ']='America/Los_Angeles'; time.tzset() # the clock the checks were written for, whatever the machine says (run_all.py does the same)
 from playwright.sync_api import sync_playwright
 from brewseed import BREW_SEED
+from pwwait import wait_js
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
 fails=0; checks=0
@@ -40,13 +42,14 @@ def new(b,w,stub=True):
     return ctx,page,errs
 def load(page,h=''):
     page.goto('file://'+os.path.abspath(APP)+h); page.wait_for_selector('nav'); page.wait_for_timeout(400)
+SCHED="window.__FB['recalData/h3-sched-Nina']!=null" # written just after the first load, later than 400 ms on a busy machine
 html=open(APP,encoding='utf-8').read()
 ck('onboarding: new notifications line is in, the stale one is gone','Nosy is a love language.' in html and 'keeps sending its usual ones too' not in html)
 with sync_playwright() as pw:
     b=pw.chromium.launch()
     for w in (360,390,430):
         ctx,page,errs=new(b,w)
-        load(page,'#today')
+        load(page,'#today'); wait_js(page,SCHED)
         raw=page.evaluate("window.__FB['recalData/h3-sched-Nina']")
         ck(f'{w} schedule is written for her',isinstance(raw,str),raw)
         s=json.loads(raw) if isinstance(raw,str) else {'brew':{},'sky':{}}
@@ -73,13 +76,13 @@ with sync_playwright() as pw:
         ctx.close()
     # preview mode never writes draft questions
     ctx,page,errs=new(b,390)
-    load(page,'?brew=preview#today')
+    load(page,'?brew=preview#today'); wait_js(page,'loaded'); page.wait_for_timeout(400)
     ck('preview: no schedule written',page.evaluate("window.__FB['recalData/h3-sched-Nina']") is None)
     ctx.close()
     # no Big 3: brew still written, no sky days
     ctx,page,errs=new(b,390)
     page.add_init_script("localStorage.setItem('h3c-prof-Nina',JSON.stringify({setup:true}));")
-    load(page,'#today')
+    load(page,'#today'); wait_js(page,SCHED)
     s=json.loads(page.evaluate("window.__FB['recalData/h3-sched-Nina']") or '{"brew":{},"sky":{}}')
     ck('no Big 3: brew is written, sky is left empty',len(s['brew'])>=5 and s['sky']=={},s)
     ctx.close()
