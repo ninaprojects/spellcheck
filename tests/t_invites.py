@@ -348,6 +348,8 @@ with sync_playwright() as pw:
             b, pg, errs = open_app(pw, seed(), user=None, who=None, hash='#join/SAGEABCD/1', width=w, invites=False, height=h, hour=hour)
             ck(f'{w}px at {hour}: the {sky} sky', pg.get_attribute('.jsky', 'data-sky') == sky)
             ck(f'{w}px at {hour}: no sideways scroll', pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            ck(f'{w}px {sky}: the page is as tall as the screen with the bars showing, so it cannot slide under the clock', pg.evaluate("(()=>{const o=[...document.styleSheets].filter(s=>!s.href).flatMap(s=>[...s.cssRules]).filter(r=>r.selectorText==='.si.jsky');return o.length===1&&o[0].style.minHeight==='100svh'&&document.documentElement.scrollHeight<=Math.max(innerHeight,document.querySelector('.jsky').offsetHeight)})()"))
+            ck(f'{w}px {sky}: nothing fades over the wordmark until the page is scrolled', pg.evaluate("scrollY===0&&getComputedStyle(document.querySelector('.jhead'),'::after').opacity==='0'"))
             ck(f'{w}px {sky}: the ring around the Moon clears the bar at the top', pg.evaluate("document.querySelector('.orb').getBoundingClientRect().top>=12"))
             ck(f'{w}px {sky}: Safari gets the sky\'s first colour for the status bar and its last for the space behind its own bar', pg.evaluate("(()=>{const h=document.querySelector('.jhead'),r=h.getBoundingClientRect(),c=e=>getComputedStyle(e).backgroundColor,g=getComputedStyle(document.querySelector('.jbg')).backgroundImage.match(/rgb\\([^)]*\\)/g);return r.top===0&&r.height===12&&r.width===innerWidth&&c(h)===g[0]&&c(document.body)===g[g.length-1]&&c(document.documentElement)===g[g.length-1]})()"))
             if SHOTS: pg.screenshot(path=os.path.join(SHOTS, f'sky-{sky}-{w}.png'))

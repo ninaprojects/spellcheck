@@ -970,6 +970,8 @@ a.gcard.go{display:block;text-decoration:none;color:inherit}
 .ppltip{margin:0 0 4px}
 /* The invite page wears the iPhone app's sky (Nina, Dec 24, 2026). --y is the foot of the headline, set by joinSky(): the dark part of the sky ends there. */
 .jsky{--y:60%;--up:#fff;--low:#231C3A;--btn:#231C3A;--btnw:#fff;--text:var(--low);--sec:var(--low);position:relative;isolation:isolate;color:var(--low)}
+/* As tall as the screen with Safari's bars showing. 100vh is taller than that on an iPhone, so the page could slide up under the clock. */
+.si.jsky{min-height:100svh}html:has(.jsky) body,html:has(.jsky) #app{min-height:100svh}
 .jsky[data-sky=morning]{--up:#231C3A}.jsky[data-sky=late]{--low:#fff;--btn:#FBF6EC;--btnw:#231C3A}
 .jbg{position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw - 1px);width:calc(100vw + 1px);overflow:hidden;pointer-events:none}
 /* Safari on iOS 26 and 27 colours the space behind its floating bar from the page background, so that is the foot of the sky, and the status bar
@@ -989,7 +991,10 @@ a.gcard.go{display:block;text-decoration:none;color:inherit}
 .jface .av+.av{margin-left:-12px}.jface .av img{width:100%;height:100%;object-fit:cover}
 .jring{flex:none;position:relative;width:104px;height:104px;margin-left:22px;display:flex;align-items:center;justify-content:center;font:italic 400 26px 'Instrument Serif',Georgia,serif;color:var(--up)}.jring svg{position:absolute;inset:0}
 .jsky .si-bot{padding:0 20px calc(26px + env(safe-area-inset-bottom));gap:12px}.jsky .pill{min-height:52px;background:var(--btn);color:var(--btnw)}
+@media (max-height:690px) and (min-width:351px){.jbg img{top:46px;width:128px;height:128px}.jbg .orb{right:-78px;top:18px;width:192px;height:192px}.jface{margin:86px 0 18px}}
 @media (max-width:350px){.jbg img{right:-40px;top:42px;width:120px;height:120px}.jbg .orb{right:-68px;top:14px;width:176px;height:176px}.jface .av{width:60px;height:60px;font-size:34px}.jring{margin-left:14px}.jsky .ftitle{font-size:40px}}
+/* On a phone too small to show it all, what slides up fades under the bar instead of being cut. */
+@supports (animation-timeline:scroll()){.jhead::after{content:'';position:absolute;left:0;right:0;top:100%;height:44px;opacity:0;pointer-events:none;background:inherit;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);animation:jfade linear both;animation-timeline:scroll();animation-range:0 24px}@keyframes jfade{from{opacity:0}to{opacity:1}}}
 html:has(.jsky),body:has(.jsky){overflow-x:clip}body:has(.jsky)::before,body:has(.jsky)::after{display:none}
 html:has(.jsky[data-sky=morning]),body:has(.jsky[data-sky=morning]){background:#FFF0DC}html:has(.jsky[data-sky=afternoon]),body:has(.jsky[data-sky=afternoon]){background:#F2F8FD}html:has(.jsky[data-sky=evening]),body:has(.jsky[data-sky=evening]){background:#FBE6D6}html:has(.jsky[data-sky=late]),body:has(.jsky[data-sky=late]){background:#38448C}
 </style>
