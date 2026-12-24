@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-T6alQamm3DSqVuVvGfjLwwsxLUIe2GC21LjIUnlJOGY=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-zjZVOcLwpEu4o6YZUo2V058xixENiMQqxWIffG4GN38=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1169,11 +1169,12 @@ function save(kind){
   cacheSet(kind,me,v);
   if(!db)return;
   if(oldCopy())track(db.ref(keyFor(kind,me)).set(JSON.stringify(v))).catch(()=>{});
-  if(DATA_NEW&&TICKS[kind])NX.old[kind]=sameText(v); // the new places get the one tick (saveTick), and the old copy is corrected after (tickMerge)
-  else if(DATA_NEW)saveNew(kind,v);
+  if(DATA_NEW&&ONEBY[kind])NX.old[kind]=sameText(v); // the new places get the one tick (saveTick) or the one habit (saveHabits), and the old copy is corrected after (tickMerge)
+  if(!DATA_NEW||TICKS[kind])return;
+  if(kind==='habits')saveHabits(v);else saveNew(kind,v);
 }
-/* One multi-path write, so the shared and private parts never disagree. Check-ins and done times never go through here (see ONE
-   TICK AT A TIME): switching a habit's sharing moves its own history afterwards, in tidyParts. */
+/* One multi-path write, so the shared and private parts never disagree. Check-ins, done times and habits never go through here (see ONE
+   TICK AT A TIME and ONE HABIT AT A TIME): switching a habit's sharing moves its own history afterwards, in tidyParts. */
 function saveNew(kind,v){
   const up={};
   if(SPLIT[kind]){const [a,b]=splitOf(kind,v);up[newPath(kind,me,'shared')]=JSON.stringify(a);up[newPath(kind,me,'priv')]=JSON.stringify(b);}
@@ -1187,7 +1188,7 @@ function saveNew(kind,v){
    database hands back the newer one and the change runs again on that. Nothing else in the record is touched, and a record that
    cannot be read is never written over. Never write users/<uid>/shared|priv/log or ts any other way: a plain set or update there
    also cancels a tick on its way. Test: t_onetick.py. ---------- */
-const TICKS={log:1,ts:1};
+const TICKS={log:1,ts:1},ONEBY={log:1,ts:1,habits:1};
 const sortDeep=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sortDeep(v[k])])):v;
 const sameText=v=>JSON.stringify(sortDeep(Object.fromEntries(Object.entries(v||{}).filter(([,row])=>row&&Object.keys(row).length)))); // key order and empty days do not count as a difference
 function changePart(kind,part,change){ // change(record, again): again is true when an earlier try may already have landed
@@ -1195,7 +1196,7 @@ function changePart(kind,part,change){ // change(record, again): again is true w
   const run=()=>db.ref(newPath(kind,me,part)).transaction(raw=>{
     let v={};
     if(raw!=null&&raw!==''){try{v=typeof raw==='string'?JSON.parse(raw):raw;}catch(e){return;}if(!v||typeof v!=='object'||Array.isArray(v))return;}
-    change(v,again);
+    if(change(v,again)===false)return;
     for(const d in v)if(!v[d]||!Object.keys(v[d]).length)delete v[d];
     return JSON.stringify(v);
   },undefined,false).then(r=>{if(!r.committed)throw new Error('unreadable '+kind+', nothing written');},e=>{
@@ -1216,15 +1217,33 @@ function saveTick(kind,hid,k,set){
   }).then(()=>inOther()?changePart(kind,other,v=>{if(v[k])delete v[k][hid];}):null)
     .catch(e=>{const p=NX.parts[kind];if(p)p.wait=true;throw e;})).catch(()=>{}); // refused: the screen goes back to what is really saved
 }
+/* ONE HABIT AT A TIME (Dec 23, 2026, Nina: the iPhone app adds and edits habits too). The same rule for the habits record: compare with
+   what this phone last had (NX.hb), and save only the fields that changed, of only the habits that changed. A habit that changes sharing
+   goes into the right part first, then comes out of the other one. Never write users/<uid>/shared|priv/habits with set or update: a phone
+   that had not caught up would erase a habit added on the other one. Test: t_onetick.py. */
+const copyOf=v=>JSON.parse(JSON.stringify(v||{}));
+function saveHabits(v){
+  const was=NX.hb||{},now=copyOf(v),same=(a,b)=>JSON.stringify(sortDeep(a))===JSON.stringify(sortDeep(b));NX.hb=now;
+  Object.keys(now).filter(id=>!same(now[id],was[id])).forEach(id=>{
+    const h=now[id],old=was[id],ch=Object.keys(Object.assign({},old,h)).filter(f=>!old||!same(h[f],old[f]));
+    const P=NX.parts.habits||{},has=part=>((part==='shared'?P.s:P.q)||{})[id];
+    const moved=!old||ch.includes('shared'),right=moved?(h.shared?'shared':'priv'):has('priv')?'priv':has('shared')?'shared':h.shared?'shared':'priv',other=right==='shared'?'priv':'shared',held=has(other);
+    track(changePart('habits',right,rec=>{
+      if(!rec[id]&&!moved&&Object.keys(rec).length)return false; // moved or gone on another device: leave it, and show what is really saved
+      const x=copyOf(rec[id]||held||h);ch.forEach(f=>{if(h[f]===undefined)delete x[f];else x[f]=h[f];});rec[id]=x;
+    }).then(()=>old&&moved||held?changePart('habits',other,rec=>{delete rec[id];}):null)
+      .catch(e=>{if(NX.parts.habits)NX.parts.habits.wait=true;throw e;})).catch(()=>{});
+  });
+}
 /* A record that arrived while a save was running waits here, then goes on screen once nothing is being saved. */
 function tickMerge(kind){
   const p=NX.parts[kind];if(!DATA_NEW||!p||p.n!==3||!p.wait||pending)return;p.wait=false;
-  const m=mergeParts(kind,p.s,p.q);D[kind][me]=m;cacheSet(kind,me,m);
+  const m=mergeParts(kind,p.s,p.q);D[kind][me]=m;cacheSet(kind,me,m);if(kind==='habits'){D.habits[me]=copyOf(m);NX.hb=copyOf(m);} // copies: an edit on screen must not change what was heard
   if(NX.old[kind]!==undefined&&NX.old[kind]!==sameText(m)){NX.old[kind]=sameText(m);if(oldCopy())track(db.ref(keyFor(kind,me)).set(JSON.stringify(m)),true).catch(()=>{});} // the old copy follows what was really saved
 }
 function caughtUp(){
   if(!DATA_NEW||pending)return;
-  const w=['log','ts'].filter(k=>NX.parts[k]&&NX.parts[k].wait);
+  const w=Object.keys(ONEBY).filter(k=>NX.parts[k]&&NX.parts[k].wait);
   if(w.length){w.forEach(tickMerge);renderSoft();}
   if(!pending&&NX.check.length&&!['log','ts'].some(k=>!NX.parts[k]||NX.parts[k].n!==3||NX.parts[k].wait))NX.check.splice(0).forEach(c=>stampDone(c[0],c[1])); // done only once the other device's part is counted
   if(!pending)tidyParts();
@@ -1234,7 +1253,7 @@ function caughtUp(){
    parts hold an entry the private one wins, the same as mergeParts. An entry for a habit it does not know stays where it is. */
 function tidyParts(){
   const H=NX.parts.habits;
-  if(!DATA_NEW||!db||pending||NX.tidyOff||!H||H.n!==3||['log','ts'].some(k=>!NX.parts[k]||NX.parts[k].n!==3||NX.parts[k].wait))return;
+  if(!DATA_NEW||!db||pending||NX.tidyOff||!H||H.n!==3||H.wait||['log','ts'].some(k=>!NX.parts[k]||NX.parts[k].n!==3||NX.parts[k].wait))return;
   const hs=mergeParts('habits',H.s,H.q),shared=hid=>sharedHid(hid,hs),known=hid=>!!hs[hid]||shared(hid);
   const jobs=[];
   ['log','ts'].forEach(kind=>[['priv','shared',NX.parts[kind].q],['shared','priv',NX.parts[kind].s]].forEach(([from,to,rec])=>{
@@ -1257,6 +1276,7 @@ function startSync(){
   prefSync();
   KINDS.forEach(kind=>PEOPLE.forEach(p=>{
     const c=cacheGet(kind,p);if(c)D[kind][p]=c;
+    if(kind==='habits'&&p===me)NX.hb=copyOf(D.habits[me]); // what this phone last had: saveHabits saves only what changed since
     if(!db||(kind==='up'&&!DATA_NEW))return;
     if(!DATA_NEW){
       db.ref(keyFor(kind,p)).on('value',s=>{if(p===me&&pending)return;applyRemote(kind,p,s.val());},e=>console.error(e));
@@ -1267,7 +1287,7 @@ function startSync(){
       ['shared','priv'].forEach(part=>db.ref(newPath(kind,p,part)).on('value',sn=>{
         let v=null;try{v=sn.val()?JSON.parse(sn.val()):null;}catch(e){}
         parts[part==='shared'?'s':'q']=v||{};parts.n|=part==='shared'?1:2;
-        if(TICKS[kind]){parts.wait=true;if(NX.profIn)loaded=true;caughtUp();return;}
+        if(ONEBY[kind]){parts.wait=true;if(NX.profIn)loaded=true;caughtUp();return;}
         if(pending)return;
         if(parts.n===3){const m=mergeParts(kind,parts.s,parts.q);D[kind][p]=m;cacheSet(kind,p,m);}
         if(NX.profIn)loaded=true;renderSoft();caughtUp();
