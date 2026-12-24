@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     ctx.close()
     # ---- the daily Vibe lines (Dec 22, 2026): one approved line, no title or picture ----
     ctx,page,errs=open_(b,OLD,when=(2026,12,22,17,15),extra="localStorage.setItem('h3-news:Nina',JSON.stringify(['2026-12-15-pour','2026-12-15-charms']));")
-    ck('daily lines: only this entry, word for word',page.locator('.wn .wnh').all_inner_texts()==['New day, new nonsense'] and page.locator('.wn .wnr').all_inner_texts()==["We stocked Vibe check with hundreds of new lines, and three more show up in every tab each day. You're welcome."])
+    ck('daily lines: only this entry, word for word',page.locator('.wn .wnh').all_inner_texts()==['New day, new nonsense'] and page.locator('.wn .wnr').all_inner_texts()==["We stocked Vibe check with hundreds of new lines, and fresh ones show up in every tab each day. You're welcome."])
     ck('an item with no title leaves no empty title',page.locator('.wn .wnr b').count()==0 and not errs)
     if os.environ.get('SHOTS'): page.screenshot(path=os.path.join(os.environ['SHOTS'],'news-vibes.png'))
     page.locator('.wn .pill').click(); page.clock.run_for(200)
