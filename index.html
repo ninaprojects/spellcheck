@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/GXH1IN89SmRPWLdna0vH1+xoXKfkWqx01tacvp4jNA=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-OZjeEGtujwil152xUT0RK6zXIk/wg1Y8E8bekOp7Cgo=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1601,8 +1601,8 @@ function moonSvg(k){
   const ill=(1-Math.cos(2*Math.PI*f))/2;
   return {svg:`<svg viewBox="0 0 128 128" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="mg" cx="38%" cy="36%" r="75%"><stop offset="0" stop-color="#FFF3CF"/><stop offset=".55" stop-color="#FFD97A"/><stop offset="1" stop-color="#E9AE3A"/></radialGradient><clipPath id="mc"><path d="${lit}"/></clipPath></defs><circle cx="64" cy="64" r="60" fill="#2A2150" stroke="rgba(255,201,79,.35)" stroke-width="1.5"/><g transform="${wax?'':'translate(128 0) scale(-1 1)'}"><path d="${lit}" fill="url(#mg)"/><g clip-path="url(#mc)" fill="rgba(190,130,30,.28)"><circle cx="46" cy="70" r="11"/><circle cx="84" cy="46" r="7"/><circle cx="70" cy="96" r="5"/></g></g></svg>`,ill};
 }
-function moonPhaseName(k){
-  const P=29.530588861;const jd=parse(k).getTime()/86400000+2440587.5+0.5;
+function moonPhaseName(k,t=parse(k).getTime()){
+  const P=29.530588861;const jd=t/86400000+2440587.5+0.5;
   const age=((jd-2451550.09766)%P+P)%P;
   const n=['New Moon','Waxing crescent','First quarter','Waxing gibbous','Full Moon','Waning gibbous','Last quarter','Waning crescent'];
   return n[Math.floor(((age/P)*8+0.5))%8];
@@ -1720,12 +1720,14 @@ function covenHabitFor(wk){ // the habit running this week = winner of last week
 const _bq={used:new Set(),at:-1,map:{}};
 /* A pool entry is either 'question' or ['question','YYYY-MM-DD'], the second form only usable from that date, so new questions go to the days ahead, not to empty days already past. */
 const bqText=x=>Array.isArray(x)?x[0]:x, bqFrom=x=>Array.isArray(x)?x[1]:'';
+/* The brew names the Moon from midnight Pacific standard time, not the phone's midnight, so every time zone gets the same question. */
+const brewMoon=k=>moonPhaseName(k,Date.parse(k+'T08:00:00Z'));
 function brewPick(i,k){ // walks the days from the start so a question is never used twice. Same result for everyone.
   if(_bq.map[i]!==undefined)return _bq.map[i];
   for(let d=_bq.at+1;d<=i;d++){
     const dk=addDays(SEASON_START,d);const sea=brewSeason(dk);
-    const pref=(sea&&d%2===1)?Q_SEASON[sea]:Q_PHASE[moonPhaseName(dk)];
-    const fit=[].concat(Q_PHASE[moonPhaseName(dk)]||[],sea?Q_SEASON[sea]:[]); // only questions that fit this day's sky
+    const pref=(sea&&d%2===1)?Q_SEASON[sea]:Q_PHASE[brewMoon(dk)];
+    const fit=[].concat(Q_PHASE[brewMoon(dk)]||[],sea?Q_SEASON[sea]:[]); // only questions that fit this day's sky
     const c=[].concat(pref||[],fit).find(x=>!_bq.used.has(bqText(x))&&!(bqFrom(x)>dk)); // a question added later never fills a day before its start date
     const q=c?bqText(c):null;
     if(q)_bq.used.add(q);_bq.map[d]=q;_bq.at=d;
@@ -3671,7 +3673,8 @@ function openPostFromPush(key){
   if(key.startsWith('pic:')){const sp=key.split(':');if(PEOPLE.includes(sp[1])&&sp[2]){location.hash='#photo/'+encodeURIComponent(sp[1]+'.'+sp.slice(2).join(':'));return;}}
   if(location.hash!=='#coven')location.hash='#coven';else route();
   if(!key)return;
-  let n=0;const tryFind=()=>{let el=null;try{el=document.querySelector('.feed[data-key="'+CSS.escape(key)+'"]');}catch(e){}
+  const safe=k=>k.replace(/[.#$\[\]\/]/g,'_'); // the Worker's safeKey swaps these in a post's id
+  let n=0;const tryFind=()=>{const el=[...document.querySelectorAll('.feed[data-key]')].find(x=>safe(x.dataset.key)===safe(key));
     if(el){el.scrollIntoView({block:'center'});el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),2400);return;}
     if(++n<12)setTimeout(tryFind,250);};
   setTimeout(tryFind,150);

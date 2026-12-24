@@ -1,6 +1,6 @@
 """Comments (index.html): on Tea posts and photos. Each person writes her own h3-cmt record.
 Clock pinned to Thu Nov 12 2026, noon. Firebase blocked. Never touches the real database."""
-import os, json, datetime
+import re, os, json, datetime
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__))
 APP=os.environ.get('SPELLCHECK_HABITS', os.path.join(HERE,'..','index.html'))
@@ -101,6 +101,15 @@ with sync_playwright() as pw:
     fid=page.evaluate("'f:Kellye:w:2026-11-12'")
     page.evaluate(f"openPostFromPush('{fid}')"); page.wait_for_selector(f'.feed[data-key="{fid}"].pulse',timeout=5000)
     ck('push about a check-in opens The Tea and highlights it',page.evaluate('location.hash')=='#coven')
+    ctx.close()
+    # an "is into" post has a dot in its time, which the push sender sends as an underscore (its safeKey)
+    ctx,page,errs=open_page(b,390,'#today'); page.wait_for_selector('.habit')
+    cid=page.evaluate("(()=>{const at=new Date().toISOString();D.cur.Kellye={reading:{t:'Circe'},hist:[{f:'reading',t:'Circe',at}]};return 'cur:Kellye:'+at;})()")
+    sent=re.sub(r'[.#$\[\]/]','_',cid)
+    page.evaluate(f"openPostFromPush('{sent}')")
+    try: page.wait_for_selector(f'.feed[data-key="{cid}"].pulse',timeout=5000); found=True
+    except Exception: found=False
+    ck('push about an "is into" post scrolls to it',sent!=cid and page.locator(f'.feed[data-key="{cid}"]').count()==1 and found)
     ctx.close()
     ctx,page,errs=open_page(b,390,'?push=tea&post='+'f%3AKellye%3Aw%3A2026-11-12'+'#coven/tea')
     page.wait_for_selector('.feed[data-key="f:Kellye:w:2026-11-12"].pulse',timeout=5000)
