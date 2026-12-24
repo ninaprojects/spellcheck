@@ -12,6 +12,8 @@ From the repo root:
 
 It needs Node.js 18 or newer for the syntax check and the Worker test. It prints PASS or FAIL for each check and ends with ALL PASSED or SOMETHING FAILED. Run it after every change to `index.html` or the Worker, before opening a pull request.
 
+Every test runs on Pacific time: `run_all.py` sets it, whatever the machine's clock says. When running one browser test on its own on a machine set to another zone, put `TZ=America/Los_Angeles` in front. A few files share timing with the real clock, so if one fails while several run at once, run it alone before looking for a bug.
+
 To test a different copy of the app, set `SPELLCHECK_HABITS` (the browser tests) and `SPELLCHECK_APP` (the syntax check) to its path. For a different Worker file, set `SPELLCHECK_WORKER`.
 
 ## What it does

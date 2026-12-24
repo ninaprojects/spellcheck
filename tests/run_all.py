@@ -4,6 +4,9 @@ import os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.environ.get('SPELLCHECK_APP', os.path.join(HERE, '..', 'index.html'))
 ok = True
+# Every test runs on Pacific time, whatever the machine's own clock says (a cloud workspace is on UTC). The Moon turns on a
+# different date in other time zones, so a few checks would fail there with nothing wrong in the app.
+os.environ['TZ'] = 'America/Los_Angeles'
 
 # 1. Syntax check on every inline script in index.html (this file has broken from small edits before)
 html = open(APP, encoding='utf-8').read()
