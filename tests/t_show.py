@@ -25,6 +25,7 @@ def adv(page,sec):
     page.evaluate(f"window.__off+={int(sec*1000)}")
     page.wait_for_timeout(180)
 def txt(page,sel): return (page.locator(sel).first.text_content() or '').strip()
+def secs(t): m,s=t.split(':'); return int(m)*60+int(s)
 def figsig(page): return page.evaluate("[...document.querySelectorAll('#sh-fig path')].map(p=>p.getAttribute('d')).join('|')")
 def is_checked(page): return page.evaluate("(()=>{const h=JSON.parse(localStorage.getItem('h3c-log-Nina')||'{}');return Object.values(h).some(d=>d&&d.s>=1);})()")
 
@@ -97,7 +98,7 @@ with sync_playwright() as pw:
         ck(f'{w} wake lock released on pause',page.evaluate("window.__rels")>=1)
         adv(page,120)
         page.click('.sh-scr.on [data-sh=resume]'); page.wait_for_timeout(150)
-        ck(f'{w} resume keeps the same scene and time',txt(page,'#sh-top')=='Scene 2 of 8' and txt(page,'#sh-tm')==t_before)
+        ck(f'{w} resume keeps the same scene and time',txt(page,'#sh-top')=='Scene 2 of 8' and 0<=secs(t_before)-secs(txt(page,'#sh-tm'))<=5) # the clock runs while the test clicks, so a few seconds may pass; the 2 minute break must not count
         # skip and back
         page.click('[data-sh=skip]'); page.click('[data-sh=skip]'); page.click('[data-sh=skip]')
         ck(f'{w} skip moves on',txt(page,'#sh-top')=='Scene 5 of 8')
