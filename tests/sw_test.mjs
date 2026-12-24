@@ -199,6 +199,16 @@ const APP_WINDOW = SCOPE + 'index.html';
   check('kind tap, app open: tells it the kind, then the post', JSON.stringify(w.calls.posted) === JSON.stringify([{ type: 'push-tap', k: 'vibe' }, { type: 'open-post', key: 'vb:Nina:1' }]), w.calls.posted);
 }
 
+// ---- a push about a place in the app (roadmap step 6, Dec 23, 2026) ----
+for (const t of ['sky', 'vote', 'standings', 'today:brew', 'person:uAbc1']) {
+  let w = makeWorld([]);
+  await w.tap({ letters: false, target: t, k: 'brew' });
+  check('place tap, app closed: ' + t, w.calls.opened[0] === SCOPE + 'index.html?push=go&to=' + encodeURIComponent(t) + '&pt=brew#today', w.calls.opened);
+  w = makeWorld([APP_WINDOW]);
+  await w.tap({ letters: false, target: t, k: 'brew' });
+  check('place tap, app open: ' + t, JSON.stringify(w.calls.posted) === JSON.stringify([{ type: 'push-tap', k: 'brew' }, { type: 'open-target', target: t }]), w.calls.posted);
+}
+
 const bad = results.filter(r => !r[1]).length;
 console.log('\n' + results.length + ' checks, ' + bad + ' failed');
 process.exit(bad ? 1 : 0);

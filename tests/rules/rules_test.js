@@ -221,6 +221,19 @@ ck('cannot take a claimed name', !can(db(base, E).write('claims/Nina', E)));
   ck('names: the list of names cannot be read', !can(db(C2, X).read('claims')) && !can(db(C2, N).read('claims')));
   ck('names: the coven claims still work as before', can(db({ ...base, claims: {} }, L).write('claims/Lauren', L)));
   ck('names: the name friends see must be your own', can(db(C2, O).write('users/' + O + '/shared/name', 'Olivia')) && !can(db(C2, O).write('users/' + O + '/shared/name', 'Lauren')) && can(db(base, N).write('users/' + N + '/shared/name', 'Nina')) && !can(db(base, N).write('users/' + N + '/shared/name', 'Nina R')));
+  // Changing a name later (roadmap step 6, Dec 23, 2026): the same one write, with the name friends see. The key never moves.
+  const chg = (uid, name, key) => ({ ['users/' + uid + '/name']: name, ['users/' + uid + '/shared/name']: name, ['claims/' + key]: uid });
+  r = db(C2, O).update('/', chg(O, 'Liv', 'liv'));
+  ck('change name: a new free name, its claim and what friends see in one write', can(r), r.info);
+  ck('change name: the old name stays held, so nobody else can take it', !can(db(r.newDatabase, X).update('/', nm(X, 'Olivia', 'olivia'))));
+  r = db(C, N).update('/', chg(N, 'Nina Bee', 'nina bee'));
+  ck('change name: a coven member can, and can go back to the first name', can(r) && can(db(r.newDatabase, N).write('users/' + N + '/shared/name', 'Nina')), r.info);
+  ck('change name: not to a name someone holds', !can(db(C2, X).update('/', chg(X, 'Olivia', 'olivia'))) && !can(db(C2, N).update('/', chg(N, 'Olivia', 'olivia'))));
+  // What the push Worker and the phones use (roadmap step 6). The Worker's own sign-in is not held by these rules.
+  ck('push: your own address, switches and schedule can be saved', ['push/web', 'push/ios', 'notif', 'sched'].every(k => can(db(C2, O).write('users/' + O + '/priv/' + k, '{}'))));
+  ck('push: nobody else can read or change them', ['push/web', 'push/ios', 'notif', 'sched'].every(k => !can(db(C2, X).read('users/' + O + '/priv/' + k)) && !can(db(C2, X).write('users/' + O + '/priv/' + k, '{}'))));
+  ck('push: the Worker keeps its notes where no phone can look', [null, X, N].every(u => !can(db(C2, u).read('worker/social')) && !can(db(C2, u).write('worker/social', '{}'))));
+  ck('push: the console switches can be read and never written by a phone', ['pushSource', 'oldData'].every(k => can(db(C2, null).read('config/' + k)) && !can(db(C2, N).write('config/' + k, 'new'))));
   ck('names: accounts keep saving other things', can(db(base, E).update('/', { ['users/' + E + '/how']: 'phone' })));
 }
 ck('unknown root paths stay closed', !can(db(base, N).write('somewhere', 1)) && !can(db(base, N).read('somewhere')));

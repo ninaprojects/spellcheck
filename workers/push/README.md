@@ -4,6 +4,28 @@ This is the Cloudflare Worker that sends every Spell Check notification. It repl
 
 The file here, `spellcheck-push-worker.js`, is a copy of what is deployed. If the two ever differ, the deployed version is what runs. Check before you edit.
 
+## Two sources, one switch (roadmap step 6, Dec 23, 2026)
+
+`config/pushSource` in the database, set by hand in the Firebase console, says where this Worker reads. Nothing, or anything other than `'new'`, means the old way: `recalData`, no login, exactly the pushes of before. `'new'` means the signed-in paths, read and written with the Worker's own token. Setting it back to `'old'` is the rollback and needs no deploy: what has been sent is carried over in both directions, so nothing is sent twice.
+
+On `'new'`:
+
+- **People** come from `groups/<gid>/members`, not a list. A person's key never changes: the coven's four keep their first name (from `claims/<Name>`), everyone else is their account id. The name in a push is only a label, read from `users/<uid>/shared/name` (`nm(key)`).
+- **Friends** are the people you share a group with. A push about you goes to them and nobody else. "All four of us" lines and week lines are per group and sized to it (`sized`). People outside the coven get only the lines that work for anyone.
+- **Any tick counts.** The first tick of the day says they showed up, even a private one. A private tick uses the INP lines, which never name the habit. "Tell friends I'm in" in Settings (`quiet: false`) turns that one off. The Worker also saves the days someone showed up to `users/<uid>/shared/up`, days only, so friends' phones can draw the gold ring.
+- **"Is in" pushes bundle** (INM) for people with more than three friends, at most one an hour.
+- **Weekly spell** (SP), 5pm on the days in `sched.spell`, if this week's spell is not done.
+- **Addresses** are at `users/<uid>/priv/push/web` and `/ios`: `{t, at}`, and on iPhone `can`, the list of push kinds that app can open. An iPhone gets a kind only if its list has it, otherwise the web address does, so nobody gets it twice. A dead address is removed, unless a newer one was saved meanwhile. Switches are at `users/<uid>/priv/notif`. Until a phone has saved these, the `recalData` ones count (coven only, and only while `recalData` is open).
+- **iPhone app** pushes carry a visible notification and a sound. Web pushes stay data-only (hard rule 2).
+- **State** is at `worker/social` and `worker/comments`, which no phone can read, saved only if nobody else changed it since it was read.
+- `config/oldData` = `'closed'` stops the Worker and the web app from reading or writing `recalData` at all.
+
+While the switch is off, the Worker compares the two sources once an hour and saves counts only (never words) to `worker/compare`. Look there before switching.
+
+Calls: a quiet minute is about 6 plus 3 per person (24 with six people), so the free plan's 50 is comfortable up to about 9 people. Past that, set `PAID_PLAN` = `yes` in the Worker's variables after moving to Cloudflare's paid plan.
+
+Taps: every push has a `target`, and the app opens there (`openTarget` in `index.html`): `sky`, `today:brew|habits|spell|coven`, `vote`, `standings`, `person:<key>`, `post:<feed id>` or `tea`.
+
 ## Habit tracker pushes (Nov 2026 on, index.html)
 
 Every run goes to `habitsRun`, then `h3CommentsRun`. The Round 2 jobs (Oct 2026) were removed in Dec 2026; git history has them. All wording is in `push-copy.json` at the repo root, fetched from GitHub Pages each run, so a wording change is a pull request, not a Cloudflare paste. Approved Nov 11 2026, see the project doc `claude/push-refresh-plan-nov11.md`.
@@ -52,9 +74,8 @@ Never put this key, or any other secret, in this repo. The repo is public.
 
 ## How it talks to Firebase
 
-- Pushes go out through Firebase Cloud Messaging using the service account. Its access token also carries the database scope, unused until the coven moves to signed-in paths.
-- Reading and writing the database uses plain REST calls with no login. That only works while the `recalData` rules allow public access.
-- If the database rules are ever tightened, this Worker has to change in the same release, or every push stops: it would need to send its token on each database request.
+- Pushes go out through Firebase Cloud Messaging using the service account. Its access token also carries the database scope, used for every read and write once `config/pushSource` is `'new'`.
+- On the old source, reading and writing the database uses plain REST calls with no login. That only works while the `recalData` rules allow public access, so never close `recalData` before the switch is on `'new'`.
 - Phone addresses (`recal-fcm-token:<Name>`) and push switches (`recal-notif-prefs:<Name>`) come from two key-range reads per run, not one read per person. Photo indexes are read per person, because a range read would pull every photo.
 - A push that does not fit in a run's call budget waits in `h3-push-state.queue` and goes out the next minute. Queued pushes older than 2 hours are dropped, not sent late.
 - It keeps its own state at `recalData/h3-push-state` and `recalData/h3-cmt-push-state`. Do not edit those by hand unless you mean to reset what it has already seen.
@@ -67,8 +88,6 @@ These must match `index.html`, or pushes and the app disagree:
 - `FEED_LINES`, `pickLine`, and `lineKey` with the app's feed code, so a push and its feed post read the same.
 - GH, CM and CU in `push-copy.json` with `L_GROUP`, `L_MILE` and `CUR_LINES` in `index.html` (checked by `tests/worker_test.mjs`).
 
-The one-time pushes (`ONE_OFF_*`) still use Pacific. The latest is `ONE_OFF_KELLYE` (Dec 15, 2026, 10am to noon Pacific): it asks Kellye to claim her name. Its result lands in `h3-push-state` as `oneOff.kellyeClaim` and `sendLog.Kellye`.
-
 ## How to change it
 
 1. Edit `spellcheck-push-worker.js` in this repo.
@@ -79,6 +98,8 @@ The one-time pushes (`ONE_OFF_*`) still use Pacific. The latest is `ONE_OFF_KELL
 Tell Nina before deploying. This Worker sends real notifications to real people.
 
 ## Rollback
+
+If only the new source misbehaves, set `config/pushSource` to `'old'` in the Firebase console. For the code itself:
 
 Paste the previous version of `spellcheck-push-worker.js` from this repo's history into Edit code and click Deploy.
 
