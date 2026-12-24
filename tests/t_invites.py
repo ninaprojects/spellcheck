@@ -78,9 +78,9 @@ STUB = r"""
 })();
 """
 
-def open_app(pw, tree, user='uNina', who='Nina', hash='#today', query='', ua=None, flag=True, width=390, invites=True):
+def open_app(pw, tree, user='uNina', who='Nina', hash='#today', query='', ua=None, flag=True, width=390, invites=True, height=844, hour=None):
     b = pw.chromium.launch()
-    ctx = b.new_context(viewport={'width': width, 'height': 844}, device_scale_factor=2 if SHOTS else 1, **({'user_agent': ua} if ua else {}))
+    ctx = b.new_context(viewport={'width': width, 'height': height}, device_scale_factor=2 if SHOTS else 1, **({'user_agent': ua} if ua else {}))
     pg = ctx.new_page()
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     def handler(route):
@@ -93,6 +93,7 @@ def open_app(pw, tree, user='uNina', who='Nina', hash='#today', query='', ua=Non
     pg.route('**/*', handler)
     init = ("localStorage.setItem('h3-invites-test','1');" if invites else '') + "window.__SEED=%s;window.__USER=%s;window.__SHARED=[];navigator.share=(o)=>{window.__SHARED.push(o);return Promise.resolve();};" % (J(J(tree)), J(user))
     if flag: init += "localStorage.setItem('h3-data-flag','new');"
+    if hour is not None: init += 'Date.prototype.getHours=()=>%d;' % hour
     if who: init += "localStorage.setItem('h3-whoami',%s);localStorage.setItem('h3-claimed:'+%s,'1');localStorage.setItem('h3c-prof-'+%s,%s);" % (J(who), J(who), J(who), J(J(PROF)))
     pg.add_init_script(init)
     pg.goto('file://' + APP + query + hash); pg.wait_for_timeout(1300)
@@ -234,10 +235,11 @@ with sync_playwright() as pw:
     # ---------- the invite page, signed out ----------
     b, pg, errs = open_app(pw, seed(), user=None, who=None, hash='#join/SAGEABCD/1')
     t = body(pg)
-    ck('invite page: the small label and the approved headline', "YOU'RE INVITED" in t.upper() and 'Nina saved you a spot in sagechicks.' in t, t)
-    ck('invite page: the approved seats line', '2 of 8 seats taken. The dashed one is yours.' in t, t)
+    ck('invite page: the approved headline', 'Nina saved you a spot in sagechicks.' in t, t)
+    ck('invite page: the label and the seats line went with the new look', "YOU'RE INVITED" not in t.upper() and 'seats taken' not in t, t)
     ck('invite page: the approved what-it-is and privacy lines', 'Habits, gossip and your birth chart, all in one place. Very healthy. Very nosy.' in t and 'Private by default. You choose what they see, one habit at a time.' in t)
-    ck('invite page: faces from the invite record, a photo where there is one, and your dashed seat', pg.locator('.join .gfaces .av img').count() == 1 and pg.locator('.join .gfaces .av.you').count() == 1)
+    ck('invite page: faces from the invite record, a photo where there is one, and your gold ring', pg.locator('.jface .av').count() == 2 and pg.locator('.jface .av img').count() == 1 and pg.inner_text('.jring').strip() == 'You')
+    ck('invite page: the real Moon is drawn', pg.evaluate("(()=>{const i=document.querySelector('.jbg img');return i.complete&&i.naturalWidth>300&&i.src.startsWith('data:image/png')})()"))
     ck('invite page: Claim my spot and Already on Spell Check? Open it', 'CLAIM MY SPOT' in pg.inner_text('.pill').upper() and 'ALREADY ON SPELL CHECK? OPEN IT' in t.upper())
     ck('invite page: no tabs, no name picker', pg.locator('nav').count() == 0 and 'Which witch' not in t)
     shot(pg, 'inv-join')
@@ -334,6 +336,32 @@ with sync_playwright() as pw:
         pg.click('[data-act=claimspot]'); pg.wait_for_timeout(1200)
         ck(f"{w}px You're in: no sideways scroll", pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         b.close()
+
+    # ---------- the invite page's sky follows the phone's hour, and every word on it can be read ----------
+    def lum(p):
+        f = lambda v: v / 3294.6 if v <= 10 else ((v / 255 + .055) / 1.055) ** 2.4
+        return .2126 * f(p[0]) + .7152 * f(p[1]) + .0722 * f(p[2])
+    from PIL import Image
+    import io, re
+    for w, h in ((320, 568), (390, 745), (430, 850), (1280, 800)):
+        for hour, sky in ((9, 'morning'), (14, 'afternoon'), (18, 'evening'), (23, 'late')):
+            b, pg, errs = open_app(pw, seed(), user=None, who=None, hash='#join/SAGEABCD/1', width=w, invites=False, height=h, hour=hour)
+            ck(f'{w}px at {hour}: the {sky} sky', pg.get_attribute('.jsky', 'data-sky') == sky)
+            ck(f'{w}px at {hour}: no sideways scroll', pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            if SHOTS: pg.screenshot(path=os.path.join(SHOTS, f'sky-{sky}-{w}.png'))
+            box = pg.evaluate('''[...document.querySelectorAll('.jsky .brand,.jsky .ftitle,.jsky .sec,.jsky .small,.jsky .jring>span')].map(e=>{const g=document.createRange();g.selectNodeContents(e);return [e.className||'you',getComputedStyle(e).color,[...g.getClientRects()].map(r=>[r.left,r.top+scrollY,r.right,r.bottom+scrollY])]})''')
+            pg.add_style_tag(content='.jsky .top,.jsky .center,.jsky .si-bot{opacity:0!important}.jbg .st{display:none}')
+            im = Image.open(io.BytesIO(pg.screenshot(full_page=True))).convert('RGB'); k = im.width / w
+            for name, col, rects in box:
+                c = lum([int(x) for x in re.findall(r'\d+', col)[:3]]); low = 99
+                for x0, y0, x1, y1 in rects:
+                    for y in range(int(y0 + 4), int(y1 - 3), 5):
+                        for x in range(int(x0), int(x1), 10):
+                            q = lum(im.getpixel((min(im.width - 1, int(x * k)), min(im.height - 1, int(y * k))))); low = min(low, (max(q, c) + .05) / (min(q, c) + .05))
+                need = 3 if ('ftitle' in name or name in ('you', 'brand')) else 4.5
+                ck(f'{w}px {sky}: {name} reads against the sky', low >= need, round(low, 2))
+            ck(f'{w}px {sky}: no errors', not errs, errs)
+            b.close()
 
     # ---------- What's new (approved Dec 15): only on phones in the new mode ----------
     wn = seed(); wn['users']['uNina']['shared']['log'] = J({'2026-12-10': {'a': 1}})
