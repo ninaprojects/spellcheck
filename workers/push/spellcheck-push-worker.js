@@ -122,10 +122,11 @@ let _readCache = new Map();
 let _rawCache = new Map();
 let _tokenP = null;
 let _setupP = null;
+let _claims = null; // the coven's four claims, once all are known
 let _token = null; // { v, exp }: Google's token lasts an hour, so it is kept between runs while this Worker stays warm
 let _etags = {};
 function resetRun() { _calls = 0; _readCache = new Map(); _rawCache = new Map(); _tokenP = null; _copyP = null; _setupP = null; _etags = {}; }
-export function forgetForTests() { resetRun(); _token = null; CONFIG = null; MODE = 'old'; PEOPLE = TEST_PEOPLE || COVEN.slice(); GROUPS = [{ id: 'coven', people: PEOPLE }]; UID = {}; NAMES = {}; DEVICES = {}; }
+export function forgetForTests() { resetRun(); _token = null; _claims = null; CONFIG = null; MODE = 'old'; PEOPLE = TEST_PEOPLE || COVEN.slice(); GROUPS = [{ id: 'coven', people: PEOPLE }]; UID = {}; NAMES = {}; DEVICES = {}; }
 export function callsUsed() { return _calls; }
 function bfetch(url, opts, reserved) {
   if (_calls >= (reserved ? CALL_HARD : CALL_LIMIT)) throw new Error('subrequest budget reached (' + _calls + ' calls)');
@@ -217,7 +218,8 @@ const KINDS = ['habits', 'log', 'prof', 'qa', 'rx', 'cur', 'shr', 'vote', 'sched
 // Reads everyone in a group from the signed-in paths and lays it out under the old key names, so the jobs below do not care
 // where a record came from. Three reads per person (the profile photo is large and is skipped), plus the groups and the claims.
 async function loadWorld(env) {
-  const [rawGroups, claims] = await Promise.all([readNew(env, 'groups.json'), readNew(env, 'claims.json')]);
+  const [rawGroups, claims] = await Promise.all([readNew(env, 'groups.json'), _claims || readNew(env, 'claims.json')]);
+  if (claims && COVEN.every(n => typeof claims[n] === 'string')) _claims = claims; // a claim never changes hands, so once is enough
   const keyOfUid = {};
   for (const n of COVEN) if (typeof (claims || {})[n] === 'string') keyOfUid[claims[n]] = n;
   const at = {}, groups = [], uids = [];
@@ -252,9 +254,11 @@ async function loadWorld(env) {
   }));
   const people = uids.map(keyOf);
   if (CONFIG.oldData !== 'closed') { // addresses and switches saved before the app started writing the new places
+    const old = people.filter(x => COVEN.includes(x));
     for (const [a, raw] of [['recal-notif-prefs:', false], ['recal-fcm-token:', true]]) {
+      if (old.every(p => (raw ? devices[p].web : cache.get(a + p)))) continue; // everyone has saved the new place
       const all = await readRange(a, a + '\uf8ff');
-      for (const p of people.filter(x => COVEN.includes(x))) {
+      for (const p of old) {
         const v = all[a + p];
         if (raw) { if (!devices[p].web && typeof v === 'string' && v) devices[p].web = { t: v, can: [] }; }
         else if (!cache.get(a + p)) cache.set(a + p, parseText(v));
@@ -539,11 +543,18 @@ export function pickRitual(pool, recent, seed, tags) {
 }
 const PT = 'America/Los_Angeles';
 // A time zone saved by a phone, if it is one Intl knows (anything else falls back to Pacific).
-function validZone(z) { if (typeof z !== 'string' || !z || z.length > 64) return null; try { new Intl.DateTimeFormat('en-US', { timeZone: z }); return z; } catch (e) { return null; } }
-function zoneDate(now, tz) { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now); }
-function zoneHour(now, tz) { return Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(now)); }
-function zoneDow(now, tz) { return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(now); }
-function h3Date(now) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now); }
+function validZone(z) { if (typeof z !== 'string' || !z || z.length > 64) return null; try { zoneClock(z); return z; } catch (e) { return null; } }
+// Making a formatter is slow, so there is one per time zone, kept between runs while this Worker stays warm.
+const _clocks = new Map();
+function zoneClock(tz) {
+  if (!_clocks.has(tz)) _clocks.set(tz, new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', weekday: 'short' }));
+  return _clocks.get(tz);
+}
+export function zoneNow(now, tz) {
+  const x = Object.fromEntries(zoneClock(tz).formatToParts(now).map(p => [p.type, p.value]));
+  return { tz, date: x.year + '-' + x.month + '-' + x.day, hour: Number(x.hour), dow: x.weekday };
+}
+function h3Date(now) { return zoneNow(now, PT).date; }
 function h3Add(k, n) { const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function h3Wd(k) { return (new Date(k + 'T12:00:00Z').getUTCDay() + 6) % 7; } // Monday is 0
 function h3DaysBetween(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
@@ -775,8 +786,8 @@ export async function habitsRun(env, now, opts = {}) {
   // scheduled push goes at her local hour on her local date. Until her phone has saved one, Pacific is used.
   // Shared things still key off her own day: the brew question for her date, the recap and vote for her Sunday.
   const zoneOf = async p => { const s = await schedOf(p); return validZone(s && s.tz) || PT; };
-  const local = {};
-  for (const p of PEOPLE) { const z = await zoneOf(p); local[p] = { tz: z, date: zoneDate(now, z), hour: zoneHour(now, z), dow: zoneDow(now, z) }; }
+  const local = {}, zones = {};
+  for (const p of PEOPLE) { const z = await zoneOf(p); local[p] = zones[z] = zones[z] || zoneNow(now, z); }
   const WINDOWS = [
     ['h3sky', 8, 12], ['h3morning', 8, 12], ['h3brew', 12, 22], ['h3nudge', 19, 22],
     ['h3spell', 17, 22, null, isNew()], ['h3vote', 18, 22, 'Sun', H3_JOBS_ON.vote], ['h3result', 8, 12, 'Mon', H3_JOBS_ON.result], ['h3recap', 17, 22, 'Sun'],
@@ -934,8 +945,19 @@ export async function habitsRun(env, now, opts = {}) {
 
 // Finds what happened since the last run and builds the pushes. State lives in st.soc. The very first run only
 // records what already exists, so nobody gets a flood of old news.
-async function socialEvents(st, date, now, prefsOf, local) {
-  const copy = await loadCopy();
+//
+// The wording file is large and checking it is most of the work of a quiet minute, so it is only loaded when there is
+// something to say: the first look runs without it, and if a line is needed everything is put back and it runs again with it.
+const NEEDS_COPY = new Error('needs the wording');
+const NO_COPY = new Proxy({}, { get() { throw NEEDS_COPY; } });
+async function socialEvents(st, ...rest) {
+  if (_copyP) return socialLook(await loadCopy(), st, ...rest);
+  const soc = JSON.stringify(st.soc), mem = JSON.stringify(st.socMem);
+  try { return await socialLook(NO_COPY, st, ...rest); } catch (e) { if (e !== NEEDS_COPY) throw e; }
+  st.soc = soc && JSON.parse(soc); st.socMem = mem && JSON.parse(mem);
+  return socialLook(await loadCopy(), st, ...rest);
+}
+async function socialLook(copy, st, date, now, prefsOf, local) {
   const habitsBy = {}, logBy = {}, votesBy = {}, rxBy = {}, qaBy = {}, curBy = {}, shrBy = {}, picBy = {}, vibeBy = {};
   for (const p of PEOPLE) {
     habitsBy[p] = (await readKey('h3-habits-' + p)) || {};

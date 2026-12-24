@@ -106,3 +106,7 @@ Paste the previous version of `spellcheck-push-worker.js` from this repo's histo
 ## Call limit and repeating pushes (added Oct 11, 2026)
 
 Cloudflare's free plan allows 50 outside calls per run. Over that, the run crashes. Before this fix, a crash happened before the "already sent" state was saved, so the same pushes went out again every minute. Now: reads are cached per run, calls are counted (`CALL_LIMIT` 46, reserve up to 49 for the state save), scheduled pushes are saved as done before they are sent (if the save fails, nothing is sent), and each job runs inside `guard` so one failure does not stop the others. Pushes that do not fit in a run are queued for the next one. Tests: the call-budget checks in `tests/worker_test.mjs`, including runs with 8, 16 and 40 people.
+
+## Keeping it light
+
+Cloudflare's free plan allows 10 ms of CPU a run and may stop a Worker that keeps going over. So a quiet minute does as little as possible: the wording file (52 KB, and checking it was most of the work) is only loaded when there is a push to write, there is one clock per time zone, the four claims are read once, and the old addresses are read only while someone still needs them. Look at `cpuTimeMs` in Cloudflare (spellcheck-push, Observability) after every deploy. Before this, a run took about 16 ms.

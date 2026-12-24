@@ -894,6 +894,22 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
   const lines = g => COPY[g].flatMap(l => l.titles || [l.title]);
   const clean = () => pushes.every(x => !/uErin|uOlivia|\{|\}|undefined|null/.test(x.title + x.body));
 
+  // A quiet minute stays light (Cloudflare's free plan allows 10 ms of work a run): no wording file, few reads
+  world(); await run(T); copyFetches = 0; await run(min(1));
+  check('light: a quiet minute never loads the wording', copyFetches === 0, copyFetches);
+  S('Kellye', 'log', { [DAY]: { m: 1 } }); await run(min(2));
+  check('light: news loads it once, and is sent once', copyFetches === 1 && pushes.filter(x => x.to === 'Lauren').length === 1, [copyFetches, pushes]);
+  await run(min(3)); check('light: quiet again right after', copyFetches === 1 && !pushes.length, [copyFetches, pushes]);
+  { root.config.oldData = 'open'; const n = prefetches;
+    for (const p of PEOPLE) P(p, 'notif', { activity: true });
+    await run(min(4)); check('light: the old addresses are left alone once everyone has a new one', prefetches === n, prefetches - n);
+    delete root.users.uKellye.priv.push; store['recal-fcm-token:Kellye'] = 'token-Kellye';
+    S('Carolina', 'log', { [DAY]: { m: 1 } }); await run(min(5));
+    check('light: someone without one still gets pushes at the old address', prefetches > n && to() === 'Kellye', [prefetches - n, pushes]); }
+  { const z = (iso, tz) => { const x = W.zoneNow(new Date(iso), tz); return [x.date, x.hour, x.dow].join(' '); };
+    check('clock: midnight is hour 0 of the new day', z('2026-12-24T08:00:00Z', 'America/Los_Angeles') === '2026-12-24 0 Thu', z('2026-12-24T08:00:00Z', 'America/Los_Angeles'));
+    check('clock: another zone, and summer time', z('2026-12-24T04:59:00Z', 'America/New_York') === '2026-12-23 23 Wed' && z('2027-07-01T06:30:00Z', 'America/Los_Angeles') === '2027-06-30 23 Wed'); }
+
   // Any tick counts, a private one never says what
   world(); await run(T);
   check('new source: the first run sends nothing', pushes.length === 0, pushes);
