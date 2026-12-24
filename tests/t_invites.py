@@ -367,6 +367,14 @@ with sync_playwright() as pw:
             ck(f'{w}px {sky}: no errors', not errs, errs)
             b.close()
 
+    # ---------- the invite opens at its top, and stays where someone puts it ----------
+    b, pg, errs = open_app(pw, seed(), user=None, who=None, hash='#join/SAGEABCD/1', invites=False, width=375, height=540, hour=14)
+    ck('a small phone: the page is taller than the screen', pg.evaluate("document.documentElement.scrollHeight>innerHeight+20"))
+    ck('an old scroll position goes back to the top', pg.evaluate("(()=>{_jtop=0;_jhand=false;scrollTo(0,60);const was=scrollY;joinSky();return was===60&&scrollY===0&&history.scrollRestoration==='manual'})()"))
+    pg.mouse.move(180, 300); pg.mouse.wheel(0, 60); pg.wait_for_timeout(300)
+    ck('someone who scrolled is left alone', pg.evaluate("(()=>{const was=scrollY;joinSky();return was>20&&scrollY===was})()"))
+    b.close()
+
     # ---------- What's new (approved Dec 15): only on phones in the new mode ----------
     wn = seed(); wn['users']['uNina']['shared']['log'] = J({'2026-12-10': {'a': 1}})
     b, pg, errs = open_app(pw, wn, hash='#today')
