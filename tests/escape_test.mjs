@@ -19,6 +19,7 @@ function stub(name) {
     get(t, k) {
       if (k === Symbol.toPrimitive) return () => '';
       if (k === 'then') return undefined;
+      if (k === 'fonts') return undefined; // the invite page waits on document.fonts.ready, and there are no fonts here
       if (k === 'length') return 0;
       if (k === 'matches') return false;
       return stub(name + '.' + String(k));
