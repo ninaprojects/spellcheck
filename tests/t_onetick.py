@@ -131,6 +131,29 @@ with sync_playwright() as pw:
     ck('nothing else moved', rec(pg, S+'log')['2026-12-01'] == {'a': 1, 'gone': 1})
     close('sharing', pg)
 
+    # one habit at a time: the iPhone app adds and edits habits too
+    def other(pg, part, hid, **k): # what the iPhone app saves while this screen has not caught up
+        pg.evaluate("([p,id,h])=>{const T=window.__T,ks=p.split('/'),l=ks.pop(),n=ks.reduce((a,b)=>a[b],T),r=JSON.parse(n[l]||'{}');r[id]=Object.assign(r[id]||{},h);n[l]=JSON.stringify(r);}", [part+'habits', hid, k])
+    pg = open_app(br); pg.evaluate('__line(false)'); other(pg, P, 'n', **hab('n', 'From the iPhone', False)); other(pg, S, 'w', target=64)
+    pg.evaluate("D.habits.Nina.a.name='Move more';save('habits');D.habits.Nina.w.step=4;save('habits');newHabit({name:'From the web',shared:false})")
+    pg.evaluate('__line(true)'); pg.wait_for_timeout(700)
+    sh, pr = rec(pg, S+'habits'), rec(pg, P+'habits')
+    ck('a habit added on the iPhone survives edits here', pr.get('n', {}).get('name') == 'From the iPhone' and len(pr) == 3, pr)
+    ck('two edits to one habit both stay', sh['w']['target'] == 64 and sh['w']['step'] == 4 and sh['a']['name'] == 'Move more', sh)
+    ck('and the screen shows all of it', pg.evaluate("Object.values(D.habits.Nina).map(h=>h.name).sort().join()") == 'From the iPhone,From the web,Move more,Secret thing,Water' and pg.evaluate('D.habits.Nina.w.target') == 64)
+    ck('the old copy for the push Worker follows', sorted(rec(pg, O+'habits-Nina')) == sorted(list(sh) + list(pr)), rec(pg, O+'habits-Nina'))
+    pg.evaluate("D.habits.Nina.b.shared=true;save('habits')"); pg.wait_for_timeout(600)
+    ck('sharing moves the habit, whole, and leaves no copy', rec(pg, S+'habits')['b'] == hab('b', 'Secret thing', True) and 'b' not in rec(pg, P+'habits'), rec(pg, S+'habits'))
+    n = pg.evaluate("__W.filter(w=>/users.*habits/.test(w.path||Object.keys(w.value).join())).length"); pg.evaluate("save('habits')"); pg.wait_for_timeout(300)
+    ck('saving with nothing changed writes nothing new', pg.evaluate("__W.filter(w=>/users.*habits/.test(w.path||Object.keys(w.value).join())).length") == n)
+    ck('habits are never saved whole', pg.evaluate("__W.filter(w=>w.op==='update'&&Object.keys(w.value).some(k=>/users.*habits/.test(k))).length") == 0)
+    close('one habit', pg)
+    pg = open_app(br); pg.evaluate('__line(false)'); other(pg, S, 'b', **hab('b', 'Secret thing', True)); pg.evaluate("h=>{window.__T.users.uNina.priv.habits=JSON.stringify({z:h});}", hab('z', 'Z', False))
+    pg.evaluate("D.habits.Nina.b.name='Old name';save('habits')"); pg.evaluate('__line(true)'); pg.wait_for_timeout(600)
+    ck('an edit to a habit the iPhone just shared never leaves a second copy', 'b' not in rec(pg, P+'habits') and rec(pg, S+'habits')['b']['shared'] is True and pg.evaluate('D.habits.Nina.b.shared') is True, rec(pg, P+'habits')); close('moved meanwhile', pg)
+    pg = open_app(br, init="window.__REFUSE='/habits';"); pg.evaluate("D.habits.Nina.a.name='Nope';save('habits')"); pg.wait_for_timeout(400)
+    ck('a refused edit comes off the screen', pg.evaluate('D.habits.Nina.a.name') == 'Move', pg.evaluate('[D.habits.Nina.a.name,pending,NX.parts.habits,window.__W.map(w=>w.path)]')); close('refused habit', pg)
+
     # coven ticks from before the Dec 21 fix, for someone who has not ticked since
     old = {'2026-11-10': {'_coven_2026-11-09': 1, 'b': 1}, '2026-12-15': {'_coven_2026-12-14': 1}}
     pg = open_app(br, seed(priv={'log': J(old)})); pg.wait_for_timeout(400)
