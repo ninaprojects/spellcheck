@@ -923,6 +923,7 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
   check('bundle: Olivia\'s tick is held for Nina and Lauren too', to() === 'Erin', pushes);
   await run(min(60)); check('bundle: nothing before the hour is up', pushes.length === 0, pushes);
   await run(min(62));
+  check('bundle: no line leaves a blank unfilled or says "all" about two people', pushes.every(x => !/[{}]/.test(x.title + x.body)) && COPY.INM.filter(l => /\ball\b/i.test(l.body.replace(/\{all\}/g, ''))).length === 0, pushes);
   check('bundle: one push with both names, to each', to() === 'Lauren,Nina' && clean() && pushes.every(x => lines('INM').includes(x.title) && x.body.includes('Kellye and Olivia')), pushes);
   await run(min(63)); check('bundle: sent once', pushes.length === 0, pushes);
   P('Carolina', 'log', { [DAY]: { s: 1 } }); await run(min(70));

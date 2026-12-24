@@ -388,9 +388,9 @@ export const H3_FALLBACK = {
   R: [{ id: 'R1', title: 'The people have spoken ✦', body: '{habit} it is. Everyone is in, whether they know it yet or not.' }],
   B: [{ id: 'B14', title: 'Psst, gossip for you ✦', body: '{sky}' }],
   IN: [{ id: 'IN8', title: '{who} is in ✦', body: '{who} did {habit}. Girl get yours.' }],
-  INP: [{ id: 'INP4', title: '{who} is in ✦', body: '{who} got it done behind closed doors. We\'re not asking. We\'re clapping.' }],
+  INP: [{ id: 'INP8', title: '{who} is in ✦', body: '{who} got it done behind closed doors. We\'re not asking. We\'re clapping.' }],
   INM: [{ id: 'INM1', title: 'It\'s getting crowded ✦', body: '{list} showed up. There\'s a spot right in the middle for you.' }],
-  SP: [{ id: 'SP1', title: 'The Moon called ✦', body: '{event} today, and this week\'s spell is ready when you are.' }],
+  SP: [{ id: 'SP6', title: 'Witching hour, but cute ✦', body: '{event} today. One small spell, zero chanting required.' }],
   ALL: [{ id: 'ALL1', title: 'All four showed up ✦', body: 'Everyone did something today. The coven is undefeated.' }],
   RX: [{ id: 'RXh1', title: '{who}\'s heart is swelling ♡', body: 'On your {post}. We\'d ask you to stay humble, but we\'ve met you.', tags: ['heart'] },
     { id: 'RXs1', title: '{who} is spellbound ✦', body: 'On your {post}. A bow is customary. Several bows are encouraged.', tags: ['spell'] },
@@ -1071,7 +1071,7 @@ async function socialEvents(st, date, now, prefsOf, local) {
     soc.inb[to] = { at: now.getTime(), held: [] };
     if (held.length === 1) { sendIn([to], held[0].p, held[0].k); continue; }
     const line = pickG('INM', dayOf(to) + to + 'INM');
-    events.push({ to: [to], msg: h3Fill(line, { list: joinNames(held.map(x => nm(x.p))) }, dayOf(to) + to), job: 'in', activity: true, target: 'tea' });
+    events.push({ to: [to], msg: h3Fill(line, { list: joinNames(held.map(x => nm(x.p))), all: held.length === 2 ? 'both' : 'all' }, dayOf(to) + to), job: 'in', activity: true, target: 'tea' });
   }
 
   // Milestones: private to her for any daily habit, plus the coven for shared ones (same line as the Tea post).
