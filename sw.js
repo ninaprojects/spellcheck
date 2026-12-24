@@ -69,9 +69,11 @@ self.addEventListener('notificationclick', (event) => {
   const tgt = String(nd.target || '');
   const post = tgt.indexOf('post:') === 0 ? tgt.slice(5) : null; // a push about one post carries its id
   const tea = post !== null || tgt === 'tea';
+  const place = /^(sky|vote|standings|today:[a-z]+|person:.+)$/.test(tgt) ? tgt : null; // a push about a place in the app (openTarget in index.html)
   const pk = String(nd.k || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'other'; // the push kind, counted by the app's usage counter (pt)
   const path = letters ? './index.html?push=letters&pt=' + pk + '#profile/letters'
     : tea ? './index.html?push=tea' + (post ? '&post=' + encodeURIComponent(post) : '') + '&pt=' + pk + '#coven/tea'
+    : place ? './index.html?push=go&to=' + encodeURIComponent(place) + '&pt=' + pk + '#today'
     : './?pt=' + pk;
   const target = new URL(path, self.registration.scope).href;
   event.waitUntil((async () => {
@@ -82,6 +84,7 @@ self.addEventListener('notificationclick', (event) => {
         try { w.postMessage({ type: 'push-tap', k: pk }); } catch (e) {}
         if (letters) { try { w.postMessage({ type: 'open-letters' }); } catch (e) {} }
         else if (tea) { try { w.postMessage({ type: 'open-post', key: post }); } catch (e) {} }
+        else if (place) { try { w.postMessage({ type: 'open-target', target: place }); } catch (e) {} }
         return;
       }
     }

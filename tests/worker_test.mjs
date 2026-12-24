@@ -21,13 +21,13 @@ function check(name, ok, detail) { results.push(!!ok); console.log((ok ? 'PASS '
 
 // ---- fake world ----
 let store, pushes;
+let root = {}, gone = new Set(), rootReads = 0; // root: everything outside recalData; gone: phone addresses Google no longer knows
 let copyMode = 'ok', copyFetches = 0, prefetches = 0, prefetchDown = false;
 function resetWorld() {
   store = {}; pushes = [];
   for (const p of PEOPLE) store['recal-fcm-token:' + p] = 'token-' + p;
-  store['h3-push-state'] = JSON.stringify({ oneOff: { ninaTest: 'sent' } }); // the one-time test push to Nina is already used, so other tests see only their own pushes
+  root = {}; gone = new Set(); W.forgetForTests();
 }
-const freshTestPush = () => { store['h3-push-state'] = JSON.stringify({}); };
 globalThis.fetch = async (url, opts = {}) => {
   url = String(url);
   if (url.startsWith('https://cast-and-check-default-rtdb.firebaseio.com/recalData.json?')) { // key range read (orderBy $key)
@@ -39,10 +39,30 @@ globalThis.fetch = async (url, opts = {}) => {
     for (const k of Object.keys(store).sort()) if (k >= a && k <= b) out[k] = store[k];
     return new Response(JSON.stringify(out), { status: 200 });
   }
-  if (url.startsWith('https://cast-and-check-default-rtdb.firebaseio.com/recalData/')) {
-    const key = decodeURIComponent(url.split('/recalData/')[1].replace(/\.json$/, ''));
-    if ((opts.method || 'GET') === 'PUT') { store[key] = JSON.parse(opts.body); return new Response('null', { status: 200 }); }
-    return new Response(JSON.stringify(key in store ? store[key] : null), { status: 200 });
+  // One saved value: a key in recalData, or a path anywhere else (which needs the Worker's token, config aside).
+  const DBROOT = 'https://cast-and-check-default-rtdb.firebaseio.com/';
+  if (url.startsWith(DBROOT)) {
+    const u = new URL(url), parts = decodeURIComponent(u.pathname).replace(/^\//, '').replace(/\.json$/, '').split('/');
+    const h = Object.fromEntries(Object.entries(opts.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
+    const old = parts[0] === 'recalData';
+    if (!old && parts[0] !== 'config' && h.authorization !== 'Bearer fake-access-token') return new Response('{"error":"Permission denied"}', { status: 401 });
+    const box = old ? store : parts.slice(0, -1).reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), root), key = parts[parts.length - 1];
+    let v = box && box[key] !== undefined ? box[key] : null;
+    const tag = x => (x == null ? 'null_etag' : crypto.createHash('md5').update(JSON.stringify(x)).digest('hex'));
+    const method = opts.method || 'GET';
+    if (method === 'GET') {
+      if (!old) rootReads++;
+      if (u.searchParams.get('orderBy') === '"$key"' && v) {
+        const a = u.searchParams.get('startAt'), b = u.searchParams.get('endAt');
+        v = Object.fromEntries(Object.entries(v).filter(([k]) => (!a || k >= JSON.parse(a)) && (!b || k <= JSON.parse(b))));
+      }
+      return new Response(JSON.stringify(v), { status: 200, headers: { etag: tag(v) } });
+    }
+    if (h['if-match'] && h['if-match'] !== tag(v)) return new Response('conflict', { status: 412, headers: { etag: tag(v) } });
+    if (method === 'DELETE') { if (box) delete box[key]; return new Response('null', { status: 200 }); }
+    let o = old ? store : root; if (!old) for (const k of parts.slice(0, -1)) o = o[k] = o[k] || {};
+    o[key] = JSON.parse(opts.body);
+    return new Response('null', { status: 200, headers: { etag: tag(o[key]) } });
   }
   if (url === W.COPY_URL) {
     copyFetches++;
@@ -52,8 +72,9 @@ globalThis.fetch = async (url, opts = {}) => {
   }
   if (url.startsWith('https://oauth2.googleapis.com/token')) return new Response(JSON.stringify({ access_token: 'fake-access-token' }), { status: 200 });
   if (url.includes('fcm.googleapis.com')) {
-    const m = JSON.parse(opts.body).message;
-    pushes.push({ to: m.token.replace('token-', ''), title: m.data.title, body: m.data.body, target: m.data.target, k: m.data.k, keys: Object.keys(m.data), notification: 'notification' in m });
+    const m = JSON.parse(opts.body).message, n = m.notification || m.data;
+    if (gone.has(m.token)) return new Response('{"error":{"details":[{"errorCode":"UNREGISTERED"}]}}', { status: 404 });
+    pushes.push({ to: m.token.replace(/^(token|ios)-/, ''), on: m.token.startsWith('ios-') ? 'ios' : 'web', sound: !!(m.apns && m.apns.payload.aps.sound), title: n.title, body: n.body, target: m.data.target, k: m.data.k, keys: Object.keys(m.data), notification: 'notification' in m });
     return new Response('{}', { status: 200 });
   }
   return new Response('not mocked: ' + url, { status: 500 });
@@ -661,106 +682,22 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
 }
 
 
-// --- one-time push to Lauren for her birth details (Nov 13, 2026) ---
-{
-  const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
-  const isIt = x => x.title === W.ONE_OFF_LAUREN.msg.title;
-  resetWorld();
-  await runH('2026-11-13T15:20:00Z'); // 7:20am Pacific
-  check('one-off Lauren: nothing before 7:30am', !pushes.some(isIt), pushes);
-  await runH('2026-11-13T15:31:00Z'); // 7:31am Pacific
-  check('one-off Lauren: goes to Lauren only, once, at 7:30', pushes.filter(isIt).length === 1 && pushes.find(isIt).to === 'Lauren', pushes);
-  check('one-off Lauren: no em dashes', !/[–—]/.test(W.ONE_OFF_LAUREN.msg.title + W.ONE_OFF_LAUREN.msg.body));
-  await runH('2026-11-13T15:36:00Z');
-  check('one-off Lauren: never repeats', !pushes.some(isIt), pushes);
-  resetWorld(); await runH('2026-11-14T15:31:00Z');
-  check('one-off Lauren: other days, nothing', !pushes.some(isIt), pushes);
-  resetWorld(); put('recal-notif-prefs:Lauren', { activity: false }); await runH('2026-11-13T15:31:00Z');
-  check('one-off Lauren: respects her Coven activity switch', !pushes.some(isIt), pushes);
-  check('one-off Lauren: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
-}
-// --- one-time push to everyone: the winter solstice, 5pm local (Dec 21, 2026) ---
-{
-  const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
-  const isIt = x => x.title === W.ONE_OFF_SOLSTICE.msg.title;
-  const kellyeMT = () => put('h3-sched-Kellye', { tz: 'America/Denver' });
-  resetWorld(); kellyeMT();
-  await runH('2026-12-21T23:55:00Z'); // 3:55pm Pacific, 4:55pm Mountain
-  check('solstice: nothing before 5pm local', !pushes.some(isIt), pushes);
-  await runH('2026-12-22T00:01:00Z'); // 4:01pm Pacific, 5:01pm Mountain
-  check('solstice: Kellye gets it at her 5pm', pushes.filter(isIt).length === 1 && pushes.find(isIt).to === 'Kellye', pushes);
-  await runH('2026-12-22T01:01:00Z'); // 5:01pm Pacific
-  const to = pushes.filter(isIt).map(x => x.to).sort().join();
-  check('solstice: the other three get it at their 5pm, Kellye not again', to === 'Carolina,Lauren,Nina', to);
-  await runH('2026-12-22T01:06:00Z');
-  check('solstice: never repeats', !pushes.some(isIt), pushes);
-  check('solstice: the approved words', W.ONE_OFF_SOLSTICE.msg.title === 'Lights out, candles on \u2726' && W.ONE_OFF_SOLSTICE.msg.body === 'The darkest night of the year is the turning point. Light a candle, wish big, and let the sun do the rest.');
-  check('solstice: no em dashes', !/[\u2013\u2014]/.test(W.ONE_OFF_SOLSTICE.msg.title + W.ONE_OFF_SOLSTICE.msg.body));
-  resetWorld(); await runH('2026-12-22T06:01:00Z'); // 10:01pm Pacific
-  check('solstice: nothing after 10pm local', !pushes.some(isIt), pushes);
-  resetWorld(); await runH('2026-12-23T01:01:00Z');
-  check('solstice: other days, nothing', !pushes.some(isIt), pushes);
-  resetWorld(); put('recal-notif-prefs:Lauren', { activity: false }); await runH('2026-12-22T01:01:00Z');
-  check('solstice: respects the Coven activity switch', pushes.some(isIt) && !pushes.some(x => isIt(x) && x.to === 'Lauren'), pushes);
-  check('solstice: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
-}
-// --- one-time push to Kellye: claim your name (Dec 15, 2026) ---
-{
-  const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
-  const isIt = x => x.title === W.ONE_OFF_KELLYE.msg.title;
-  resetWorld();
-  await runH('2026-12-15T17:55:00Z'); // 9:55am Pacific
-  check('one-off Kellye: nothing before 10am', !pushes.some(isIt), pushes);
-  await runH('2026-12-15T18:01:00Z'); // 10:01am Pacific
-  check('one-off Kellye: goes to Kellye only, once, at 10', pushes.filter(isIt).length === 1 && pushes.find(isIt).to === 'Kellye', pushes);
-  check('one-off Kellye: the approved words', W.ONE_OFF_KELLYE.msg.title === 'We\u2019re not moving without you \u2726' && W.ONE_OFF_KELLYE.msg.body === 'The coven packed everything but you. Claim your name, Kellye. Two minutes, and we promise to be gentle.');
-  check('one-off Kellye: no em dashes', !/[\u2013\u2014]/.test(W.ONE_OFF_KELLYE.msg.title + W.ONE_OFF_KELLYE.msg.body));
-  await runH('2026-12-15T18:06:00Z');
-  check('one-off Kellye: never repeats', !pushes.some(isIt), pushes);
-  resetWorld(); await runH('2026-12-15T20:01:00Z'); // noon Pacific
-  check('one-off Kellye: nothing after the window', !pushes.some(isIt), pushes);
-  resetWorld(); await runH('2026-12-16T18:01:00Z');
-  check('one-off Kellye: other days, nothing', !pushes.some(isIt), pushes);
-  resetWorld(); put('recal-notif-prefs:Kellye', { activity: false }); await runH('2026-12-15T18:01:00Z');
-  check('one-off Kellye: respects her Coven activity switch', !pushes.some(isIt), pushes);
-  check('one-off Kellye: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
-}
 // ===== send log (Dec 2026): the last send result per person is saved in h3-push-state, so a rejected push is visible =====
 {
   const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
-  resetWorld();
-  await runH('2026-11-13T15:31:00Z');
+  resetWorld(); put('h3-habits-Lauren', { r1: { id: 'r1', name: 'Read', type: 'yesno', target: 1, days: [1, 1, 1, 1, 1, 1, 1], archived: false } });
+  await runH('2026-11-06T03:30:00Z');
   let sl = (JSON.parse(store['h3-push-state'] || '{}')).sendLog || {};
   check('send log: a delivered push is recorded as ok with a time', sl.Lauren && sl.Lauren.ok === true && !!sl.Lauren.at, sl);
-  resetWorld();
+  resetWorld(); put('h3-habits-Lauren', { r1: { id: 'r1', name: 'Read', type: 'yesno', target: 1, days: [1, 1, 1, 1, 1, 1, 1], archived: false } });
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, opts) => String(url).includes('fcm.googleapis.com') ? new Response('{"error":"UNREGISTERED"}', { status: 404 }) : realFetch(url, opts);
-  await runH('2026-11-13T15:31:00Z');
+  await runH('2026-11-06T03:30:00Z');
   globalThis.fetch = realFetch;
   sl = (JSON.parse(store['h3-push-state'] || '{}')).sendLog || {};
   check('send log: a rejected push is recorded as not ok with the reason', sl.Lauren && sl.Lauren.ok === false && /fcm 404/.test(sl.Lauren.err || ''), sl);
   check('send log: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
 }
-// ===== one-time test push to Nina (Dec 2026) =====
-{
-  const runH = async (iso) => { pushes = []; return W.habitsRun(env, at(iso), { fresh: true }); };
-  const isIt = x => x.title === W.ONE_OFF_NINA_TEST.msg.title;
-  resetWorld(); freshTestPush();
-  await runH('2026-12-02T03:10:00Z');
-  check('test push: first run sends it to Nina only', pushes.filter(isIt).length === 1 && pushes.find(isIt).to === 'Nina', pushes);
-  const sl = (JSON.parse(store['h3-push-state'] || '{}')).sendLog || {};
-  check('test push: the result is recorded in the send log', sl.Nina && sl.Nina.job === 'oneOffNinaTest' && sl.Nina.ok === true, sl);
-  await runH('2026-12-02T03:15:00Z');
-  check('test push: never repeats', !pushes.some(isIt), pushes);
-  resetWorld(); freshTestPush(); put('recal-notif-prefs:Nina', { activity: false }); await runH('2026-12-02T03:10:00Z');
-  check('test push: respects her Coven activity switch', !pushes.some(isIt), pushes);
-  resetWorld(); freshTestPush(); delete store['recal-fcm-token:Nina']; await runH('2026-12-02T03:10:00Z');
-  check('test push: no address saved, nothing sent', !pushes.some(isIt), pushes);
-  resetWorld(); freshTestPush(); await runH('2026-12-02T03:10:00Z');
-  check('test push: stays under the call budget', W.callsUsed() < 46, W.callsUsed());
-  check('test push: no em dashes', !/[–—]/.test(W.ONE_OFF_NINA_TEST.msg.title + W.ONE_OFF_NINA_TEST.msg.body));
-}
-
 // ===== two groups (step 5, Dec 2026): bulk reads and the send queue =====
 {
   const habit = (o) => Object.assign({ id: 'h' + Math.random().toString(36).slice(2, 7), name: 'Read', type: 'yesno', target: 1, days: [1, 1, 1, 1, 1, 1, 1], archived: false }, o);
@@ -809,14 +746,14 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
     check('queue: everyone gets it within a few minutes, nobody twice', new Set(all).size === 40 && all.length === 40, { sent: all.length, unique: new Set(all).size });
     // An old queue is dropped, not sent late
     resetWorld();
-    put('h3-push-state', { oneOff: { ninaTest: 'sent' }, queue: [{ person: 'Q1', job: 'h3morning', msg: { title: 'Old ✦', body: 'old' }, at: Date.parse('2026-11-09T02:00:00Z') - 3 * 3600000 }] });
+    put('h3-push-state', { queue: [{ person: 'Q1', job: 'h3morning', msg: { title: 'Old ✦', body: 'old' }, at: Date.parse('2026-11-09T02:00:00Z') - 3 * 3600000 }] });
     store['recal-fcm-token:Q1'] = 'token-Q1';
     pushes = [];
     await W.habitsRun(env, at('2026-11-09T02:00:00Z'), { fresh: true }); // Sunday 6pm, no morning job
     check('queue: a push queued more than 2 hours ago is dropped', !pushes.some(x => x.title === 'Old ✦') && !(JSON.parse(store['h3-push-state']).queue || []).length, pushes);
     // A queued push is sent once even if the save after sending fails
     resetWorld();
-    put('h3-push-state', { oneOff: { ninaTest: 'sent' }, queue: [{ person: 'Q2', job: 'h3morning', msg: { title: 'Queued ✦', body: 'q' }, at: Date.parse(MON) }] });
+    put('h3-push-state', { queue: [{ person: 'Q2', job: 'h3morning', msg: { title: 'Queued ✦', body: 'q' }, at: Date.parse(MON) }] });
     store['recal-fcm-token:Q2'] = 'token-Q2';
     pushes = [];
     await W.habitsRun(env, at(new Date(Date.parse(MON) + 60000).toISOString()), { fresh: true });
@@ -890,7 +827,7 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
 
   // The day this version ships: someone already sent today's morning line under the old Pacific record is not sent it again.
   setup();
-  store['h3-push-state'] = JSON.stringify({ oneOff: { ninaTest: 'sent' }, sched: { h3morning: { date: '2026-11-17', done: ['Nina', 'Lauren'] } } });
+  store['h3-push-state'] = JSON.stringify({ sched: { h3morning: { date: '2026-11-17', done: ['Nina', 'Lauren'] } } });
   await runH('2026-11-17T16:35:00Z');
   check('local: no repeat of a push already sent under the old record', pushes.length === 2 && !pushes.some(x => x.to === 'Nina' || x.to === 'Lauren'), pushes.map(x => x.to));
   check('local: still under the call budget', W.callsUsed() < 46, W.callsUsed());
@@ -930,6 +867,174 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
   pushes = []; await W.h3CommentsRun(env, at(NOW), { fresh: true });
   const cs2 = JSON.parse(store['h3-cmt-push-state']);
   check('usage: a quiet run keeps the comment tally as it was', pushes.length === 0 && cs2.sent && cs2.sent['2026-11-12'].Kellye.comments === 1, cs2.sent);
+}
+// ===== the new source (roadmap step 6, Dec 23, 2026): config/pushSource = 'new' =====
+{
+  const COPY = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'push-copy.json'), 'utf8'));
+  const habit = (id, name, shared) => ({ id, name, type: 'yesno', target: 1, days: [1, 1, 1, 1, 1, 1, 1], archived: false, shared: !!shared });
+  const UIDS = { Nina: 'uNina', Kellye: 'uKellye', Lauren: 'uLauren', Carolina: 'uCarolina', Erin: 'uErinxxxx1', Olivia: 'uOliviaxx2' };
+  const E = UIDS.Erin, O = UIDS.Olivia;
+  const S = (who, kind, v) => { root.users[UIDS[who]].shared[kind] = typeof v === 'string' ? v : JSON.stringify(v); };
+  const P = (who, kind, v) => { root.users[UIDS[who]].priv[kind] = JSON.stringify(v); };
+  const world = ({ two = true, source = 'new' } = {}) => {
+    resetWorld(); store = {};
+    root = { config: { pushSource: source, dataMode: 'new', oldData: 'closed' }, claims: {}, users: {}, groups: { coven: { info: { name: 'The coven' }, members: {}, data: {} } } };
+    for (const p of PEOPLE) root.claims[p] = UIDS[p];
+    for (const [n, u] of Object.entries(UIDS)) {
+      root.users[u] = { shared: { name: n, photo: 'x'.repeat(50) }, priv: { push: { web: JSON.stringify({ t: 'token-' + n }) } } };
+      S(n, 'habits', { m: habit('m', 'Move', true) }); P(n, 'habits', { s: habit('s', 'Secret thing') });
+    }
+    PEOPLE.forEach((p, i) => { root.groups.coven.members[UIDS[p]] = { seat: i + 1, at: 1000 + i }; });
+    if (two) root.groups.sage = { info: { name: 'sagechicks' }, members: Object.fromEntries(['Nina', 'Lauren', 'Erin', 'Olivia'].map((p, i) => [UIDS[p], { seat: i + 1, at: 9000 + i }])), data: {} };
+  };
+  const run = async (iso) => { pushes = []; await W.habitsRun(env, at(iso), { fresh: true }); const h = pushes; pushes = []; await W.h3CommentsRun(env, at(iso)); pushes = h.concat(pushes); return pushes; };
+  const DAY = '2026-12-29', T = '2026-12-29T22:00:00Z'; // Tuesday, 2pm Pacific
+  const min = n => plus(T, n * 60);
+  const to = () => pushes.map(x => x.to).sort().join();
+  const lines = g => COPY[g].flatMap(l => l.titles || [l.title]);
+  const clean = () => pushes.every(x => !/uErin|uOlivia|\{|\}|undefined|null/.test(x.title + x.body));
+
+  // Any tick counts, a private one never says what
+  world(); await run(T);
+  check('new source: the first run sends nothing', pushes.length === 0, pushes);
+  P('Kellye', 'log', { [DAY]: { s: 1 } });
+  await run(min(1));
+  check('private tick: friends hear she is in, and only her friends', to() === 'Carolina,Lauren,Nina', pushes);
+  check('private tick: an approved line that never says what', pushes.every(x => x.title === 'Kellye is in ✦' && COPY.INP.some(l => l.body.replace(/\{who\}/g, 'Kellye') === x.body) && !/Secret/.test(x.body)), pushes);
+  check('private tick: the push opens her page', pushes.every(x => x.target === 'person:Kellye'), pushes);
+  check('gold ring: the day is saved where friends can read it, with nothing about what was done', root.users.uKellye.shared.up === JSON.stringify({ [DAY]: 1 }), root.users.uKellye.shared.up);
+  check('gold ring: nobody else gets one', !root.users.uNina.shared.up, root.users.uNina.shared);
+  await run(min(2)); check('private tick: once a day', pushes.length === 0, pushes);
+  S('Kellye', 'log', { [DAY]: { m: 1 } });
+  await run(min(3)); check('a shared tick after a private one does not push again', pushes.length === 0, pushes);
+  world(); P('Kellye', 'notif', { quiet: false }); await run(T); P('Kellye', 'log', { [DAY]: { s: 1 } }); await run(min(1));
+  check('Tell friends I\'m in, off: no push for a private tick, the ring still shows', pushes.length === 0 && root.users.uKellye.shared.up, pushes);
+  S('Kellye', 'log', { [DAY]: { m: 1 } }); await run(min(2));
+  check('Tell friends I\'m in, off: a shared tick still pushes, and opens that post', pushes.length === 3 && pushes.every(x => /Move/.test(x.body) && x.target === 'post:f:Kellye:m:' + DAY), pushes);
+
+  // Two groups: only friends hear, names not ids, the pushes of an hour come together for people with many friends
+  world(); await run(T);
+  S('Erin', 'log', { [DAY]: { m: 1 } }); await run(min(1));
+  check('two groups: Erin\'s tick reaches sagechicks, never Kellye or Carolina', to() === 'Lauren,Nina,Olivia', pushes);
+  check('two groups: Erin shows by name, in a line that never says she or her', clean() && pushes.every(x => x.title === 'Erin is in ✦' && !/\b(she|her|girl)\b/i.test(x.body)), pushes);
+  S('Kellye', 'log', { [DAY]: { m: 1 } }); await run(min(5));
+  check('bundle: Carolina (three friends) hears at once, Nina and Lauren (five) wait', to() === 'Carolina', pushes);
+  S('Olivia', 'log', { [DAY]: { m: 1 } }); await run(min(9));
+  check('bundle: Olivia\'s tick is held for Nina and Lauren too', to() === 'Erin', pushes);
+  await run(min(60)); check('bundle: nothing before the hour is up', pushes.length === 0, pushes);
+  await run(min(62));
+  check('bundle: no line leaves a blank unfilled or says "all" about two people', pushes.every(x => !/[{}]/.test(x.title + x.body)) && COPY.INM.filter(l => /\ball\b/i.test(l.body.replace(/\{all\}/g, ''))).length === 0, pushes);
+  check('bundle: one push with both names, to each', to() === 'Lauren,Nina' && clean() && pushes.every(x => lines('INM').includes(x.title) && x.body.includes('Kellye and Olivia')), pushes);
+  await run(min(63)); check('bundle: sent once', pushes.length === 0, pushes);
+  P('Carolina', 'log', { [DAY]: { s: 1 } }); await run(min(70));
+  check('bundle: a new hour starts after each one', to() === 'Kellye', pushes);
+  S('Nina', 'log', { [DAY]: { m: 1 } }); await run(min(75));
+  check('bundle: Nina\'s tick is held for Lauren only', to() === 'Carolina,Erin,Kellye,Olivia', pushes);
+  S('Lauren', 'log', { [DAY]: { m: 1 } }); await run(min(80));
+  const all = pushes.filter(x => lines('ALL').includes(x.title));
+  check('everyone is in: said for each full group, private ticks count', all.length === 8 && all.filter(x => x.to === 'Nina').length === 2 && pushes.length === 8, pushes);
+  await run(min(150)); check('everyone is in: the held ones it covers are dropped', pushes.length === 0, pushes);
+
+  // Held news never crosses midnight
+  world(); const LATE = '2026-12-30T07:20:00Z'; await run('2026-12-30T07:10:00Z');
+  S('Erin', 'log', { [DAY]: { m: 1 } }); await run(LATE); S('Kellye', 'log', { [DAY]: { m: 1 } }); await run(plus(LATE, 60));
+  await run('2026-12-30T08:30:00Z');
+  check('bundle: what is still held at midnight is dropped', !pushes.some(x => /is in/.test(x.title) || lines('INM').includes(x.title)), pushes);
+
+  // Her own date: 9:30pm Pacific is already tomorrow in New York
+  world(); P('Erin', 'sched', { tz: 'America/New_York' }); await run('2026-12-30T05:20:00Z');
+  S('Erin', 'log', { '2026-12-30': { m: 1 } }); await run('2026-12-30T05:30:00Z');
+  check('local date: a tick after her own midnight counts for her new day', pushes.filter(x => x.title === 'Erin is in ✦').length === 3, pushes);
+  world(); P('Erin', 'sched', { tz: 'America/New_York' }); await run(T);
+  for (const p of ['Erin', 'Nina', 'Olivia']) S(p, 'log', { [DAY]: { m: 1 } });
+  await run('2026-12-30T04:00:00Z'); S('Lauren', 'log', { [DAY]: { m: 1 } }); await run('2026-12-30T05:30:00Z');
+  check('local date: everyone is in still counts for the day that is ending', pushes.filter(x => lines('ALL').includes(x.title)).length === 4, pushes);
+
+  // Sized lines
+  check('group size: four stays as written, others get their number', W.sized({ title: 'All four showed up ✦', body: 'All four of us did something today.' }, 4).title === 'All four showed up ✦'
+    && W.sized({ title: 'All four showed up ✦', body: 'All four of us did it.' }, 5).body === 'All five of us did it.' && W.sized({ title: 'All four showed up ✦', body: 'Seven days, four witches.' }, 2).title === 'Both showed up ✦');
+
+  // Someone new brings no old news with them
+  world({ two: false }); await run(T);
+  S('Erin', 'log', { [DAY]: { m: 1 } }); S('Erin', 'rx', { ['f:Nina:m:' + DAY]: { heart: true } }); S('Erin', 'cmt', { ['f:Nina:m:' + DAY]: [{ id: 'c1', t: 'hi', at: at(T).getTime() }] });
+  S('Erin', 'shr', [{ id: 's1', u: 'https://example.com', l: 'old read', at: min(-1) }]); S('Erin', 'vibe', { l: [{ id: 'v1', t: 'thriving', at: at(min(-9)).getTime() }] });
+  root.groups.sage = { members: { uNina: { seat: 1, at: 9 }, [E]: { seat: 2, at: 10 } } };
+  await run(min(1)); await run(min(3)); await run(min(5));
+  check('someone new: nothing they did before joining is pushed', pushes.length === 0, pushes);
+  S('Erin', 'cmt', { ['f:Nina:m:' + DAY]: [{ id: 'c1', t: 'hi', at: at(T).getTime() }, { id: 'c2', t: 'love this', at: at(min(6)).getTime() }] }); await run(min(6));
+  check('someone new: what they do next is, by name', pushes.length === 1 && pushes[0].to === 'Nina' && pushes[0].title === 'Erin has opinions about your check-in', pushes);
+
+  // Strangers: no news across groups, even when a record points at each other
+  world(); await run(T);
+  S('Erin', 'rx', { ['f:Kellye:m:' + DAY]: { heart: true } }); S('Erin', 'cmt', { ['f:Kellye:m:' + DAY]: [{ id: 'c1', t: 'hi', at: at(T).getTime(), tg: ['Carolina'] }] });
+  S('Olivia', 'qa', { [DAY]: { t: 'x', at: at(T).getTime(), tg: ['Kellye'] } });
+  await run(min(1)); const a1 = pushes.length; await run(min(3));
+  check('strangers: a reaction, comment or tag from someone she shares no group with sends nothing', a1 === 0 && pushes.length === 0, pushes);
+  S('Nina', 'pic', { p1: { day: DAY, cap: '', at: at(min(4)).getTime(), sh: true, tg: [E] } }); await run(min(4));
+  check('tags: by permanent key, a friend from the second group hears', pushes.length === 1 && pushes[0].to === 'Erin' && /Nina/.test(pushes[0].title + pushes[0].body), pushes);
+
+  // The weekly spell
+  world({ two: false }); P('Nina', 'sched', { spell: { [DAY]: 'Last Quarter Moon' } }); await run(T);
+  S('Kellye', 'log', { '2026-12-28': { '_spell_2026-12-28': 1 } }); await run('2026-12-30T00:59:00Z');
+  check('weekly spell: nothing before 5pm', !pushes.some(x => x.k === 'spell'), pushes);
+  await run('2026-12-30T01:01:00Z');
+  const sp = pushes.filter(x => x.k === 'spell');
+  check('weekly spell: at 5pm on the Moon\'s day, not to whoever already did it, opens the spell', sp.map(x => x.to).sort().join() === 'Carolina,Lauren,Nina' && sp.every(x => /Last Quarter Moon/.test(x.body) && x.target === 'today:spell' && lines('SP').includes(x.title)), pushes);
+  await run('2026-12-30T01:10:00Z'); check('weekly spell: once', !pushes.some(x => x.k === 'spell'), pushes);
+
+  // Two apps, one push
+  world({ two: false }); await run(T);
+  root.users.uNina.priv.push.ios = JSON.stringify({ t: 'ios-Nina', can: ['in', 'morning'] });
+  delete root.users.uLauren.priv.push.web; root.users.uLauren.priv.push.ios = JSON.stringify({ t: 'ios-Lauren', can: ['morning'] });
+  S('Kellye', 'log', { [DAY]: { m: 1 } }); await run(min(1));
+  const n1 = pushes.filter(x => x.to === 'Nina');
+  check('two apps: one push, to the iPhone app when it can open it, shown by Apple with a sound', n1.length === 1 && n1[0].on === 'ios' && n1[0].notification && n1[0].sound && n1[0].target && !n1[0].keys.includes('title'), n1);
+  check('two apps: the web app still gets data only', pushes.filter(x => x.on === 'web').every(x => !x.notification && x.keys.includes('title')), pushes);
+  check('iPhone app only: no push about something it cannot show', !pushes.some(x => x.to === 'Lauren'), pushes);
+  S('Kellye', 'cur', { reading: { t: 'Dune' }, hist: [{ f: 'reading', t: 'Dune', at: min(2) }] }); await run(min(2));
+  check('two apps: a kind the iPhone app cannot open yet goes to the Home Screen app', pushes.some(x => x.to === 'Nina' && x.on === 'web'), pushes);
+  gone.add('ios-Nina'); S('Carolina', 'log', { [DAY]: { m: 1 } }); await run(min(3));
+  check('a dead address is forgotten and the push lands on the other app', pushes.some(x => x.to === 'Nina' && x.on === 'web') && !root.users.uNina.priv.push.ios && root.users.uNina.priv.push.web, root.users.uNina.priv.push);
+
+  // Two runs at once: the second one to save stops before sending
+  world({ two: false }); await run(T); S('Kellye', 'log', { [DAY]: { m: 1 } });
+  { const real = globalThis.fetch; let hit = 0;
+    globalThis.fetch = async (u, o = {}) => { if (/worker\/h3-push-state/.test(String(u)) && o.method === 'PUT' && !hit++) root.worker['h3-push-state'] = JSON.stringify({ ...JSON.parse(root.worker['h3-push-state']), other: 1 }); return real(u, o); };
+    await run(min(1)); globalThis.fetch = real;
+    check('two runs at once: the one that lost the save sends nothing', hit > 0 && pushes.length === 0, pushes);
+    await run(min(2)); check('two runs at once: the next run sends it, once', pushes.length === 3, pushes); }
+
+  // The switch: nothing repeats in either direction
+  const flip = v => { root.config.pushSource = v; };
+  world({ two: false, source: 'old' }); root.config.oldData = 'open';
+  for (const p of PEOPLE) { put('h3-habits-' + p, { m: habit('m', 'Move', true) }); store['recal-fcm-token:' + p] = 'token-' + p; delete root.users[UIDS[p]].priv.push; }
+  const both = (who, kind, v) => { put('h3-' + kind + '-' + who, v); S(who, kind, v); };
+  await run(T); both('Kellye', 'log', { [DAY]: { m: 1 } }); await run(min(1));
+  check('switch: on old, today\'s way', pushes.length === 3, pushes);
+  flip('new'); await run(min(2));
+  check('switch: old to new repeats nothing', pushes.length === 0 && JSON.parse(root.worker['h3-push-state']).soc.din.Kellye === DAY, pushes);
+  both('Nina', 'log', { [DAY]: { m: 1 } }); await run(min(3));
+  check('switch: on new, a phone that has only saved the old address still gets its push', pushes.length === 3, pushes);
+  flip('old'); await run(min(4)); check('switch: new back to old repeats nothing', pushes.length === 0, pushes);
+  both('Lauren', 'log', { [DAY]: { m: 1 } }); await run(min(5)); check('switch: and old carries on', pushes.length === 3, pushes);
+  flip('new'); await run(min(6)); check('switch: and forward again, nothing repeats', pushes.length === 0, pushes);
+  { const real = globalThis.fetch; const cfg = f => { globalThis.fetch = async (u, o) => (/config\.json/.test(String(u)) ? f() : real(u, o)); };
+    cfg(() => new Response('down', { status: 503 })); both('Carolina', 'log', { [DAY]: { m: 1 } }); await run(min(7)); globalThis.fetch = real;
+    check('switch: when it cannot be read, the last known answer holds', pushes.length === 4, pushes); }
+
+  // The comparison
+  flip('old'); await run(min(8));
+  let cmp = await W.compareSources(env, at(min(8)));
+  check('compare: the habits that are only in the new place show as extra', cmp.lost === 0 && cmp.extra === 4 && root.worker.compare.extra === 4, cmp);
+  put('h3-log-Nina', { [DAY]: { m: 1, s: 1 } }); await run(min(9)); cmp = await W.compareSources(env, at(min(9)));
+  check('compare: a tick missing from the new place shows as lost', cmp.lost === 1 && cmp.by['Nina log'].lost === 1, cmp);
+  check('compare: only record ids, nothing anyone typed', !/Move|Secret/.test(JSON.stringify(cmp)), cmp);
+
+  // Budget
+  world(); await run(T); for (const p of Object.keys(UIDS)) S(p, 'log', { [DAY]: { m: 1 } });
+  await run(min(1)); check('budget: six people, everyone in at once, stays under 50', W.callsUsed() < 50, W.callsUsed());
+  const n8 = pushes.length; await run(min(2)); check('budget: and all of it lands by the next minute', n8 + pushes.length === 8, [n8, pushes.length]);
+  await run(min(3)); console.log('quiet minute, six people:', W.callsUsed(), 'calls');
 }
 console.log('\n' + results.length + ' checks, ' + results.filter(x => !x).length + ' failed');
 process.exit(results.every(Boolean) ? 0 : 1);

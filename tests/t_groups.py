@@ -130,7 +130,7 @@ with sync_playwright() as pw:
 
     # ---------- two groups ----------
     b, pg, errs = open_app(pw, seed())
-    ck('two groups: everyone from both groups is in PEOPLE', sorted(pg.evaluate('PEOPLE')) == ['Erin', 'Kellye', 'Nina'], pg.evaluate('PEOPLE'))
+    ck('two groups: everyone from both groups is in PEOPLE, by permanent key', sorted(pg.evaluate('PEOPLE')) == ['Kellye', 'Nina', 'uErin'] and pg.evaluate("named('uErin')") == 'Erin', pg.evaluate('PEOPLE'))
     go(pg, '#coven')
     ck('The Tea: the group row reads All, then each group', grow(pg) == ['All*', 'the coven', 'sagechicks'], grow(pg))
     ck('The Tea: the group row sits right under The Tea, Standings, Photos', pg.evaluate("document.querySelector('.seg.grow').previousElementSibling.textContent.includes('Standings')"))

@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-T+50DSQh54vjiRjd2h79dD1iPYLO10gysdCg4HW/JIs=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ICKrhe+UqoEJ0Xmjcj/cxBvZwFeQtK7O9xGUJHvzug0=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1068,10 +1068,15 @@ const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slic
 /* ---------- state ---------- */
 let me=null;
 try{me=localStorage.getItem('h3-whoami');}catch(e){}
-const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{},vibe:{}}; // each: {Person: data}
-const KINDS=['habits','log','prof','vote','rx','qa','photo','cur','shr','pic','cmt','ts','vibe'];
+const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{},vibe:{},up:{}}; // each: {Person: data}
+const KINDS=['habits','log','prof','vote','rx','qa','photo','cur','shr','pic','cmt','ts','vibe','up'];
 function setPeople(list){PEOPLE=list;_mentRe=null;PEOPLE.forEach(p=>KINDS.forEach(k=>{if(!D[k][p])D[k][p]=k==='shr'?[]:{};}));}
-let _mentRe=null; // @name matcher, rebuilt when the people change
+/* NAMES ARE LABELS (roadmap step 6, Dec 23, 2026). Everyone has a permanent key, and every record, post id, tag and reaction uses it: the
+   coven's four keep their first names as keys forever, everyone else's key is their account id. What people see is named(key), from
+   users/<uid>/shared/name, so a name can change and nothing old has to be rewritten. Never show a key, and never save a name as an id. */
+const NAMES={};
+const named=p=>NAMES[p]||p;
+let _mentRe=null; // @name matcher, rebuilt when the people or their names change
 setPeople(PEOPLE);
 let loaded=false;
 const ui={picF:'all',curEdit:{},curQ:{},curRes:{},hist:{},shr:{url:'',label:'',err:'',tg:[]},brewText:'',shrDel:null,brewOpen:false,brewFull:false,route:'today',arg:null,addPreset:null,voteOpen:false,standMode:'week',sky:null,setupStep:1,stepEdit:false,confirm:false,draft:null};
@@ -1103,6 +1108,7 @@ function dataFlagReloadOk(){
 }
 function dataFlagCheck(){
   if(!db)return;
+  try{db.ref('config/oldData').once('value').then(sn=>{OLD_CLOSED=sn.val()==='closed';try{localStorage.setItem('h3-old-data',OLD_CLOSED?'closed':'open');}catch(e){}}).catch(()=>{});}catch(e){}
   try{db.ref('config/dataMode').once('value').then(sn=>{
     const v=sn.val()==='new'?'new':'old';
     const was=DATA_FLAG;DATA_FLAG=v;
@@ -1114,6 +1120,10 @@ function dataFlagCheck(){
     renderSoft();tryReopen();
   }).catch(()=>{});}catch(e){} // unreadable (rules not published, or offline): keep what this phone already knows
 }
+/* config/oldData = 'closed', set in the console when recalData closes for good: the new mode stops saving copies there. Someone who was never
+   in recalData (anyone but the coven's four) is never copied into it. */
+let OLD_CLOSED=(()=>{try{return localStorage.getItem('h3-old-data')==='closed';}catch(e){return false;}})();
+const oldCopy=()=>!DATA_NEW||(!OLD_CLOSED&&COVEN.includes(me));
 let DATA_NEW=false; // true once the new mode is running on this phone
 /* THE INVITES HOLD (Nina, Dec 18, 2026): Release A (the faces door, Your people, Start a group, Send the invite, the invite page,
    the invite faces and its What's new card) stays hidden after the console switch, because native and the first week come before
@@ -1158,7 +1168,7 @@ function save(kind){
   const v=D[kind][me]||{};
   cacheSet(kind,me,v);
   if(!db)return;
-  track(db.ref(keyFor(kind,me)).set(JSON.stringify(v))).catch(()=>{});
+  if(oldCopy())track(db.ref(keyFor(kind,me)).set(JSON.stringify(v))).catch(()=>{});
   if(DATA_NEW&&ONEBY[kind])NX.old[kind]=sameText(v); // the new places get the one tick (saveTick) or the one habit (saveHabits), and the old copy is corrected after (tickMerge)
   if(!DATA_NEW||TICKS[kind])return;
   if(kind==='habits')saveHabits(v);else saveNew(kind,v);
@@ -1229,7 +1239,7 @@ function saveHabits(v){
 function tickMerge(kind){
   const p=NX.parts[kind];if(!DATA_NEW||!p||p.n!==3||!p.wait||pending)return;p.wait=false;
   const m=mergeParts(kind,p.s,p.q);D[kind][me]=m;cacheSet(kind,me,m);if(kind==='habits'){D.habits[me]=copyOf(m);NX.hb=copyOf(m);} // copies: an edit on screen must not change what was heard
-  if(NX.old[kind]!==undefined&&NX.old[kind]!==sameText(m)){NX.old[kind]=sameText(m);track(db.ref(keyFor(kind,me)).set(JSON.stringify(m)),true).catch(()=>{});} // the old copy follows what was really saved
+  if(NX.old[kind]!==undefined&&NX.old[kind]!==sameText(m)){NX.old[kind]=sameText(m);if(oldCopy())track(db.ref(keyFor(kind,me)).set(JSON.stringify(m)),true).catch(()=>{});} // the old copy follows what was really saved
 }
 function caughtUp(){
   if(!DATA_NEW||pending)return;
@@ -1263,11 +1273,11 @@ function applyRemote(kind,p,raw){
   renderSoft();
 }
 function startSync(){
-  vibePrefSync();
+  prefSync();
   KINDS.forEach(kind=>PEOPLE.forEach(p=>{
     const c=cacheGet(kind,p);if(c)D[kind][p]=c;
     if(kind==='habits'&&p===me)NX.hb=copyOf(D.habits[me]); // what this phone last had: saveHabits saves only what changed since
-    if(!db)return;
+    if(!db||(kind==='up'&&!DATA_NEW))return;
     if(!DATA_NEW){
       db.ref(keyFor(kind,p)).on('value',s=>{if(p===me&&pending)return;applyRemote(kind,p,s.val());},e=>console.error(e));
       return;
@@ -1297,20 +1307,23 @@ async function newBoot(){
     const u=await new Promise(res=>{const off=au.onAuthStateChanged(x=>{off();res(x);});});
     if(!u)return false;
     const rec=(await db.ref('users/'+u.uid).once('value')).val()||{};
-    const handle=cleanName(rec.person||rec.name);const groups=rec.groups||{};
+    const held={};for(const [c,x] of Object.entries(await covenClaims()))held[x]=c; // whose account holds each coven name: their permanent keys
+    const handle=held[u.uid]||u.uid;const groups=rec.groups||{};
     const gids=Object.keys(groups).sort((a,b)=>(+groups[a]||0)-(+groups[b]||0));
-    if(!handle||!gids.length)return false;
+    if(!cleanName(rec.name||rec.person)||!gids.length)return false;
     const uids=[u.uid];
     const gm=[];
     for(const g of gids){const m=(await db.ref('groups/'+g+'/members').once('value')).val()||{};for(const x in m)if(!uids.includes(x))uids.push(x);
       let info={};try{info=(await db.ref('groups/'+g+'/info').once('value')).val()||{};}catch(e){}
       const mm=m[u.uid]||{};
       gm.push({id:g,name:String(info.name||'').trim()||g,raw:typeof info.name==='string'?info.name:'',by:info.by||'',code:mm.code||'',seat:mm.seat||'',ats:Object.fromEntries(Object.keys(m).map(x=>[x,+(m[x]||{}).at||0])),uids:Object.keys(m).sort((a,b)=>(+(m[a]||{}).seat||9)-(+(m[b]||{}).seat||9))});}
-    const uidOf={[handle]:u.uid},people=[handle];
+    const uidOf={[handle]:u.uid},people=[handle],names={};
     for(const x of uids){if(x===u.uid)continue;let n=null;try{n=(await db.ref('users/'+x+'/shared/name').once('value')).val();}catch(e){}
-      if(typeof n==='string')n=cleanName(n);if(n&&!uidOf[n]){uidOf[n]=x;people.push(n);}}
-    const mine=(await db.ref('users/'+u.uid+'/shared/name').once('value')).val();
-    if(mine!==handle)await db.ref('users/'+u.uid+'/shared/name').set(handle);
+      n=typeof n==='string'?cleanName(n):'';if(!n)continue; // no name yet: their account is not finished
+      const key=held[x]||x;uidOf[key]=x;people.push(key);names[key]=n;}
+    let mine=(await db.ref('users/'+u.uid+'/shared/name').once('value')).val();
+    if(typeof mine!=='string'||!cleanName(mine)){mine=rec.person||rec.name;await db.ref('users/'+u.uid+'/shared/name').set(mine);}
+    names[handle]=cleanName(mine);Object.assign(NAMES,names);
     NX.uid=u.uid;NX.gids=gids;NX.home=gids[0];NX.uidOf=uidOf;
     const nameOfUid={};for(const n in uidOf)nameOfUid[uidOf[n]]=n;
     NX.groups=gm.map(g=>({id:g.id,name:g.name,raw:g.raw,by:g.by,code:g.code,seat:g.seat,uids:g.uids,people:g.uids.map(x=>nameOfUid[x]).filter(Boolean),
@@ -1408,11 +1421,12 @@ async function enableNotifs(quiet){
     const reg=await navigator.serviceWorker.ready;
     const token=await firebase.messaging().getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
     if(token){
-      const tp='recalData/recal-fcm-token:'+me;
-      if(quiet){ // silent refresh: write only when the saved address differs, and never touch the Saved pill
-        let cur=null;try{cur=(await db.ref(tp).once('value')).val();}catch(e){}
-        if(cur!==token)await db.ref(tp).set(token);
-      }else await setRaw(tp,token);
+      // The old place, and in the new mode also users/<uid>/priv/push/web = {t, at}. The iPhone app keeps its own beside it (push/ios).
+      const tp='recalData/recal-fcm-token:'+me,np=DATA_NEW?'users/'+NX.uid+'/priv/push/web':null,up={};
+      const read=async x=>{try{return (await db.ref(x).once('value')).val();}catch(e){return null;}};
+      if(oldCopy()&&(!quiet||await read(tp)!==token))up[tp]=token;
+      if(np&&(!quiet||prefParse(await read(np)).t!==token))up[np]=JSON.stringify({t:token,at:Date.now()});
+      if(Object.keys(up).length){const w=Promise.all(Object.keys(up).map(x=>db.ref(x).set(up[x])));await (quiet?w:track(w));} // a silent refresh writes only what differs and never touches the Saved pill
       try{localStorage.setItem('h3-notif-on:'+me,'1');localStorage.setItem('h3-notif-at:'+me,String(Date.now()));}catch(e){}ui.notifMsg='';}
     else if(!quiet)ui.notifMsg='Could not get a device address. Try again in a moment.';
   }catch(e){console.error('notifications',e);if(!quiet)ui.notifMsg='Something went wrong turning notifications on. Try again.';}
@@ -1679,7 +1693,7 @@ function brewRevealed(k){return !!brewAns(me,k)||k<todayK();}
 function votingWeek(k){return addDays(weekStart(k),7);} // vote is for next week
 
 /* ---------- people helpers ---------- */
-function initial(p){return (p||'?').charAt(0).toUpperCase();}
+function initial(p){return (named(p)||'?').charAt(0).toUpperCase();}
 function sharedHabits(p){return myHabits(p).filter(h=>h.shared);}
 
 
@@ -1764,7 +1778,7 @@ function faceThumb(){
   const d=(D.photo[me]||{}).d||'';if(!d)return Promise.resolve('');if(d===_thumbFor)return Promise.resolve(_thumb);
   return new Promise(res=>{const img=new Image();img.onload=()=>{try{const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96);let u=c.toDataURL('image/jpeg',.72);if(u.length>=20000)u='';_thumbFor=d;_thumb=u;res(u);}catch(e){res('');}};img.onerror=()=>res('');img.src=d;});
 }
-async function inviteFace(){const f={f:String(me||'').slice(0,40),at:Date.now()};const p=await faceThumb();if(p)f.p=p;return f;}
+async function inviteFace(){const f={f:String(named(me)||'').slice(0,40),at:Date.now()};const p=await faceThumb();if(p)f.p=p;return f;}
 let _invSync=0;
 async function inviteSync(force){
   if(!INVITES_ON||!DATA_NEW||!loaded||!db||!me||(_invSync&&!force))return;_invSync=1;
@@ -1791,7 +1805,7 @@ async function loadPeople(){
   }catch(e){console.error('your people',e);if(ui.made==null)ui.made=0;}
   renderSoft();
 }
-function groupCard(g){return `<a class="card gcard go" href="#group/${encodeURIComponent(g.id)}"><div class="h2">${esc(g.name)}</div><div class="gmeta">${groupFaces(g.people)}<div class="small">${g.people.length} people</div></div><div class="small">${esc(g.people.join(', '))}</div></a>`;}
+function groupCard(g){return `<a class="card gcard go" href="#group/${encodeURIComponent(g.id)}"><div class="h2">${esc(g.name)}</div><div class="gmeta">${groupFaces(g.people)}<div class="small">${g.people.length} people</div></div><div class="small">${esc(g.people.map(named).join(', '))}</div></a>`;}
 function viewPeople(){
   if(!ui.pplAsk){ui.pplAsk=1;loadPeople();}
   const gs=myGroups(),mk=ui.made,fr=ui.frOut||[];
@@ -1808,7 +1822,7 @@ function viewGroup(id){
   const leave=myGroups().length<2?'':!ui.leaveAsk?`<button class="link" data-act="askleave" style="align-self:flex-start">Leave this group</button>`
     :`<div style="display:flex;flex-direction:column;gap:6px"><div class="h2">Leave ${esc(g.name)}?</div><div class="small">Your history stays yours, and you'll stay friends with everyone in it.</div>${ui.leaveErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.leaveErr)}</div>`:''}<div class="row" style="justify-content:flex-start;gap:18px"><button class="link" data-act="leave" data-id="${esc(g.id)}"${ui.leaving?' disabled':''}>Leave</button><button class="link quiet" data-act="stay">Stay</button></div></div>`;
   return sub(['#people','Back'])+`<div class="body gpage"><div class="h1">${esc(g.name)}</div>
-  <div class="card gcard ginv">${seatFaces(g.people,open)}<div class="small">${esc(g.people.join(', '))}</div>
+  <div class="card gcard ginv">${seatFaces(g.people,open)}<div class="small">${esc(g.people.map(named).join(', '))}</div>
   ${open>0&&g.code?`<div class="sec">${seatsLine(open)}</div><button class="pill" data-act="ginvite" data-id="${esc(g.id)}">${ui.copied===g.id?'Copied':'Send the invite'}</button>`:''}
   </div>${leave}</div>`+nav();
 }
@@ -1938,7 +1952,7 @@ function friendStack(){
   const showed=PEOPLE.filter(p=>anyShared(p,t)),covDone=PEOPLE.filter(p=>val(p,chId,t)>=1),waiting=PEOPLE.filter(p=>!anyShared(p,t));
   const showedLine=showed.length===PEOPLE.length?`${allWord()} showed up today.`:showed.length===0?'Nobody has shown up yet today. Do one thing to go first.':(showed.includes(me)?`${showed.length} of ${PEOPLE.length} showed up. Waiting on ${list(waiting)}.`:`${showed.length} of ${PEOPLE.length} showed up. Do one thing today to join ${list(showed)}.`);
   if(DATA_NEW&&INVITES_ON)return `<a class="strip door" href="#people" data-act="door" aria-label="${esc('Your people. '+showedLine)}"><span class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<span class="av${showed.includes(p)?' on':''}">${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</span>`).join('')}${PEOPLE.length>5?`<span class="av more">+${PEOPLE.length-4}</span>`:''}</span></a>`; // the whole row is the door to Your people (Nina, Dec 15)
-  return `<div class="strip" role="group" aria-label="${esc(showedLine+' '+covDone.length+' of '+PEOPLE.length+' did this week\'s coven habit.')}"><div class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+esc(p)}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(p)}'s vibe"`:` aria-label="${esc(p)}'s profile"`}>${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}${PEOPLE.length>5?`<a class="av more" href="#coven" aria-label="${PEOPLE.length-4} more in the coven">+${PEOPLE.length-4}</a>`:''}</div></div>`;
+  return `<div class="strip" role="group" aria-label="${esc(showedLine+' '+covDone.length+' of '+PEOPLE.length+' did this week\'s coven habit.')}"><div class="avs">${capFaces(faceOrder(x=>showed.includes(x)))[0].map(p=>`<a class="av${showed.includes(p)?' on':''}" href="${p===me?'#me':'#person/'+esc(p)}"${p!==me&&vibeOf(p)?` data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(named(p))}'s vibe"`:` aria-label="${esc(named(p))}'s profile"`}>${avatarInner(p)}${p!==me&&vibeOf(p)?'<span class="vdot" aria-hidden="true"></span>':''}${covDone.includes(p)?'<span class="cbd" aria-hidden="true">&#10003;</span>':''}</a>`).join('')}${PEOPLE.length>5?`<a class="av more" href="#coven" aria-label="${PEOPLE.length-4} more in the coven">+${PEOPLE.length-4}</a>`:''}</div></div>`;
 }
 function topbar(){return `<div class="top"><div class="brand">Spell Check</div>${friendStack()}</div>`;}
 /* Stars twinkle for about 3 seconds when a tab opens, then fade. The Today sky card keeps them, still. A redraw never restarts them. */
@@ -1954,7 +1968,7 @@ function viewGate(){
   return `<div class="center"><div class="brand">Spell Check</div>
   <div class="h1 ftitle">Welcome back. Which witch are you?</div>
   <div class="sec" style="font-size:16px;line-height:1.45">Pick your name. Round 2 stays right where it is, in the original Spell Check.</div>
-  <div style="display:flex;flex-direction:column;gap:8px">${PEOPLE.map(p=>`<button class="opt" data-act="who" data-p="${esc(p)}" style="min-height:52px;font-size:16px">${esc(p)}</button>`).join('')}</div>
+  <div style="display:flex;flex-direction:column;gap:8px">${PEOPLE.map(p=>`<button class="opt" data-act="who" data-p="${esc(p)}" style="min-height:52px;font-size:16px">${esc(named(p))}</button>`).join('')}</div>
   <div class="small">Private by default. You choose what the coven sees, one habit at a time.</div></div>`;
 }
 
@@ -1978,7 +1992,7 @@ function habitRow(h,grp){
   return `<div><div class="habit" style="border-bottom:0"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(h,ui.popId===h.id)}<div style="min-width:0"><button class="name" data-go="habit/${esc(h.id)}">${esc(h.name)}</button>${grp?`${h.type==='number'?`<div class="tags"><span>${esc(v)} of ${esc(h.target)} ${esc(h.unit)} today</span></div>`:''}<div class="small">${esc(grpLine(h,t))}</div>`:`<div class="tags">${line?`<span>${line}</span>`:''}${tag}</div>`}${h.preset==='show'&&!paused?`<button class="link showlink" data-act="showopen" data-id="${esc(h.id)}">Take the stage</button>`:''}${h.preset==='ootd'&&!paused&&!rest?(picToday(h.id)?'<div class="small">Photo added</div>':`<button class="link showlink" data-act="picadd" data-id="${esc(h.id)}">Add photo</button>`):''}</div></div>${ctl}</div>${bar}</div>`;
 }
 
-function covTile(o){return `<div class="habit htile cov${o.done?' full':''}" style="--t:${esc(o.t)}deg"><button class="check${o.done?' on':''}" aria-pressed="${o.done}" aria-label="${esc(o.aria)}, mark done" data-act="cov" data-id="${esc(o.id)}">${o.done?CHECK:''}</button>${o.icon}<div class="name2">${esc(o.name)}</div><div class="small">${esc(o.line)}</div></div>`;}
+function covTile(o){return `<div class="habit htile cov${o.done?' full':''}" data-land="${o.land}" style="--t:${esc(o.t)}deg"><button class="check${o.done?' on':''}" aria-pressed="${o.done}" aria-label="${esc(o.aria)}, mark done" data-act="cov" data-id="${esc(o.id)}">${o.done?CHECK:''}</button>${o.icon}<div class="name2">${esc(o.name)}</div><div class="small">${esc(o.line)}</div></div>`;}
 function habitTile(h,i,grp){
   const p=me,t=todayK(),v=val(p,h.id,t),done=isDone(p,h,t),s=streak(p,h),rest=!counts(h,t),paused=pausedOn(h,t);
   let line='';
@@ -2059,14 +2073,14 @@ function viewToday(){
   ${claimCard()}
   ${skyCardToday(t,phase)}
   ${brewCard(t)}
-  <div class="card"><div class="hhead"><div class="h2 sh2 mine">Your habits</div>${pg.n?`<div class="pring${pg.n&&pg.d===pg.n?' fin':''}" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
+  <div class="card"><div class="hhead" data-land="habits"><div class="h2 sh2 mine">Your habits</div>${pg.n?`<div class="pring${pg.n&&pg.d===pg.n?' fin':''}" aria-hidden="true" style="--pc:${Math.round(pg.d/pg.n*100)}"><b>${pg.d}/${pg.n}</b></div>`:''}${pg.n?`<span class="small" aria-live="polite">${pg.d} of ${pg.n} done today</span>`:''}</div>
    ${pg.n&&pg.d===pg.n?`<div class="alldone">${ui.burst&&Date.now()-ui.burst<2500?'<div class="burst" aria-hidden="true">'+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<i style="--dx:${Math.round(Math.cos(a)*60)}px;--dy:${Math.round(Math.sin(a)*40)}px"></i>`;}).join('')+'</div>':''}${esc(allDoneLine(t))}</div>`:''}
    ${charmTodayRow()}
    ${hs.length?holdHint():''}
    ${hs.length?`<div class="deck">${[...hs.filter(h=>counts(h,t)&&!pausedOn(h,t)),...hs.filter(h=>!counts(h,t)||pausedOn(h,t))].map((h,i)=>habitTile(h,i)).join('')}</div>`:hsGrp.length?'':`<div style="padding:8px 0"><div class="h2">Welcome to the new Spell Check.</div><div class="small" style="margin-top:4px">Add a habit and it shows up here. Share it and the coven can cheer you on.</div></div>`}
    <a class="link addlnk" href="#add" id="addhabit">Add a habit</a>
    <div class="covsec"><div class="cvhd"><div class="h2 sh2">The coven, this week</div>${(()=>{const ct=2+grpDue.length,cn=(chDone?1:0)+(spDone?1:0)+grpDue.filter(h=>isDone(me,h,t)).length;return `<div class="cring" role="img" aria-label="${cn} of ${ct} done" style="--pc:${Math.round(cn/ct*100)}"><b>${cn}/${ct}</b></div>`;})()}</div>
-    ${solCard(t)}<div class="deck covdeck">${covTile({icon:iconEx(optIcon(ch),chDone?'dn':''),name:optName(ch),aria:optName(ch),line:covLine,done:chDone,id:chId,t:-1.5})}${hsGrp.map((h,k)=>habitTile(h,k+1,true)).join('')}${covTile({icon:'<div class="hico spl" aria-hidden="true">&#9790;</div>',name:"This week's spell",aria:'Spell',line:spell.line,done:spDone,id:spId,t:(hsGrp.length%2)?0:1.5})}</div>
+    ${solCard(t)}<div class="deck covdeck">${covTile({icon:iconEx(optIcon(ch),chDone?'dn':''),land:'coven',name:optName(ch),aria:optName(ch),line:covLine,done:chDone,id:chId,t:-1.5})}${hsGrp.map((h,k)=>habitTile(h,k+1,true)).join('')}${covTile({icon:'<div class="hico spl" aria-hidden="true">&#9790;</div>',land:'spell',name:"This week's spell",aria:'Spell',line:spell.line,done:spDone,id:spId,t:(hsGrp.length%2)?0:1.5})}</div>
    </div>
   </div>
   <a class="link" href="#me" style="align-self:flex-start">Share what you are into</a>
@@ -2090,12 +2104,12 @@ function brewCard(t){
   else body=`<div class="row">${con}<button class="pill" data-act="brewopen" style="width:auto;padding:0 22px;min-height:44px;white-space:nowrap">Spill it</button></div>`;
   if(mine&&!ui.brewOpen){
     const ms=moonSvg(t);
-    const rows=PEOPLE.map(p=>{const a=brewAns(p,t);return a?`<div class="bsrow"><b>${esc(p)}</b><span>${mentionHtml(a.t)}</span></div>`:`<div class="bsrow wait"><b>${esc(p)}</b><span>Not yet</span></div>`;}).join('');
+    const rows=PEOPLE.map(p=>{const a=brewAns(p,t);return a?`<div class="bsrow"><b>${esc(named(p))}</b><span>${mentionHtml(a.t)}</span></div>`:`<div class="bsrow wait"><b>${esc(named(p))}</b><span>Not yet</span></div>`;}).join('');
     const sheet=ui.brewFull?`<div id="brewsheet"><button class="scrim" data-act="brewfull" aria-label="Close"></button><div class="bs" role="dialog" aria-modal="true" aria-label="Today's brew"><div class="brewmoon" style="opacity:${(.35+.65*ms.ill).toFixed(2)};box-shadow:0 0 30px 8px rgba(255,201,79,${(.28*ms.ill).toFixed(2)})">${ms.svg}</div>${BREW_STARS}<div class="label">Today's brew</div><div class="bsq">${esc(q)}</div><div class="bslist">${rows}</div><div class="bsfoot">${con}<button class="link" data-act="brewopen" style="color:#fff;text-decoration-color:#FFC94F">Edit mine</button></div></div></div>`:'';
-    return `<div class="card brewcard brewmini" data-act="brewfull" role="button" tabindex="0" aria-label="Today's brew. Tap to open">${BREW_STARS}<div class="bmtop"><span class="label">Today's brew</span>${con}</div><div class="bmans">${esc(q)}</div></div>${sheet}`;
+    return `<div class="card brewcard brewmini" data-land="brew" data-act="brewfull" role="button" tabindex="0" aria-label="Today's brew. Tap to open">${BREW_STARS}<div class="bmtop"><span class="label">Today's brew</span>${con}</div><div class="bmans">${esc(q)}</div></div>${sheet}`;
   }
     const m=moonSvg(t);
-  return `<div class="card brewcard${mine?'':' brewtight'}"><div class="brewmoon" style="opacity:${(.35+.65*m.ill).toFixed(2)};box-shadow:0 0 30px 8px rgba(255,201,79,${(.28*m.ill).toFixed(2)})">${m.svg}</div>${BREW_STARS}<div class="label">Today's brew</div><div class="bq" style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:23px;line-height:1.18;margin-right:50px;margin-bottom:4px">${esc(q)}</div>${body}</div>`;
+  return `<div class="card brewcard${mine?'':' brewtight'}" data-land="brew"><div class="brewmoon" style="opacity:${(.35+.65*m.ill).toFixed(2)};box-shadow:0 0 30px 8px rgba(255,201,79,${(.28*m.ill).toFixed(2)})">${m.svg}</div>${BREW_STARS}<div class="label">Today's brew</div><div class="bq" style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:23px;line-height:1.18;margin-right:50px;margin-bottom:4px">${esc(q)}</div>${body}</div>`;
 }
 /* Moon sign at noon Pacific (20:00 UTC), from the main terms of the Moon's longitude. Checked against a published ingress table. */
 function moonLon(k){const [y,m0,d]=k.split('-').map(Number);let Y=y,m=m0;if(m<=2){Y--;m+=12;}const A=Math.floor(Y/100),B=2-A+Math.floor(A/4);const jd=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(m+1))+d+20/24+B-1524.5;const T=(jd-2451545)/36525,r=Math.PI/180,sn=x=>Math.sin(x*r);
@@ -2228,11 +2242,15 @@ function forecastFor(who,k){
   if(natal.Sun&&SKY_HEAD[natal.Sun]&&SKY_HEAD[natal.Sun][moon])head=fcPick(SKY_HEAD[natal.Sun][moon],who+'|'+k+'|skyhead');
   return {headline:head,body,label,action,needsChart:false};
 }
-function list(a){return a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
-function anyShared(p,k){ // "showed up" counts shared habits, the coven habit, or the spell. Private habits never leak.
+function list(a){a=a.map(named);return a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+function anyShared(p,k){ // showed up: the gold ring
   const l=(D.log[p]||{})[k]||{};
   for(const id in l){if(!l[id])continue;if(id.startsWith('_'))return true;const f=findHabit(id);if(f&&f.p===p&&f.h.shared&&isDone(p,f.h,k))return true;}
-  return false;
+  // Any tick counts, a private one too (Nina, Dec 18, 2026). Yours are on this phone. For a friend, the push Worker saves only the days
+  // (users/<uid>/shared/up, {day: 1}), never which habit. Points and The Tea still count shared things only.
+  if(!DATA_NEW)return false;
+  if(p!==me)return !!(D.up[p]||{})[k];
+  return Object.keys(l).some(id=>{const h=l[id]&&(D.habits[me]||{})[id];return !!h&&isDone(me,h,k);});
 }
 
 function viewAdd(){
@@ -2630,7 +2648,7 @@ function skyPop(){
   const t=todayK();const who=ui.sky||me;const own=who===me;const natal=natalOf(who);const has=Object.keys(natal).length>0;
   const moon=moonSign(t);const kind=skyKind(t);
   const fcS=forecastFor(who,t);
-  const poss=own?'your':esc(who)+'’s';
+  const poss=own?'your':esc(named(who))+'’s';
   const pn=pt=>poss+' '+SKY_PT[pt];
   /* The Moon card carries the Moon's house in an attached tab (Nina, Nov 16), every day. On New and Full Moon days
      the tab uses the approved lunation house line. No Rising: no tab. */
@@ -2653,13 +2671,13 @@ function skyPop(){
   if(!pr.length){
     if(nd){const nx=skyNextHit(who,t);
       prows=`<div class="pquiet">${esc(fcPick(FC.QUIET,who+'|'+t+'|quietrow'))}</div>${nx?`<div class="pnext pt-${tint(nx.pl)} skynext"><span class="sbadge pl-${tint(nx.pl)}" aria-hidden="true">${skyIcon(nx.pl)}</span><div class="pnx"><span class="pnk">Next up</span><span class="pnt">${esc(nx.pl)} ${esc(skyVerb(nx.asp,who+'|'+nx.pl+'|'+nx.pt,nx.day))} ${pn(nx.pt)}</span></div><span class="pnd">${esc(md(nx.day))}</span></div>`:''}`;}
-    else if(has)prows=`<div class="pquiet skyquiet sans">${own?'Add your birth date and place and we can read how today’s planets meet your whole chart. No birth time? That is fine.':esc(who)+' has not added her chart yet.'}${own?'<div><button type="button" class="link" data-act="birthgo">Add birth details</button></div>':''}</div>`;
+    else if(has)prows=`<div class="pquiet skyquiet sans">${own?'Add your birth date and place and we can read how today’s planets meet your whole chart. No birth time? That is fine.':esc(named(who))+' has not added her chart yet.'}${own?'<div><button type="button" class="link" data-act="birthgo">Add birth details</button></div>':''}</div>`;
   }
   const up=skyUpcoming(t);
-  return `<button class="skyscrim" data-act="skyclose" aria-label="Close"></button><div class="skybox" role="dialog" aria-modal="true" aria-label="Your sky"><div class="sbh"><div class="who">${PEOPLE.map(p=>`<button class="${who===p?'on':''}" data-act="skywho" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div><button class="link" data-act="skyclose">Close</button></div><div class="scroll">${card}
+  return `<button class="skyscrim" data-act="skyclose" aria-label="Close"></button><div class="skybox" role="dialog" aria-modal="true" aria-label="Your sky"><div class="sbh"><div class="who">${PEOPLE.map(p=>`<button class="${who===p?'on':''}" data-act="skywho" data-p="${esc(p)}">${esc(named(p))}</button>`).join('')}</div><button class="link" data-act="skyclose">Close</button></div><div class="scroll">${card}
    ${has||nd?`<div class="pchart"><div class="skylab hsec">In your chart today</div>${prows}</div>`:''}
    <div><div class="skylab hsec">Coming up</div>${up.map(e=>`<div class="up">${esc(e.name)}<span>${fmtShort(e.k)}</span></div>`).join('')}</div>
-   ${has?'':`<div class="addbox">${own?'Your sky is built from your Sun, Moon and Rising. Add your birth details to see how today’s planets meet your chart.':esc(who)+' has not added her chart yet.'}${own?'<button type="button" class="link" data-act="birthgo">Add birth details</button>':''}</div>`}
+   ${has?'':`<div class="addbox">${own?'Your sky is built from your Sun, Moon and Rising. Add your birth details to see how today’s planets meet your chart.':esc(named(who))+' has not added her chart yet.'}${own?'<button type="button" class="link" data-act="birthgo">Add birth details</button>':''}</div>`}
   </div></div>`;
 }
 /* Planet signs at noon Pacific, Nov 1 2026 to Dec 31 2027, one character per day (0 Aries to b Pisces), from an astronomy library. Checked against the station and ingress dates in SKY_DAYS. Past the end of the table the chart tab falls back to the Moon only. */
@@ -2815,7 +2833,7 @@ function skyScene(sky,settledAlready){
     const np=ease((T-1.35)/.4),mine={};
     for(const pt of ['Sun','Moon','Rising']){if(nd[pt]==null)continue;mine[pt]=pos(nd[pt],R*sc);const [x,y]=mine[pt];
       g.globalAlpha=np;g.fillStyle=pal[0];g.strokeStyle=pal[3];g.lineWidth=1;g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillRect(-3.5,-3.5,7,7);g.strokeRect(-3.5,-3.5,7,7);g.restore();
-      const [lx,ly]=pos(nd[pt],R+21);g.globalAlpha=np*.75;g.textAlign='center';g.fillStyle=pal[3];caps((who===me?'your ':who+'’s ')+pt,(m=>Math.max(m,Math.min(W-m,lx)))(ly>area-44?122:44),ly+3,8.5,1);}
+      const [lx,ly]=pos(nd[pt],R+21);g.globalAlpha=np*.75;g.textAlign='center';g.fillStyle=pal[3];caps((who===me?'your ':named(who)+'’s ')+pt,(m=>Math.max(m,Math.min(W-m,lx)))(ly>area-44?122:44),ly+3,8.5,1);}
     if(T>1.6)rowsFor(who,I.d).forEach((h,i)=>{const q=ease((T-1.65-i*.14)/.4);if(!q||!mine[h.pt]||!where[h.pl])return;let [x1,y1]=where[h.pl];const [x2,y2]=mine[h.pt],mx=(x1+x2)/2+(cx-(x1+x2)/2)*.4,my=(y1+y2)/2+(cy-(y1+y2)/2)*.4;
       const Q=u=>[(1-u)*(1-u)*x1+2*(1-u)*u*mx+u*u*x2,(1-u)*(1-u)*y1+2*(1-u)*u*my+u*u*y2],from=h.pl==='Moon'?.3:0;
       g.globalAlpha=.55;g.strokeStyle=SKY_PLC[h.pl];g.lineWidth=1;g.beginPath();g.moveTo(...Q(from));for(let u=from;u<=q;u+=.04)g.lineTo(...Q(u));g.stroke();
@@ -3022,7 +3040,7 @@ function vibeShown(p){return p===me?myVibeToday():vibeOf(p);}
 function vibeKey(t){return String(t||'').trim().toLowerCase().replace(/[\s.!?…]+$/,'').replace(/\s+/g,' ');}
 function vibePost(p,e){return 'vb:'+p+':'+e.id;}
 function vibeTwins(p){const e=vibeShown(p);if(!e)return [p];const k=vibeKey(e.t);return PEOPLE.filter(x=>{const v=vibeShown(x);return v&&vibeKey(v.t)===k;});}
-function vibeSay(who,t){const many=who.length>1;const names=who.length<3?who.join(' and '):who.slice(0,-1).join(', ')+' and '+who[who.length-1];
+function vibeSay(who,t){who=who.map(named);const many=who.length>1;const names=who.length<3?who.join(' and '):who.slice(0,-1).join(', ')+' and '+who[who.length-1];
   return `${esc(names)} ${many?'are':'is'} <span class="vhi">${esc(t)}${/[.!?…]$/.test(t)?'':'.'}</span>`;}
 function vibeFace(p,cls,badge){return `<span class="av${cls||''}">${avatarInner(p)}${badge?sunBadge(p):''}</span>`;}
 function sunBadge(p){const s=signOf(((D.prof[p]||{}).big3||{}).sun);return s?`<span class="fbadge" aria-hidden="true">${skyIcon(s[0])}</span>`:'';}
@@ -3043,18 +3061,18 @@ function vibeOpen(p){if(p!==me)return {mode:'view',who:p,reply:''};return myVibe
 function vibeRow(){
   const t=todayK(),seen=[],groups=[];
   PEOPLE.forEach(p=>{if(seen.includes(p))return;const g=vibeTwins(p);g.forEach(x=>seen.push(x));groups.push(g);});
-  const face=p=>`${vibeFace(p,' vface'+(anyShared(p,t)?' on':''),true)}<span class="vnm">${p===me?'You':esc(p)}</span>`;
-  const tap=(p,inner,cls,label)=>p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(label)}">${inner}</button>`:`<a class="${cls}" href="#person/${esc(p)}" aria-label="${esc(p)}'s profile">${inner}</a>`;
+  const face=p=>`${vibeFace(p,' vface'+(anyShared(p,t)?' on':''),true)}<span class="vnm">${p===me?'You':esc(named(p))}</span>`;
+  const tap=(p,inner,cls,label)=>p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(label)}">${inner}</button>`:`<a class="${cls}" href="#person/${esc(p)}" aria-label="${esc(named(p))}'s profile">${inner}</a>`;
   const hearts=(p,e)=>{const n=rxCount(vibePost(p,e),'heart');return n?`<span class="vheart">&#9825; ${n}</span>`:'';};
   const pop=e=>ui.enter||Date.now()-(+e.at)<6000?' pop':'';
   return `<div class="viberow${PEOPLE.length>4?' many':''}${groups.some(g=>g.length>1)?' hastwin':''}">${groups.map(g=>{const p=g[0],e=vibeShown(p);
-    if(g.length>1)return `<div class="vcol vtwin" style="grid-column:span ${Math.min(4,g.length)};--n:${g.length}"><button type="button" class="vbub${pop(e)}" data-act="vibeopen" data-p="${esc(g.find(x=>x!==me)||me)}"><i class="vtag">&#10022; ${g.length===2?'twins':g.length===3?'triplets':g.length===4?'quads':'hive mind'}</i><span>${esc(e.t)}</span></button><div class="vpair" style="grid-template-columns:repeat(${PEOPLE.length>4?g.length:Math.min(4,g.length)},1fr)">${g.map(x=>tap(x,face(x),'vcol',x+"'s vibe")).join('')}</div></div>`;
-    const bub=e?`<span class="vbub${pop(e)}"><span>${esc(e.t)}</span>${hearts(p,e)}</span>`:p===me?`<span class="vbub vnew"><span>${esc(me)} is&hellip;&nbsp;?</span></span>`:'';
-    return tap(p,bub+face(p),'vcol',p===me?(e?'Your vibe':'Post your vibe'):p+(e?' is '+e.t:''));}).join('')}</div>`;
+    if(g.length>1)return `<div class="vcol vtwin" style="grid-column:span ${Math.min(4,g.length)};--n:${g.length}"><button type="button" class="vbub${pop(e)}" data-act="vibeopen" data-p="${esc(g.find(x=>x!==me)||me)}"><i class="vtag">&#10022; ${g.length===2?'twins':g.length===3?'triplets':g.length===4?'quads':'hive mind'}</i><span>${esc(e.t)}</span></button><div class="vpair" style="grid-template-columns:repeat(${PEOPLE.length>4?g.length:Math.min(4,g.length)},1fr)">${g.map(x=>tap(x,face(x),'vcol',named(x)+"'s vibe")).join('')}</div></div>`;
+    const bub=e?`<span class="vbub${pop(e)}"><span>${esc(e.t)}</span>${hearts(p,e)}</span>`:p===me?`<span class="vbub vnew"><span>${esc(named(me))} is&hellip;&nbsp;?</span></span>`:'';
+    return tap(p,bub+face(p),'vcol',p===me?(e?'Your vibe':'Post your vibe'):named(p)+(e?' is '+e.t:''));}).join('')}</div>`;
 }
-function vibeRxFaces(id){const l=[];PEOPLE.forEach(p=>{if(p===me)return;const o=(D.rx[p]||{})[id]||{};const g=GL.filter(x=>o[x.k]).map(x=>x.g).join('');if(g)l.push(`<span class="vwho" aria-label="${esc(p)} reacted">${vibeFace(p)}<b>${g}</b></span>`);});return l.length?`<div class="vwhos">${l.join('')}</div>`:'';}
-function vibeThoughts(id){const l=cmtsFor(id);return l.length?`<div class="vthoughts">${l.map(c=>`<div class="vthought">${vibeFace(c.p)}<span class="vsaid"><b class="vh">${esc(c.p)}</b>${mentionHtml(c.t)}</span></div>`).join('')}</div>`:'';}
-function vibeHop(sel){return `<div class="vhop">${PEOPLE.map(p=>{const cls='vhopb'+(p===sel?' sel':vibeShown(p)?'':' none');const f=vibeFace(p);return p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(p)}'s vibe">${f}</button>`:`<a class="${cls}" href="#person/${esc(p)}" aria-label="${esc(p)}'s profile">${f}</a>`;}).join('')}</div>`;}
+function vibeRxFaces(id){const l=[];PEOPLE.forEach(p=>{if(p===me)return;const o=(D.rx[p]||{})[id]||{};const g=GL.filter(x=>o[x.k]).map(x=>x.g).join('');if(g)l.push(`<span class="vwho" aria-label="${esc(named(p))} reacted">${vibeFace(p)}<b>${g}</b></span>`);});return l.length?`<div class="vwhos">${l.join('')}</div>`:'';}
+function vibeThoughts(id){const l=cmtsFor(id);return l.length?`<div class="vthoughts">${l.map(c=>`<div class="vthought">${vibeFace(c.p)}<span class="vsaid"><b class="vh">${esc(named(c.p))}</b>${mentionHtml(c.t)}</span></div>`).join('')}</div>`:'';}
+function vibeHop(sel){return `<div class="vhop">${PEOPLE.map(p=>{const cls='vhopb'+(p===sel?' sel':vibeShown(p)?'':' none');const f=vibeFace(p);return p===me||vibeOf(p)?`<button type="button" class="${cls}" data-act="vibeopen" data-p="${esc(p)}" aria-label="${esc(named(p))}'s vibe">${f}</button>`:`<a class="${cls}" href="#person/${esc(p)}" aria-label="${esc(named(p))}'s profile">${f}</a>`;}).join('')}</div>`;}
 function vibeLeft(e){const ms=Math.max(0,VIBE_LIFE-(Date.now()-(+e.at)));const h=Math.ceil(ms/36e5);if(ms<36e5){const m=Math.max(1,Math.ceil(ms/6e4));return `${m} minute${m===1?'':'s'} left of this behavior.`;}return `${h} hour${h===1?'':'s'} left of this behavior.`;}
 function vibeSheet(){
   const v=ui.vibe;if(!v||!me||ui.route==='signin'||ui.route==='setup')return '';
@@ -3067,7 +3085,7 @@ function vibeSheet(){
     ${can?`<button type="button" class="vtwinbtn" data-act="vibetwin" data-p="${esc(p)}">${vibeFace(p)}<span class="av vplus" aria-hidden="true">+</span><span>Twin it</span></button>`:''}
     <div class="vrx">${rxHtml(id)}</div>${vibeThoughts(id)}
     <div class="vreply"><label class="vh" for="vibe-reply">Say something nice, or at least funny</label><input id="vibe-reply" class="cmt-input" type="text" maxlength="${CMT_MAX}" autocomplete="off" enterkeyhint="send" placeholder="Say something nice, or at least funny" value="${esc(v.reply||'')}" data-in="vibereply"><button type="button" class="link" data-act="vibereply"${v.reply?'':' hidden'}>Post</button></div>
-    <a class="link" href="#person/${esc(p)}">See ${esc(p)}'s profile</a>`;
+    <a class="link" href="#person/${esc(p)}">See ${esc(named(p))}'s profile</a>`;
   }else if(v.mode==='twinned'){
     const g=vibeTwins(me),e=vibeShown(me);if(!e||g.length<2){ui.vibe=null;return '';}
     const who=g.filter(x=>x!==me).concat(me);
@@ -3079,7 +3097,7 @@ function vibeSheet(){
     <div class="vlinks"><button type="button" class="link" data-act="vibenew">New vibe</button><button type="button" class="link" data-act="vibeclear">Clear my vibe</button></div>`;
   }else{
     const cat=VIBES.find(x=>x[0]===v.cat)||VIBES[0],t=v.text.trim(),typing=v.typed&&!!t;
-    body=`<div class="label vlab">Vibe check</div><div class="vpicking"><div class="vsay vfill${t&&!v.typed?' stuck':''}" aria-live="polite">${t?vibeSay([me],t):esc(me)+' is <span class="vblank"></span>'}</div></div>
+    body=`<div class="label vlab">Vibe check</div><div class="vpicking"><div class="vsay vfill${t&&!v.typed?' stuck':''}" aria-live="polite">${t?vibeSay([me],t):esc(named(me))+' is <span class="vblank"></span>'}</div></div>
     <div class="vpick"${typing?' hidden':''}><div class="vtabs">${VIBES.map(x=>`<button type="button" class="${x[0]===cat[0]?'on':''}" aria-pressed="${x[0]===cat[0]}" data-act="vibecat" data-id="${x[0]}">${x[1]}</button>`).join('')}</div>
     <div class="vlines">${vibeLines(cat,v.day).slice(v.pg*VIBE_PAGE,(v.pg+1)*VIBE_PAGE).map((l,i)=>{const on=!v.typed&&v.text===l;return `<button type="button" class="vline${on?' on':''}" aria-pressed="${on}" data-act="vibeline" data-id="${v.pg*VIBE_PAGE+i}">${esc(l)}</button>`;}).join('')}</div><button type="button" class="link" data-act="vibeshuf">Shuffle</button></div>
     <div class="vown"><label class="vh" for="vibe-in">Or write your own</label><input id="vibe-in" class="cmt-input" type="text" maxlength="${VIBE_MAX}" autocomplete="off" enterkeyhint="done" placeholder="or write your own" value="${esc(v.typed?v.text:'')}" data-in="vibe"><span class="vcount">${v.typed?v.text.length:0}/${VIBE_MAX}</span></div>
@@ -3090,7 +3108,7 @@ function vibeSheet(){
 /* Typing updates the sentence in place, so the keyboard stays up. */
 function vibeTyped(val){const v=ui.vibe;if(!v||v.mode!=='compose')return;v.text=val;v.typed=!!val;
   const q=s=>document.querySelector('#vibesheet '+s),t=val.trim();
-  q('.vfill').innerHTML=t?vibeSay([me],t):esc(me)+' is <span class="vblank"></span>';
+  q('.vfill').innerHTML=t?vibeSay([me],t):esc(named(me))+' is <span class="vblank"></span>';
   q('.vfill').classList.remove('stuck');q('.vpick').hidden=!!t;q('.vcount').textContent=val.length+'/'+VIBE_MAX;q('[data-act=vibepost]').disabled=!t;
   document.querySelectorAll('#vibesheet .vline.on').forEach(b=>b.classList.remove('on'));}
 function vibeReply(){const v=ui.vibe;if(!v||v.mode!=='view')return;const e=vibeOf(v.who);const inp=document.getElementById('vibe-reply');const t=String(inp?inp.value:v.reply||'').trim().slice(0,CMT_MAX);if(!e||!t)return;
@@ -3120,20 +3138,34 @@ function vibeAct(a,b){
   else if(a==='vibetwin'){const p=b.dataset.p,e=vibeOf(p);if(!e)return;const before=vibeList(me);vibePut(e.t,e.c,p);ui.vibe={mode:'twinned',who:p,before};haptic('done');}
   else if(a==='vibeundo'&&v){vibeSetList(v.before||[]);ui.vibe={mode:'view',who:v.who,reply:''};}
   else if(a==='vibereply'){vibeReply();return;}
-  else if(a==='vibepref'){vibePrefSet(!vibePrefOn());}
+  else if(a==='vibepref'){prefSet('vibe',!prefOn('vibe'));}
   render();
 }
-/* The Vibe checks push switch lives with the other notification switches (recal-notif-prefs:<Person>, shared with Round 2). */
-let VPREF=null,VPREFP='';
-function vibePrefOn(){if(VPREF&&VPREFP===me)return VPREF.vibe!==false;const c=cacheGet('notifpref',me);return !c||c.vibe!==false;}
-function vibePrefPath(){return 'recalData/recal-notif-prefs:'+me;}
-function vibeParse(v){try{return (typeof v==='string'?JSON.parse(v):v)||{};}catch(e){return {};}}
-function vibePrefSync(){if(!db||!me)return;db.ref(vibePrefPath()).on('value',s=>{if(s.ref&&s.ref.key&&s.ref.key!=='recal-notif-prefs:'+me)return;VPREF=vibeParse(s.val());VPREFP=me;cacheSet('notifpref',me,VPREF);renderSoft();},e=>console.error(e));}
-function vibePrefSet(on){
-  VPREF=Object.assign({},(VPREFP===me&&VPREF)||cacheGet('notifpref',me)||{},{vibe:on});VPREFP=me;cacheSet('notifpref',me,VPREF);
-  if(!db)return;pending++;setSync('Saving');
-  const ref=db.ref(vibePrefPath());
-  ref.once('value').then(s=>ref.set(JSON.stringify(Object.assign(vibeParse(s.val()),{vibe:on})))).then(()=>{pending--;if(!pending)setSync('Saved');setTimeout(()=>{if(!pending)setSync('');},1500);}).catch(e=>{pending--;setSync('Not saved. Check your connection.');console.error(e);});
+/* The push switches: users/<uid>/priv/notif in the new mode, recal-notif-prefs:<Person> in the old one (a copy still goes there until
+   recalData closes). Off is saved as false, anything else is on. vibe: Vibe checks. quiet: Tell friends I'm in, for a private first tick. */
+let PREFS=null,PREFSP='';
+function prefParse(v){try{return (typeof v==='string'?JSON.parse(v):v)||{};}catch(e){return {};}}
+function prefOn(k){const c=(PREFSP===me&&PREFS)||cacheGet('notifpref',me)||{};return c[k]!==false;}
+const prefOld=()=>'recalData/recal-notif-prefs:'+me,prefPath=()=>DATA_NEW?'users/'+NX.uid+'/priv/notif':prefOld();
+function prefHave(p,v){PREFS=v;PREFSP=p;cacheSet('notifpref',p,v);renderSoft();}
+/* What is saved now. The first time in the new mode the new place is empty, so the switches as they were in the old one count. */
+async function prefSaved(){
+  const v=(await db.ref(prefPath()).once('value')).val();
+  if(v!=null||!DATA_NEW||!oldCopy())return prefParse(v);
+  return prefParse((await db.ref(prefOld()).once('value')).val());
+}
+function prefSync(){
+  if(!db||!me)return;const who=me;
+  db.ref(prefPath()).on('value',s=>{
+    if(who!==me)return;
+    if(s.val()!=null||!DATA_NEW)return prefHave(who,prefParse(s.val()));
+    prefSaved().then(v=>{if(who===me)prefHave(who,v);}).catch(e=>console.error(e));
+  },e=>console.error(e));
+}
+function prefSet(k,on){
+  PREFS=Object.assign({},(PREFSP===me&&PREFS)||cacheGet('notifpref',me)||{},{[k]:on});PREFSP=me;cacheSet('notifpref',me,PREFS);
+  if(!db)return;
+  track(prefSaved().then(v=>{const t=JSON.stringify(Object.assign(v,{[k]:on})),up={[prefPath()]:t};if(oldCopy())up[prefOld()]=t;return db.ref().update(up);})).catch(()=>{});
 }
 
 /* ---------- feed ---------- */
@@ -3170,7 +3202,7 @@ function buildFeed(){
     const k=addDays(t,-i);const q=brewQ(k);if(!q)continue;
     const ans=PEOPLE.filter(p=>brewAns(p,k));if(!ans.length)continue;
     let body;
-    if(brewRevealed(k))body=`<div class="label" style="margin-bottom:4px">Brew${k===t?', today':', '+longDate(k)}</div><div style="font-weight:600;margin-bottom:6px">${esc(q)}</div>`+ans.map(p=>`<div style="margin-top:4px"><b>${esc(p)}</b> ${mentionHtml(brewAns(p,k).t)}</div>`).join('');
+    if(brewRevealed(k))body=`<div class="label" style="margin-bottom:4px">Brew${k===t?', today':', '+longDate(k)}</div><div style="font-weight:600;margin-bottom:6px">${esc(q)}</div>`+ans.map(p=>`<div style="margin-top:4px"><b>${esc(named(p))}</b> ${mentionHtml(brewAns(p,k).t)}</div>`).join('');
     else body=ans.map(p=>`<div style="margin-top:4px">${esc(fill(BREW_LINE,{name:p}))}</div>`).join('');
     const qms=Math.max(0,...ans.map(p=>+brewAns(p,k).at||0).filter(x=>x&&dkey(new Date(x))===k));
     items.push({id:'qa:'+k,at:k+'q',who:'',ms:qms||undefined,body});
@@ -3180,10 +3212,10 @@ function buildFeed(){
     const im=safeUrl(h.i||(same?now.i:'')),sb=String(h.s||(same?now.s:'')||'');
     items.push({id,at:k+'c',who:p,ms:Date.parse(h.at),img:im||'',sq:h.f==='listening',sub:(sb&&(h.f==='listening'||h.f==='reading')&&sb!=='Book')?'by '+sb:'',text:fill(pick(CUR_LINES[h.f],id),{name:'\u0001'})+': '+h.t});}}
   for(const p of PEOPLE){for(const s of shrOf(p)){const k=s.at?dkey(new Date(s.at)):'';if(!k||k<addDays(t,-13))continue;
-    items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> shared a read${tagsOf(s,s.l,p).length?' with '+namesHtml(tagsOf(s,s.l,p)):''}.${shrLink(s)}`});}}
+    items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(named(p))}</b></a> shared a read${tagsOf(s,s.l,p).length?' with '+namesHtml(tagsOf(s,s.l,p)):''}.${shrLink(s)}`});}}
   for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||!m.sh||!m.day||m.day<addDays(t,-13))continue;
     const pms=+m.at||0;
-    items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(p)}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
+    items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(named(p))}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(named(p))}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
   for(const p of PEOPLE){for(const e of vibeList(p)){if(e.x)continue;const k=dkey(new Date(+e.at));if(k<addDays(t,-13))continue;
     items.push({id:vibePost(p,e),at:k+'v',who:p,ms:+e.at,body:`<div class="vpost">${vibeFace(p)}<div><div class="label vlab">Vibe check</div><div class="vq">${vibeSay([p],e.t)}</div></div></div>`});}}
   // someone took their seat in one of your groups (new data mode; founders and joins before Release A are left out)
@@ -3212,7 +3244,7 @@ function feedItem(it){
   // render who's name bold at the start: text contains \u0001 where the name goes
   let html;
   if(it.body)html=it.body;
-  else{const nm=PEOPLE.includes(it.who)?`<a href="${it.who===me?'#me':'#person/'+esc(it.who)}" style="color:inherit;text-decoration:none"><b>${esc(it.who)}</b></a>`:'<b>'+esc(it.who)+'</b>';
+  else{const nm=PEOPLE.includes(it.who)?`<a href="${it.who===me?'#me':'#person/'+esc(it.who)}" style="color:inherit;text-decoration:none"><b>${esc(named(it.who))}</b></a>`:'<b>'+esc(named(it.who))+'</b>';
     html=it.text.includes('\u0001')?esc(it.text).split('\u0001').join(nm):nm+esc(it.text);}
   const joinable=it.join&&it.join.groupOwner!==me&&!myHabits(me).some(h=>h.groupId===it.join.groupId);
   const right=it.join?(joinable?`<button class="chip" data-act="join" data-id="${esc(it.join.id)}">Join</button>`:`<span class="done">${it.join.groupOwner===me?'Yours':'✓ In'}</span>`):`<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[it.id]||{})[g.k];const n=rxCount(it.id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(it.id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;
@@ -3242,7 +3274,7 @@ function viewCoven(){
   ${groupRow('teag',tg,true)}
   <div class="card bar vcard"><div class="h2 sh2">Next week's coven habit</div><div class="row"><div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="pill vote" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
   <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
-   ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(owner.h)}<div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(owner.p)}</div></div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${esc(owner.h.id)}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
+   ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(owner.h)}<div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(named(owner.p))}</div></div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${esc(owner.h.id)}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
   <div class="card lately"><div class="h2 sh2">Lately</div>${feed.length?feed.map(feedItem).join(''):'<div class="small" style="padding:10px 0">Quiet in here. Share a habit and finish it to get things going.</div>'}<div class="small" style="margin-top:8px">Habits only show up here when their owner shares them.</div></div>
   </div>`+nav()+voteSheet;
 }
@@ -3265,14 +3297,14 @@ function viewStandings(){
     const dots=[];if(week){for(let i=0;i<7;i++){const k=addDays(weekStart(t),i);dots.push(k<=t&&pointsFor(p,k,k).days>0);}}
     return {p,pts:r.pts,days:r.days,best,dots};}).sort((a,b)=>b.pts-a.pts||b.days-a.days||hash(a.p)-hash(b.p));
   const gap=rows[0].pts-rows[1].pts;
-  const cap=rows[0].pts===0?'Nobody has scored yet. Somebody has to go first.':gap===0?`${esc(rows[0].p)} and ${esc(rows[1].p)} are tied. Nobody is keeping score. Everybody is keeping score.`:`${esc(rows[0].p)} leads by ${gap}. Nobody is keeping score. Everybody is keeping score.`;
+  const cap=rows[0].pts===0?'Nobody has scored yet. Somebody has to go first.':gap===0?`${esc(named(rows[0].p))} and ${esc(named(rows[1].p))} are tied. Nobody is keeping score. Everybody is keeping score.`:`${esc(named(rows[0].p))} leads by ${gap}. Nobody is keeping score. Everybody is keeping score.`;
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
   ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button class="on">Standings</button><button data-go="photos">Photos</button></div>
   ${groupRow('standg',sg,false)}
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
-  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+esc(r.p)}" aria-label="${esc(r.p)}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+esc(r.p)}" style="text-decoration:none;color:inherit;display:block">${esc(r.p)}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
+  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+esc(r.p)}" aria-label="${esc(named(r.p))}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+esc(r.p)}" style="text-decoration:none;color:inherit;display:block">${esc(named(r.p))}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
   <div class="h2" style="font-size:15px">${cap}</div>
   <div class="small">Points are just for fun. Showed up counts any day you did one thing. Only shared habits, the coven habit and the spell count, so private habits stay private.</div></div>`+nav();
 }
@@ -3339,7 +3371,7 @@ function viewMe(){
    :`<div class="b3">${b3.map(k=>`<div class="b3c"><div class="label">${k[0].toUpperCase()+k.slice(1)}</div>${(b[k]||'').trim()?signBadge(b[k]):`<button class="b3add" data-act="b3edit" aria-label="Add your ${k} sign">Add</button>`}<div class="b3n">${esc(signOf(b[k])?signOf(b[k])[0]:(b[k]||'').trim())}</div>${houseLine(b[k],b.rising)}</div>`).join('')}</div>${planetGrids(bd,b)}<div class="b3links">${hasPlanets(bd)?`<button class="link" data-act="moreplanets" aria-expanded="${!!ui.morePl}">${ui.morePl?'Show fewer':'Show more planets'}</button>`:''}<button class="link" data-act="b3edit">Edit your big 3</button></div>`;
   const birthSum=[bd.date,bd.time,bd.place].filter(Boolean).join(' · ');
   const tab=ui.arg==='settings'?'settings':'profile';const myShared=sharedHabits(me);
-  const profileHtml=`  <div class="mehead">${stars([['22%','6px',15,0],['17%','56px',8,.5],['74%','20px',10,.3],['79%','72px',13,.8]])}<span class="phwrap"><label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label>${sunBadge(me)}</span><input id="pf" class="vh" type="file" accept="image/*" aria-label="Change photo"><div class="h1">${esc(pr.name||me)}</div><label class="link" for="pf">Change photo</label>${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div>
+  const profileHtml=`  <div class="mehead">${stars([['22%','6px',15,0],['17%','56px',8,.5],['74%','20px',10,.3],['79%','72px',13,.8]])}<span class="phwrap"><label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label>${sunBadge(me)}</span><input id="pf" class="vh" type="file" accept="image/*" aria-label="Change photo"><div class="h1">${esc(nameOf(me))}</div><label class="link" for="pf">Change photo</label>${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div>
   ${chartCard()}
   <div class="card">${b3html}</div>
   ${charmMeCard()}
@@ -3355,9 +3387,11 @@ function viewMe(){
    <div class="mrow"><div><div class="h2">Notifications${notifNeedsAction()?'<i class="pdot" aria-label="Off"></i>':''}</div><div class="small">${esc(notifSub())}</div>${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}</div>${notifRowRight()}</div>
    ${INVITES_ON&&myGroups().length?`<a class="mrow" href="#people"><div><div class="h2">Groups</div><div class="small">${esc(myGroups().map(g=>g.name).join(', '))}</div></div><span class="link" aria-hidden="true">Manage</span></a>`:''}
    <a class="mrow" href="#news"><div><div class="h2">What's new</div></div><span class="link" aria-hidden="true">See all</span></a>
-   <div class="vsub"><div><div class="h2">Vibe checks</div><div class="small">Nosy mode. Know the second she posts.</div></div><button type="button" class="vsw" role="switch" aria-checked="${vibePrefOn()}" aria-label="Vibe checks" data-act="vibepref"><b></b></button></div>
+   <div class="vsub"><div><div class="h2">Vibe checks</div><div class="small">Nosy mode. Know the second she posts.</div></div><button type="button" class="vsw" role="switch" aria-checked="${prefOn('vibe')}" aria-label="Vibe checks" data-act="vibepref"><b></b></button></div>
+   ${DATA_NEW?`<div class="vsub"><div><div class="h2">Tell friends I'm in</div><div class="small">Private first tick? Friends hear you showed up. What you did goes to the grave with us.</div></div><button type="button" class="vsw" role="switch" aria-checked="${prefOn('quiet')}" aria-label="Tell friends I'm in" data-act="quietpref"><b></b></button></div>`:''}
   </div>
-  <div class="small">Signed in as ${esc(me)}. <button class="link quiet" data-act="switch" style="display:inline-flex">Not you?</button></div>
+  <div class="small">Signed in as ${esc(named(me))}. <button class="link quiet" data-act="switch" style="display:inline-flex">Not you?</button>${DATA_NEW&&!ui.nameEdit?` <button class="link quiet" data-act="namechange" style="display:inline-flex">Change name</button>`:''}</div>
+  ${DATA_NEW&&ui.nameEdit?`<div class="card" style="gap:10px"><div class="field"><label for="newname">Your name</label><input id="newname" type="text" autocomplete="given-name" maxlength="40" value="${esc(ui.nameEdit.t)}" data-in="newname"></div><div class="small">New name, same menace. Friends see it right away, and everything you've logged comes with you.</div>${ui.nameEdit.err?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.nameEdit.err)}</div>`:''}<div class="row" style="justify-content:flex-start;gap:18px"><button class="link" data-act="namesave"${ui.nameEdit.busy?' disabled':''}>Save my name</button><button class="link quiet" data-act="namecancel">Not now</button></div></div>`:''}
   <div class="small">Your Round 2 habits, journal, and photos are still there. <a class="link" href="old-app.html" style="min-height:44px">Open Round 2</a></div>`;
   return topbar()+`<div class="body">
   ${pageHead('','Me')}
@@ -3365,7 +3399,7 @@ function viewMe(){
   ${tab==='settings'?settingsHtml:profileHtml}</div>`+nav();
 }
 function viewPerson(p){
-  const pr=D.prof[p]||{};const b=pr.big3||{};const name=pr.name||p;
+  const pr=D.prof[p]||{};const b=pr.big3||{};const name=nameOf(p);
   const b3=['sun','moon','rising'];
   const hs=sharedHabits(p);
   const b3html=b3.some(k=>(b[k]||'').trim())
@@ -3384,7 +3418,7 @@ function viewPerson(p){
 /* ---------- Currently (reading, watching, listening) and shared reads ---------- */
 const MEDIA_BASE='https://spellcheck.nnirema.workers.dev';
 const CUR_F=[['reading','Reading','googlebooks',"Whatever you're reading"],['watching','Watching','tmdb',"Whatever you're watching"],['listening','Listening','spotify',"Whatever you're listening to"]];
-function nameOf(p){return (D.prof[p]||{}).name||p;}
+function nameOf(p){return NAMES[p]&&NAMES[p]!==p?NAMES[p]:(D.prof[p]||{}).name||p;} // a changed name wins over the one typed at setup
 function safeUrl(u){u=String(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u)){if(/^[a-z][a-z0-9+.-]*:/i.test(u))return '';u='https://'+u;}try{const x=new URL(u);return /^https?:$/.test(x.protocol)&&x.hostname.indexOf('.')>0?x.href:'';}catch(e){return '';}}
 function domainOf(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return '';}}
 const _mc=new Map();
@@ -3454,12 +3488,12 @@ function picSet(id,data,sh){
   PD.set(me+':'+id,data);
   if(!db)return Promise.resolve();
   if(!DATA_NEW)return track(db.ref(picKey(me,id)).set(data));
-  const up={[picKey(me,id)]:data};const nk=picNewKey(me,id,sh!==false);if(nk)up[nk]=data;
+  const up=oldCopy()?{[picKey(me,id)]:data}:{};const nk=picNewKey(me,id,sh!==false);if(nk)up[nk]=data;
   return track(db.ref().update(up));
 }
 function picDel(id){
   if(!db)return;const sh=picSh(me,id);
-  for(const x of [id,id+'-t']){db.ref(picKey(me,x)).remove().catch(()=>{});if(DATA_NEW){const nk=picNewKey(me,x,sh);if(nk)db.ref(nk).remove().catch(()=>{});}}
+  for(const x of [id,id+'-t']){if(oldCopy())db.ref(picKey(me,x)).remove().catch(()=>{});if(DATA_NEW){const nk=picNewKey(me,x,sh);if(nk)db.ref(nk).remove().catch(()=>{});}}
 }
 function picFill(root){(root||document).querySelectorAll('img[data-pic]:not([src])').forEach(im=>{const sp=im.dataset.pic.split('|');const k=sp[0]+':'+sp[1];if(PD.has(k)){im.src=PD.get(k);return;}picGet(sp[0],sp[1]).then(d=>{if(d&&im.isConnected&&!im.getAttribute('src'))im.src=d;});});}
 function picList(f){const out=[];for(const p of PEOPLE){if(f==='mine'&&p!==me)continue;const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||(!m.sh&&p!==me))continue;out.push({p,id,m});}}out.sort((a,b)=>(b.m.at||0)-(a.m.at||0));return out;}
@@ -3469,12 +3503,14 @@ const CMT_MAX=280;
 /* ---------- tags (Dec 9, 2026): tag someone in a photo, comment, brew answer or shared read. A tap on a name, or @Name typed in the text.
    Saved as tg:[names] on the item (the push Worker reads only tg). Photos and reads also show "with <names>". ---------- */
 function tagWho(){return PEOPLE.filter(p=>p!==me);} // her group, once two groups ship
-function mentRe(){return _mentRe||(_mentRe=new RegExp('@('+PEOPLE.map(p=>p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![A-Za-z])','gi'));}
-const personOf=n=>PEOPLE.find(x=>x.toLowerCase()===String(n).toLowerCase())||null;
+const reSafe=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const atNames=p=>[named(p)].concat(COVEN.includes(p)&&named(p)!==p?[p]:[]); // a coven member's first name still works in older posts after a name change
+function mentRe(){return _mentRe||(_mentRe=new RegExp('@('+PEOPLE.flatMap(atNames).sort((a,b)=>b.length-a.length).map(reSafe).join('|')+')(?![A-Za-z])','gi'));}
+const personOf=n=>{const t=String(n).toLowerCase();return PEOPLE.find(x=>named(x).toLowerCase()===t)||PEOPLE.find(x=>atNames(x).some(y=>y.toLowerCase()===t))||null;};
 function mentionsIn(t){const out=[];String(t||'').replace(mentRe(),(m,n)=>{const p=personOf(n);if(p&&!out.includes(p))out.push(p);return m;});return out;}
 function tagsOf(it,text,owner){const out=[];for(const p of [...(Array.isArray(it&&it.tg)?it.tg:[]),...mentionsIn(text)])if(PEOPLE.includes(p)&&p!==owner&&!out.includes(p))out.push(p);return out;}
-function personLink(p){return `<a class="mention" href="${p===me?'#me':'#person/'+encodeURIComponent(p)}">${esc(p)}</a>`;}
-function mentionHtml(t){return esc(t).replace(mentRe(),(m,n)=>{const p=personOf(n);return p?`<a class="mention" href="${p===me?'#me':'#person/'+encodeURIComponent(p)}">@${esc(p)}</a>`:m;});}
+function personLink(p){return `<a class="mention" href="${p===me?'#me':'#person/'+encodeURIComponent(p)}">${esc(named(p))}</a>`;}
+function mentionHtml(t){return esc(t).replace(mentRe(),(m,n)=>{const p=personOf(n);return p?`<a class="mention" href="${p===me?'#me':'#person/'+encodeURIComponent(p)}">@${esc(named(p))}</a>`:m;});}
 function namesHtml(l){const h=l.map(personLink);return h.length<2?h.join(''):h.slice(0,-1).join(', ')+' and '+h[h.length-1];}
 const TAGX={
   ps:{text:()=>PicSheet.st?PicSheet.st.cap:'',setText:v=>{if(PicSheet.st)PicSheet.st.cap=v;},list:()=>PicSheet.st?(PicSheet.st.tg||(PicSheet.st.tg=[])):[],input:'ps-cap'},
@@ -3485,15 +3521,15 @@ const TAGX={
 };
 function pvPic(){const id=ui.pvTag;return id&&D.pic[me]?D.pic[me][id]||null:null;}
 function tagSel(ctx){const x=TAGX[ctx];return tagsOf({tg:x.list?x.list():[]},x.text(),me);}
-function tagRow(ctx,label,dark){const sel=tagSel(ctx);return `<div class="tagrow${dark?' dk':''}" data-tagctx="${ctx}"><div class="label"${dark?' style="color:#CBBFE6"':''}>${esc(label)}</div><div class="tags">${tagWho().map(p=>`<button type="button" class="tg${sel.includes(p)?' on':''}" data-act="tagtog" data-ctx="${ctx}" data-p="${esc(p)}" aria-pressed="${sel.includes(p)}" aria-label="Tag ${esc(p)}"><span class="av">${avatarInner(p)}</span>${esc(p)}</button>`).join('')}</div></div>`;}
+function tagRow(ctx,label,dark){const sel=tagSel(ctx);return `<div class="tagrow${dark?' dk':''}" data-tagctx="${ctx}"><div class="label"${dark?' style="color:#CBBFE6"':''}>${esc(label)}</div><div class="tags">${tagWho().map(p=>`<button type="button" class="tg${sel.includes(p)?' on':''}" data-act="tagtog" data-ctx="${ctx}" data-p="${esc(p)}" aria-pressed="${sel.includes(p)}" aria-label="Tag ${esc(named(p))}"><span class="av">${avatarInner(p)}</span>${esc(named(p))}</button>`).join('')}</div></div>`;}
 function atBox(ctx){return `<div class="atlist" id="at-${ctx}" role="listbox" aria-label="People to tag" hidden></div>`;}
 function tagSync(ctx){const sel=tagSel(ctx);document.querySelectorAll(`[data-tagctx="${ctx}"] .tg`).forEach(b=>{const on=sel.includes(b.dataset.p);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
-function stripMention(t,p){return String(t).replace(new RegExp('\\s*@'+p+'(?![A-Za-z])','gi'),'').replace(/^\s+/,'');}
+function stripMention(t,p){return String(t).replace(new RegExp('\\s*@(?:'+atNames(p).map(reSafe).join('|')+')(?![A-Za-z])','gi'),'').replace(/^\s+/,'');}
 function tagToggle(ctx,p){
   const x=TAGX[ctx];if(!x||!tagWho().includes(p))return;const el=document.getElementById(x.input);const on=tagSel(ctx).includes(p);let t=x.text();
   if(on){t=stripMention(t,p);if(x.list){const l=x.list();const i=l.indexOf(p);if(i>=0)l.splice(i,1);}}
   else if(x.list)x.list().push(p);
-  else t=t.replace(/\s+$/,'')+(t.trim()?' ':'')+'@'+p+' ';
+  else t=t.replace(/\s+$/,'')+(t.trim()?' ':'')+'@'+named(p)+' ';
   if(el){const max=+el.getAttribute('maxlength')||999;t=t.slice(0,max);el.value=t;}x.setText(t);tagSync(ctx);atHide(ctx);
   if(el&&!x.list&&document.activeElement!==el){el.focus({preventScroll:true});}
   if(el&&document.activeElement===el){try{el.setSelectionRange(t.length,t.length);}catch(e){}}
@@ -3501,24 +3537,24 @@ function tagToggle(ctx,p){
 function atToken(el){const v=el.value.slice(0,el.selectionStart==null?el.value.length:el.selectionStart);const m=v.match(/(^|\s)@([A-Za-z]*)$/);return m?{q:m[2],at:v.length-m[2].length-1}:null;}
 function atHide(ctx){const b=document.getElementById('at-'+ctx);if(b){b.hidden=true;b.innerHTML='';}}
 function atSuggest(ctx,el){const box=document.getElementById('at-'+ctx);if(!box)return;const tk=atToken(el);
-  const l=tk?tagWho().filter(p=>p.toLowerCase().startsWith(tk.q.toLowerCase())&&p.toLowerCase()!==tk.q.toLowerCase()):[];
+  const l=tk?tagWho().filter(p=>named(p).toLowerCase().startsWith(tk.q.toLowerCase())&&named(p).toLowerCase()!==tk.q.toLowerCase()):[];
   if(!l.length){atHide(ctx);return;}
-  box.innerHTML=l.map(p=>`<button type="button" role="option" data-act="atpick" data-ctx="${ctx}" data-p="${esc(p)}"><span class="av">${avatarInner(p)}</span>${esc(p)}</button>`).join('');box.hidden=false;}
+  box.innerHTML=l.map(p=>`<button type="button" role="option" data-act="atpick" data-ctx="${ctx}" data-p="${esc(p)}"><span class="av">${avatarInner(p)}</span>${esc(named(p))}</button>`).join('');box.hidden=false;}
 function atPick(ctx,p){const x=TAGX[ctx];const el=document.getElementById(x&&x.input);if(!el)return;const tk=atToken(el);const cur=el.selectionStart==null?el.value.length:el.selectionStart;
   const start=tk?tk.at:cur;const max=+el.getAttribute('maxlength')||999;const before=el.value.slice(0,start),after=el.value.slice(cur).replace(/^\s+/,'');
-  const t=(before+'@'+p+' '+after).slice(0,max);el.value=t;x.setText(t);const pos=Math.min(t.length,(before+'@'+p+' ').length);
+  const t=(before+'@'+named(p)+' '+after).slice(0,max);el.value=t;x.setText(t);const pos=Math.min(t.length,(before+'@'+named(p)+' ').length);
   el.focus({preventScroll:true});try{el.setSelectionRange(pos,pos);}catch(e){}atHide(ctx);tagSync(ctx);}
 // keep the keyboard up: tapping a name must not take focus away from the text box
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.atlist button,.tagrow .tg'))e.preventDefault();});
 function picTags(p,m){return m?tagsOf(m,m.cap,p):[];}
 function taggedPics(p){const out=[];for(const q of PEOPLE){if(q===p)continue;const ix=D.pic[q]||{};for(const id in ix){const m=ix[id];if(m&&m.sh&&picTags(q,m).includes(p))out.push({q,id,m});}}return out.sort((a,b)=>(+b.m.at||0)-(+a.m.at||0));}
-function taggedCard(p){const l=taggedPics(p);if(!l.length)return '';return `<div class="tagsec"><div class="hsec" style="margin:4px 0 8px">Tagged in</div><div class="pgrid">${l.map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.q+'.'+x.id)}" aria-label="Photo from ${esc(x.q)}"><img data-pic="${esc(x.q)}|${esc(x.id)}-t" alt=""><span class="who">from ${esc(x.q)}</span></a>`).join('')}</div></div>`;}
+function taggedCard(p){const l=taggedPics(p);if(!l.length)return '';return `<div class="tagsec"><div class="hsec" style="margin:4px 0 8px">Tagged in</div><div class="pgrid">${l.map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.q+'.'+x.id)}" aria-label="Photo from ${esc(named(x.q))}"><img data-pic="${esc(x.q)}|${esc(x.id)}-t" alt=""><span class="who">from ${esc(named(x.q))}</span></a>`).join('')}</div></div>`;}
 function cmtsFor(id){const out=[];for(const p of PEOPLE){const l=(D.cmt[p]||{})[id];if(Array.isArray(l))l.forEach(c=>{if(c&&c.id&&c.t)out.push({p,id:c.id,t:String(c.t),at:+c.at||0});});}return out.sort((a,b)=>a.at-b.at);}
 function agoLabel(at){const m=Math.floor((Date.now()-at)/60000);if(m<1)return 'now';if(m<60)return m+'m';const h=Math.floor(m/60);if(h<24)return h+'h';const d=Math.floor(h/24);if(d===1)return 'Yesterday';if(d<7)return d+'d';try{return new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric'});}catch(e){return '';}}
 function cmtLink(id,owner){if(!me||(ui.cmt&&ui.cmt.id===id))return '';return `<button type="button" class="link sayit" data-act="cmtopen" data-id="${esc(id)}" data-o="${esc(owner||'')}">Say something</button>`;}
 function cmtBlock(id){
   const l=cmtsFor(id);const open=ui.cmt&&ui.cmt.id===id;
-  const list=l.length?`<div class="cmts">${l.map(c=>`<div class="cmt"><b>${esc(c.p)}</b> ${mentionHtml(c.t)}<span class="cmt-t">${esc(agoLabel(c.at))}</span>${c.p===me?`<button type="button" class="cmt-del" data-act="cmtdel" data-id="${esc(id)}" data-c="${esc(c.id)}" aria-label="Delete your comment">Delete</button>`:''}</div>`).join('')}</div>`:'';
+  const list=l.length?`<div class="cmts">${l.map(c=>`<div class="cmt"><b>${esc(named(c.p))}</b> ${mentionHtml(c.t)}<span class="cmt-t">${esc(agoLabel(c.at))}</span>${c.p===me?`<button type="button" class="cmt-del" data-act="cmtdel" data-id="${esc(id)}" data-c="${esc(c.id)}" aria-label="Delete your comment">Delete</button>`:''}</div>`).join('')}</div>`:'';
   const box=open?`<div class="cmt-box"><label class="vh" for="cmt-in">Say something nice, or at least funny</label><input id="cmt-in" class="cmt-input" type="text" maxlength="${CMT_MAX}" autocomplete="off" enterkeyhint="send" placeholder="Say something nice, or at least funny" value="${esc(ui.cmtText||'')}" data-in="cmt"><button type="button" class="link" data-act="cmtpost">Post</button></div>${atBox('cmt')}${tagRow('cmt','Tag someone')}<button type="button" class="link" data-act="cmtcancel" style="align-self:flex-start">Cancel</button>`:'';
   return list+box;
 }
@@ -3542,12 +3578,30 @@ function openPostFromPush(key){
     if(++n<12)setTimeout(tryFind,250);};
   setTimeout(tryFind,150);
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='push-tap')usagePush(d.k);if(d.type==='open-post')openPostFromPush(d.key||'');});
+/* Every push lands on the thing it is about (Nina, Dec 18, 2026). The Worker's target: sky, today:brew|habits|spell|coven (Today, moved to that
+   card), vote (The Tea with the vote open), standings, person:<key>. Posts and The Tea keep openPostFromPush. */
+function openTarget(t){
+  t=String(t||'');
+  if(!loaded&&(openTarget.n=(openTarget.n||0)+1)<25){setTimeout(()=>openTarget(t),200);return;} // the app is still starting
+  openTarget.n=0;if(!me)return;
+  const go=h=>{if(location.hash!==h)location.hash=h;else route();};
+  if(t==='sky')return go('#sky');
+  if(t==='standings')return go('#standings');
+  if(t==='vote'){go('#coven');setTimeout(()=>{ui.voteOpen=true;render();},60);return;}
+  if(t.startsWith('person:')){const p=t.slice(7);return PEOPLE.includes(p)&&p!==me?go('#person/'+encodeURIComponent(p)):go('#coven');}
+  const at={'today:brew':'brew','today:habits':'habits','today:spell':'spell','today:coven':'coven'}[t];
+  go('#today');if(!at)return;
+  let n=0;const find=()=>{const el=document.querySelector('[data-land="'+at+'"]');
+    if(el){el.scrollIntoView({block:'center'});return;}
+    if(++n<12)setTimeout(find,250);};
+  setTimeout(find,150);
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open-target')openTarget(d.target);if(d.type==='push-tap')usagePush(d.k);if(d.type==='open-post')openPostFromPush(d.key||'');});
 function rxHtml(id){return `<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[id]||{})[g.k];const n=rxCount(id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;}
 function viewPhotos(){
   const f=ui.picF==='mine'?'mine':'all';const list=picList(f);const months={};
   list.forEach(x=>{const k=(x.m.day||'').slice(0,7)||'0000-00';(months[k]=months[k]||[]).push(x);});
-  const body=list.length?Object.keys(months).sort().reverse().map(k=>`<div><div class="hsec" style="margin-bottom:6px">${esc(monthName(k))}</div><div class="pgrid">${months[k].map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.p+'.'+x.id)}" aria-label="Photo from ${esc(x.p)}"><img data-pic="${esc(x.p)}|${esc(x.id)}-t" alt="">${f==='all'?`<span class="who">${esc(x.p)}</span>`:''}</a>`).join('')}</div></div>`).join(''):`<div class="card"><div class="small">${f==='mine'?'You have not added a photo yet.':'No photos yet. Add the first one.'}</div></div>`;
+  const body=list.length?Object.keys(months).sort().reverse().map(k=>`<div><div class="hsec" style="margin-bottom:6px">${esc(monthName(k))}</div><div class="pgrid">${months[k].map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.p+'.'+x.id)}" aria-label="Photo from ${esc(named(x.p))}"><img data-pic="${esc(x.p)}|${esc(x.id)}-t" alt="">${f==='all'?`<span class="who">${esc(named(x.p))}</span>`:''}</a>`).join('')}</div></div>`).join(''):`<div class="card"><div class="small">${f==='mine'?'You have not added a photo yet.':'No photos yet. Add the first one.'}</div></div>`;
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
   ${vibeRow()}
@@ -3562,8 +3616,8 @@ function viewPhoto(arg){
   if(!m||(!m.sh&&p!==me))return sub(['#photos','Back'])+`<div class="body"><div class="card"><div class="small">That photo is not here anymore.</div></div></div>`+nav();
   const own=p===me;const eid='pic:'+p+':'+id;
   return sub(['#photos','Back'])+`<div class="body">
-  <img class="pview" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(p)}">
-  <div><div class="h2">${esc(p)}</div><div class="small">${esc(fmtShort(m.day))}</div></div>
+  <img class="pview" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(named(p))}">
+  <div><div class="h2">${esc(named(p))}</div><div class="small">${esc(fmtShort(m.day))}</div></div>
   ${m.cap?`<div style="font-size:15px;line-height:1.45;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${picTags(p,m).length||(own&&m.sh)?`<div class="small">${picTags(p,m).length?`With ${namesHtml(picTags(p,m))}`:''}${own&&m.sh&&ui.pvTag!==id?` <button class="link" data-act="pvtag" data-id="${esc(id)}" style="display:inline-flex;min-height:44px;${picTags(p,m).length?'margin-left:8px':''}">${picTags(p,m).length?'Edit tags':'Tag someone'}</button>`:''}</div>`:''}${own&&m.sh&&ui.pvTag===id?`<div style="display:flex;flex-direction:column;gap:8px">${tagRow('pv','Who is in it?')}<button class="link" data-act="pvtag" data-id="${esc(id)}" style="align-self:flex-start">Done</button></div>`:''}
   ${Loc.row(m.loc||'','viewer',own)}
   <div class="rxrow">${rxHtml(eid)}${cmtLink(eid,p)}</div>${cmtBlock(eid)}
@@ -3807,7 +3861,7 @@ function viewSetup(){
   const s=ui.setupStep;const pr=D.prof[me]||{};const b=pr.big3||{};
   const bars=[1,2,3,4].map(i=>`<div style="flex:1;height:4px;background:${i<=s?'var(--pink)':'var(--line)'}"></div>`).join('');
   let main='',btns='';
-  if(s===1){main=`<div class="h1 ftitle">Welcome in.</div><div class="sec">What should we call you?</div><div class="supic"><label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label><label class="link" for="pf">${(D.photo[me]||{}).d?'Change photo':'Add a photo'}</label><input id="pf" class="vh" type="file" accept="image/*" aria-label="Add a photo">${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div><div class="field"><label for="sn">Your name</label><input id="sn" type="text" value="${esc(pr.name||me)}" data-in="sname"></div>${(D.photo[me]||{}).d?'':'<div class="small">No photo yet? Your initial works until you add one.</div>'}`;btns=`<button class="pill" data-act="snext">Next</button>${(D.photo[me]||{}).d?'':'<button class="link quiet" data-act="snext">Skip the photo</button>'}`;}
+  if(s===1){main=`<div class="h1 ftitle">Welcome in.</div><div class="sec">What should we call you?</div><div class="supic"><label class="phbig" for="pf" style="cursor:pointer">${avatarInner(me)}</label><label class="link" for="pf">${(D.photo[me]||{}).d?'Change photo':'Add a photo'}</label><input id="pf" class="vh" type="file" accept="image/*" aria-label="Add a photo">${ui.photoErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.photoErr)}</div>`:''}</div><div class="field"><label for="sn">Your name</label><input id="sn" type="text" value="${esc(nameOf(me))}" data-in="sname"></div>${(D.photo[me]||{}).d?'':'<div class="small">No photo yet? Your initial works until you add one.</div>'}`;btns=`<button class="pill" data-act="snext">Next</button>${(D.photo[me]||{}).d?'':'<button class="link quiet" data-act="snext">Skip the photo</button>'}`;}
   if(s===2){main=`<div class="h1 ftitle">Your big 3.</div><div class="sec">Your Sun, Moon, and Rising signs shape your daily sky.</div><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['sun','moon','rising'].map(k=>`<div class="field"><label for="b-${k}">${k[0].toUpperCase()+k.slice(1)}</label><input id="b-${k}" type="text" value="${esc(b[k]||'')}" placeholder="Sign" data-in="big-${k}"></div>`).join('')}</div><div class="small">No chart yet? Skip it. You will get the general sky until you add yours.</div>`;btns=`<button class="pill" data-act="snext">Next</button><button class="link quiet" data-act="snext">Skip for now</button>`;}
   if(s===3){const st=notifState();main=`<div class="h1 ftitle">Never miss a day.</div><div class="sec">Turn on notifications for habit nudges, the daily brew, and live updates on everything the coven gets up to. Nosy is a love language.</div>${st==='ios'?`<div class="card"><div class="label">On iPhone, do this first</div><div style="font-size:14px;line-height:1.6">1. Tap Share in Safari.<br>2. Choose Add to Home Screen.<br>3. Open Spell Check from your Home Screen.</div></div>`:st==='on'?`<div class="card"><div class="h2">Notifications are on.</div></div>`:st==='blocked'?`<div class="small">Notifications are blocked for this site. You can allow them in your phone or browser settings.</div>`:''}${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}`;btns=(st==='ask'?`<button class="pill" data-act="notifon">Turn on notifications</button><button class="link quiet" data-act="snext">Not now</button>`:`<button class="pill" data-act="snext">Next</button>`);}
   if(s===4){main=`<div class="h1 ftitle">One last thing.</div><div class="sec">Pick a habit to start with. You can add more any time.</div>`;btns=`<a class="pill" href="#add" data-act="sdone">Add your first habit</a><a class="link quiet" href="#today" data-act="sdone">Skip, take me to Today</a>`;}
@@ -3858,13 +3912,17 @@ async function placeSearch(q){
 let _schedAt=0,_schedLast='';
 function writeSched(){
   if(!me||!loaded||!db||!BREW_OK||BREW_PREVIEW||Date.now()-_schedAt<60000)return;_schedAt=Date.now(); // no brew copy yet: write nothing, never an empty brew
-  try{const t=todayK(),o={brew:{},sky:{}};try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(z)o.tz=z;}catch(e){}/* her time zone: the push Worker sends at her local time */
+  try{const t=todayK(),o={brew:{},sky:{},spell:{}};try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(z)o.tz=z;}catch(e){}/* her time zone: the push Worker sends at her local time */
     for(let i=0;i<7;i++){const k=addDays(t,i);const q=brewQ(k);if(q)o.brew[k]=q;}
     for(let i=0;i<14;i++){const k=addDays(t,i);const ev=SKY_DAYS[k]||((moonEvents(k,k)[0]||{}).name)||'';if(!ev&&wd(k)!==2)continue;
       const f=forecastFor(me,k);if(f.needsChart||!f.headline)continue;o.sky[k]={h:f.headline,ev};}
+    for(let i=0;i<14;i++){const k=addDays(t,i),ws=weekStart(k),e=quarterEvents(ws,addDays(ws,6))[0];if(e&&e.k===k)o.spell[k]=e.name;} // the day the Moon turns, for the weekly spell push
     const s=JSON.stringify(o);if(s===_schedLast)return;
     if(!DATA_NEW)db.ref(keyFor('sched',me)).set(s).then(()=>{_schedLast=s;}).catch(e=>console.error(e));
-    else db.ref().update({[keyFor('sched',me)]:s,[newPath('sched',me)]:s}).then(()=>{_schedLast=s;}).catch(e=>console.error(e));
+    else db.ref(newPath('sched',me)).once('value').then(sn=>{ // the iPhone app writes here too: keep any field this app does not know
+      let cur={};try{cur=JSON.parse(sn.val())||{};}catch(e){}
+      const up={[newPath('sched',me)]:JSON.stringify(Object.assign(cur,o))};if(oldCopy())up[keyFor('sched',me)]=s;
+      return db.ref().update(up);}).then(()=>{_schedLast=s;}).catch(e=>console.error(e));
   }catch(e){console.error('sched',e);}
 }
 /* ---------- Claim your name (step 6 prep, Dec 2026, copy approved by Nina Dec 12, decisions in the project doc
@@ -3945,6 +4003,27 @@ function nameTaken(n){const t=NAME_TAKEN[(SI.takenN||0)%NAME_TAKEN.length];SI.ta
   return fill(t,{name:v,names:namePlural(v),a:/^[aeiou]/i.test(v)?'an':'a'});}
 async function nameHolder(k){if(COVEN.some(p=>p.toLowerCase()===k))return 'coven';const v=(await db.ref('claims/'+k).once('value')).val();return typeof v==='string'?v:null;}
 async function covenClaims(){const o={};const r=await Promise.all(COVEN.map(p=>db.ref('claims/'+p).once('value')));COVEN.forEach((p,i)=>{const v=r[i].val();if(v)o[p]=v;});return o;}
+/* Change your name (new mode). The new name and its claim land in one write, like at sign-in; the rules refuse a name someone else holds.
+   Only the label changes: the account's person or id stays the key for everything saved. Earlier names stay claimed, so you can go back. */
+async function changeName(){
+  const E=ui.nameEdit;if(!E||!DATA_NEW||E.busy)return;
+  const n=nameClean(E.t),k=nameKey(n),u=NX.uid,own=COVEN.includes(me)&&k===me.toLowerCase();
+  if(!n||!k){E.err='Type the name you go by.';render();return;}
+  if(n===named(me)){ui.nameEdit=null;render();return;}
+  E.busy=true;E.err='';render();
+  const oops="That didn't save. Check your connection and try again.";
+  try{
+    const held=own?u:await nameHolder(k);
+    if(held&&held!==u)E.err=nameTaken(n);
+    else{
+      const show=own?me:n,up={['users/'+u+'/shared/name']:show}; // a coven member going back to their first name: that is the account's person already
+      if(!own){up['users/'+u+'/name']=n;if(!held)up['claims/'+k]=u;}
+      await track(db.ref().update(up));
+      NAMES[me]=show;_mentRe=null;(D.prof[me]||(D.prof[me]={})).name=show;save('prof');ui.nameEdit=null;inviteSync(true);
+    }
+  }catch(e){let h=null;try{h=await nameHolder(k);}catch(x){}E.err=h&&h!==u?nameTaken(n):oops;}
+  E.busy=false;render();
+}
 function siErr(e){const c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return '';return SI_TEXT[c]||'Something went wrong. Try again.';}
 function siFmt(v){let d=String(v||'').replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);d=d.slice(0,10);if(!d)return '';if(d.length<4)return '('+d;if(d.length<7)return '('+d.slice(0,3)+') '+d.slice(3);return '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);}
 function siE164(v){let d=String(v||'').replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);return d.length===10?'+1'+d:null;}
@@ -4475,6 +4554,10 @@ document.addEventListener('click',e=>{
     case 'unarch':{const f=findHabit(id);f.h.archived=false;save('habits');break;}
     case 'vote':{const wk=votingWeek(t);(D.vote[me]||(D.vote[me]={}))[wk]=id;save('vote');ui.voteOpen=false;break;}
     case 'reopen':ui.voteOpen=true;break;
+    case 'namechange':ui.nameEdit={t:named(me),err:''};break;
+    case 'namecancel':ui.nameEdit=null;break;
+    case 'quietpref':prefSet('quiet',!prefOn('quiet'));render();return;
+    case 'namesave':changeName();return;
     case 'votecancel':ui.voteOpen=false;break;
     case 'rx':{const r=(D.rx[me]||(D.rx[me]={}));const o=(r[id]||(r[id]={}));o[b.dataset.k]=!o[b.dataset.k];save('rx');break;}
     case 'join':{const src=findHabit(id);if(!src)return;if(myHabits(me).some(h=>h.groupId===src.h.groupId))return;newHabit({name:src.h.name,type:src.h.type,target:src.h.target||1,unit:src.h.unit||'',step:src.h.step||1,days:src.h.days.slice(),shared:true,preset:src.h.preset||null,groupId:src.h.groupId,groupOwner:src.h.groupOwner});break;}
@@ -4524,6 +4607,7 @@ document.addEventListener('input',e=>{
   if(i.startsWith('big-')){const pr=D.prof[me]||(D.prof[me]={});(pr.big3||(pr.big3={}))[i.slice(4)]=v;clearTimeout(window.__bt);window.__bt=setTimeout(()=>save('prof'),500);return;}
   if(i==='place-search'){const pr=D.prof[me]||(D.prof[me]={});const bd=pr.birth||(pr.birth={});bd.place=v;delete bd.placeLat;delete bd.placeLon;delete bd.placeTz;clearTimeout(window.__bt);window.__bt=setTimeout(()=>save('prof'),500);clearTimeout(window.__pt);window.__pt=setTimeout(()=>placeSearch(v),350);return;}
   if(i.startsWith('birth-')){const pr=D.prof[me]||(D.prof[me]={});(pr.birth||(pr.birth={}))[i.slice(6)]=v;clearTimeout(window.__bt);window.__bt=setTimeout(()=>save('prof'),500);birthCalcUpdate();return;}
+  if(i==='newname'){if(ui.nameEdit)ui.nameEdit.t=v;return;}
   if(i==='sname'){const pr=D.prof[me]||(D.prof[me]={});pr.name=v;clearTimeout(window.__bt);window.__bt=setTimeout(()=>save('prof'),500);return;}
   if(i.startsWith('cur-')){const f=i.slice(4),row=CUR_F.find(x=>x[0]===f);if(!row)return;ui.curQ[f]=v;clearTimeout(window.__ct);window.__ct=setTimeout(async()=>{const q=(ui.curQ[f]||'').trim();if(!q){ui.curRes[f]=null;curPaint(f);return;}ui.curRes[f]='loading';curPaint(f);const r=await mediaSearch(row[2],q);if((ui.curQ[f]||'').trim()!==q)return;ui.curRes[f]=r;curPaint(f);},400);curPaint(f);return;}
   if(i==='shr-url'){ui.shr.url=v;ui.shr.err='';return;}
@@ -4571,7 +4655,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 usageOpen();
 try{const q=new URLSearchParams(location.search);if(q.has('pt')){usagePush(q.get('pt'));q.delete('pt');const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);}}catch(e){} // a push tap that opened the app
 route();
-try{const q=new URLSearchParams(location.search);if(q.get('push')==='tea'&&me){const pk=q.get('post')||'';history.replaceState(null,'',location.pathname+'#coven');setTimeout(()=>openPostFromPush(pk),300);}}catch(e){}
+try{const q=new URLSearchParams(location.search);if(q.get('push')==='tea'&&me){const pk=q.get('post')||'';history.replaceState(null,'',location.pathname+'#coven');setTimeout(()=>openPostFromPush(pk),300);}else if(q.get('push')==='go'){const to=q.get('to')||'';history.replaceState(null,'',location.pathname+'#today');setTimeout(()=>openTarget(to),300);}}catch(e){}
 // midnight rollover and tab refocus
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){usageOpen();render();refreshNotifToken();}else{usageSeen();if(U.t){clearTimeout(U.t);usageFlush();}}});
 setInterval(()=>{if(!document.hidden){usageSeen();if(!(document.activeElement&&document.activeElement.tagName==='INPUT'))render();}},60000);

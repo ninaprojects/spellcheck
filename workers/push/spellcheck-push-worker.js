@@ -11,9 +11,41 @@
 // pushes are not late)
 
 const DB = 'https://cast-and-check-default-rtdb.firebaseio.com/recalData/';
-let PEOPLE = ['Nina', 'Kellye', 'Lauren', 'Carolina'];
+const ROOT = 'https://cast-and-check-default-rtdb.firebaseio.com/';
+const COVEN = ['Nina', 'Kellye', 'Lauren', 'Carolina'];
+// Everyone, by permanent key. A key never changes and is what every saved record, post id and tag uses: the four coven
+// accounts keep their first names, everyone else's key is their account id. What people see is nm(key).
+let PEOPLE = COVEN.slice();
 // Tests only: run the Worker with more people (two groups of up to 8) to check the call budget.
-export function setPeopleForTests(list) { PEOPLE = list; }
+let TEST_PEOPLE = null;
+export function setPeopleForTests(list) { TEST_PEOPLE = PEOPLE = list; GROUPS = [{ id: 'coven', people: PEOPLE }]; }
+
+// ---------- where the data comes from (roadmap step 6, Dec 23, 2026) ----------
+// config/pushSource in the database, set by hand in the Firebase console, decides:
+//   'new'            the signed-in paths, read with this Worker's own token. The people come from the groups, news goes only
+//                    to people who share a group, and the iPhone app gets pushes.
+//   anything else    the old public copies in recalData, for the coven's four, as before. Once an hour the two are compared
+//                    and the number of differences is saved at worker/compare (nobody but this Worker and the console can read it).
+// config/oldData = 'closed' tells the Worker to stop looking in recalData for push addresses and switches.
+let MODE = 'old';
+let CONFIG = null; // the last config that was read, so one failed read never flips the source
+let GROUPS = [{ id: 'coven', people: PEOPLE }];
+let UID = {}; // key -> account id
+let NAMES = {}; // key -> the name people see
+let DEVICES = {}; // key -> { web: {t}, ios: {t, can} }
+const isNew = () => MODE === 'new';
+const nm = p => NAMES[p] || p;
+const groupsOf = p => GROUPS.filter(g => g.people.includes(p));
+const homeOf = p => groupsOf(p)[0] || { id: '', people: [p] }; // the first group she joined: the vote, its result and the recap
+const matesOf = p => uniq(groupsOf(p).flatMap(g => g.people)).filter(x => x !== p);
+const mates = (a, b) => a === b || groupsOf(a).some(g => g.people.includes(b));
+// A line written for four, said for a group of another size ("All four of us" becomes "All five of us", or "Both of us").
+export function sized(line, n) {
+  if (n === 4) return line;
+  const w = { 3: 'three', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight' }[n] || String(n);
+  const f = t => t.replace(/All four/g, n === 2 ? 'Both' : 'All ' + w).replace(/\bfour\b/g, n === 2 ? 'two' : w);
+  return { ...line, title: f(line.title), body: f(line.body), ...(line.titles ? { titles: line.titles.map(f) } : {}) };
+}
 
 // Same swap the app uses for feed post ids, so a push can point at the exact post.
 const safeKey = (id) => String(id).replace(/[.#$\[\]\/]/g, '_');
@@ -63,6 +95,8 @@ export default {
         .catch(e => console.error('habits run failed', e && e.stack || e))
         .then(() => h3CommentsRun(env, new Date()))
         .catch(e => console.error('h3 comments run failed', e && e.stack || e))
+        .then(() => (!isNew() && CONFIG && new Date().getUTCMinutes() === 7 ? compareSources(env, new Date()) : null))
+        .catch(e => console.error('compare failed', e && e.message))
     );
   },
   async fetch() {
@@ -78,8 +112,8 @@ export default {
 //  2. Every outside call is counted. Normal work stops at CALL_LIMIT, which leaves room to
 //     save state; only the state save may use the reserve up to CALL_HARD.
 //  3. Scheduled sends are claimed (saved as done) BEFORE they go out. See habitsRun().
-const CALL_LIMIT = 46;
-const CALL_HARD = 49;
+let CALL_LIMIT = 46;
+let CALL_HARD = 49;
 const SEND_RESERVE = 2; // calls kept back from sending for the state save at the end of the run
 const QUEUE_MAX = 100; // most pushes a busy minute can hold over
 const QUEUE_TTL = 2 * 60 * 60 * 1000; // a queued push older than 2 hours is dropped, not sent late
@@ -87,7 +121,11 @@ let _calls = 0;
 let _readCache = new Map();
 let _rawCache = new Map();
 let _tokenP = null;
-function resetRun() { _calls = 0; _readCache = new Map(); _rawCache = new Map(); _tokenP = null; _copyP = null; }
+let _setupP = null;
+let _token = null; // { v, exp }: Google's token lasts an hour, so it is kept between runs while this Worker stays warm
+let _etags = {};
+function resetRun() { _calls = 0; _readCache = new Map(); _rawCache = new Map(); _tokenP = null; _copyP = null; _setupP = null; _etags = {}; }
+export function forgetForTests() { resetRun(); _token = null; CONFIG = null; MODE = 'old'; PEOPLE = TEST_PEOPLE || COVEN.slice(); GROUPS = [{ id: 'coven', people: PEOPLE }]; UID = {}; NAMES = {}; DEVICES = {}; }
 export function callsUsed() { return _calls; }
 function bfetch(url, opts, reserved) {
   if (_calls >= (reserved ? CALL_HARD : CALL_LIMIT)) throw new Error('subrequest budget reached (' + _calls + ' calls)');
@@ -96,6 +134,7 @@ function bfetch(url, opts, reserved) {
 }
 async function readKey(key) {
   if (_readCache.has(key)) return _readCache.get(key);
+  if (isNew()) return null; // everything was read at the start of the run; the old copies are never a fallback
   const r = await bfetch(DB + key + '.json');
   if (!r.ok) throw new Error('read ' + key + ' ' + r.status);
   const v = await r.json();
@@ -104,13 +143,192 @@ async function readKey(key) {
   _readCache.set(key, out);
   return out;
 }
-async function writeKey(key, obj, reserved) {
-  const r = await bfetch(DB + key + '.json', { method: 'PUT', body: JSON.stringify(JSON.stringify(obj)) }, reserved);
-  if (!r.ok) throw new Error('write ' + key + ' ' + r.status);
-  _readCache.delete(key);
+const parseText = v => { if (typeof v !== 'string') return v && typeof v === 'object' ? v : null; try { return JSON.parse(v); } catch (e) { return null; } };
+// The signed-in paths, read and written with this Worker's own token (it is allowed past the rules).
+async function authed(env, path, opts = {}, reserved) {
+  const token = await getAccessToken(env);
+  return bfetch(ROOT + path, { ...opts, headers: { ...(opts.headers || {}), authorization: 'Bearer ' + token } }, reserved);
+}
+async function readNew(env, path) {
+  const r = await authed(env, path);
+  if (!r.ok) throw new Error('read ' + path.replace(/[A-Za-z0-9]{20,}/g, '<uid>') + ' ' + r.status);
+  return r.json();
+}
+
+// What has already been sent. It lives in recalData while the source is 'old' and at worker/<name> (closed to everyone) while it is
+// 'new'. Each copy carries src, the source it was last used with. When the switch moves, in either direction, the first run
+// takes over the other copy, so nothing is ever sent twice and nothing is lost.
+// Every save checks that nobody else saved in between (etag): two runs that overlap can never both claim the same push.
+async function stateFetch(env, name, where, opts, reserved) {
+  return where === 'new' ? authed(env, 'worker/' + name + '.json', opts, reserved) : bfetch(DB + name + '.json', opts, reserved);
+}
+async function stateRead(env, name, where) {
+  const r = await stateFetch(env, name, where, { headers: { 'X-Firebase-ETag': 'true' } });
+  if (!r.ok) throw new Error('read ' + name + ' ' + r.status);
+  _etags[where + name] = r.headers.get('etag');
+  return parseText(await r.json());
+}
+async function stateWrite(env, name, where, obj, reserved) {
+  const tag = _etags[where + name];
+  const r = await stateFetch(env, name, where, { method: 'PUT', body: JSON.stringify(JSON.stringify(obj)), headers: { 'X-Firebase-ETag': 'true', ...(tag ? { 'if-match': tag } : {}) } }, reserved);
+  if (r.status === 412) throw new Error(name + ' was saved by another run, this one stops');
+  if (!r.ok) throw new Error('write ' + name + ' ' + r.status);
+  _etags[where + name] = r.headers.get('etag');
+}
+async function loadState(env, name) {
+  const here = MODE, there = here === 'new' ? 'old' : 'new';
+  const st = await stateRead(env, name, here);
+  if (st && (st.src || 'old') === here) return st;
+  if (!st && here === 'old') return {}; // a brand new database
+  const other = (await stateRead(env, name, there)) || {};
+  const now = { ...other, src: here };
+  await stateWrite(env, name, there, now, true); // marked first, so flipping back takes over from here again
+  await stateWrite(env, name, here, now, true);
+  console.log(name, 'taken over from the', there, 'copy');
+  return now;
+}
+const saveStateAt = (env, name, obj) => stateWrite(env, name, MODE, { ...obj, src: MODE }, true);
+
+// Once per run: which source, and who is here. A config that cannot be read keeps the last one known; with none known the
+// run sits out, because guessing could send from the wrong place.
+function setup(env) {
+  if (!_setupP) _setupP = (async () => {
+    try {
+      const r = await bfetch(ROOT + 'config.json');
+      if (!r.ok) throw new Error('config ' + r.status);
+      const c = (await r.json()) || {};
+      // The paid Cloudflare plan allows far more calls. Set the variable PAID_PLAN to 'yes' in the Worker's settings after upgrading.
+      if (env.PAID_PLAN === 'yes') { CALL_LIMIT = 900; CALL_HARD = 950; } else { CALL_LIMIT = 46; CALL_HARD = 49; }
+      CONFIG = { pushSource: c.pushSource === 'new' ? 'new' : 'old', oldData: c.oldData === 'closed' ? 'closed' : 'open' };
+    } catch (e) { if (!CONFIG) throw e; console.error('config not read, keeping', CONFIG.pushSource, e && e.message); }
+    MODE = CONFIG.pushSource;
+    if (isNew()) {
+      const w = await loadWorld(env);
+      PEOPLE = w.people; GROUPS = w.groups; UID = w.uid; NAMES = w.names; DEVICES = w.devices;
+      _readCache = w.cache;
+    } else {
+      PEOPLE = TEST_PEOPLE || COVEN.slice(); GROUPS = [{ id: 'coven', people: PEOPLE }];
+      UID = {}; NAMES = {}; DEVICES = {};
+    }
+  })();
+  return _setupP;
+}
+const KINDS = ['habits', 'log', 'prof', 'qa', 'rx', 'cur', 'shr', 'vote', 'sched', 'vibe', 'pic', 'cmt'];
+// Reads everyone in a group from the signed-in paths and lays it out under the old key names, so the jobs below do not care
+// where a record came from. Three reads per person (the profile photo is large and is skipped), plus the groups and the claims.
+async function loadWorld(env) {
+  const [rawGroups, claims] = await Promise.all([readNew(env, 'groups.json'), readNew(env, 'claims.json')]);
+  const keyOfUid = {};
+  for (const n of COVEN) if (typeof (claims || {})[n] === 'string') keyOfUid[claims[n]] = n;
+  const at = {}, groups = [], uids = [];
+  for (const [id, g] of Object.entries(rawGroups || {})) {
+    const m = (g && g.members) || {};
+    const list = Object.keys(m).sort((a, b) => (+(m[a] || {}).seat || 9) - (+(m[b] || {}).seat || 9));
+    if (!list.length) continue;
+    groups.push({ id, uids: list });
+    for (const u of list) { (at[u] = at[u] || {})[id] = +(m[u] || {}).at || 0; if (!uids.includes(u)) uids.push(u); }
+  }
+  const keyOf = u => keyOfUid[u] || u;
+  const cache = new Map(), uid = {}, names = {}, devices = {};
+  const range = (a, b) => '.json?orderBy=%22%24key%22' + (a ? '&startAt=' + encodeURIComponent(JSON.stringify(a)) : '') + (b ? '&endAt=' + encodeURIComponent(JSON.stringify(b)) : '');
+  await Promise.all(uids.map(async u => {
+    const p = keyOf(u), base = 'users/' + u + '/';
+    const [s1, s2, priv] = await Promise.all([readNew(env, base + 'shared' + range('', 'photn')), readNew(env, base + 'shared' + range('photoz', '')), readNew(env, base + 'priv.json')]);
+    const S = { ...(s1 || {}), ...(s2 || {}) }, Q = priv || {};
+    uid[p] = u;
+    names[p] = typeof S.name === 'string' && S.name.trim() ? S.name.trim().slice(0, 40) : (COVEN.includes(p) ? p : 'A friend');
+    for (const k of KINDS) cache.set('h3-' + k + '-' + p, parseText(S[k]));
+    for (const k of ['habits', 'pic']) cache.set('h3-' + k + '-' + p, { ...(parseText(S[k]) || {}), ...(parseText(Q[k]) || {}) });
+    const log = {};
+    for (const part of [parseText(S.log), parseText(Q.log)]) for (const d in part || {}) log[d] = { ...(log[d] || {}), ...part[d] };
+    cache.set('h3-log-' + p, log);
+    cache.set('h3-sched-' + p, parseText(Q.sched));
+    cache.set('up-' + p, parseText(S.up) || {});
+    cache.set('recal-notif-prefs:' + p, parseText(Q.notif));
+    const home = Object.keys(at[u]).sort((a, b) => at[u][a] - at[u][b])[0];
+    cache.set('h3-vote-' + p, parseText((((rawGroups[home] || {}).data || {})[u] || {}).vote));
+    const push = Q.push && typeof Q.push === 'object' ? Q.push : {}, d = devices[p] = {};
+    for (const k of ['web', 'ios']) { const x = parseText(push[k]); if (x && typeof x.t === 'string' && x.t) d[k] = { t: x.t, can: Array.isArray(x.can) ? x.can : [] }; }
+  }));
+  const people = uids.map(keyOf);
+  if (CONFIG.oldData !== 'closed') { // addresses and switches saved before the app started writing the new places
+    for (const [a, raw] of [['recal-notif-prefs:', false], ['recal-fcm-token:', true]]) {
+      const all = await readRange(a, a + '\uf8ff');
+      for (const p of people.filter(x => COVEN.includes(x))) {
+        const v = all[a + p];
+        if (raw) { if (!devices[p].web && typeof v === 'string' && v) devices[p].web = { t: v, can: [] }; }
+        else if (!cache.get(a + p)) cache.set(a + p, parseText(v));
+      }
+    }
+  }
+  // each person's home group first
+  const out = groups.map(g => ({ id: g.id, people: g.uids.map(keyOf) }));
+  const joined = Object.fromEntries(uids.map(u => [keyOf(u), at[u]]));
+  out.sort((a, b) => Math.min(...a.people.map(p => joined[p][a.id])) - Math.min(...b.people.map(p => joined[p][b.id])));
+  return { people, groups: out, uid, names, devices, cache };
+}
+async function readRange(a, b) {
+  const r = await bfetch(DB.replace(/\/$/, '') + '.json?orderBy=%22%24key%22&startAt=' + encodeURIComponent(JSON.stringify(a)) + '&endAt=' + encodeURIComponent(JSON.stringify(b)));
+  if (!r.ok) throw new Error('range ' + a + ' ' + r.status);
+  return (await r.json()) || {};
+}
+// Where one push goes. Each goes to one place only: the iPhone app when it says it can open that kind, else the Home Screen
+// app. Someone with only the iPhone app does not get a push about something that app cannot show yet.
+async function addrFor(p, kind) {
+  if (!isNew()) { const t = await readRaw('recal-fcm-token:' + p); return t ? { t, on: 'web' } : null; }
+  const d = DEVICES[p] || {};
+  if (d.ios && d.ios.can.includes(pushKind(kind))) return { t: d.ios.t, on: 'ios' };
+  return d.web ? { t: d.web.t, on: 'web' } : null;
+}
+// Google says an address no longer exists: forget it. Returns the other app's address, if there is one, so the push still lands.
+async function forgetAddress(env, p, addr) {
+  if (!isNew() || !UID[p]) return null;
+  const d = DEVICES[p] || {};
+  if (d[addr.on] && d[addr.on].t === addr.t) delete d[addr.on];
+  try {
+    const path = 'users/' + UID[p] + '/priv/push/' + addr.on + '.json'; // only if the phone has not saved a new one meanwhile
+    const r = await authed(env, path, { headers: { 'X-Firebase-ETag': 'true' } }), saved = parseText(await r.json());
+    if (saved && saved.t === addr.t) await authed(env, path, { method: 'DELETE', headers: { 'if-match': r.headers.get('etag') } });
+    console.log('forgot a dead', addr.on, 'address for', p);
+  } catch (e) { console.error('could not forget a dead address', e && e.message); }
+  return addr.on === 'ios' && d.web ? { t: d.web.t, on: 'web' } : null;
+}
+async function sendTo(env, token, p, addr, msg) {
+  try { await sendPush(env, token, addr, msg); } catch (e) {
+    if (!/UNREGISTERED|fcm 404/.test(String(e && e.message))) throw e;
+    const next = await forgetAddress(env, p, addr);
+    if (!next) throw e;
+    await sendPush(env, token, next, msg);
+  }
+}
+
+// The hourly comparison while the source is still 'old': how many entries each person has in one place and not the other.
+// Counts and a few record ids only, saved at worker/compare. "lost" is what the new source would be missing.
+export async function compareSources(env, now) {
+  const w = await loadWorld(env);
+  const out = { at: now.toISOString(), people: w.people.length, lost: 0, extra: 0, by: {} };
+  const flat = (kind, v) => {
+    const m = new Map();
+    if (kind === 'log') { for (const d in v || {}) for (const h in v[d] || {}) if (v[d][h]) m.set(d + '|' + h, JSON.stringify(v[d][h])); }
+    else if (Array.isArray(v)) v.forEach(x => m.set(String((x && x.id) || JSON.stringify(x)), JSON.stringify(x)));
+    else for (const k in v || {}) m.set(k, JSON.stringify(v[k]));
+    return m;
+  };
+  for (const p of COVEN) for (const kind of ['habits', 'log', 'qa', 'rx', 'cur', 'shr', 'vote', 'vibe', 'cmt', 'pic', 'sched']) {
+    const a = flat(kind, await readKey('h3-' + kind + '-' + p)), b = flat(kind, w.cache.get('h3-' + kind + '-' + p));
+    const lost = [...a].filter(([k, v]) => b.get(k) !== v).map(x => x[0]), extra = [...b].filter(([k]) => !a.has(k)).map(x => x[0]);
+    if (!lost.length && !extra.length) continue;
+    out.lost += lost.length; out.extra += extra.length;
+    out.by[p + ' ' + kind] = { lost: lost.length, extra: extra.length, ids: lost.concat(extra).slice(0, 6) };
+  }
+  out.devices = Object.fromEntries(Object.entries(w.devices).map(([p, d]) => [p, Object.keys(d).join(' ') || 'none']));
+  await authed(env, 'worker/compare.json', { method: 'PUT', body: JSON.stringify(out) }, true);
+  console.log('compare: lost', out.lost, 'extra', out.extra);
+  return out;
 }
 async function readRaw(key) {
   if (_rawCache.has(key)) return _rawCache.get(key);
+  if (isNew()) return null;
   const r = await bfetch(DB + key + '.json');
   let out = null;
   if (r.ok) { const v = await r.json(); out = typeof v === 'string' ? v : null; }
@@ -124,12 +342,6 @@ function joinNames(a) {
 }
 function uniq(a) { return Array.from(new Set(a)); }
 
-function pacificMinute(now) {
-  return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', minute: 'numeric' }).format(now));
-}
-function pacificHour(now) {
-  return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hourCycle: 'h23' }).format(now));
-}
 
 // Runs one part of the Worker so a failure in it is logged and skipped instead of taking down the
 // whole run (and with it the state save).
@@ -156,6 +368,7 @@ async function guard(name, fn) {
 // All wording lives in push-copy.json. The brew question and the sky headline come from the app itself
 // (h3-sched-<Person>, written by index.html), so the Worker never holds its own copy of them.
 const H3_STATE_KEY = 'h3-push-state';
+const IN_HOLD = 60 * 60000; // how long "is in" pushes are held and joined for someone with more than three friends
 export const H3_JOBS_ON = { vote: true, result: true };
 export const H3_VOTE_NAMES = { phone: 'Phone-free hour', walk: '10 minute walk outside', tidy: 'Tidy 10 minutes', water: 'Drink a full glass first thing' };
 export const SEASON_START = '2026-11-05'; // must match index.html
@@ -175,6 +388,9 @@ export const H3_FALLBACK = {
   R: [{ id: 'R1', title: 'The people have spoken ✦', body: '{habit} it is. Everyone is in, whether they know it yet or not.' }],
   B: [{ id: 'B14', title: 'Psst, gossip for you ✦', body: '{sky}' }],
   IN: [{ id: 'IN8', title: '{who} is in ✦', body: '{who} did {habit}. Girl get yours.' }],
+  INP: [{ id: 'INP8', title: '{who} is in ✦', body: '{who} got it done behind closed doors. We\'re not asking. We\'re clapping.' }],
+  INM: [{ id: 'INM1', title: 'It\'s getting crowded ✦', body: '{list} showed up. There\'s a spot right in the middle for you.' }],
+  SP: [{ id: 'SP6', title: 'Witching hour, but cute ✦', body: '{event} today. One small spell, zero chanting required.' }],
   ALL: [{ id: 'ALL1', title: 'All four showed up ✦', body: 'Everyone did something today. The coven is undefeated.' }],
   RX: [{ id: 'RXh1', title: '{who}\'s heart is swelling ♡', body: 'On your {post}. We\'d ask you to stay humble, but we\'ve met you.', tags: ['heart'] },
     { id: 'RXs1', title: '{who} is spellbound ✦', body: 'On your {post}. A bow is customary. Several bows are encouraged.', tags: ['spell'] },
@@ -230,6 +446,9 @@ export function cleanCopy(raw, fallback = H3_FALLBACK) {
   }
   return out;
 }
+// Lines that say she, her or girl about the friend were written for the coven. About anyone else, only the neutral ones are used.
+const neutral = pool => { const ok = pool.filter(l => !/\b(she|her|hers|herself|girl)\b/i.test((l.titles || [l.title]).join(' ') + ' ' + (l.body || l.id))); return ok.length ? ok : pool; };
+const about = (p, pool) => (COVEN.includes(p) ? pool : neutral(pool));
 cleanCopy.norm = list => list.map(l => ({ ...l, titles: l.titles || [l.title] }));
 let _copyP = null;
 async function loadCopy() {
@@ -368,54 +587,75 @@ export function h3Winner(votes, weekKey) {
   return tied[h3Hash(weekKey) % tied.length];
 }
 // The coven habit running in a week: last week's winner, else the one before, else the first option (same as the app).
-function h3CovenHabit(votesBy, wk) {
+function h3CovenHabit(votesBy, wk, people = PEOPLE) {
   for (let w = wk, g = 0; g < 60; g++, w = h3Add(w, -7)) {
-    const v = {}; for (const p of PEOPLE) { const x = (votesBy[p] || {})[w]; if (x) v[p] = x; }
+    const v = {}; for (const p of people) { const x = (votesBy[p] || {})[w]; if (x) v[p] = x; }
     const win = h3Winner(v, w); if (win) return win;
     if (w <= h3Add(SEASON_START, -h3Wd(SEASON_START))) break;
   }
   return 'phone';
 }
 // What a person finished today that the coven can see: a shared habit, the coven habit or the moon spell. Private habits never count.
-export function h3Showed(habits, log, k, votesBy) {
+export function h3Showed(habits, log, k, votesBy, people = PEOPLE) { const s = h3First(habits, log, k, votesBy, people); return s && s.name; }
+function h3First(habits, log, k, votesBy, people = PEOPLE) {
   const l = log[k] || {};
-  for (const h of habits) if (h.shared && !h.archived && h3Done(h, log, k)) return h.name;
+  for (const h of habits) if (h.shared && !h.archived && h3Done(h, log, k)) return { name: h.name, hid: h.id };
   for (const id of Object.keys(l)) {
     if (!l[id]) continue;
-    if (id.startsWith('_coven_')) return H3_VOTE_NAMES[h3CovenHabit(votesBy, id.slice(7))] || 'the coven habit';
-    if (id.startsWith('_spell_')) return 'the moon spell';
+    if (id.startsWith('_coven_')) return { name: H3_VOTE_NAMES[h3CovenHabit(votesBy, id.slice(7), people)] || 'the coven habit' };
+    if (id.startsWith('_spell_')) return { name: 'the moon spell', spell: true };
   }
   return null;
+}
+// Any tick counts as showing up, a private one too (Nina, Dec 18, 2026; on with the new source). Friends learn that something was
+// done, never what. all is every habit, archived ones included, because a tick made before archiving still counts.
+export function h3Any(all, log, k) {
+  const l = log[k] || {};
+  return Object.keys(l).some(id => { if (!l[id]) return false; if (id.startsWith('_')) return true; const h = all.find(x => x && x.id === id); return !!h && h3Done(h, log, k); });
+}
+// Friends cannot read private ticks, so this Worker keeps users/<uid>/shared/up: the last two weeks' days with any tick, as
+// {day: 1}. The apps draw the gold ring from it. Written only when it changes.
+async function writeShowedUp(env, local) {
+  for (const p of PEOPLE) {
+    const log = (await readKey('h3-log-' + p)) || {}, all = Object.values((await readKey('h3-habits-' + p)) || {}), up = {};
+    const from = h3Add(local[p].date, -13);
+    for (const k of Object.keys(log).sort()) if (k >= from && h3Any(all, log, k)) up[k] = 1;
+    if (JSON.stringify(up) === JSON.stringify((await readKey('up-' + p)) || {})) continue;
+    if (_calls + 2 > CALL_LIMIT) return; // the next minute has room
+    await authed(env, 'users/' + UID[p] + '/shared/up.json', { method: 'PUT', body: JSON.stringify(JSON.stringify(up)) });
+  }
 }
 function anyDone(log, k) { const l = log[k] || {}; return Object.keys(l).some(id => !!l[id]); }
 
 // Sunday recap numbers for the week ending on date (Monday to Sunday): days all four showed up (shared habits, the
 // coven habit or the moon spell, never private habits), brew answers, and reactions on that week's posts (reactions
 // carry no time, so they are counted by the date of the post they are on).
-export async function h3RecapStats(date) {
+export async function h3RecapStats(date, people = PEOPLE) {
   const ws = h3Add(date, -h3Wd(date));
   const days7 = [0, 1, 2, 3, 4, 5, 6].map(i => h3Add(ws, i));
-  const habitsBy = {}, logBy = {}, votesBy = {}, qaBy = {}, rxBy = {};
-  for (const p of PEOPLE) {
-    habitsBy[p] = Object.values((await readKey('h3-habits-' + p)) || {}).filter(h => h && !h.archived);
+  const habitsAll = {}, habitsBy = {}, logBy = {}, votesBy = {}, qaBy = {}, rxBy = {};
+  for (const p of people) {
+    habitsAll[p] = Object.values((await readKey('h3-habits-' + p)) || {}).filter(Boolean);
+    habitsBy[p] = habitsAll[p].filter(h => !h.archived);
     logBy[p] = (await readKey('h3-log-' + p)) || {};
     votesBy[p] = (await readKey('h3-vote-' + p)) || {};
     qaBy[p] = (await readKey('h3-qa-' + p)) || {};
     rxBy[p] = (await readKey('h3-rx-' + p)) || {};
   }
-  const days = days7.filter(k => PEOPLE.every(p => h3Showed(habitsBy[p], logBy[p], k, votesBy))).length;
-  const brews = PEOPLE.reduce((n, p) => n + days7.filter(k => qaBy[p][k]).length, 0);
+  const days = days7.filter(k => people.every(p => h3Showed(habitsBy[p], logBy[p], k, votesBy, people) || (isNew() && h3Any(habitsAll[p], logBy[p], k)))).length;
+  const brews = people.reduce((n, p) => n + days7.filter(k => qaBy[p][k]).length, 0);
   const inWeek = id => {
     const s = String(id), parts = s.split(':');
+    if (['f', 'cur'].includes(parts[0]) && !people.includes(parts[1])) return false; // a post from another group
     let k = '';
     if (parts[0] === 'f') k = parts[3] || '';
     else if (parts[0] === 'qa') k = parts[1] || '';
-    else if (parts[0] === 'sp') k = s.slice(-10);
+    else if (parts[0] === 'sp') { if (!people.some(p => s.startsWith('sp:' + p))) return false; k = s.slice(-10); }
     else if (parts[0] === 'cur') k = h3Date(new Date(parts.slice(2).join(':')));
     return k >= days7[0] && k <= days7[6];
   };
   let rx = 0;
-  for (const p of PEOPLE) for (const [post, ks] of Object.entries(rxBy[p] || {})) if (inWeek(post)) for (const [k, on] of Object.entries(ks || {})) if (on && RX_GLYPH[k]) rx++;
+  for (const p of people) for (const [post, ks] of Object.entries(rxBy[p] || {})) if (inWeek(post)) for (const [k, on] of Object.entries(ks || {})) if (on && RX_GLYPH[k]) rx++;
   return { days, brews, rx };
 }
 
@@ -470,44 +710,14 @@ const NUM_WORD = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'sev
 const RX_GLYPH = { heart: '♡', spell: '✦', moon: '☾' };
 
 
-// One-time push (Nina, Nov 13, 2026): ask Lauren for her birth details so Read your sky can use her chart.
-// Goes out once, from 7:30am to 11:59am Pacific on that date only, under her Coven activity switch.
-export const ONE_OFF_LAUREN = {
-  date: '2026-11-13', person: 'Lauren',
-  msg: { title: 'The universe filed a missing person report ✦', body: 'Your chart is the only one we can\u2019t find. Add your birth date and city in Spell Check and we\u2019ll call off the search party.' }
-};
-
-// One-time push (Nina, Dec 15, 2026): Kellye has not opened Spell Check since about Dec 9, so she has not seen the
-// Claim your name card. Goes out once, from 10am to 11:59am Pacific on that date only, under her Coven activity switch.
-// No target, so a tap opens the app on Today, where the card is. Line approved by Nina (Dec 15, option 3).
-export const ONE_OFF_KELLYE = {
-  date: '2026-12-15', person: 'Kellye',
-  msg: { title: 'We\u2019re not moving without you \u2726', body: 'The coven packed everything but you. Claim your name, Kellye. Two minutes, and we promise to be gentle.' }
-};
-
-// One-time push (Nina, Dec 21, 2026): the winter solstice. Goes out once per person at 5pm on Dec 21 at her own local time
-// (from 5pm to 9:59pm, so a late Worker run still catches it), under her Coven activity switch. No target, so a tap opens
-// Today, where the Solstice spell card is. Line approved by Nina in chat (option 3).
-export const ONE_OFF_SOLSTICE = {
-  date: '2026-12-21', from: 17, to: 22,
-  msg: { title: 'Lights out, candles on \u2726', body: 'The darkest night of the year is the turning point. Light a candle, wish big, and let the sun do the rest.' }
-};
-
-// One-time test push (Nina, Dec 1, 2026): proves her new phone address works. Plain on purpose, it is a test.
-// Goes out once, on the first Worker run after this version is deployed, to Nina only, under her Coven activity switch.
-export const ONE_OFF_NINA_TEST = {
-  person: 'Nina',
-  msg: { title: 'Test push from Spell Check', body: 'If you can read this, this phone is connected.' }
-};
-
 export async function habitsRun(env, now, opts = {}) {
   if (opts.fresh) resetRun(); // tests only. In production scheduled() resets the counter once per run.
   const date = h3Date(now);
-  const ptHour = pacificHour(now);
   const sent = [];
-  const fetched = await prefetchH3();
+  try { await setup(env); } catch (e) { console.error('setup failed, sending nothing:', e && e.message); return { sent }; }
+  const fetched = isNew() || await prefetchH3();
   let st;
-  try { st = (await readKey(H3_STATE_KEY)) || {}; } catch (e) { console.error('h3 state read failed, sending nothing:', e && e.message); return { sent }; }
+  try { st = await loadState(env, H3_STATE_KEY); } catch (e) { console.error('h3 state read failed, sending nothing:', e && e.message); return { sent }; }
   st.sched = st.sched || {};
   let changed = false;
   let token = null;
@@ -524,11 +734,12 @@ export async function habitsRun(env, now, opts = {}) {
   };
   const send = async (list) => { // list of {person, msg, tok}
     for (let i = 0; i < list.length; i++) {
-      const { person, msg, tok, job } = list[i];
+      const { person, msg, job } = list[i];
+      const tok = list[i].tok;
       if (_calls + (token ? 1 : 2) > CALL_LIMIT - SEND_RESERVE) { queueLater(list.slice(i)); break; }
       try {
         if (!token) token = await getAccessToken(env);
-        await sendPush(env, token, tok, { ...msg, k: msg.k || job });
+        await sendTo(env, token, person, tok, { ...msg, k: msg.k || job });
         sent.push({ owner: person, job, ...msg });
         logSend(person, job, true);
         tallySent(st, date, person, msg.k || job);
@@ -542,7 +753,7 @@ export async function habitsRun(env, now, opts = {}) {
     st.sendLog[person] = Object.assign({ at: new Date().toISOString(), job, ok }, ok ? {} : { err: String(err || '').slice(0, 160) });
     changed = true;
   };
-  const saveState = async () => { await writeKey(H3_STATE_KEY, st, true); changed = false; };
+  const saveState = async () => { await saveStateAt(env, H3_STATE_KEY, st); changed = false; };
   const setLastOf = p => { st.setLast = st.setLast || {}; return st.setLast[p] = st.setLast[p] || {}; };
 
   // Pushes queued by a busy run go first. Too old (QUEUE_TTL) and they are dropped, not sent hours late.
@@ -552,7 +763,7 @@ export async function habitsRun(env, now, opts = {}) {
     const list = [];
     for (const x of q) {
       if (!x || now.getTime() - (+x.at || 0) > QUEUE_TTL) continue;
-      const tok = await readRaw('recal-fcm-token:' + x.person);
+      const tok = await addrFor(x.person, (x.msg && x.msg.k) || x.job);
       if (tok) list.push({ person: x.person, msg: x.msg, job: x.job, tok });
     }
     st.queue = [];
@@ -566,30 +777,9 @@ export async function habitsRun(env, now, opts = {}) {
   const zoneOf = async p => { const s = await schedOf(p); return validZone(s && s.tz) || PT; };
   const local = {};
   for (const p of PEOPLE) { const z = await zoneOf(p); local[p] = { tz: z, date: zoneDate(now, z), hour: zoneHour(now, z), dow: zoneDow(now, z) }; }
-  {
-    const O = ONE_OFF_SOLSTICE;
-    const solDone = ((st.oneOff || {}).solstice) || {};
-    const solDue = PEOPLE.filter(p => !solDone[p] && local[p].date === O.date && local[p].hour >= O.from && local[p].hour < O.to);
-    if (solDue.length) await guard('oneOffSolstice', async () => {
-      st.oneOff = st.oneOff || {};
-      const done = st.oneOff.solstice = st.oneOff.solstice || {};
-      const outbox = [];
-      for (const who of solDue) {
-        if (done[who]) continue;
-        if (!(await prefsOf(who)).activity) { console.log(who, 'has Coven activity off, solstice push skipped.'); done[who] = 'off'; changed = true; continue; }
-        const tok = await readRaw('recal-fcm-token:' + who);
-        if (!tok) { console.log('No device token for', who, ', solstice push skipped.'); done[who] = 'no-token'; changed = true; continue; }
-        done[who] = 'sent';
-        outbox.push({ person: who, msg: { ...O.msg, k: 'solstice' }, tok, job: 'oneOffSolstice' });
-      }
-      if (!outbox.length) return;
-      try { await saveState(); } catch (e) { for (const o of outbox) delete done[o.person]; console.error('oneOffSolstice could not save state, not sending:', e && e.message); return; }
-      await send(outbox);
-    });
-  }
   const WINDOWS = [
     ['h3sky', 8, 12], ['h3morning', 8, 12], ['h3brew', 12, 22], ['h3nudge', 19, 22],
-    ['h3vote', 18, 22, 'Sun', H3_JOBS_ON.vote], ['h3result', 8, 12, 'Mon', H3_JOBS_ON.result], ['h3recap', 17, 22, 'Sun'],
+    ['h3spell', 17, 22, null, isNew()], ['h3vote', 18, 22, 'Sun', H3_JOBS_ON.vote], ['h3result', 8, 12, 'Mon', H3_JOBS_ON.result], ['h3recap', 17, 22, 'Sun'],
   ];
   st.dn = st.dn || {};
   // Done for that job on her local date. The old Pacific record (st.sched) still counts on the day this version
@@ -608,17 +798,22 @@ export async function habitsRun(env, now, opts = {}) {
         const L = local[person];
         const date = L.date;
         const finish = () => markDone(job, person, date);
-        let winner = null, recap = null, brewQ = null;
+        const home = homeOf(person), wk = date + home.id;
+        let winner = null, recap = null, brewQ = null, spell = null;
         if (job === 'h3result') {
-          if (!(date in winners)) {
+          if (!(wk in winners)) {
             const votes = {};
-            for (const p of PEOPLE) { const v = (await readKey('h3-vote-' + p)) || {}; if (v[date]) votes[p] = v[date]; }
-            winners[date] = h3Winner(votes, date);
+            for (const p of home.people) { const v = (await readKey('h3-vote-' + p)) || {}; if (v[date]) votes[p] = v[date]; }
+            winners[wk] = h3Winner(votes, date);
           }
-          winner = winners[date];
+          winner = winners[wk];
           if (!winner) { console.log('Nobody voted for the week of', date, ', no result push.'); finish(); continue; }
         }
-        if (job === 'h3recap') { if (!(date in recaps)) recaps[date] = await h3RecapStats(date); recap = recaps[date]; }
+        if (job === 'h3recap') { if (home.people.length < 2) { finish(); continue; } if (!(wk in recaps)) recaps[wk] = await h3RecapStats(date, home.people); recap = recaps[wk]; }
+        if (job === 'h3spell') { // the day the Moon turns, at 5pm, for anyone who has not done this week's spell (Nina, Dec 23, 2026)
+          for (const p of uniq([person].concat(PEOPLE))) { const s = await schedOf(p); if (s.spell && s.spell[date]) { spell = s.spell[date]; break; } }
+          if (!spell) continue;
+        }
         if (job === 'h3brew') {
           if (!(date in brews)) { brews[date] = null; for (const p of PEOPLE) { const s = await schedOf(p); if (s.brew && s.brew[date]) { brews[date] = s.brew[date]; break; } } }
           brewQ = brews[date];
@@ -641,7 +836,7 @@ export async function habitsRun(env, now, opts = {}) {
           if (!sky || !sky.h) { finish(); continue; }
           const line = pickFresh(copy.B, mem.B, date + person + 'B', setLastOf(person), date);
           take('B', line);
-          msg = h3Fill(line, { name: person, sky: trunc(sky.h, 128) }, date + person);
+          msg = { ...h3Fill(line, { name: nm(person), sky: trunc(sky.h, 128) }, date + person), target: 'sky' };
         } else if (job === 'h3morning') {
           if (L.hour < 9 && await skyOn()) continue; // her sky push goes at 8, this one waits until 9
           // Comeback: nothing done yesterday or the day before, she has done something before, and no comeback since.
@@ -652,7 +847,7 @@ export async function habitsRun(env, now, opts = {}) {
             const line = pickFresh(copy.CB, mem.CB, date + person + 'CB');
             take('CB', line);
             st.come[person] = date;
-            msg = h3Fill(line, { name: person }, date + person);
+            msg = { ...h3Fill(line, { name: nm(person) }, date + person), target: 'today:habits' };
           } else {
             const anyOpen = habits.some(h => h3Due(h, log, date));
             const kind = morningKind(date, person, habits.some(isJournal));
@@ -660,12 +855,20 @@ export async function habitsRun(env, now, opts = {}) {
             const pool = copy[kind];
             const line = kind === 'C' ? pickRitual(pool, mem[kind], date + person + kind, habitTags(habits)) : pickFresh(pool, mem[kind], date + person + kind, setLastOf(person), date);
             take(kind, line);
-            msg = h3Fill(line, { name: person }, date + person);
+            msg = { ...h3Fill(line, { name: nm(person) }, date + person), ...(kind === 'C' ? {} : { target: 'today:habits' }) };
           }
         } else if (job === 'h3brew') {
           const qa = (await readKey('h3-qa-' + person)) || {};
           if (qa[date]) { finish(); continue; }
-          msg = h3Fill(copy.BT[h3Hash(date) % copy.BT.length], { name: person, q: brewQ }, date + person);
+          msg = { ...h3Fill(copy.BT[h3Hash(date) % copy.BT.length], { name: nm(person), q: brewQ }, date + person), target: 'today:brew' };
+        } else if (job === 'h3spell') {
+          const ws = h3Add(date, -h3Wd(date));
+          let cast = false;
+          for (let k = ws; k <= date; k = h3Add(k, 1)) if (Object.keys(log[k] || {}).some(id => id.startsWith('_spell_') && log[k][id])) cast = true;
+          if (cast) { finish(); continue; }
+          const line = pickFresh(copy.SP, mem.SP, date + person + 'SP');
+          take('SP', line);
+          msg = { ...h3Fill(line, { name: nm(person), event: spell }, date + person), target: 'today:spell' };
         } else if (job === 'h3nudge') {
           const open = habits.filter(h => h3Due(h, log, date));
           if (!open.length) { finish(); continue; }
@@ -674,34 +877,34 @@ export async function habitsRun(env, now, opts = {}) {
           if (n >= 3) {
             const line = pickFresh(copy.ST, mem.ST, date + person + 'ST');
             take('ST', line);
-            msg = h3Fill(line, { name: person, n, n1: n + 1 }, date + person);
+            msg = { ...h3Fill(line, { name: nm(person), n, n1: n + 1 }, date + person), target: 'today:habits' };
           } else {
             const recent = st.eve[person] || [];
             const line = pickFresh(copy.E, recent, date + person, setLastOf(person), date);
             st.eve[person] = recent.concat(line.id).slice(-40);
             if (line.set) setLastOf(person)[line.set] = date;
             changed = true;
-            msg = h3Fill(line, { name: person }, date + person);
+            msg = { ...h3Fill(line, { name: nm(person) }, date + person), target: 'today:habits' };
           }
         } else if (job === 'h3recap') {
           const kind = recap.days === 7 ? 'perfect' : recap.days < 2 ? 'quiet' : 'regular';
           const pool = copy.RC.filter(l => (l.tags || []).includes(kind));
           const line = pickFresh(pool.length ? pool : copy.RC, mem.RC, date + 'RC');
           take('RC', line);
-          msg = h3Fill(line, { name: person, days: recap.days, brews: recap.brews, rx: recap.rx }, date);
+          msg = { ...h3Fill(sized(line, home.people.length), { name: nm(person), days: recap.days, brews: recap.brews, rx: recap.rx }, date), target: 'standings' };
         } else if (job === 'h3vote') {
           const nextWeek = h3Add(date, 7 - h3Wd(date));
           const v = (await readKey('h3-vote-' + person)) || {};
           if (v[nextWeek]) { finish(); continue; }
           const line = pickFresh(copy.V, mem.V, date + person + 'V');
           take('V', line);
-          msg = h3Fill(line, { name: person }, date + person);
+          msg = { ...h3Fill(line, { name: nm(person) }, date + person), target: 'vote' };
         } else {
           const line = pickFresh(copy.R, mem.R, date + 'R');
           take('R', line);
-          msg = h3Fill(line, { name: person, habit: H3_VOTE_NAMES[winner] || winner }, date);
+          msg = { ...h3Fill(line, { name: nm(person), habit: H3_VOTE_NAMES[winner] || winner }, date), target: 'today:coven' };
         }
-        const tok = await readRaw('recal-fcm-token:' + person);
+        const tok = await addrFor(person, job);
         if (!tok) { finish(); continue; }
         finish();
         outbox.push({ person, msg, tok, job });
@@ -716,45 +919,8 @@ export async function habitsRun(env, now, opts = {}) {
     });
   }
 
-  const oneOffWindow = (ptHour === 7 && pacificMinute(now) >= 30) || (ptHour >= 8 && ptHour < 12);
-  if (date === ONE_OFF_LAUREN.date && oneOffWindow) await guard('oneOffLauren', async () => {
-    st.oneOff = st.oneOff || {};
-    if (st.oneOff.laurenBirth) return;
-    const who = ONE_OFF_LAUREN.person;
-    if (!(await prefsOf(who)).activity) { console.log(who, 'has Coven activity off, one-time push skipped.'); st.oneOff.laurenBirth = 'off'; changed = true; return; }
-    const tok = await readRaw('recal-fcm-token:' + who);
-    if (!tok) { console.log('No device token for', who, ', one-time push skipped.'); st.oneOff.laurenBirth = 'no-token'; changed = true; return; }
-    st.oneOff.laurenBirth = 'sent';
-    try { await saveState(); } catch (e) { delete st.oneOff.laurenBirth; console.error('oneOffLauren could not save state, not sending:', e && e.message); return; }
-    await send([{ person: who, msg: { ...ONE_OFF_LAUREN.msg }, tok, job: 'oneOffLauren' }]);
-  });
-
-  if (date === ONE_OFF_KELLYE.date && ptHour >= 10 && ptHour < 12) await guard('oneOffKellye', async () => {
-    st.oneOff = st.oneOff || {};
-    if (st.oneOff.kellyeClaim) return;
-    const who = ONE_OFF_KELLYE.person;
-    if (!(await prefsOf(who)).activity) { console.log(who, 'has Coven activity off, one-time push skipped.'); st.oneOff.kellyeClaim = 'off'; changed = true; return; }
-    const tok = await readRaw('recal-fcm-token:' + who);
-    if (!tok) { console.log('No device token for', who, ', one-time push skipped.'); st.oneOff.kellyeClaim = 'no-token'; changed = true; return; }
-    st.oneOff.kellyeClaim = 'sent';
-    try { await saveState(); } catch (e) { delete st.oneOff.kellyeClaim; console.error('oneOffKellye could not save state, not sending:', e && e.message); return; }
-    await send([{ person: who, msg: { ...ONE_OFF_KELLYE.msg }, tok, job: 'oneOffKellye' }]);
-  });
-
-  await guard('oneOffNinaTest', async () => {
-    st.oneOff = st.oneOff || {};
-    if (st.oneOff.ninaTest) return;
-    const who = ONE_OFF_NINA_TEST.person;
-    if (!(await prefsOf(who)).activity) { console.log(who, 'has Coven activity off, test push skipped.'); st.oneOff.ninaTest = 'off'; changed = true; return; }
-    const tok = await readRaw('recal-fcm-token:' + who);
-    if (!tok) { console.log('No device token for', who, ', test push skipped.'); st.oneOff.ninaTest = 'no-token'; changed = true; return; }
-    st.oneOff.ninaTest = 'sent';
-    try { await saveState(); } catch (e) { delete st.oneOff.ninaTest; console.error('oneOffNinaTest could not save state, not sending:', e && e.message); return; }
-    await send([{ person: who, msg: { ...ONE_OFF_NINA_TEST.msg }, tok, job: 'oneOffNinaTest' }]);
-  });
-
   if (fetched) await guard('h3social', async () => {
-    const r = await socialEvents(st, date, now, prefsOf);
+    const r = await socialEvents(st, date, now, prefsOf, local);
     if (r.changedOnly) { changed = true; return; }
     if (!r.outbox.length) { if (r.changed) changed = true; return; }
     try { await saveState(); } catch (e) { console.error('social could not save state, not sending:', e && e.message); r.rollback(); return; }
@@ -762,12 +928,13 @@ export async function habitsRun(env, now, opts = {}) {
   });
 
   if (changed) { try { await saveState(); } catch (e) { console.error('h3 state save failed', e && e.message); } }
+  if (isNew()) await guard('showed up', () => writeShowedUp(env, local));
   return { sent };
 }
 
 // Finds what happened since the last run and builds the pushes. State lives in st.soc. The very first run only
 // records what already exists, so nobody gets a flood of old news.
-async function socialEvents(st, date, now, prefsOf) {
+async function socialEvents(st, date, now, prefsOf, local) {
   const copy = await loadCopy();
   const habitsBy = {}, logBy = {}, votesBy = {}, rxBy = {}, qaBy = {}, curBy = {}, shrBy = {}, picBy = {}, vibeBy = {};
   for (const p of PEOPLE) {
@@ -788,34 +955,68 @@ async function socialEvents(st, date, now, prefsOf) {
   const before = JSON.stringify(st.soc || null);
   const soc = st.soc = st.soc || {};
   const first = !soc.init;
+  const dayOf = p => (isNew() ? local[p].date : date); // her own date; the old source stays on Pacific, as it always was
+  const showed = (p, k) => h3First(list(p), logBy[p], k, votesBy, homeOf(p).people);
+  // Whether she showed up on a day: the habit friends may know about, or {} when all of it is private (new source only).
+  const upOn = (p, k) => showed(p, k) || (isNew() && h3Any(Object.values(habitsBy[p]).filter(Boolean), logBy[p], k) ? {} : null);
+  // Per person records of what went out: the last date for "is in" (din), brew answers (dqa) and milestones (dmile, by
+  // person|habit), and per group for "everyone showed up" (dall). Made once from the older one-date-for-all records.
+  if (!soc.din) {
+    const d = soc.day || {}, q = soc.qa || {}, m = soc.mile || {};
+    soc.din = Object.fromEntries((d.in || []).map(p => [p, d.date]));
+    soc.dall = d.all ? { [GROUPS[0].id]: d.date } : {};
+    soc.dqa = Object.fromEntries((q.done || []).map(p => [p, q.date]));
+    soc.dmile = Object.fromEntries((m.done || []).map(k => [k, m.date]));
+  }
   // Live reactions as reactor|post|kind.
   const liveRx = new Set();
   for (const r of PEOPLE) for (const [post, ks] of Object.entries(rxBy[r] || {})) for (const [k, on] of Object.entries(ks || {})) if (on && RX_GLYPH[k]) liveRx.add(r + '|' + post + '|' + k);
   const latestAt = arr => arr.reduce((m, x) => (x && x.at && String(x.at) > m ? String(x.at) : m), '');
   const groupIds = () => { const s = []; for (const p of PEOPLE) for (const h of list(p)) if (h.shared && h.groupOwner === p && h.groupId === h.id) s.push(h.id); return s; };
+  const tagsLive = () => {
+    const liveTg = new Map();
+    for (const p of PEOPLE) {
+      for (const [id, m] of Object.entries(picBy[p] || {})) if (m && m.sh && Array.isArray(m.tg)) for (const x of m.tg) liveTg.set('pic|' + p + '|' + id + '|' + x, { p, x, at: Math.max(+m.at || 0, +m.ta || 0), where: 'a photo', target: 'post:' + safeKey('pic:' + p + ':' + id) });
+      for (const [k, a] of Object.entries(qaBy[p] || {})) if (a && Array.isArray(a.tg)) for (const x of a.tg) liveTg.set('qa|' + p + '|' + k + '|' + x, { p, x, at: +a.at || 0, where: COVEN.includes(p) ? 'her brew answer' : 'a brew answer', target: 'post:' + safeKey('qa:' + k), qa: k });
+      for (const s of shrBy[p]) if (s && s.id && Array.isArray(s.tg)) for (const x of s.tg) liveTg.set('sh|' + p + '|' + s.id + '|' + x, { p, x, at: Date.parse(s.at) || 0, where: 'a read', target: 'post:' + safeKey('sh:' + p + ':' + s.id), shid: p + '|' + s.id });
+    }
+    return liveTg;
+  };
+  // Someone new to this Worker: everything they already have counts as seen, so joining never sets off a pile of old news.
+  const markSeen = p => {
+    const k = dayOf(p);
+    if (upOn(p, k)) soc.din[p] = k;
+    if (qaBy[p][k]) soc.dqa[p] = k;
+    for (const h of list(p)) if (!h.perWeek && h3Done(h, logBy[p], k)) soc.dmile[p + '|' + h.id] = k;
+    soc.curAt = soc.curAt || {}; soc.shrAt = soc.shrAt || {};
+    soc.curAt[p] = latestAt(curBy[p].hist || []); soc.shrAt[p] = latestAt(shrBy[p]);
+    soc.rxSeen = uniq((soc.rxSeen || []).concat(Array.from(liveRx).filter(id => id.startsWith(p + '|'))));
+    if (soc.tgInit) soc.tgSeen = uniq((soc.tgSeen || []).concat(Array.from(tagsLive().keys()).filter(x => x.split('|')[1] === p)));
+    if (soc.vbInit) soc.vbSeen = uniq((soc.vbSeen || []).concat(vibeKeysOf(p)));
+    soc.grp = uniq((soc.grp || []).concat(groupIds()));
+  };
+  const vibeKeysOf = p => vibeBy[p].flatMap(e => [p + '|' + e.id].concat(e.tw ? [p + '|' + e.id + '|' + e.tw] : []));
+  const allOn = (g, k) => g.people.length > 1 && g.people.every(p => upOn(p, k));
   if (first) {
     soc.init = true;
-    soc.rxSeen = Array.from(liveRx);
     soc.rxPend = {};
-    soc.qa = { date, done: PEOPLE.filter(p => qaBy[p][date]) };
-    soc.day = { date, in: PEOPLE.filter(p => h3Showed(list(p), logBy[p], date, votesBy)), all: PEOPLE.every(p => h3Showed(list(p), logBy[p], date, votesBy)) };
-    soc.mile = { date, done: [] };
-    for (const p of PEOPLE) for (const h of list(p)) if (!h.perWeek && h3Done(h, logBy[p], date)) soc.mile.done.push(p + '|' + h.id);
-    soc.curAt = {}; soc.shrAt = {};
-    for (const p of PEOPLE) { soc.curAt[p] = latestAt(curBy[p].hist || []); soc.shrAt[p] = latestAt(shrBy[p]); }
-    soc.grp = groupIds();
+    for (const p of PEOPLE) markSeen(p);
+    for (const g of GROUPS) for (const p of g.people) if (allOn(g, dayOf(p))) soc.dall[g.id] = dayOf(p);
+    soc.known = PEOPLE.slice();
     console.log('h3 social: first run, marked what exists as seen.');
     return { outbox: [], changedOnly: true };
   }
+  for (const p of PEOPLE) if (!(soc.known || COVEN).includes(p)) markSeen(p);
+  soc.known = PEOPLE.slice();
   const events = []; // {to: [people], msg, key}
-  const others = p => PEOPLE.filter(x => x !== p && active(x));
+  const others = p => matesOf(p).filter(active);
   const mem = st.socMem = st.socMem || {};
-  const pickG = (g, seed, filter) => { const pool = filter ? copy[g].filter(filter) : copy[g]; const line = pickFresh(pool.length ? pool : copy[g], mem[g], seed); mem[g] = (mem[g] || []).concat(line.id).slice(-40); return line; };
+  const pickG = (g, seed, filter, who) => { const pool = about(who || 'Nina', filter ? copy[g].filter(filter) : copy[g]); const line = pickFresh(pool.length ? pool : copy[g], mem[g], seed); mem[g] = (mem[g] || []).concat(line.id).slice(-40); return line; };
 
   // Matching vibes: titles and bodies rotate separately, and each is used up before it comes round again.
-  const pickPair = (g, seed) => {
+  const pickPair = (g, seed, who) => {
     const one = (field, k) => {
-      const pool = [...new Set(copy[g].map(l => l[field]))].map(x => ({ id: x }));
+      const pool = about(who, [...new Set(copy[g].map(l => l[field]))].map(x => ({ id: x, title: x })));
       const got = pickFresh(pool, mem[k], seed + k).id;
       mem[k] = (mem[k] || []).concat(got).slice(-pool.length);
       return got;
@@ -823,54 +1024,85 @@ async function socialEvents(st, date, now, prefsOf) {
     return { title: one('title', g + 't'), body: one('body', g + 'b') };
   };
 
-  // Day rollover for the per-day records.
-  if (!soc.day || soc.day.date !== date) soc.day = { date, in: [], all: false };
-  if (!soc.qa || soc.qa.date !== date) soc.qa = { date, done: [] };
-  if (!soc.mile || soc.mile.date !== date) soc.mile = { date, done: [] };
-
-  // Friend showed up, and all four showed up.
-  const showedNow = {};
-  for (const p of PEOPLE) showedNow[p] = h3Showed(list(p), logBy[p], date, votesBy);
-  const allNow = PEOPLE.every(p => showedNow[p]);
-  if (allNow && !soc.day.all) {
-    soc.day.all = true;
-    const line = pickG('ALL', date + 'ALL');
-    events.push({ to: PEOPLE.filter(active), msg: h3Fill(line, {}, date), job: 'all' });
+  // Friend showed up, and everyone in a group showed up.
+  const allIn = []; // the groups whose "everyone is in" goes out in this run
+  for (const g of GROUPS) for (const k of uniq(g.people.map(dayOf)).sort()) {
+    if (soc.dall[g.id] >= k || !allOn(g, k)) continue;
+    soc.dall[g.id] = k;
+    allIn.push(g);
+    const line = sized(pickG('ALL', k + 'ALL' + (g.id === GROUPS[0].id ? '' : g.id)), g.people.length);
+    events.push({ to: g.people.filter(active), msg: h3Fill(line, {}, k), job: 'all', target: 'tea' });
   }
+  // Someone with more than three friends gets the first "is in" right away, and the ones in the next hour together as one push
+  // (Nina, Dec 18, 2026). soc.inb[person] = { at: when the last one went, held: [{p, k}] }.
+  soc.inb = soc.inb || {};
+  const covered = (to, p) => allIn.some(g => g.people.includes(to) && g.people.includes(p)); // "everyone is in" already says it
+  const sendIn = (to, p, k) => {
+    const s = showed(p, k);
+    const what = s && s.name;
+    const seed = k + p + 'IN';
+    const memKey = sendIn.lines = sendIn.lines || {};
+    const line = memKey[seed] = memKey[seed] || pickG(what ? 'IN' : 'INP', seed, null, p); // everyone hears the same line
+    const post = s && (s.hid ? 'f:' + p + ':' + s.hid + ':' + k : s.spell ? 'sp:' + p + k : '');
+    events.push({ to, msg: h3Fill(line, { who: nm(p), habit: what }, k + p), job: 'in', activity: true, target: post ? 'post:' + safeKey(post) : 'person:' + p });
+  };
   for (const p of PEOPLE) {
-    if (!showedNow[p] || soc.day.in.includes(p)) continue;
-    soc.day.in.push(p);
-    if (allNow && events.some(e => e.job === 'all')) continue; // the all-four push covers the last one in
-    const line = pickG('IN', date + p + 'IN');
-    events.push({ to: others(p), msg: h3Fill(line, { who: p, habit: showedNow[p] }, date + p), job: 'in', activity: true });
+    const k = dayOf(p);
+    if (soc.din[p] === k) continue;
+    if (!upOn(p, k)) continue;
+    // All of it private and "Tell friends I'm in" is off: the gold ring still shows, no push. A shared tick later today still counts.
+    if (!showed(p, k) && (await prefsOf(p)).quiet === false) continue;
+    soc.din[p] = k;
+    const now1 = [];
+    for (const to of others(p)) {
+      if (covered(to, p)) continue;
+      const b = soc.inb[to];
+      if (matesOf(to).length > 3 && b && (b.held.length || now.getTime() - b.at < IN_HOLD)) { b.held.push({ p, k }); continue; }
+      if (matesOf(to).length > 3) soc.inb[to] = { at: now.getTime(), held: [] };
+      now1.push(to);
+    }
+    if (now1.length) sendIn(now1, p, k);
+  }
+  for (const [to, b] of Object.entries(soc.inb)) {
+    if (!PEOPLE.includes(to)) { delete soc.inb[to]; continue; }
+    b.held = b.held.filter(x => PEOPLE.includes(x.p) && mates(to, x.p) && x.k >= dayOf(to) && !covered(to, x.p)); // yesterday's news is dropped
+    if (!b.held.length || now.getTime() - b.at < IN_HOLD) continue;
+    const held = b.held;
+    soc.inb[to] = { at: now.getTime(), held: [] };
+    if (held.length === 1) { sendIn([to], held[0].p, held[0].k); continue; }
+    const line = pickG('INM', dayOf(to) + to + 'INM');
+    events.push({ to: [to], msg: h3Fill(line, { list: joinNames(held.map(x => nm(x.p))), all: held.length === 2 ? 'both' : 'all' }, dayOf(to) + to), job: 'in', activity: true, target: 'tea' });
   }
 
   // Milestones: private to her for any daily habit, plus the coven for shared ones (same line as the Tea post).
   for (const p of PEOPLE) for (const h of list(p)) {
+    const date = dayOf(p);
     if (h.perWeek || !h3Done(h, logBy[p], date)) continue;
     const key = p + '|' + h.id;
-    if (soc.mile.done.includes(key)) continue;
-    soc.mile.done.push(key);
+    if (soc.dmile[key] === date) continue;
+    soc.dmile[key] = date;
     const n = h3StreakAt(h, logBy[p], date);
     if (![7, 14, 30].includes(n)) continue;
     const mp = pickG('MP', date + key, l => (l.tags || []).includes('d' + n));
-    events.push({ to: [p], msg: h3Fill(mp, { name: p, habit: h.name, n }, date + key), job: 'mile' });
+    events.push({ to: [p], msg: h3Fill(mp, { name: nm(p), habit: h.name, n }, date + key), job: 'mile', target: 'today:habits' });
     if (h.shared) {
       const cm = copy.CM.filter(l => (l.tags || []).includes('d' + n));
       const line = h3Pick(cm, p + h.id + n); // same pick as the app's feed
-      events.push({ to: others(p), msg: h3Fill(line, { who: p, habit: h.name, n }, date + key), job: 'covenmile', activity: true, target: 'post:' + safeKey('f:' + p + ':' + h.id + ':' + date) });
+      events.push({ to: others(p), msg: h3Fill(line, { who: nm(p), habit: h.name, n }, date + key), job: 'covenmile', activity: true, target: 'post:' + safeKey('f:' + p + ':' + h.id + ':' + date) });
     }
   }
 
-  // Brew answers: to everyone who answered earlier today.
+  for (const key of Object.keys(soc.dmile)) if (soc.dmile[key] < h3Add(date, -2)) delete soc.dmile[key];
+
+  // Brew answers: to every friend who answered earlier today.
   for (const p of PEOPLE) {
-    const a = qaBy[p][date];
-    if (!a || soc.qa.done.includes(p)) continue;
-    const earlier = soc.qa.done.filter(x => x !== p && active(x));
-    soc.qa.done.push(p);
+    const k = dayOf(p), a = qaBy[p][k];
+    if (!a || soc.dqa[p] === k) continue;
+    const earlier = others(p).filter(x => soc.dqa[x] >= k && qaBy[x][k]);
+    soc.dqa[p] = k;
     if (!earlier.length) continue;
-    const line = pickG('QA', date + p + 'QA');
-    events.push({ to: earlier, msg: h3Fill(line, { who: p, answer: trunc(a.t, 120) }, date + p), job: 'brewanswer', activity: true, who: p });
+    const line = pickG('QA', k + p + 'QA', null, p);
+    events.push({ to: earlier, msg: h3Fill(line, { who: nm(p), answer: trunc(a.t, 120) }, k + p), job: 'brewanswer', activity: true, who: p, day: k, target: 'post:' + safeKey('qa:' + k) });
   }
 
   // Shared reads and Currently.
@@ -882,8 +1114,8 @@ async function socialEvents(st, date, now, prefsOf) {
       const s = fresh.sort((a, b) => String(a.at).localeCompare(String(b.at)))[fresh.length - 1];
       const site = domainOf(String(s.u || ''));
       const label = trunc(s.l, 120) || (site ? `From ${site}.` : 'Come take a look.');
-      const line = pickG('SR', p + s.id);
-      events.push({ to: others(p), msg: h3Fill(line, { who: p, label }, p + s.id), job: 'share', activity: true, target: 'post:' + safeKey('sh:' + p + ':' + s.id), shid: p + '|' + s.id });
+      const line = pickG('SR', p + s.id, null, p);
+      events.push({ to: others(p), msg: h3Fill(line, { who: nm(p), label }, p + s.id), job: 'share', activity: true, target: 'post:' + safeKey('sh:' + p + ':' + s.id), shid: p + '|' + s.id });
     }
     const hist = (curBy[p].hist || []).filter(h => h && h.at && String(h.at) > (soc.curAt[p] || ''));
     if (hist.length) {
@@ -893,7 +1125,7 @@ async function socialEvents(st, date, now, prefsOf) {
       if (pool.length && h.t) {
         const id = 'cur:' + p + ':' + h.at;
         const line = h3Pick(pool, id); // same pick as the app's feed
-        events.push({ to: others(p), msg: h3Fill(line, { who: p, value: trunc(h.t, 120) }, id), job: 'currently', activity: true, target: 'post:' + safeKey(id) });
+        events.push({ to: others(p), msg: h3Fill(line, { who: nm(p), value: trunc(h.t, 120) }, id), job: 'currently', activity: true, target: 'post:' + safeKey(id) });
       }
     }
   }
@@ -903,23 +1135,18 @@ async function socialEvents(st, date, now, prefsOf) {
   // Reactions and comments switch. Keys are kind|author|item|person, so a name added later pushes only her. The first run
   // after this shipped only records what exists. A tagged friend gets the tag push in place of the plain answer or read push.
   // Comment tags go out with the comments job.
-  const liveTg = new Map();
-  for (const p of PEOPLE) {
-    for (const [id, m] of Object.entries(picBy[p] || {})) if (m && m.sh && Array.isArray(m.tg)) for (const x of m.tg) liveTg.set('pic|' + p + '|' + id + '|' + x, { p, x, at: Math.max(+m.at || 0, +m.ta || 0), where: 'a photo', target: 'post:' + safeKey('pic:' + p + ':' + id) });
-    for (const [k, a] of Object.entries(qaBy[p] || {})) if (a && Array.isArray(a.tg)) for (const x of a.tg) liveTg.set('qa|' + p + '|' + k + '|' + x, { p, x, at: +a.at || 0, where: 'her brew answer', target: 'post:' + safeKey('qa:' + k), qa: k });
-    for (const s of shrBy[p]) if (s && s.id && Array.isArray(s.tg)) for (const x of s.tg) liveTg.set('sh|' + p + '|' + s.id + '|' + x, { p, x, at: Date.parse(s.at) || 0, where: 'a read', target: 'post:' + safeKey('sh:' + p + ':' + s.id), shid: p + '|' + s.id });
-  }
+  const liveTg = tagsLive();
   if (!soc.tgInit) { soc.tgInit = true; soc.tgSeen = Array.from(liveTg.keys()); }
   else {
     const tseen = new Set(soc.tgSeen || []);
     for (const [key, t] of liveTg) {
       if (tseen.has(key)) continue;
       tseen.add(key);
-      if (!PEOPLE.includes(t.x) || t.x === t.p || now.getTime() - t.at > 6 * 3600 * 1000) continue;
-      const line = pickG('TG', key);
-      events.push({ to: [t.x], msg: h3Fill(line, { who: t.p, where: t.where }, key), job: 'tag', pref: 'reactions', target: t.target });
+      if (!PEOPLE.includes(t.x) || t.x === t.p || !mates(t.x, t.p) || now.getTime() - t.at > 6 * 3600 * 1000) continue;
+      const line = pickG('TG', key, null, t.p);
+      events.push({ to: [t.x], msg: h3Fill(line, { who: nm(t.p), where: t.where }, key), job: 'tag', pref: 'reactions', target: t.target });
       for (const e of events) {
-        if (t.qa && e.job === 'brewanswer' && e.who === t.p && t.qa === date) e.to = e.to.filter(x => x !== t.x);
+        if (t.qa && e.job === 'brewanswer' && e.who === t.p && t.qa === e.day) e.to = e.to.filter(x => x !== t.x);
         if (t.shid && e.job === 'share' && e.shid === t.shid) e.to = e.to.filter(x => x !== t.x);
       }
     }
@@ -931,8 +1158,7 @@ async function socialEvents(st, date, now, prefsOf) {
   // usual push for everyone: with two matching, the friend she twinned and the rest hear different lines (VY, VA); with
   // three or more, everyone else gets the line for that size (V3, V4, V5).
   // The first run only records what exists. All of these follow the Vibe checks switch.
-  const vibeKeys = [];
-  for (const p of PEOPLE) for (const e of vibeBy[p]) { vibeKeys.push(p + '|' + e.id); if (e.tw) vibeKeys.push(p + '|' + e.id + '|' + e.tw); }
+  const vibeKeys = PEOPLE.flatMap(vibeKeysOf);
   if (!soc.vbInit) { soc.vbInit = true; soc.vbSeen = vibeKeys; }
   else {
     const vseen = new Set(soc.vbSeen || []);
@@ -941,20 +1167,20 @@ async function socialEvents(st, date, now, prefsOf) {
       const e = vibeBy[p][vibeBy[p].length - 1];
       if (!e || e.x || now.getTime() - (+e.at || 0) < VIBE_HOLD) continue;
       const key = p + '|' + e.id, twKey = e.tw ? key + '|' + e.tw : null;
-      const twin = twKey && !vseen.has(twKey) && PEOPLE.includes(e.tw) && e.tw !== p;
+      const twin = twKey && !vseen.has(twKey) && PEOPLE.includes(e.tw) && e.tw !== p && mates(e.tw, p);
       if (!twin && vseen.has(key)) continue;
       vseen.add(key); if (twKey) vseen.add(twKey);
       if (now.getTime() - (+e.at || 0) > 6 * 3600 * 1000) continue;
       const vibe = trunc(String(e.t), 60).replace(/[.\s]+$/, ''), target = 'post:' + safeKey('vb:' + p + ':' + e.id);
       if (twin) {
-        const matching = PEOPLE.filter(x => { const v = vibeBy[x][vibeBy[x].length - 1]; return v && !v.x && +v.at <= +e.at && now.getTime() - (+v.at || 0) < 86400000 && same(v.t) === same(e.t); }).length; // counted as of this post, so two quick matches do not both announce three
-        const n = Math.max(2, matching), vars = { who: p, twin: e.tw, n: NUM_WORD[n] || n };
-        const send = (g, to) => events.push({ to, msg: h3Fill(pickPair(g, key), vars, key), job: 'twin', pref: 'vibe', target });
+        const matching = [p].concat(matesOf(p)).filter(x => { const v = vibeBy[x][vibeBy[x].length - 1]; return v && !v.x && +v.at <= +e.at && now.getTime() - (+v.at || 0) < 86400000 && same(v.t) === same(e.t); }).length; // counted as of this post, so two quick matches do not both announce three
+        const n = Math.max(2, matching), vars = { who: nm(p), twin: nm(e.tw), n: NUM_WORD[n] || n };
+        const send = (g, to) => events.push({ to, msg: h3Fill(pickPair(g, key, p), vars, key), job: 'twin', pref: 'vibe', target });
         if (n === 2) { send('VY', [e.tw]); send('VA', others(p).filter(x => x !== e.tw)); }
         else send(n === 3 ? 'V3' : n === 4 ? 'V4' : 'V5', others(p));
       } else {
-        const line = pickG('VB', key);
-        events.push({ to: others(p), msg: h3Fill(line, { who: p, vibe }, key), job: 'vibe', pref: 'vibe', target });
+        const line = pickG('VB', key, null, p);
+        events.push({ to: others(p), msg: h3Fill(line, { who: nm(p), vibe }, key), job: 'vibe', pref: 'vibe', target });
       }
     }
     soc.vbSeen = vibeKeys.filter(k => vseen.has(k));
@@ -966,7 +1192,7 @@ async function socialEvents(st, date, now, prefsOf) {
     if (!(h.shared && h.groupOwner === p && h.groupId === h.id) || soc.grp.includes(h.id)) continue;
     soc.grp.push(h.id);
     const line = h3Pick(copy.GH, h.id); // same pick as the app's feed
-    events.push({ to: others(p), msg: h3Fill(line, { who: p, habit: h.name }, h.id), job: 'group', activity: true });
+    events.push({ to: others(p), msg: h3Fill(line, { who: nm(p), habit: h.name }, h.id), job: 'group', activity: true, target: 'post:' + safeKey('g:' + h.id) });
   }
 
   // Reactions: held about a minute (a quick tap and untap never sends), then one push per post owner.
@@ -985,7 +1211,7 @@ async function socialEvents(st, date, now, prefsOf) {
     delete soc.rxPend[id]; seen.add(id);
     const [reactor, post, k] = [id.split('|')[0], id.split('|').slice(1, -1).join('|'), id.split('|').slice(-1)[0]];
     const info = h3PostInfo(post, habitsBy);
-    if (!info || info.owner === reactor || !active(info.owner)) continue;
+    if (!info || info.owner === reactor || !mates(info.owner, reactor) || !active(info.owner)) continue;
     (byOwner[info.owner] = byOwner[info.owner] || []).push({ reactor, post, k, noun: info.noun });
   }
   soc.rxSeen = Array.from(seen).filter(id => liveRx.has(id));
@@ -995,11 +1221,11 @@ async function socialEvents(st, date, now, prefsOf) {
     let msg;
     if (items.length === 1) {
       const it = items[0];
-      const line = pickG('RX', date + owner + it.post + it.k, l => (l.tags || []).includes(it.k));
-      msg = h3Fill(line, { who: it.reactor, post: it.noun }, it.post + it.k);
+      const line = pickG('RX', date + owner + it.post + it.k, l => (l.tags || []).includes(it.k), it.reactor);
+      msg = h3Fill(line, { who: nm(it.reactor), post: it.noun }, it.post + it.k);
     } else { // wording for several at once
       const what = posts.length === 1 ? 'your ' + items[0].noun : `${posts.length} of your posts`;
-      msg = { title: `${joinNames(uniq(items.map(i => i.reactor)))} reacted ${uniq(items.map(i => RX_GLYPH[i.k])).join(' ')}`, body: `On ${what}. The coven sees you, and it’s being weird about how good you are.` };
+      msg = { title: `${joinNames(uniq(items.map(i => nm(i.reactor))))} reacted ${uniq(items.map(i => RX_GLYPH[i.k])).join(' ')}`, body: `On ${what}. The coven sees you, and it’s being weird about how good you are.` };
     }
     events.push({ to: [owner], msg, job: 'reaction', pref: 'reactions', target });
   }
@@ -1010,9 +1236,16 @@ async function socialEvents(st, date, now, prefsOf) {
     if (!active(person)) continue;
     if (e.activity && !(await prefsOf(person)).activity) continue;
     if (e.pref && (await prefsOf(person))[e.pref] === false) continue; // reactions use the Reactions and comments switch, like comments
-    const tok = await readRaw('recal-fcm-token:' + person);
+    const tok = await addrFor(person, 'h3' + e.job);
     if (!tok) continue;
     outbox.push({ person, tok, job: 'h3' + e.job, msg: e.target ? { ...e.msg, target: e.target } : e.msg });
+  }
+  // The older one-date-for-all records are kept up while the source is 'old', so going back to the Worker before Dec 23, 2026 repeats nothing.
+  if (!isNew()) {
+    const on = o => Object.keys(o).filter(k => o[k] === date);
+    soc.day = { date, in: on(soc.din), all: soc.dall[GROUPS[0].id] === date };
+    soc.qa = { date, done: on(soc.dqa) };
+    soc.mile = { date, done: on(soc.dmile) };
   }
   // No cut here any more: send() in habitsRun queues whatever does not fit in this run (Dec 2026).
   const snapshot = before;
@@ -1041,7 +1274,8 @@ export async function h3CommentsRun(env, now, opts = {}) {
   if (opts.fresh) resetRun(); // tests only
   const sent = [];
   await guard('h3 comments', async () => {
-    const st = (await readKey(H3C_STATE_KEY)) || {};
+    await setup(env);
+    const st = await loadState(env, H3C_STATE_KEY);
     const live = new Map();
     for (const author of PEOPLE) {
       const rec = (await readKey('h3-cmt-' + author)) || {};
@@ -1056,12 +1290,14 @@ export async function h3CommentsRun(env, now, opts = {}) {
       }
     }
     if (!st.init) {
-      await writeKey(H3C_STATE_KEY, { init: true, seen: Array.from(live.keys()) }, true);
+      await saveStateAt(env, H3C_STATE_KEY, { init: true, seen: Array.from(live.keys()), known: PEOPLE.slice() });
       console.log('h3 comments baseline: marked', live.size, 'existing comments as seen.');
       return;
     }
     const seen = new Set(st.seen || []);
     const before = seen.size;
+    const fresh = PEOPLE.filter(p => !(st.known || COVEN).includes(p)); // new here: what they already wrote is not news
+    for (const [id, c] of live) if (fresh.includes(c.author)) seen.add(id);
     const byPerson = {};
     for (const [uid, c] of live) {
       if (seen.has(uid)) continue;
@@ -1072,20 +1308,20 @@ export async function h3CommentsRun(env, now, opts = {}) {
       if (owner && owner !== c.author) recipients.add(owner);
       for (const o of live.values()) if (o.eventKey === c.eventKey && o.author !== c.author && o.at < c.at) recipients.add(o.author);
       for (const x of c.tg) recipients.add(x); // tagged in the comment (Dec 9, 2026)
-      for (const r of recipients) (byPerson[r] = byPerson[r] || []).push({ uid, author: c.author, eventKey: c.eventKey, t: c.t, owner, noun: h3Noun(c.eventKey), role: c.tg.includes(r) ? 'tag' : r === owner ? 'owner' : 'also' });
+      for (const r of recipients) if (mates(r, c.author)) (byPerson[r] = byPerson[r] || []).push({ uid, author: nm(c.author), eventKey: c.eventKey, t: c.t, owner: owner && nm(owner), noun: h3Noun(c.eventKey), role: c.tg.includes(r) ? 'tag' : r === owner ? 'owner' : 'also' });
     }
     const kept = Array.from(seen).filter(u => live.has(u));
-    const changed = seen.size !== before || kept.length !== seen.size;
+    const changed = seen.size !== before || kept.length !== seen.size || (st.known || COVEN).join() !== PEOPLE.join();
     const outbox = [];
     for (const [person, items] of Object.entries(byPerson)) {
       const prefs = Object.assign({ reactions: true }, (await readKey('recal-notif-prefs:' + person)) || {});
       if (!prefs.reactions) continue;
-      const tok = await readRaw('recal-fcm-token:' + person);
+      const tok = await addrFor(person, items.some(i => i.role === 'tag') ? 'tag' : 'comments');
       if (!tok) continue;
       const tagged = items.find(i => i.role === 'tag');
       if (tagged) { // being tagged wins: the tag push, about that comment's post
         const copy = await loadCopy();
-        outbox.push({ person, tok, msg: { ...h3Fill(h3Pick(copy.TG, tagged.uid + person), { who: tagged.author, where: 'a comment' }, tagged.uid + person), target: 'post:' + tagged.eventKey, k: 'tag' } });
+        outbox.push({ person, tok, msg: { ...h3Fill(h3Pick(about(tagged.uid.split('|')[0], copy.TG), tagged.uid + person), { who: tagged.author, where: 'a comment' }, tagged.uid + person), target: 'post:' + safeKey(tagged.eventKey), k: 'tag' } });
       } else outbox.push({ person, tok, msg: { ...composeComments(items), k: 'comments' } });
     }
     // Claiming and sending must fit in this run's call budget, or the claimed pushes would be lost.
@@ -1096,11 +1332,11 @@ export async function h3CommentsRun(env, now, opts = {}) {
     // Here it counts pushes handed to sending, since the claim is saved first.
     const tally = { sent: st.sent };
     for (const { person, msg } of outbox) tallySent(tally, h3Date(now), person, msg.k);
-    if (changed) await writeKey(H3C_STATE_KEY, { init: true, seen: kept, ...(tally.sent ? { sent: tally.sent } : {}) }, true); // claim before sending
+    if (changed) await saveStateAt(env, H3C_STATE_KEY, { init: true, seen: kept, known: PEOPLE.slice(), ...(tally.sent ? { sent: tally.sent } : {}) }); // claim before sending
     if (!outbox.length) return;
     const token = await getAccessToken(env);
     for (const { person, tok, msg } of outbox) {
-      try { await sendPush(env, token, tok, msg); sent.push({ owner: person, job: 'h3comments', ...msg }); }
+      try { await sendTo(env, token, person, tok, msg); sent.push({ owner: person, job: 'h3comments', ...msg }); }
       catch (e) { console.error('h3 comment send failed for', person, e && e.message); }
     }
   });
@@ -1113,7 +1349,8 @@ function b64url(bytes) {
   return s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 async function getAccessToken(env) {
-  if (!_tokenP) _tokenP = fetchAccessToken(env).catch(e => { _tokenP = null; throw e; });
+  if (_token && _token.exp > Date.now()) return _token.v;
+  if (!_tokenP) _tokenP = fetchAccessToken(env).then(v => { _token = { v, exp: Date.now() + 50 * 60000 }; return v; }).catch(e => { _tokenP = null; throw e; });
   return _tokenP;
 }
 async function fetchAccessToken(env) {
@@ -1124,8 +1361,7 @@ async function fetchAccessToken(env) {
   const iat = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claims = b64url(JSON.stringify({
-    // Database scopes too (two groups, Dec 2026): the same token will read the signed-in-only paths once the coven
-    // moves there (step 6). Nothing uses them yet, and it costs no extra call.
+    // Database scopes too: the same token reads the signed-in paths (see "where the data comes from" at the top).
     iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email',
     aud: 'https://oauth2.googleapis.com/token', iat, exp: iat + 3600
   }));
@@ -1155,12 +1391,18 @@ export function tallySent(obj, day, person, job) {
   const oldest = h3Add(day, -29);
   for (const x of Object.keys(all)) if (x < oldest) delete all[x];
 }
-async function sendPush(env, accessToken, deviceToken, msg) {
+// The web app shows its own notification from the data (see sw.js), so it gets data only. The iPhone app gets a normal
+// notification, because Apple does not promise to wake an app for a silent one; the data says where a tap lands.
+async function sendPush(env, accessToken, addr, msg) {
   const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  const extra = { ...(msg.target ? { target: String(msg.target) } : {}), ...(msg.k ? { k: pushKind(msg.k) } : {}) };
+  const message = addr.on === 'ios'
+    ? { token: addr.t, notification: { title: msg.title, body: msg.body }, data: extra, apns: { payload: { aps: { sound: 'default' } } } }
+    : { token: addr.t, data: { title: msg.title, body: msg.body, ...extra } };
   const r = await bfetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
     method: 'POST',
     headers: { 'authorization': 'Bearer ' + accessToken, 'content-type': 'application/json' },
-    body: JSON.stringify({ message: { token: deviceToken, data: { title: msg.title, body: msg.body, ...(msg.target ? { target: String(msg.target) } : {}), ...(msg.k ? { k: pushKind(msg.k) } : {}) } } })
+    body: JSON.stringify({ message })
   });
   if (!r.ok) throw new Error('fcm ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
