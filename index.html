@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ICKrhe+UqoEJ0Xmjcj/cxBvZwFeQtK7O9xGUJHvzug0=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-vDv9df+KtTtsIZmg7XsCk5IbH/PDaSsyGQKpfWkm/5w=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1128,9 +1128,13 @@ let DATA_NEW=false; // true once the new mode is running on this phone
 /* THE INVITES HOLD (Nina, Dec 18, 2026): Release A (the faces door, Your people, Start a group, Send the invite, the invite page,
    the invite faces and its What's new card) stays hidden after the console switch, because native and the first week come before
    anyone new joins (roadmap steps 6c and 7). With the hold on, the new mode looks like the old one. To bring Release A back, change
-   false to true here. Tests turn it on with h3-invites-test, in automated browsers only, so no phone can switch it on. */
+   false to true here. Tests turn it on with h3-invites-test, in automated browsers only, so no phone can switch it on.
+   TWO OPENINGS while the hold is on (Dec 24, 2026), so new friends can join in the iPhone app: an admin gets the Groups row,
+   Your people, Start a group and Send the invite (invitesFor); and an invite link shows the real invite, whose button opens the
+   iPhone app (joinInApp). Nobody can join from the browser. */
 const INVITES_ON=false||(()=>{try{return !!navigator.webdriver&&!!localStorage.getItem('h3-invites-test');}catch(e){return false;}})();
-const NX={uid:null,gids:[],home:null,uidOf:{},parts:{},old:{},check:[],booting:NEW_MODE,groups:[]};
+const invitesFor=()=>INVITES_ON||(DATA_NEW&&NX.admin===true);
+const NX={admin:false,uid:null,gids:[],home:null,uidOf:{},parts:{},old:{},check:[],booting:NEW_MODE,groups:[]};
 const SPLIT={habits:1,log:1,ts:1,pic:1}; // kinds that split into a shared part and a private part
 /* Ticks that are not habits (the weekly spell, a big sky day, the week's coven habit) are always shared. A new kind of tick goes here AND in
    sharedHidOf in tools/move-plan.mjs (t_covenshare.py checks). The coven habit was missing until Dec 21, 2026, so its ticks were saved as
@@ -1328,6 +1332,7 @@ async function newBoot(){
     const nameOfUid={};for(const n in uidOf)nameOfUid[uidOf[n]]=n;
     NX.groups=gm.map(g=>({id:g.id,name:g.name,raw:g.raw,by:g.by,code:g.code,seat:g.seat,uids:g.uids,people:g.uids.map(x=>nameOfUid[x]).filter(Boolean),
       joins:g.uids.filter(x=>x!==g.by&&nameOfUid[x]).map(x=>({u:x,p:nameOfUid[x],at:g.ats[x]}))}));
+    if(!INVITES_ON)try{NX.admin=(await db.ref('admins/'+u.uid).once('value')).val()===true;}catch(e){} // who may invite while the hold is on
     me=handle;setPeople(people);DATA_NEW=true;
     return true;
   }catch(e){console.error('new data mode',e);return false;}
@@ -1781,7 +1786,7 @@ function faceThumb(){
 async function inviteFace(){const f={f:String(named(me)||'').slice(0,40),at:Date.now()};const p=await faceThumb();if(p)f.p=p;return f;}
 let _invSync=0;
 async function inviteSync(force){
-  if(!INVITES_ON||!DATA_NEW||!loaded||!db||!me||(_invSync&&!force))return;_invSync=1;
+  if(!invitesFor()||!DATA_NEW||!loaded||!db||!me||(_invSync&&!force))return;_invSync=1;
   try{const face=await inviteFace();
     for(const g of myGroups()){if(!g.code||!g.seat)continue;
       const cur=(await db.ref('invites/'+g.code).once('value')).val()||{};const up={};
@@ -1881,8 +1886,7 @@ async function loadInvite(code){
 }
 function joinShell(main,bottom){return `<div class="si join"><div class="top"><div class="brand">Spell Check</div></div><div class="center">${main}</div><div class="si-bot">${bottom||''}</div></div>`;}
 function viewJoin(){
-  if(!INVITES_ON)return joinShell(`<div class="h1 ftitle">This link has lost its magic.</div><div class="sec">Ask for a new one and we'll save you a spot.</div>`); // the invites hold
-  if(!_siAuth&&!SI.err)siLoad();
+  if(INVITES_ON&&!_siAuth&&!SI.err)siLoad();
   const {code,seat}=joinParts();
   if(!ui.inv||ui.inv.code!==code){ui.inv={code,st:'load'};loadInvite(code);}
   const J=ui.inv;
@@ -1890,7 +1894,7 @@ function viewJoin(){
   if(J.st==='bad')return joinShell(`<div class="h1 ftitle">This link has lost its magic.</div><div class="sec">Ask for a new one and we'll save you a spot.</div>`);
   const s=J.s||{},taken=Object.keys(s).filter(k=>/^[1-8]$/.test(k)&&s[k]&&s[k].f).sort();
   const from=seat&&s[seat]&&s[seat].f?String(s[seat].f):'';
-  const openIt=`<div class="small">Already on Spell Check? <a class="link" href="#today" data-act="openit">Open it</a></div>`;
+  const openIt=!INVITES_ON?'':`<div class="small">Already on Spell Check? <a class="link" href="#today" data-act="openit">Open it</a></div>`;
   if(J.st==='full'||taken.length>=GROUP_MAX)return joinShell(`<div class="h1 ftitle">${esc(J.n)} filled up while you were deciding.</div>${from?`<div class="sec">Ask ${esc(from)} to start another, we love a sequel.</div>`:''}`,openIt);
   const face=k=>{const x=s[k],p=String(x.p||'');return {h:p.startsWith('data:image/')?`<img src="${esc(p)}" alt="">`:esc(initial(x.f))};};
   const err=ui.joinErr?`<div class="small" role="alert" style="color:var(--text)">${esc(ui.joinErr)}</div>`:'';
@@ -1898,9 +1902,15 @@ function viewJoin(){
   ${seatFaces(taken.map(face),0,true)}<div class="small">${taken.length} of 8 seats taken. The dashed one is yours.</div>
   <div class="sec" style="font-size:16px;line-height:1.45">Habits, gossip and your birth chart, all in one place. Very healthy. Very nosy.</div>
   <div class="small">Private by default. You choose what they see, one habit at a time.</div>`;
+  if(!INVITES_ON)return joinShell(main,joinInApp(code,seat));
   return joinShell(main,`${err}<button class="pill" data-act="claimspot"${SI.busy?' disabled':''}>Claim my spot</button>${openIt}`);
 }
+/* The invites hold: the spot is claimed in the iPhone app, which reads this same address (InviteLink in Newcomer.swift). Safari asks
+   before it opens the app, and shows an error when the app is not installed yet, so the line under the button says what comes first. */
+function joinInApp(code,seat){return `<a class="pill" href="com.ninaprojects.spellcheck://join/${esc(code)}${seat?'/'+esc(seat):''}">Claim my spot</a>
+  <div class="small">First time? Install Spell Check from TestFlight on your iPhone, then come back and tap this.</div>`;} // DRAFT copy
 function claimSpot(){
+  if(!INVITES_ON)return;
   const {code,seat}=joinParts();if(!code)return;
   try{localStorage.setItem('h3-join',JSON.stringify({code,seat,at:Date.now()}));}catch(e){}
   ui.joinErr='';
@@ -3385,7 +3395,7 @@ function viewMe(){
    <button class="mrow" data-act="birthedit" aria-expanded="${!!ui.birthOpen}"><div><div class="h2">Birth details</div><div class="small">${esc(birthSum||'Date, time and place. Makes your sky more yours.')}</div></div><span class="link" aria-hidden="true">${ui.birthOpen?'Close':(birthSum?'Edit':'Add')}</span></button>
    ${ui.birthOpen?`<div style="display:flex;flex-direction:column;gap:10px;padding:8px 0 14px"><div class="field"><label for="bd-date">Date</label><input id="bd-date" type="date" value="${esc(bd.date||'')}" data-in="birth-date"></div>${bd.noTime?'':`<div class="field"><label for="bd-time">Time, if you know it</label><input id="bd-time" type="time" value="${esc(bd.time||'')}" data-in="birth-time"></div>`}<button type="button" class="mrow" id="bd-notime" data-act="notime" role="checkbox" aria-checked="${!!bd.noTime}" style="min-height:44px;padding:4px 0;justify-content:flex-start"><span aria-hidden="true" style="width:22px;height:22px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;${bd.noTime?'background:#FFC2DC;border-color:#FFC2DC':''}">${bd.noTime?'✓':''}</span><span>I don’t know my birth time</span></button><div class="field"><label for="bd-place">Place of birth</label>${bd.placeLat!=null?`<div class="placepill"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(bd.place)}</span><button type="button" class="link" data-act="placechange">Change</button></div>`:`<input id="bd-place" type="text" value="${esc(bd.place||'')}" placeholder="Start typing a city" data-in="place-search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bd-results"><div id="bd-results" class="placelist" role="listbox"></div>${bd.place?'<div class="small">Pick a city from the list so we know exactly where.</div>':''}`}</div><div id="bd-calc" class="small" aria-live="polite"></div></div>`:''}
    <div class="mrow"><div><div class="h2">Notifications${notifNeedsAction()?'<i class="pdot" aria-label="Off"></i>':''}</div><div class="small">${esc(notifSub())}</div>${ui.notifMsg?`<div class="small" style="color:var(--text)">${esc(ui.notifMsg)}</div>`:''}</div>${notifRowRight()}</div>
-   ${INVITES_ON&&myGroups().length?`<a class="mrow" href="#people"><div><div class="h2">Groups</div><div class="small">${esc(myGroups().map(g=>g.name).join(', '))}</div></div><span class="link" aria-hidden="true">Manage</span></a>`:''}
+   ${invitesFor()&&myGroups().length?`<a class="mrow" href="#people"><div><div class="h2">Groups</div><div class="small">${esc(myGroups().map(g=>g.name).join(', '))}</div></div><span class="link" aria-hidden="true">Manage</span></a>`:''}
    <a class="mrow" href="#news"><div><div class="h2">What's new</div></div><span class="link" aria-hidden="true">See all</span></a>
    <div class="vsub"><div><div class="h2">Vibe checks</div><div class="small">Nosy mode. Know the second she posts.</div></div><button type="button" class="vsw" role="switch" aria-checked="${prefOn('vibe')}" aria-label="Vibe checks" data-act="vibepref"><b></b></button></div>
    ${DATA_NEW?`<div class="vsub"><div><div class="h2">Tell friends I'm in</div><div class="small">Private first tick? Friends hear you showed up. What you did goes to the grave with us.</div></div><button type="button" class="vsw" role="switch" aria-checked="${prefOn('quiet')}" aria-label="Tell friends I'm in" data-act="quietpref"><b></b></button></div>`:''}
@@ -4170,9 +4180,9 @@ function render(){
       case 'habit':html=viewDetail(ui.arg);break;
       case 'charms':html=viewCharms(ui.arg);break;
       case 'news':html=viewNews();break;
-      case 'groups':case 'people':if(INVITES_ON&&myGroups().length)html=viewPeople();else{ui.arg='settings';html=viewMe();}break;
-      case 'group':html=INVITES_ON&&myGroups().length?viewGroup(ui.arg):viewMe();break;
-      case 'newgroup':html=INVITES_ON&&myGroups().length?viewNewGroup():viewMe();break;
+      case 'groups':case 'people':if(invitesFor()&&myGroups().length)html=viewPeople();else{ui.arg='settings';html=viewMe();}break;
+      case 'group':html=invitesFor()&&myGroups().length?viewGroup(ui.arg):viewMe();break;
+      case 'newgroup':html=invitesFor()&&myGroups().length?viewNewGroup():viewMe();break;
       case 'edit':html=viewEdit(ui.arg);break;
       case 'sky':html=viewSky();break;
       case 'coven':html=viewCoven();break;
