@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-d/N9H3xnkgGHRX6ofc4ZVt1FkiLmGTrLiYcx01uJAqE=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-FsHkDF/pnzlDJ4OvfzpUyG3e+6cUcS86ZSzPs5FtgJQ=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -105,6 +105,7 @@ input[type=text],input[type=number]{font-size:16px;height:48px;border:1px solid 
 .rx{display:flex;gap:8px}
 .rx button{min-height:36px;border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:0 12px;font-size:14px}
 .rx button.on{background:var(--ptint);border-color:var(--pink)}
+.rx{flex-wrap:wrap}.rxn{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:14px}.rxn i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#3A2408;background:conic-gradient(from 210deg,#FFE7A8,#F2B84B,#FFF6D8,#E7A93C,#FFE7A8)}.rxn svg{width:18px;height:18px;display:block}
 .av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;background:var(--surface);border:2px solid var(--line2);color:var(--sec)}
 .av.on{background:var(--ytint);border-color:var(--yellow);color:var(--text)}
 .rank{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -1155,7 +1156,7 @@ let DATA_NEW=false; // true once the new mode is running on this phone
    iPhone app (joinInApp). Nobody can join from the browser. */
 const INVITES_ON=false||(()=>{try{return !!navigator.webdriver&&!!localStorage.getItem('h3-invites-test');}catch(e){return false;}})();
 const invitesFor=()=>INVITES_ON||(DATA_NEW&&NX.admin===true);
-const NX={admin:false,uid:null,gids:[],home:null,uidOf:{},parts:{},old:{},check:[],booting:NEW_MODE,groups:[]};
+const NX={admin:false,uid:null,gids:[],home:null,uidOf:{},parts:{},old:{},was:{},heard:{},wait:{},check:[],booting:NEW_MODE,groups:[]};
 const SPLIT={habits:1,log:1,ts:1,pic:1}; // kinds that split into a shared part and a private part
 /* Ticks that are not habits (the weekly spell, a big sky day, the week's coven habit) are always shared. A new kind of tick goes here AND in
    sharedHidOf in tools/move-plan.mjs (t_covenshare.py checks). The coven habit was missing until Dec 21, 2026, so its ticks were saved as
@@ -1194,12 +1195,12 @@ function save(kind){
   cacheSet(kind,me,v);
   if(!db)return;
   if(oldCopy())track(db.ref(keyFor(kind,me)).set(JSON.stringify(v))).catch(()=>{});
-  if(DATA_NEW&&ONEBY[kind])NX.old[kind]=sameText(v); // the new places get the one tick (saveTick) or the one habit (saveHabits), and the old copy is corrected after (tickMerge)
+  if(DATA_NEW&&(ONEBY[kind]||ONEPOST[kind]))NX.old[kind]=sameText(v); // the new places get the one tick (saveTick) or the one habit (saveHabits), and the old copy is corrected after (tickMerge)
   if(!DATA_NEW||TICKS[kind])return;
-  if(kind==='habits')saveHabits(v);else saveNew(kind,v);
+  if(kind==='habits')saveHabits(v);else if(ONEPOST[kind])savePosts(kind,v);else saveNew(kind,v);
 }
-/* One multi-path write, so the shared and private parts never disagree. Check-ins, done times and habits never go through here (see ONE
-   TICK AT A TIME and ONE HABIT AT A TIME): switching a habit's sharing moves its own history afterwards, in tidyParts. */
+/* One multi-path write, so the shared and private parts never disagree. Check-ins, done times, habits and the five records in
+   ONE POST AT A TIME never go through here (see also ONE TICK AT A TIME and ONE HABIT AT A TIME): switching a habit's sharing moves its own history afterwards, in tidyParts. */
 function saveNew(kind,v){
   const up={};
   if(SPLIT[kind]){const [a,b]=splitOf(kind,v);up[newPath(kind,me,'shared')]=JSON.stringify(a);up[newPath(kind,me,'priv')]=JSON.stringify(b);}
@@ -1260,6 +1261,33 @@ function saveHabits(v){
       .catch(e=>{if(NX.parts.habits)NX.parts.habits.wait=true;throw e;})).catch(()=>{});
   });
 }
+/* ONE POST AT A TIME (Dec 24, 2026, Nina: the iPhone app saves reactions, comments, vibes, brew answers and votes too). The same rule for
+   these five records: compare with what this phone last had (NX.was), and save only the entries that changed. A reaction changes only its own
+   field, and a comment or a vibe is added or taken out by its id, so a phone that had not caught up never erases what the other one saved.
+   Never write them with set or update. Test: t_onepost.py. */
+const ONEPOST={rx:1,cmt:1,vibe:1,qa:1,vote:1};
+function listChange(was,now){ // a list of things with ids: only what was added, changed or taken out
+  was=was||[];now=now||[];const same=(a,b)=>JSON.stringify(sortDeep(a))===JSON.stringify(sortDeep(b)),old=Object.fromEntries(was.map(x=>[x.id,x])),keep=new Set(now.map(x=>x.id));
+  const put=now.filter(x=>!old[x.id]||!same(x,old[x.id])),cut=was.filter(x=>!keep.has(x.id)).map(x=>x.id);
+  return put.length||cut.length?list=>{const l=(Array.isArray(list)?list:[]).filter(x=>x&&!cut.includes(x.id));put.forEach(x=>{const i=l.findIndex(y=>y.id===x.id);if(i<0)l.push(x);else l[i]=x;});return l.sort((a,b)=>(a.at||0)-(b.at||0));}:null;
+}
+function savePosts(kind,v){
+  const was=NX.was[kind]||{},now=copyOf(v),same=(a,b)=>JSON.stringify(sortDeep(a))===JSON.stringify(sortDeep(b)),jobs=[];NX.was[kind]=now;
+  Object.keys(Object.assign({},was,now)).forEach(k=>{
+    const a=was[k],b=now[k];if(same(a,b))return;
+    if(kind==='cmt'||kind==='vibe'){const ch=listChange(a,b);if(ch)jobs.push(rec=>{rec[k]=ch(rec[k]);if(kind==='vibe')rec[k]=rec[k].slice(-20);if(!rec[k].length)delete rec[k];});}
+    else if(kind==='rx'){const f=Object.keys(Object.assign({},a,b)).filter(x=>!same((a||{})[x],(b||{})[x]));jobs.push(rec=>{const x=rec[k]||(rec[k]={});f.forEach(y=>{if(b&&b[y]!==undefined)x[y]=b[y];else delete x[y];});});}
+    else jobs.push(rec=>{if(b===undefined)delete rec[k];else rec[k]=b;});
+  });
+  if(!jobs.length||!newPath(kind,me))return;
+  track(changePart(kind,undefined,rec=>jobs.forEach(j=>j(rec))).catch(e=>{NX.wait[kind]=true;throw e;})).catch(()=>{}); // refused: the screen goes back to what is really saved
+}
+/* What was heard while saving goes on screen once nothing is being saved. */
+function postsIn(kind){
+  if(!NX.wait[kind]||pending||!(kind in NX.heard))return;delete NX.wait[kind];
+  const v=NX.heard[kind]||{};D[kind][me]=copyOf(v);NX.was[kind]=copyOf(v);cacheSet(kind,me,v);
+  if(NX.old[kind]!==undefined&&NX.old[kind]!==sameText(v)){NX.old[kind]=sameText(v);if(oldCopy())track(db.ref(keyFor(kind,me)).set(JSON.stringify(v)),true).catch(()=>{});}
+}
 /* A record that arrived while a save was running waits here, then goes on screen once nothing is being saved. */
 function tickMerge(kind){
   const p=NX.parts[kind];if(!DATA_NEW||!p||p.n!==3||!p.wait||pending)return;p.wait=false;
@@ -1269,7 +1297,8 @@ function tickMerge(kind){
 function caughtUp(){
   if(!DATA_NEW||pending)return;
   const w=Object.keys(ONEBY).filter(k=>NX.parts[k]&&NX.parts[k].wait);
-  if(w.length){w.forEach(tickMerge);renderSoft();}
+  const posts=Object.keys(NX.wait);posts.forEach(postsIn);
+  if(w.length||posts.length){w.forEach(tickMerge);renderSoft();}
   if(!pending&&NX.check.length&&!['log','ts'].some(k=>!NX.parts[k]||NX.parts[k].n!==3||NX.parts[k].wait))NX.check.splice(0).forEach(c=>stampDone(c[0],c[1])); // done only once the other device's part is counted
   if(!pending)tidyParts();
 }
@@ -1320,7 +1349,11 @@ function startSync(){
       return;
     }
     const pth=newPath(kind,p);if(!pth)return;
-    db.ref(pth).on('value',sn=>{if(p===me&&pending)return;applyRemote(kind,p,sn.val());},e=>console.error(e));
+    const one=p===me&&ONEPOST[kind];if(one)NX.was[kind]=copyOf(D[kind][me]);
+    db.ref(pth).on('value',sn=>{
+      if(one){let v=null;try{v=JSON.parse(sn.val()||'null');}catch(e){return;}NX.heard[kind]=v;if(pending){NX.wait[kind]=true;return;}if(v)NX.was[kind]=copyOf(v);}
+      if(p===me&&pending)return;applyRemote(kind,p,sn.val());
+    },e=>console.error(e));
   }));
 }
 /* Starts the new mode: who you are comes from your account, the people from your groups' member lists. Any gap (not signed
@@ -3285,6 +3318,9 @@ function streakAt(p,h,k){
   return n;
 }
 const GL=[{k:'heart',g:'♡',l:'Heart swelling'},{k:'spell',g:'✦',l:'Spellbound'},{k:'moon',g:'☾',l:'Calm tides'}];
+/* The iPhone app's four new reactions, saved as names in r:[...] beside heart, spell and moon. Shown here with their counts; given on the iPhone. Drawings and names approved by Nina, Dec 21, 2026. */
+const RXN={dead:['Deceased','<path d="M27.3 4.4C14 6.5 7.4 16.1 9.1 27C10 32.4 12.5 35.6 15.9 38.1C17.6 39.3 18.4 40.7 19 42.6C19.6 44.8 20.9 45.4 22.6 45.1L44.4 41.7C46 41.4 47.1 40.4 47 38.2C47 36.2 47.3 34.6 48.5 32.9C51 29.5 52.5 25.7 51.6 20.3C49.9 9.4 40.6 2.3 27.3 4.4ZM15.9 29.5C15.3 25.5 18.1 22.8 21.6 23C25.2 23.1 27.2 25.1 27.3 28.7C27.4 32.2 24.5 34.4 21.2 34.2C18.1 34 16.4 32.4 15.9 29.5ZM45.9 24.7C45.3 20.8 41.8 19.1 38.4 20.3C35.1 21.6 33.8 24.1 34.8 27.5C35.9 30.9 39.3 32 42.3 30.8C45.2 29.7 46.4 27.7 45.9 24.7ZM31.8 32.5L30.1 37.9L35 37.1ZM28.1 40.4L29 40.2L29.6 44L28.6 44.1ZM32.4 39.7L33.4 39.5L34 43.3L33 43.5ZM36.7 39L37.7 38.9L38.3 42.6L37.3 42.8Z"/><path d="M21.6 51.3C22.7 58.3 26.4 62.2 31.3 61.5L41.2 59.9C46.1 59.1 48.4 54.2 47.3 47.3L43.6 49.9L25.9 52.7Z"/>'],hype:['Let\'s gooo','<path d="M33 3.4C35.1 13.6 49.3 21.8 49.3 38.6C49.3 50.4 41.7 59.5 32 59.5C22.3 59.5 14.7 50.9 14.7 39.6C14.7 31 19.2 25.9 21.8 18.7C25.4 21.8 26.9 25.4 26.9 30C31.5 23.3 35.1 14.2 33 3.4ZM32.5 35.1C34 40.7 39.1 43.2 39.1 49.3C39.1 54.4 36.1 57.5 32 57.5C27.9 57.5 24.9 54.4 24.9 49.3C24.9 44.2 31 41.7 32.5 35.1Z"/>'],same:['Literally same','<path d="M27 57.5L12.5 57.5C8 48 10.5 37 15 30.5C12 27 11.5 21 13.5 9L18.5 14.5C20.2 14 21.8 14 23.5 14.5L29.5 10.5C29.5 21 28.5 27 25 30.5C29.5 37 30.5 48 27 57.5Z"/><path d="M12.5 57.5C2.5 56 2 46.5 7 42.5" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/><path d="M37 57.5L51.5 57.5C56 48 53.5 37 49 30.5C52 27 52.5 21 50.5 9L45.5 14.5C43.8 14 42.2 14 40.5 14.5L34.5 10.5C34.5 21 35.5 27 39 30.5C34.5 37 33.5 48 37 57.5Z"/><path d="M51.5 57.5C61.5 56 62 46.5 57 42.5" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/>'],proud:['You dropped this','<path d="M10.2 47.1L5 17.5C10.2 25.8 15.4 29.4 20.6 29.4C26.3 29.4 29.9 20.6 32 7.1C34.1 20.6 37.7 29.4 43.4 29.4C48.6 29.4 53.8 25.8 59 17.5L53.8 47.1Z"/><path d="M10.7 54.4L53.3 54.4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>']};
+function rxNew(id){return Object.keys(RXN).map(k=>{const who=PEOPLE.filter(p=>{const r=((D.rx[p]||{})[id]||{}).r;return Array.isArray(r)&&r.includes(k);});return who.length?`<span class="rxn" role="img" aria-label="${RXN[k][0]}: ${esc(list(who))}"><i><svg viewBox="0 0 64 64" fill="currentColor" fill-rule="evenodd" aria-hidden="true">${RXN[k][1]}</svg></i>${who.length}</span>`:'';}).join('');}
 function rxCount(id,k){return PEOPLE.filter(p=>((D.rx[p]||{})[id]||{})[k]).length;}
 function feedItem(it){
   // render who's name bold at the start: text contains \u0001 where the name goes
@@ -3293,7 +3329,7 @@ function feedItem(it){
   else{const nm=PEOPLE.includes(it.who)?`<a href="${it.who===me?'#me':'#person/'+esc(it.who)}" style="color:inherit;text-decoration:none"><b>${esc(named(it.who))}</b></a>`:'<b>'+esc(named(it.who))+'</b>';
     html=it.text.includes('\u0001')?esc(it.text).split('\u0001').join(nm):nm+esc(it.text);}
   const joinable=it.join&&it.join.groupOwner!==me&&!myHabits(me).some(h=>h.groupId===it.join.groupId);
-  const right=it.join?(joinable?`<button class="chip" data-act="join" data-id="${esc(it.join.id)}">Join</button>`:`<span class="done">${it.join.groupOwner===me?'Yours':'✓ In'}</span>`):`<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[it.id]||{})[g.k];const n=rxCount(it.id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(it.id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;
+  const right=it.join?(joinable?`<button class="chip" data-act="join" data-id="${esc(it.join.id)}">Join</button>`:`<span class="done">${it.join.groupOwner===me?'Yours':'✓ In'}</span>`):`<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[it.id]||{})[g.k];const n=rxCount(it.id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(it.id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}${rxNew(it.id)}</div>`;
   const inner=`${html}${it.sub?`<div class="small fsub">${esc(it.sub)}</div>`:''}${it.bonus?`<div class="bonus">${esc(it.bonus)}</div>`:''}<div class="small fts">${esc(stampLabel(String(it.at).slice(0,10),it.ms))}</div>`;
   return `<div class="feed" data-key="${esc(it.id)}">${it.img?`<div class="fbody fcov"><img class="fimg${it.sq?' sq':''}" src="${esc(it.img)}" alt=""><div>${inner}</div></div>`:it.ico?`<div class="fbody">${iconEx(it.ico,'sm'+(it.dn?' dn':''))}<div>${inner}</div></div>`:`<div>${inner}</div>`}<div class="rxrow">${right}${cmtLink(it.id,PEOPLE.includes(it.who)?it.who:(it.join&&it.join.groupOwner)||'')}</div>${cmtBlock(it.id)}</div>`;
 }
@@ -3643,7 +3679,7 @@ function openTarget(t){
   setTimeout(find,150);
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open-target')openTarget(d.target);if(d.type==='push-tap')usagePush(d.k);if(d.type==='open-post')openPostFromPush(d.key||'');});
-function rxHtml(id){return `<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[id]||{})[g.k];const n=rxCount(id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}</div>`;}
+function rxHtml(id){return `<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[id]||{})[g.k];const n=rxCount(id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}${rxNew(id)}</div>`;}
 function viewPhotos(){
   const f=ui.picF==='mine'?'mine':'all';const list=picList(f);const months={};
   list.forEach(x=>{const k=(x.m.day||'').slice(0,7)||'0000-00';(months[k]=months[k]||[]).push(x);});
