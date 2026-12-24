@@ -1,5 +1,5 @@
 {
-  "_note": "Approved push wording. The push Worker fetches this file from GitHub Pages. Edit through a pull request only. Titles end with the star (reactions may end with their own symbol), no em dashes, no links. Placeholders: {name} is the person getting the push, {who} the friend it is about, plus {habit}, {n}, {n1}, {post}, {q}, {sky}, {answer}, {label}, {value}, {where}. A line can have several titles (titles, the first also kept in title for older Worker versions) that rotate. Lines with the same set are kept apart. rare: N means about 1 in N sends. only: tag means only people tracking that habit. Groups: A habits morning, J journaling morning, C small ritual, E evening nudge, BT brew titles, V Sunday vote, R Monday result, B sky titles, IN friend showed up, ALL all four showed up, RX reactions (tag is the reaction), QA brew answers, SR shared reads, CU Currently (tag is the field), GH new group habit, CM coven milestone (must match L_MILE in index.html), MP private milestone, ST streak at risk, CB comeback, RC Sunday recap (tag: regular, perfect or quiet week), TG tagged (where is a photo, a comment, her brew answer or a read). VB vibe check ({vibe} is her words), Matching vibes: VY to the friend who was twinned, VA to everyone else when two match, V3, V4 and V5 when three, four or five or more match ({who} just matched, {twin} she copied, {n} how many). In those five groups titles and bodies rotate on their own, so any title can sit over any body. GH, CM and CU must stay word for word and in the same order as L_GROUP, L_MILE and CUR_LINES in index.html (with {who} for {name}); tests check this. Source of truth for wording: the Spell Check copy library.",
+  "_note": "Approved push wording. The push Worker fetches this file from GitHub Pages. Edit through a pull request only. Titles end with the star (reactions may end with their own symbol), no em dashes, no links. Placeholders: {name} is the person getting the push, {who} the friend it is about, plus {habit}, {n}, {n1}, {post}, {q}, {sky}, {answer}, {label}, {value}, {where}. A line can have several titles (titles, the first also kept in title for older Worker versions) that rotate. Lines with the same set are kept apart. rare: N means about 1 in N sends. only: tag means only people tracking that habit. Groups: A habits morning, J journaling morning, C small ritual, E evening nudge, BT brew titles, V Sunday vote, R Monday result, B sky titles, IN friend showed up, INP friend showed up and all of it is private (never says what), INM several friends showed up ({list} is their names), SP the weekly spell on the day the Moon turns ({event} is the phase), ALL everyone in the group showed up (written for four; the Worker swaps the number for other group sizes, here and in RC, so always write it as \"All four\" or \"four\"), RX reactions (tag is the reaction), QA brew answers, SR shared reads, CU Currently (tag is the field), GH new group habit, CM coven milestone (must match L_MILE in index.html), MP private milestone, ST streak at risk, CB comeback, RC Sunday recap (tag: regular, perfect or quiet week), TG tagged (where is a photo, a comment, her brew answer or a read). VB vibe check ({vibe} is her words), Matching vibes: VY to the friend who was twinned, VA to everyone else when two match, V3, V4 and V5 when three, four or five or more match ({who} just matched, {twin} she copied, {n} how many). In those five groups titles and bodies rotate on their own, so any title can sit over any body. GH, CM and CU must stay word for word and in the same order as L_GROUP, L_MILE and CUR_LINES in index.html (with {who} for {name}); tests check this. Source of truth for wording: the Spell Check copy library.",
   "A": [
     {
       "id": "A1",
@@ -541,6 +541,72 @@
       "id": "IN16",
       "title": "{who} is in ✦",
       "body": "{who} did {habit}. She is glowing and frankly showing off. Match her energy."
+    }
+  ],
+  "INP": [
+    {
+      "id": "INP1",
+      "title": "{who} is in ✦",
+      "body": "{who} did a thing. Which thing? None of your business. Your turn."
+    },
+    {
+      "id": "INP2",
+      "title": "{who} is in ✦",
+      "body": "{who} showed up today and left zero details. Now you."
+    },
+    {
+      "id": "INP3",
+      "title": "{who} is in ✦",
+      "body": "Somebody did something good today. It was {who}. That's all you're getting."
+    },
+    {
+      "id": "INP4",
+      "title": "{who} is in ✦",
+      "body": "{who} got it done behind closed doors. We're not asking. We're clapping."
+    }
+  ],
+  "INM": [
+    {
+      "id": "INM1",
+      "title": "It's getting crowded ✦",
+      "body": "{list} showed up. There's a spot right in the middle for you."
+    },
+    {
+      "id": "INM2",
+      "title": "They came in hot ✦",
+      "body": "{list} showed up back to back. Room for one more."
+    },
+    {
+      "id": "INM3",
+      "title": "A whole entourage ✦",
+      "body": "{list} are in. Make your entrance whenever you like."
+    },
+    {
+      "id": "INM4",
+      "title": "The group chat is moving ✦",
+      "body": "{list} showed up while you were busy being gorgeous."
+    }
+  ],
+  "SP": [
+    {
+      "id": "SP1",
+      "title": "The Moon called ✦",
+      "body": "{event} today, and this week's spell is ready when you are."
+    },
+    {
+      "id": "SP2",
+      "title": "Your phase is showing ✦",
+      "body": "{event} today. The weekly spell is open, and the Moon loves an audience."
+    },
+    {
+      "id": "SP3",
+      "title": "Witching hour, but cute ✦",
+      "body": "{event} today. One small spell, zero chanting required."
+    },
+    {
+      "id": "SP4",
+      "title": "Big night for the Moon ✦",
+      "body": "{event}, and this week's spell is still yours. Robes optional. So is everything else."
     }
   ],
   "ALL": [
