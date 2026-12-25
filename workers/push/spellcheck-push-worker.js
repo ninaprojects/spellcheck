@@ -36,6 +36,8 @@ let DEVICES = {}; // key -> { web: {t}, ios: {t, can} }
 const isNew = () => MODE === 'new';
 const nm = p => NAMES[p] || p;
 const groupsOf = p => GROUPS.filter(g => g.people.includes(p));
+// Only the coven has the weekly vote and its shared habit for now (Nina, Dec 24, 2026: hidden for sagechicks until they are built).
+const hasVote = g => g.id === 'coven';
 const homeOf = p => groupsOf(p)[0] || { id: '', people: [p] }; // the first group she joined: the vote, its result and the recap
 const matesOf = p => uniq(groupsOf(p).flatMap(g => g.people)).filter(x => x !== p);
 const mates = (a, b) => a === b || groupsOf(a).some(g => g.people.includes(b));
@@ -613,7 +615,7 @@ function h3First(habits, log, k, votesBy, people = PEOPLE) {
   for (const h of habits) if (h.shared && !h.archived && h3Done(h, log, k)) return { name: h.name, hid: h.id };
   for (const id of Object.keys(l)) {
     if (!l[id]) continue;
-    if (id.startsWith('_coven_')) return { name: H3_VOTE_NAMES[h3CovenHabit(votesBy, id.slice(7), people)] || 'the coven habit' };
+    if (id.startsWith('_coven_')) return { name: H3_VOTE_NAMES[h3CovenHabit(votesBy, id.slice(7), people)] || 'the coven habit', coven: true };
     if (id.startsWith('_spell_')) return { name: 'the moon spell', spell: true };
   }
   return null;
@@ -811,6 +813,7 @@ export async function habitsRun(env, now, opts = {}) {
         const finish = () => markDone(job, person, date);
         const home = homeOf(person), wk = date + home.id;
         let winner = null, recap = null, brewQ = null, spell = null;
+        if ((job === 'h3vote' || job === 'h3result') && !hasVote(home)) { finish(); continue; }
         if (job === 'h3result') {
           if (!(wk in winners)) {
             const votes = {};
@@ -1059,10 +1062,16 @@ async function socialLook(copy, st, date, now, prefsOf, local) {
   // (Nina, Dec 18, 2026). soc.inb[person] = { at: when the last one went, held: [{p, k}] }.
   soc.inb = soc.inb || {};
   const covered = (to, p) => allIn.some(g => g.people.includes(to) && g.people.includes(p)); // "everyone is in" already says it
-  const sendIn = (to, p, k) => {
-    const s = showed(p, k);
+  const sendIn = async (to, p, k, hide) => {
+    const s = hide ? null : showed(p, k);
+    if (s && s.coven) { // only the coven hears what the coven habit is; other friends hear that she is in, like a private tick
+      const g = homeOf(p), out = to.filter(x => !hasVote(g) || !g.people.includes(x));
+      if (out.length && (await prefsOf(p)).quiet !== false) await sendIn(out, p, k, true);
+      to = to.filter(x => !out.includes(x));
+      if (!to.length) return;
+    }
     const what = s && s.name;
-    const seed = k + p + 'IN';
+    const seed = k + p + 'IN' + (hide ? 'P' : '');
     const memKey = sendIn.lines = sendIn.lines || {};
     const line = memKey[seed] = memKey[seed] || pickG(what ? 'IN' : 'INP', seed, null, p); // everyone hears the same line
     const post = s && (s.hid ? 'f:' + p + ':' + s.hid + ':' + k : s.spell ? 'sp:' + p + k : '');
@@ -1083,7 +1092,7 @@ async function socialLook(copy, st, date, now, prefsOf, local) {
       if (matesOf(to).length > 3) soc.inb[to] = { at: now.getTime(), held: [] };
       now1.push(to);
     }
-    if (now1.length) sendIn(now1, p, k);
+    if (now1.length) await sendIn(now1, p, k);
   }
   for (const [to, b] of Object.entries(soc.inb)) {
     if (!PEOPLE.includes(to)) { delete soc.inb[to]; continue; }
@@ -1091,7 +1100,7 @@ async function socialLook(copy, st, date, now, prefsOf, local) {
     if (!b.held.length || now.getTime() - b.at < IN_HOLD) continue;
     const held = b.held;
     soc.inb[to] = { at: now.getTime(), held: [] };
-    if (held.length === 1) { sendIn([to], held[0].p, held[0].k); continue; }
+    if (held.length === 1) { await sendIn([to], held[0].p, held[0].k); continue; }
     const line = pickG('INM', dayOf(to) + to + 'INM');
     events.push({ to: [to], msg: h3Fill(line, { list: joinNames(held.map(x => nm(x.p))), all: held.length === 2 ? 'both' : 'all' }, dayOf(to) + to), job: 'in', activity: true, target: 'tea' });
   }
