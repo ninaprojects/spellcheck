@@ -14,13 +14,14 @@
 //   TMDB_API_KEY
 //   GOOGLE_BOOKS_API_KEY
 //
-// Lockdown (Dec 2026): it only answers the app's own address, each address on
+// Lockdown (Dec 2026): it only answers the web app and the iPhone app, each address on
 // the internet gets a limited number of searches a minute, and repeat searches
 // are answered from a cache so they never reach Spotify, TMDb or Google twice.
 // A script can fake the Origin header, so the Origin check stops other websites,
 // and the limit and the cache stop anyone from running the quotas down fast.
 
-const ALLOWED_ORIGINS = ["https://ninaprojects.github.io"];
+// The web app, and the iPhone app, which sends its own name because it has no web address.
+const ALLOWED_ORIGINS = ["https://ninaprojects.github.io", "app://com.ninaprojects.spellcheck"];
 const MAX_QUERY = 100;            // characters; longer searches are refused
 const RATE_LIMIT = 30;            // searches a minute per address, per Cloudflare instance
 const RATE_WINDOW_MS = 60 * 1000;

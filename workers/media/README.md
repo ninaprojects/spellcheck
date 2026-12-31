@@ -23,7 +23,7 @@ The app calls these from `index.html` (`MEDIA_BASE`): Reading uses `googlebooks`
 
 ## Lockdown (Dec 2026)
 
-- **App only.** It answers only requests whose `Origin` is `https://ninaprojects.github.io` (`ALLOWED_ORIGINS`). Anything else gets 403 with no CORS header, including an address typed into a browser tab, which sends no Origin. To check it by hand, search from the app.
+- **App only.** It answers only requests whose `Origin` is `https://ninaprojects.github.io` (the web app) or `app://com.ninaprojects.spellcheck` (the iPhone app, `MediaSearch.origin`), both in `ALLOWED_ORIGINS`. Anything else gets 403 with no CORS header, including an address typed into a browser tab, which sends no Origin. To check it by hand, search from the app.
 - **Limit.** 30 searches a minute per internet address (`RATE_LIMIT`), then 429 until the minute is up. The app says "Search is not available right now" and still lets her use what she typed. The count lives in memory, so each Cloudflare instance counts on its own: blunt, but free and with no setup. A real rate limit binding needs a wrangler setup, which this Worker does not have.
 - **Cache.** Answers are remembered for a day (`CACHE_SECONDS`), in memory and in Cloudflare's cache where it works, so a repeat search never reaches Spotify, TMDb or Google twice and does not count toward the limit. Failed searches are not cached.
 - **What it does not stop:** a script can fake the Origin header. The limit and the cache are what keep that slow. The quotas are free, so the worst case is the Currently search failing for a while, not a bill.

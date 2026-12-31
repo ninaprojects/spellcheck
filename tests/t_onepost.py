@@ -1,4 +1,4 @@
-"""One post at a time (Dec 24, 2026): reactions, comments, vibes, brew answers and votes are saved entry by entry, so a screen that has
+"""One post at a time (Dec 24, 2026): reactions, comments, vibes, brew answers, votes and what you are into are saved entry by entry, so a screen that has
 not caught up cannot erase what the iPhone app saved. Same fake database as t_onetick.py: its line can drop, and a transaction starts
 from what the page last heard. Never touches the real database."""
 import os, sys, json, subprocess, tempfile
@@ -133,7 +133,24 @@ with sync_playwright() as pw:
     if os.environ.get('SHOT'): pg.evaluate("D.rx.Nina['f:y']={heart:true,r:['dead','hype','same','proud']};document.querySelector('.rxn').closest('div').outerHTML=rxHtml('f:y')"); pg.screenshot(path=os.environ['SHOT'])
     close('new reactions', pg)
 
-    whole = [w for ws in WR for w in ws if w['op'] == 'update' and any(k.split('/')[-1] in ('rx', 'cmt', 'vibe', 'qa', 'vote') for k in w['value'])]
-    ck('none of the five is ever written whole with update', not whole, whole[:2])
+    # what you are into: the iPhone app swaps the book while this screen, which has not caught up, swaps the show
+    def into(f, t, n): return {'f': f, 't': t, 'u': '', 'i': '', 's': '', 'at': '2026-12-%02dT18:00:00.000Z' % n}
+    def cur(): t = tree(); t['users']['uNina']['shared']['cur'] = J({'reading': {'t': 'Old book'}, 'listening': {'t': 'Old song'}, 'hist': [into('listening', 'Old song', 2), into('reading', 'Old book', 1)]}); return t
+    pg = open_app(br, cur()); pg.evaluate('__line(false)')
+    far(S+'cur', lambda r: (r.update({'reading': {'t': 'Phone book'}, 'later': 'kept'}), r['hist'].insert(0, into('reading', 'Phone book', 3))))
+    pg.evaluate("curSet('watching',{t:'Web show'})"); pg.evaluate("delete D.cur.Nina.listening;save('cur')")
+    pg.evaluate('__line(true)'); pg.wait_for_timeout(500); r = rec(pg, S+'cur')
+    ck("into: the iPhone's book, this screen's show, and the song cleared", (r['reading']['t'], r['watching']['t'], 'listening' in r, r['later']) == ('Phone book', 'Web show', False, 'kept'), r)
+    ck('into: every past update is there, newest first', [h['t'] for h in r['hist']] == ['Web show', 'Phone book', 'Old song', 'Old book'], r['hist'])
+    ck('into: the screen shows both too', pg.evaluate("[D.cur.Nina.reading.t,D.cur.Nina.hist.length]") == ['Phone book', 4])
+    ck('into: the old copy follows', rec(pg, O+'cur-Nina') == r, rec(pg, O+'cur-Nina')); close('into', pg)
+    for landed in (0, 1):
+        pg = open_app(br, cur()); pg.evaluate('l=>{window.__DROP=1;window.__LANDED=l;}', landed); pg.evaluate("curSet('reading',{t:'New book'})"); pg.wait_for_timeout(500)
+        ck(f'into, line dropped mid save ({landed}): the past update is there once', [h['t'] for h in rec(pg, S+'cur')['hist']] == ['New book', 'Old song', 'Old book'], rec(pg, S+'cur')); close('into dropped', pg)
+    pg = open_app(br, cur()); pg.evaluate("for(let i=0;i<70;i++)D.cur.Nina.hist.unshift({f:'reading',t:'b'+i,at:new Date(Date.UTC(2026,11,5,0,i)).toISOString()});save('cur')"); pg.wait_for_timeout(400); h = rec(pg, S+'cur')['hist']
+    ck('into: sixty past updates are kept, the newest', (len(h), h[0]['t'], h[-1]['t']) == (60, 'b69', 'b10'), (len(h), h[0], h[-1])); close('into sixty', pg)
+
+    whole = [w for ws in WR for w in ws if w['op'] == 'update' and any(k.split('/')[-1] in ('rx', 'cmt', 'vibe', 'qa', 'vote', 'cur') for k in w['value'])]
+    ck('none of the six is ever written whole with update', not whole, whole[:2])
     br.close()
 print(f'{checks-fails} of {checks} passed'); sys.exit(1 if fails else 0)
