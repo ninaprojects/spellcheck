@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5NH5AHa0LoFM1Iiz2t23bk6mgtjbJRyIBFW/1IyM5UU=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-r4ocH50keRB8pRcz5ko7q+OLgbvMVQ0hs1Az5N3ELJo=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1385,7 +1385,7 @@ async function newBoot(){
     for(const g of gids){const m=(await db.ref('groups/'+g+'/members').once('value')).val()||{};for(const x in m)if(!uids.includes(x))uids.push(x);
       let info={};try{info=(await db.ref('groups/'+g+'/info').once('value')).val()||{};}catch(e){}
       const mm=m[u.uid]||{};
-      gm.push({id:g,name:String(info.name||'').trim()||g,raw:typeof info.name==='string'?info.name:'',by:info.by||'',code:mm.code||'',seat:mm.seat||'',ats:Object.fromEntries(Object.keys(m).map(x=>[x,+(m[x]||{}).at||0])),uids:Object.keys(m).sort((a,b)=>(+(m[a]||{}).seat||9)-(+(m[b]||{}).seat||9))});}
+      gm.push({id:g,name:String(info.name||'').trim()||g,raw:typeof info.name==='string'?info.name:'',by:info.by||'',began:+info.at||0,code:mm.code||'',seat:mm.seat||'',ats:Object.fromEntries(Object.keys(m).map(x=>[x,+(m[x]||{}).at||0])),uids:Object.keys(m).sort((a,b)=>(+(m[a]||{}).seat||9)-(+(m[b]||{}).seat||9))});}
     const uidOf={[handle]:u.uid},people=[handle],names={};
     for(const x of uids){if(x===u.uid)continue;let n=null;try{n=(await db.ref('users/'+x+'/shared/name').once('value')).val();}catch(e){}
       n=typeof n==='string'?cleanName(n):'';if(!n)continue; // no name yet: their account is not finished
@@ -1395,7 +1395,7 @@ async function newBoot(){
     names[handle]=cleanName(mine);Object.assign(NAMES,names);
     NX.uid=u.uid;NX.gids=gids;NX.home=gids[0];NX.uidOf=uidOf;
     const nameOfUid={};for(const n in uidOf)nameOfUid[uidOf[n]]=n;
-    NX.groups=gm.map(g=>({id:g.id,name:g.name,raw:g.raw,by:g.by,code:g.code,seat:g.seat,uids:g.uids,people:g.uids.map(x=>nameOfUid[x]).filter(Boolean),
+    NX.groups=gm.map(g=>({id:g.id,name:g.name,raw:g.raw,by:g.by,began:g.began,code:g.code,seat:g.seat,uids:g.uids,people:g.uids.map(x=>nameOfUid[x]).filter(Boolean),
       joins:g.uids.filter(x=>x!==g.by&&nameOfUid[x]).map(x=>({u:x,p:nameOfUid[x],at:g.ats[x]}))}));
     if(!INVITES_ON)try{NX.admin=(await db.ref('admins/'+u.uid).once('value')).val()===true;}catch(e){} // who may invite while the hold is on
     me=handle;setPeople(people);DATA_NEW=true;
@@ -3390,34 +3390,59 @@ function viewCoven(){
   </div>`+nav()+voteSheet;
 }
 
-function pointsFor(p,from,to){
-  let pts=0,days=0;
+/* STANDINGS RULES (Nina, Dec 31, 2026; the iPhone app's Data/Race.swift does the same, so change both together). A day scores its first
+   three checks, 10 each, so 30 a day and 210 a week at most. Level on points: whoever has more checks is ahead. Still level: a tie.
+   The coven habit scores only in the coven's race. A group counts from the day it was started. Nothing here is saved. */
+const DAY_CHECKS=3;
+function raceGroup(){return standGroup()||myGroups()[0]||null;}
+function isCoven(g){return !g||g.id==='coven';}
+function raceStart(g){const k=!isCoven(g)&&g.began?dkey(new Date(g.began)):'';return k>SEASON_START?k:SEASON_START;}
+function pointsFor(p,from,to,g){
+  let pts=0,days=0,checks=0;
   let k=from;while(k<=to){
-    let day=false;const l=(D.log[p]||{})[k]||{};
-    for(const id in l){if(!l[id])continue;if(id.startsWith('_')){pts++;day=true;continue;}const f=findHabit(id);if(f&&f.p===p&&f.h.shared&&isDone(p,f.h,k)){pts++;day=true;}}
-    if(day)days++;k=addDays(k,1);
+    let n=0;const l=(D.log[p]||{})[k]||{};
+    for(const id in l){if(!l[id])continue;if(id.startsWith('_')){if(isCoven(g)||!id.startsWith('_coven_'))n++;continue;}const f=findHabit(id);if(f&&f.p===p&&f.h.shared&&isDone(p,f.h,k))n++;}
+    if(n)days++;checks+=n;pts+=Math.min(n,DAY_CHECKS);k=addDays(k,1);
   }
-  return {pts:pts*10,days};
+  return {pts:pts*10,days,checks};
+}
+/* Everyone in a group over some days, first to last. People level on points and checks share a rank. */
+function raceRows(g,from,to){
+  const st=raceStart(g),a=from>st?from:st;
+  const rows=(g?g.people:PEOPLE).map(p=>({p,...pointsFor(p,a,to,g)})).sort((a,b)=>b.pts-a.pts||b.checks-a.checks||b.days-a.days||hash(a.p)-hash(b.p));
+  for(const r of rows)r.rank=1+rows.filter(x=>x.pts>r.pts||x.pts===r.pts&&x.checks>r.checks).length;
+  return rows;
+}
+/* A Standings season ends with the real one: the next begins on the Monday on or after the equinox or solstice, so no week is split. The first
+   runs from Nov 5, 2026 to March 2027. Named in Pacific standard time, so it turns the same day for everyone. SEASON_START itself never moves:
+   streaks and the brew count from it. The day comes from Meeus, Astronomical Algorithms, chapter 27, mean values. */
+function sunTurn(y,q){
+  const c=[[2451623.80984,365242.37404,.05169],[2451716.56767,365241.62603,.00325],[2451810.21715,365242.01767,-.11575],[2451900.05952,365242.74049,-.06223]][q],t=(y-2000)/1000;
+  return new Date((c[0]+c[1]*t+c[2]*t*t-2440587.5)*86400000-28800000).toISOString().slice(0,10);
+}
+function raceSeason(k){
+  let from=SEASON_START;
+  for(let y=2027;;y++)for(let q=0;q<4;q++){const d=sunTurn(y,q),w=weekStart(d),m=w===d?w:addDays(w,7);if(m>k)return from;from=m;}
 }
 function viewStandings(){
   const t=todayK();const week=ui.standMode==='week';
-  const from=week?weekStart(t):SEASON_START;const to=week?addDays(weekStart(t),6)<t?addDays(weekStart(t),6):t:t;
-  const seasonDays=Math.max(1,Math.round((parse(t)-parse(SEASON_START))/86400000)+1);
-  const sg=standGroup();
-  const rows=(sg?sg.people:PEOPLE).map(p=>{const r=pointsFor(p,from,to);const sh=sharedHabits(p);const best=sh.length?Math.max(...sh.map(h=>streak(p,h))):0;
-    const dots=[];if(week){for(let i=0;i<7;i++){const k=addDays(weekStart(t),i);dots.push(k<=t&&pointsFor(p,k,k).days>0);}}
-    return {p,pts:r.pts,days:r.days,best,dots};}).sort((a,b)=>b.pts-a.pts||b.days-a.days||hash(a.p)-hash(b.p));
-  const gap=rows[0].pts-rows[1].pts;
-  const cap=rows[0].pts===0?'Nobody has scored yet. Somebody has to go first.':gap===0?`${esc(named(rows[0].p))} and ${esc(named(rows[1].p))} are tied. Nobody is keeping score. Everybody is keeping score.`:`${esc(named(rows[0].p))} leads by ${gap}. Nobody is keeping score. Everybody is keeping score.`;
+  const sg=standGroup(),rg=raceGroup(),st=raceStart(rg);
+  const open=week?weekStart(t):raceSeason(t),from=open>st?open:st;
+  const seasonDays=Math.max(1,Math.round((parse(t)-parse(from))/86400000)+1);
+  const rows=raceRows(rg,from,t).map(r=>{const p=r.p,sh=sharedHabits(p);const best=sh.length?Math.max(...sh.map(h=>streak(p,h))):0;
+    const dots=[];if(week){for(let i=0;i<7;i++){const k=addDays(weekStart(t),i);dots.push(k<=t&&k>=from&&pointsFor(p,k,k,rg).days>0);}}
+    return {...r,best,dots};});
+  const gap=rows.length>1?rows[0].pts-rows[1].pts:rows[0].pts,more=rows.length>1?rows[0].checks-rows[1].checks:0;
+  const cap=rows[0].pts===0?'Nobody has scored yet. Somebody has to go first.':gap===0&&more?`${esc(named(rows[0].p))} leads. Same points as ${esc(named(rows[1].p))}, ${more} more ${more>1?'checks':'check'}. Nobody is keeping score. Everybody is keeping score.`:gap===0?`${esc(named(rows[0].p))} and ${esc(named(rows[1].p))} are tied. Nobody is keeping score. Everybody is keeping score.`:`${esc(named(rows[0].p))} leads by ${gap}. Nobody is keeping score. Everybody is keeping score.`;
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
   ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button class="on">Standings</button><button data-go="photos">Photos</button></div>
   ${groupRow('standg',sg,false)}
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
-  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+esc(r.p)}" aria-label="${esc(named(r.p))}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+esc(r.p)}" style="text-decoration:none;color:inherit;display:block">${esc(named(r.p))}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
+  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${r.rank}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+esc(r.p)}" aria-label="${esc(named(r.p))}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+esc(r.p)}" style="text-decoration:none;color:inherit;display:block">${esc(named(r.p))}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
   <div class="h2" style="font-size:15px">${cap}</div>
-  <div class="small">Points are just for fun. Showed up counts any day you did one thing. Only shared habits, the coven habit and the spell count, so private habits stay private.</div></div>`+nav();
+  <div class="small">Points are just for fun. The first three things you do each day score, and more than that breaks a tie. Showed up counts any day you did one thing. Only shared habits${isCoven(rg)?', the coven habit':''} and the spell count, so private habits stay private.</div></div>`+nav();
 }
 
 /* ---------- Habits tab: Your habits and Overall (both show only you) ---------- */
