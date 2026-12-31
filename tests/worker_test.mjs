@@ -966,6 +966,27 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
   await run('2026-12-30T04:00:00Z'); S('Lauren', 'log', { [DAY]: { m: 1 } }); await run('2026-12-30T05:30:00Z');
   check('local date: everyone is in still counts for the day that is ending', pushes.filter(x => lines('ALL').includes(x.title)).length === 4, pushes);
 
+  // The weekly vote and its shared habit belong to the coven only, for now (Nina, Dec 24, 2026)
+  {
+    const HABIT = W.H3_VOTE_NAMES.walk, WEEK = '2026-12-28', tick = { [DAY]: { ['_coven_' + WEEK]: 1 } };
+    const votes = who => { for (const p of who) root.groups.coven.data[UIDS[p]] = { vote: JSON.stringify({ [WEEK]: 'walk' }) }; };
+    const of = k => pushes.filter(x => x.k === k).map(x => x.to).sort().join();
+    const inp = x => COPY.INP.some(l => l.body.replace(/\{who\}/g, 'Nina') === x.body);
+    world(); votes(['Nina', 'Lauren']); await run('2026-12-28T01:00:00Z'); await run('2026-12-28T02:10:00Z');
+    check('coven vote: the Sunday reminder goes to the coven only', of('vote') === 'Carolina,Kellye', pushes);
+    await run('2026-12-28T17:00:00Z');
+    check('coven vote: so does the result', of('result') === 'Carolina,Kellye,Lauren,Nina', pushes);
+    await run(T); S('Nina', 'log', tick); await run(min(1));
+    const named = pushes.filter(x => x.body.includes(HABIT)), rest = pushes.filter(x => !x.body.includes(HABIT));
+    check('coven habit: the coven hears what Nina did, Lauren (in both groups) too', named.map(x => x.to).sort().join() === 'Carolina,Kellye,Lauren', pushes);
+    check('coven habit: sagechicks hear Nina is in, never what it was', rest.map(x => x.to).sort().join() === 'Erin,Olivia' && rest.every(x => x.title === 'Nina is in ✦' && inp(x)), pushes);
+    await run(min(2)); check('coven habit: said once', pushes.length === 0, pushes);
+    world(); votes(['Nina']); P('Nina', 'notif', { quiet: false, activity: true }); await run(T); S('Nina', 'log', tick); await run(min(1));
+    check('coven habit, Tell friends I\'m in off: only the coven hears', to() === 'Carolina,Kellye,Lauren', pushes);
+    world(); votes(['Nina']); await run(T); S('Erin', 'log', { [DAY]: { m: 1 } }); await run(min(1)); S('Nina', 'log', { [DAY]: { m: 1, ['_coven_' + WEEK]: 1 } }); await run(min(2));
+    check('coven habit: a shared habit is still named to everyone', to() === 'Carolina,Erin,Kellye,Lauren,Olivia'.split(',').filter(x => x !== 'Lauren').join() && pushes.every(x => /Move/.test(x.body)), pushes);
+  }
+
   // Sized lines
   check('group size: four stays as written, others get their number', W.sized({ title: 'All four showed up ✦', body: 'All four of us did something today.' }, 4).title === 'All four showed up ✦'
     && W.sized({ title: 'All four showed up ✦', body: 'All four of us did it.' }, 5).body === 'All five of us did it.' && W.sized({ title: 'All four showed up ✦', body: 'Seven days, four witches.' }, 2).title === 'Both showed up ✦');
