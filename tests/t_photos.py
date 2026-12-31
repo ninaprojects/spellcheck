@@ -94,5 +94,18 @@ with sync_playwright() as pw:
         if w==390:
             page.wait_for_timeout(900); page.screenshot(path='/tmp/shots/photos390.png',full_page=True)
         ctx.close()
+    # A browser that answers with a PNG when asked for a JPEG (a 4.2 MB photo was saved that way on Dec 11 2026)
+    noise=os.path.join(tmp,'noise.png'); Image.frombytes('RGB',(1600,1200),os.urandom(1600*1200*3)).save(noise)
+    PNG="const real=HTMLCanvasElement.prototype.toDataURL;let asked=0;HTMLCanvasElement.prototype.toDataURL=function(t,q){return %s?real.call(this,t,q):real.call(this,'image/png')};"
+    for name,cond in (('always answers with a PNG','false'),('answers with a PNG once','asked++>0')):
+        ctx=b.new_context(viewport={'width':390,'height':800}); page=ctx.new_page()
+        page.route('**/*',lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+        page.add_init_script(INIT); page.add_init_script(PNG%cond)
+        page.goto('file://'+os.path.abspath(APP)+'#photos'); page.wait_for_selector('.pill[data-act=picadd]')
+        page.click('.pill[data-act=picadd]'); page.set_input_files('#ps-lib',noise); page.wait_for_selector('#picsheet .prev',timeout=60000)
+        full,thumb=page.evaluate("[PicSheet.st.data,PicSheet.st.thumb]")
+        ck(f'a phone that {name}: the photo still loads, under the limit',full.startswith('data:image/') and len(full)<2000000 and len(thumb)<400000)
+        if cond!='false': ck(f'a phone that {name}: asked again, it is a full size JPEG',full.startswith('data:image/jpeg') and page.evaluate("new Promise(r=>{const i=new Image();i.onload=()=>r(i.width);i.src=PicSheet.st.data})")==1600)
+        ctx.close()
     b.close()
 print(f'{checks-fails}/{checks} checks passed'); raise SystemExit(1 if fails else 0)
