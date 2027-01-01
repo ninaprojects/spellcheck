@@ -1,4 +1,4 @@
-"""Standings rules (Nina, Dec 31, 2026; index.html). The first three checks a day score, 10 each. Level on points, more checks is ahead;
+"""Standings rules (Nina, Dec 31, 2026; index.html). The first check of a day scores 20, the next two 5 each. Level on points, more checks is ahead;
 still level is a tie. The coven habit scores only in the coven. A group counts from the day it was started. A season ends on the Monday
 on or after the equinox or solstice, the first one in March 2027. The iPhone app's Data/Race.swift follows the same rules."""
 import os, datetime
@@ -37,9 +37,10 @@ with sync_playwright() as pw:
         ev("for(let i=0;i<7;i++)put('Lauren',addDays('2026-12-14',i),5)")
         ck(f'{w} 210 is the most a week can score', ev("pointsFor('Lauren','2026-12-14','2026-12-20').pts") == 210)
 
-        ev("put('Kellye','2026-12-21',2);put('Kellye','2026-12-22',1)")
+        ck(f'{w} the first check of a day is 20, then 5 and 5', ev("[0,1,2,3,4].map(n=>(put('Carolina','2026-12-22',n),pointsFor('Carolina','2026-12-22','2026-12-22').pts))") == [0, 20, 25, 30, 30]); ev("D.log.Carolina={}")
+        ev("put('Kellye','2026-12-21',3)")
         r = ev("raceRows(null,'2026-12-21',todayK()).map(x=>[x.p,x.pts,x.checks,x.rank])")
-        ck(f'{w} level on points: more checks is ahead, not more days', r[0] == ['Nina', 30, 5, 1] and r[1] == ['Kellye', 30, 3, 2] and [x[3] for x in r[2:]] == [3, 3], r)
+        ck(f'{w} level on points: more checks is ahead', r[0] == ['Nina', 30, 5, 1] and r[1] == ['Kellye', 30, 3, 2] and [x[3] for x in r[2:]] == [3, 3], r)
         t = text()
         ck(f'{w} the page says why', 'Nina leads. Same points as Kellye, 2 more checks.' in t, t)
         ck(f'{w} nothing is wider than the phone', ev('document.documentElement.scrollWidth<=innerWidth'))
@@ -50,7 +51,7 @@ with sync_playwright() as pw:
         ev("put('Nina','2026-12-22',1,{'_coven_2026-12-21':1,'_spell_2026-12-21':1})")
         g = "{id:'sage',began:new Date(2026,11,22,15).getTime(),people:['Nina','Kellye']}"
         ck(f'{w} the coven habit scores in the coven', ev("pointsFor('Nina','2026-12-22','2026-12-22').pts") == 30)
-        ck(f'{w} but not in another group, where the spell still does', ev(f"pointsFor('Nina','2026-12-22','2026-12-22',{g}).pts") == 20)
+        ck(f'{w} but not in another group, where the spell still does', ev(f"pointsFor('Nina','2026-12-22','2026-12-22',{g}).pts") == 25)
         ck(f'{w} a coven habit alone is no day in another group', ev(f"(put('Nina','2026-12-23',0,{{'_coven_2026-12-21':1}}),pointsFor('Nina','2026-12-23','2026-12-23',{g}).days)") == 0)
         ev("put('Kellye','2026-12-21',5)")
         ck(f'{w} a group counts from the day it was started', ev(f"raceStart({g})") == '2026-12-22' and ev(f"raceRows({g},'2026-12-21',todayK()).find(x=>x.p==='Kellye').pts") == 30)

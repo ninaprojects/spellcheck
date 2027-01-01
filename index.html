@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-amgT+x+KnW6hqBi5+1hneXpKgfQmNBk5qTSZKk7vByw=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-7qN7ssnih61H4Uq+DWkR6OLrUdS3xntsRduFIBJyMqg=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -3398,7 +3398,7 @@ function viewCoven(){
 }
 
 /* STANDINGS RULES (Nina, Dec 31, 2026; the iPhone app's Data/Race.swift does the same, so change both together). A day scores its first
-   three checks, 10 each, so 30 a day and 210 a week at most. Level on points: whoever has more checks is ahead. Still level: a tie.
+   three checks, 20 for the first and 5 for each of the next two, so 30 a day and 210 a week at most, and showing up beats a few big days. Level on points: whoever has more checks is ahead. Still level: a tie.
    The coven habit scores only in the coven's race. A group counts from the day it was started. Nothing here is saved. */
 const DAY_CHECKS=3;
 function raceGroup(){return standGroup()||myGroups()[0]||null;}
@@ -3409,9 +3409,9 @@ function pointsFor(p,from,to,g){
   let k=from;while(k<=to){
     let n=0;const l=(D.log[p]||{})[k]||{};
     for(const id in l){if(!l[id])continue;if(id.startsWith('_')){if(isCoven(g)||!id.startsWith('_coven_'))n++;continue;}const f=findHabit(id);if(f&&f.p===p&&f.h.shared&&isDone(p,f.h,k))n++;}
-    if(n)days++;checks+=n;pts+=Math.min(n,DAY_CHECKS);k=addDays(k,1);
+    if(n)days++;checks+=n;pts+=n?20+5*(Math.min(n,DAY_CHECKS)-1):0;k=addDays(k,1);
   }
-  return {pts:pts*10,days,checks};
+  return {pts,days,checks};
 }
 /* Everyone in a group over some days, first to last. People level on points and checks share a rank. */
 function raceRows(g,from,to){
@@ -3461,7 +3461,7 @@ function viewStandings(){
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
   <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${r.rank}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+esc(r.p)}" aria-label="${esc(named(r.p))}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+esc(r.p)}" style="text-decoration:none;color:inherit;display:block">${esc(named(r.p))}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
   <div class="h2" style="font-size:15px">${cap}</div>
-  <div class="small">Points are just for fun. The first three things you do each day score, and more than that breaks a tie. Showed up counts any day you did one thing. Only shared habits${isCoven(rg)?', the coven habit':''} and the spell count, so private habits stay private.</div></div>`+nav();
+  <div class="small">Points are just for fun. The first thing you do each day scores 20, the next two 5 each, and more than that breaks a tie. Showed up counts any day you did one thing. Only shared habits${isCoven(rg)?', the coven habit':''} and the spell count, so private habits stay private.</div></div>`+nav();
 }
 
 /* ---------- Habits tab: Your habits and Overall (both show only you) ---------- */
