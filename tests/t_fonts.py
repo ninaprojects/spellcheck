@@ -35,8 +35,7 @@ with sync_playwright() as pw:
             ck(f'{w} brew question in Instrument Serif',p.evaluate("getComputedStyle(document.querySelector('.brewcard .bq')).fontFamily").startswith('"Instrument Serif"'))
             p.click('[data-act=brewopen]'); p.wait_for_timeout(200); bad=p.evaluate(NOTO); ck(f'{w} brew open has no Noto',not bad,bad)
         p.evaluate("location.hash='#coven'"); p.wait_for_timeout(250)
-        if p.locator('[data-act=reopen]').count():
-            p.click('[data-act=reopen]'); p.wait_for_timeout(200); bad=p.evaluate(NOTO); ck(f'{w} vote sheet has no Noto',not bad,bad)
+        bad=p.evaluate(NOTO); ck(f'{w} Coven has no Noto',not bad,bad)
         ck(f'{w} no sideways scroll',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         ctx.close()
 print(f't_fonts.py: {checks} checks, {fails} failed'); raise SystemExit(1 if fails else 0)

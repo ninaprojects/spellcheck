@@ -36,9 +36,16 @@ let DEVICES = {}; // key -> { web: {t}, ios: {t, can} }
 const isNew = () => MODE === 'new';
 const nm = p => NAMES[p] || p;
 const groupsOf = p => GROUPS.filter(g => g.people.includes(p));
-// Only the coven has the weekly vote and its shared habit for now (Nina, Dec 24, 2026: hidden for sagechicks until they are built).
-const hasVote = g => g.id === 'coven';
-const homeOf = p => groupsOf(p)[0] || { id: '', people: [p] }; // the first group she joined: the vote, its result and the recap
+// Every group has its own weekly vote and shared habit (Nina, Jan 1, 2027): one tap counts in every group someone is in, each group
+// counts only its own people. A group of one has nobody to vote with.
+const hasVote = g => g.id === 'coven' || g.people.length > 1;
+const homeOf = p => groupsOf(p)[0] || { id: '', people: [p] }; // the coven, else the first group someone joined: the recap
+// Everyone's votes in one group, as {person: {week: pick}}. The old source only knows the coven's.
+async function votesIn(g) {
+  const out = {};
+  for (const p of g.people) out[p] = (await readKey('h3-vote-' + p + (isNew() ? '@' + g.id : ''))) || {};
+  return out;
+}
 const matesOf = p => uniq(groupsOf(p).flatMap(g => g.people)).filter(x => x !== p);
 const mates = (a, b) => a === b || groupsOf(a).some(g => g.people.includes(b));
 // A line written for four, said for a group of another size ("All four of us" becomes "All five of us", or "Both of us").
@@ -249,7 +256,8 @@ async function loadWorld(env) {
     cache.set('h3-sched-' + p, parseText(Q.sched));
     cache.set('up-' + p, parseText(S.up) || {});
     cache.set('recal-notif-prefs:' + p, parseText(Q.notif));
-    const home = Object.keys(at[u]).sort((a, b) => at[u][a] - at[u][b])[0];
+    const home = at[u].coven !== undefined ? 'coven' : Object.keys(at[u]).sort((a, b) => at[u][a] - at[u][b])[0];
+    for (const g in at[u]) cache.set('h3-vote-' + p + '@' + g, parseText((((rawGroups[g] || {}).data || {})[u] || {}).vote));
     cache.set('h3-vote-' + p, parseText((((rawGroups[home] || {}).data || {})[u] || {}).vote));
     const push = Q.push && typeof Q.push === 'object' ? Q.push : {}, d = devices[p] = {};
     for (const k of ['web', 'ios']) { const x = parseText(push[k]); if (x && typeof x.t === 'string' && x.t) d[k] = { t: x.t, can: Array.isArray(x.can) ? x.can : [] }; }
@@ -267,10 +275,10 @@ async function loadWorld(env) {
       }
     }
   }
-  // each person's home group first
+  // the coven first, then by when the group started
   const out = groups.map(g => ({ id: g.id, people: g.uids.map(keyOf) }));
   const joined = Object.fromEntries(uids.map(u => [keyOf(u), at[u]]));
-  out.sort((a, b) => Math.min(...a.people.map(p => joined[p][a.id])) - Math.min(...b.people.map(p => joined[p][b.id])));
+  out.sort((a, b) => (b.id === 'coven') - (a.id === 'coven') || Math.min(...a.people.map(p => joined[p][a.id])) - Math.min(...b.people.map(p => joined[p][b.id])));
   return { people, groups: out, uid, names, devices, cache };
 }
 async function readRange(a, b) {
@@ -613,12 +621,20 @@ export function h3Showed(habits, log, k, votesBy, people = PEOPLE) { const s = h
 function h3First(habits, log, k, votesBy, people = PEOPLE) {
   const l = log[k] || {};
   for (const h of habits) if (h.shared && !h.archived && h3Done(h, log, k)) return { name: h.name, hid: h.id };
+  let out = null;
   for (const id of Object.keys(l)) {
     if (!l[id]) continue;
-    if (id.startsWith('_coven_')) return { name: H3_VOTE_NAMES[h3CovenHabit(votesBy, id.slice(7), people)] || 'the coven habit', coven: true };
+    if (id.startsWith('_coven_')) { // _coven_<week>, or _coven_<week>:<group> for any other group
+      const [wk, gid = 'coven'] = id.slice(7).split(':'), g = GROUPS.find(x => x.id === gid);
+      const votes = (votesBy['@'] || {})[gid] || votesBy, name = H3_VOTE_NAMES[h3CovenHabit(votes, wk, g ? g.people : people)] || 'the coven habit';
+      if (!out) out = { name, coven: {} };
+      out.coven[gid] = name; // who may hear it: only the people of that group
+      continue;
+    }
+    if (out) continue;
     if (id.startsWith('_spell_')) return { name: 'the moon spell', spell: true };
   }
-  return null;
+  return out;
 }
 // Any tick counts as showing up, a private one too (Nina, Dec 18, 2026; on with the new source). Friends learn that something was
 // done, never what. all is every habit, archived ones included, because a tick made before archiving still counts.
@@ -813,15 +829,16 @@ export async function habitsRun(env, now, opts = {}) {
         const finish = () => markDone(job, person, date);
         const home = homeOf(person), wk = date + home.id;
         let winner = null, recap = null, brewQ = null, spell = null;
-        if ((job === 'h3vote' || job === 'h3result') && !hasVote(home)) { finish(); continue; }
+        const voting = job === 'h3vote' || job === 'h3result' ? groupsOf(person).filter(hasVote) : null;
+        if (voting && !voting.length) { finish(); continue; }
         if (job === 'h3result') {
-          if (!(wk in winners)) {
-            const votes = {};
-            for (const p of home.people) { const v = (await readKey('h3-vote-' + p)) || {}; if (v[date]) votes[p] = v[date]; }
-            winners[wk] = h3Winner(votes, date);
+          // one push, whatever the number of groups: the groups that agree say it once, two that split are both named
+          for (const g of voting) if (!((date + g.id) in winners)) {
+            const all = await votesIn(g);
+            winners[date + g.id] = h3Winner(Object.fromEntries(g.people.filter(p => all[p][date]).map(p => [p, all[p][date]])), date);
           }
-          winner = winners[wk];
-          if (!winner) { console.log('Nobody voted for the week of', date, ', no result push.'); finish(); continue; }
+          winner = uniq(voting.map(g => winners[date + g.id]).filter(Boolean));
+          if (!winner.length) { console.log('Nobody voted for the week of', date, ', no result push.'); finish(); continue; }
         }
         if (job === 'h3recap') { if (home.people.length < 2) { finish(); continue; } if (!(wk in recaps)) recaps[wk] = await h3RecapStats(date, home.people); recap = recaps[wk]; }
         if (job === 'h3spell') { // the day the Moon turns, at 5pm, for anyone who has not done this week's spell (Nina, Dec 23, 2026)
@@ -908,15 +925,17 @@ export async function habitsRun(env, now, opts = {}) {
           msg = { ...h3Fill(sized(line, home.people.length), { name: nm(person), days: recap.days, brews: recap.brews, rx: recap.rx }, date), target: 'standings' };
         } else if (job === 'h3vote') {
           const nextWeek = h3Add(date, 7 - h3Wd(date));
-          const v = (await readKey('h3-vote-' + person)) || {};
-          if (v[nextWeek]) { finish(); continue; }
+          let voted = false; // one tap counts in every group, so one vote anywhere is enough
+          for (const g of voting) if ((await votesIn(g))[person][nextWeek]) voted = true;
+          if (voted) { finish(); continue; }
           const line = pickFresh(copy.V, mem.V, date + person + 'V');
           take('V', line);
           msg = { ...h3Fill(line, { name: nm(person) }, date + person), target: 'vote' };
         } else {
-          const line = pickFresh(copy.R, mem.R, date + 'R');
+          const two = winner.length > 1 ? copy.R.filter(l => l.body.startsWith('{habit} won')) : []; // the line that reads right for two
+          const line = pickFresh(two.length ? two : copy.R, mem.R, date + 'R');
           take('R', line);
-          msg = { ...h3Fill(line, { name: nm(person), habit: H3_VOTE_NAMES[winner] || winner }, date), target: 'today:coven' };
+          msg = { ...h3Fill(line, { name: nm(person), habit: joinNames(winner.map(x => H3_VOTE_NAMES[x] || x)) }, date), target: 'today:coven' };
         }
         const tok = await addrFor(person, job);
         if (!tok) { finish(); continue; }
@@ -961,11 +980,10 @@ async function socialEvents(st, ...rest) {
   return socialLook(await loadCopy(), st, ...rest);
 }
 async function socialLook(copy, st, date, now, prefsOf, local) {
-  const habitsBy = {}, logBy = {}, votesBy = {}, rxBy = {}, qaBy = {}, curBy = {}, shrBy = {}, picBy = {}, vibeBy = {};
+  const habitsBy = {}, logBy = {}, rxBy = {}, qaBy = {}, curBy = {}, shrBy = {}, picBy = {}, vibeBy = {};
   for (const p of PEOPLE) {
     habitsBy[p] = (await readKey('h3-habits-' + p)) || {};
     logBy[p] = (await readKey('h3-log-' + p)) || {};
-    votesBy[p] = (await readKey('h3-vote-' + p)) || {};
     rxBy[p] = (await readKey('h3-rx-' + p)) || {};
     qaBy[p] = (await readKey('h3-qa-' + p)) || {};
     curBy[p] = (await readKey('h3-cur-' + p)) || {};
@@ -981,7 +999,9 @@ async function socialLook(copy, st, date, now, prefsOf, local) {
   const soc = st.soc = st.soc || {};
   const first = !soc.init;
   const dayOf = p => (isNew() ? local[p].date : date); // her own date; the old source stays on Pacific, as it always was
-  const showed = (p, k) => h3First(list(p), logBy[p], k, votesBy, homeOf(p).people);
+  const votes = { '@': {} }; // by group
+  for (const g of GROUPS) votes['@'][g.id] = await votesIn(g);
+  const showed = (p, k) => h3First(list(p), logBy[p], k, votes);
   // Whether she showed up on a day: the habit friends may know about, or {} when all of it is private (new source only).
   const upOn = (p, k) => showed(p, k) || (isNew() && h3Any(Object.values(habitsBy[p]).filter(Boolean), logBy[p], k) ? {} : null);
   // Per person records of what went out: the last date for "is in" (din), brew answers (dqa) and milestones (dmile, by
@@ -1062,15 +1082,19 @@ async function socialLook(copy, st, date, now, prefsOf, local) {
   // (Nina, Dec 18, 2026). soc.inb[person] = { at: when the last one went, held: [{p, k}] }.
   soc.inb = soc.inb || {};
   const covered = (to, p) => allIn.some(g => g.people.includes(to) && g.people.includes(p)); // "everyone is in" already says it
-  const sendIn = async (to, p, k, hide) => {
+  const sendIn = async (to, p, k, hide, as) => {
     const s = hide ? null : showed(p, k);
-    if (s && s.coven) { // only the coven hears what the coven habit is; other friends hear that she is in, like a private tick
-      const g = homeOf(p), out = to.filter(x => !hasVote(g) || !g.people.includes(x));
+    if (s && s.coven && !as) { // a group's habit is named only to that group; other friends hear that someone is in, like a private tick
+      const heard = new Map(), out = [];
+      for (const x of to) {
+        const g = GROUPS.find(g => s.coven[g.id] && g.people.includes(x) && g.people.includes(p));
+        if (!g) out.push(x); else heard.set(s.coven[g.id], (heard.get(s.coven[g.id]) || []).concat(x));
+      }
       if (out.length && (await prefsOf(p)).quiet !== false) await sendIn(out, p, k, true);
-      to = to.filter(x => !out.includes(x));
-      if (!to.length) return;
+      for (const [name, who] of heard) await sendIn(who, p, k, false, name);
+      return;
     }
-    const what = s && s.name;
+    const what = as || (s && s.name);
     const seed = k + p + 'IN' + (hide ? 'P' : '');
     const memKey = sendIn.lines = sendIn.lines || {};
     const line = memKey[seed] = memKey[seed] || pickG(what ? 'IN' : 'INP', seed, null, p); // everyone hears the same line
