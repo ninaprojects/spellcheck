@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-JnFQA9s9BlX4D3TSJZFKyCPFF3xNdo6tmH0ley2nPBk=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-SEY1KcunKKP9M6h4UVYksGwHsZbQ1aqWRwaX7Rna6ok=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -699,18 +699,22 @@ body{word-spacing:.02em}
 .phwrap .fbadge{width:30px;height:30px;right:2px;bottom:6px}.phwrap .fbadge svg{width:20px;height:20px}
 .mehead .phbig.notme{background:var(--surface);color:var(--text)}
 /* vote card */
-.wkbox{border:1px solid var(--plum);border-radius:20px;padding:14px 12px 12px;background:linear-gradient(#FFF3D6,#FFEEF5);color:#1E1830}
-.wkbox .h2{font:400 22px/1.1 'Instrument Serif',Georgia,serif;padding:0 4px}
-.wkpicks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
+.wkbox{box-sizing:border-box;border:1px solid var(--plum);border-radius:18px;padding:10px 12px 9px;background:linear-gradient(#FFF3D6,#FFEEF5);color:#1E1830}
+.wkbox .h2{font:400 20px/1.1 'Instrument Serif',Georgia,serif;padding:0 2px}
+.wkpicks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
 .wkpick{display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;color:inherit;min-width:0;touch-action:manipulation}
-.vo{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;transition:box-shadow .2s}
-.wkpick .hico{background:none;border:0}
-.wkpick.on .vo{box-shadow:inset 0 0 0 2px var(--plum)}
-.vf{display:flex;height:24px;margin-top:-12px;position:relative}
-.vf .av{width:24px;height:24px;font-size:14px;margin:0 0 0 -4px;border:1px solid #D9CBB8;overflow:hidden;flex:none}.vf .av:first-child{margin-left:0}.vf .av.more{font-size:10px}
+.vo{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;position:relative;flex:none;transition:box-shadow .2s}
+.vo .hico{background:none;border:0;width:auto;height:auto}
+.vo.on{box-shadow:inset 0 0 0 2px var(--plum)}
+.vf{position:absolute;right:-9px;bottom:-4px;display:flex}
+.vf .av{width:20px;height:20px;font-size:12px;margin:0 0 0 -4px;border:1px solid #D9CBB8;overflow:hidden;flex:none}.vf .av:first-child{margin-left:0}.vf .av.more{font-size:9px}
 .vf .av.mine{box-shadow:0 0 0 2px var(--yellow);z-index:1}
-.vs1{font-size:12px;font-weight:500;margin-top:5px}
-.wksay{font-size:13px;line-height:1.35;color:#6B6560;text-align:center;margin-top:10px;min-height:42px}.wksay b{display:block;font:italic 400 18px/1.25 'Instrument Serif',Georgia,serif;color:#1E1830}
+.vs1{font-size:12px;font-weight:500;margin-top:4px}
+/* once you have voted: one slim line, and a tap on it opens the picks again */
+.wkline{width:100%;min-height:52px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-family:inherit;touch-action:manipulation}
+.wkline .wy{min-width:0;font:400 18px/1.05 'Instrument Serif',Georgia,serif}.wkline small{display:block;font:400 12px/1.2 'Instrument Sans',sans-serif;color:#6B6560;margin-bottom:1px}
+.wkline .wr{display:flex;gap:5px;flex:none}.wkline .vo{width:34px;height:34px}.wkline .vo svg{width:17px;height:17px}
+.wkline .vf{right:-5px;bottom:-5px}.wkline .vf .av{width:18px;height:18px;font-size:11px}.wkline .vf .av.more{font-size:9px}
 /* feed */
 .feed b,.cmt b{font-weight:500}
 .rx button{min-width:44px;min-height:44px;border-radius:999px;background:none}
@@ -751,7 +755,7 @@ nav a[data-tab=today].on{background:rgba(242,141,182,.24);color:#FFD3E5}
 nav a[data-tab=coven].on{background:rgba(142,120,200,.34);color:#E4DAFA}
 nav a[data-tab=habits].on{background:rgba(79,181,165,.26);color:#BDEDE4}
 nav a[data-tab=me].on{background:rgba(233,199,122,.24);color:#F8E4B4}
-.wkbox{background:var(--surface);color:var(--text)}.vo{background:rgba(255,255,255,.08)}.wksay{color:var(--sec)}.wksay b{color:var(--text)}.tk{color:#E9C77A}}
+.wkbox{background:var(--surface);color:var(--text)}.vo{background:rgba(255,255,255,.08)}.wkline small{color:var(--sec)}.tk{color:#E9C77A}}
 /* glassier: clearer pane, lit top edge, tinted glass capsule */
 nav{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 48%,rgba(255,255,255,.34));-webkit-backdrop-filter:blur(9px) saturate(230%);backdrop-filter:blur(9px) saturate(230%);border-color:rgba(255,255,255,.7);box-shadow:inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.7),inset 0 -8px 14px rgba(255,255,255,.28),0 0 0 .5px rgba(30,24,48,.14),0 12px 30px rgba(30,24,48,.22)}
 nav a{color:#332D49}
@@ -3429,13 +3433,15 @@ function groupsList(){
   const g={};PEOPLE.forEach(p=>myHabits(p).forEach(h=>{if(h.groupId&&h.shared){(g[h.groupId]=g[h.groupId]||[]).push({p,h});}}));
   return Object.values(g);
 }
-const capVotes=vs=>vs.length>3?[vs.slice(0,2),vs.length-2]:[vs,0];
+const capVotes=(vs,n)=>vs.length>n?[vs.slice(0,n-1),vs.length-n+1]:[vs,0];
 function viewCoven(){
   const t=todayK();const votes=votesSeen(votingWeek(t));const mine=votes[me],mo=VOTE_OPTIONS.find(o=>o.id===mine);
-  const picks=VOTE_OPTIONS.map(o=>{
-    const vs=PEOPLE.filter(p=>p!==me&&votes[p]===o.id),[show,more]=capVotes(vs),on=mine===o.id;
-    return `<button class="wkpick${on?' on':''}" role="radio" aria-checked="${on}" aria-label="${esc(o.name)}. ${vs.length||on?esc(list(on?vs.concat(me):vs)):'Nobody yet'}" data-act="vote" data-id="${esc(o.id)}"><span class="vo">${iconEx(optIcon(o.id),'sm')}</span><span class="vf">${show.map(x=>`<span class="av">${avatarInner(x)}</span>`).join('')}${more?`<span class="av more">+${more}</span>`:''}${on?`<span class="av mine">${avatarInner(me)}</span>`:''}</span><span class="vs1">${esc(o.s)}</span></button>`;
-  }).join('');
+  const slim=!!mo&&!ui.votePick,on=o=>mine===o.id,whos=o=>{const vs=PEOPLE.filter(p=>p!==me&&votes[p]===o.id);return on(o)?vs.concat(me):vs;};
+  const spot=o=>{const [show,more]=capVotes(whos(o).filter(p=>p!==me),slim?(on(o)?1:2):2); // a slim circle has room for two faces, an open one for three
+    return `<span class="vo${on(o)?' on':''}">${iconEx(optIcon(o.id),'sm')}<span class="vf">${show.map(x=>`<span class="av">${avatarInner(x)}</span>`).join('')}${more?`<span class="av more">+${more}</span>`:''}${on(o)?`<span class="av mine">${avatarInner(me)}</span>`:''}</span></span>`;};
+  const said=o=>`${o.name}. ${whos(o).length?list(whos(o)):'Nobody yet'}`;
+  const voteCard=slim?`<button class="wkbox wkline" data-act="voteopen" aria-expanded="false" aria-label="${esc('Your pick: '+[mo].concat(VOTE_OPTIONS.filter(o=>o!==mo&&whos(o).length)).map(said).join('. '))}"><span class="wy"><small>Your pick</small>${esc(mo.name)}</span><span class="wr">${VOTE_OPTIONS.map(spot).join('')}</span></button>`
+    :`<div class="wkbox"><div class="h2">What are we doing next week?</div><div class="wkpicks" role="radiogroup" aria-label="What are we doing next week?">${VOTE_OPTIONS.map(o=>`<button class="wkpick${on(o)?' on':''}" role="radio" aria-checked="${on(o)}" aria-label="${esc(said(o))}" data-act="vote" data-id="${esc(o.id)}">${spot(o)}<span class="vs1">${esc(o.s)}</span></button>`).join('')}</div></div>`;
   const gl=groupsList();
   const tg=teaGroup();
   const feed=tg?buildFeed().filter(it=>it.grp?it.grp===tg.id:(!PEOPLE.includes(it.who)||tg.people.includes(it.who))):buildFeed(); // a group narrows the feed to its people
@@ -3444,7 +3450,7 @@ function viewCoven(){
   ${vibeRow()}
   <div class="seg"><button class="on">The Tea</button><button data-go="standings">Standings</button><button data-go="photos">Photos</button></div>
   ${groupRow('teag',tg,true)}
-  ${voteGroups().length?`<div class="card bar vcard" data-land="vote"><div class="wkbox"><div class="h2">What are we doing next week?</div><div class="wkpicks" role="radiogroup" aria-label="What are we doing next week?">${picks}</div><div class="wksay" aria-live="polite">${mo?`<b>${esc(mo.name)}</b>${esc(mo.desc)}`:'Pick one by Sunday, or we run it back like nothing happened.'}</div></div></div>`:''}
+  ${voteGroups().length?`<div class="card bar vcard" data-land="vote">${voteCard}</div>`:''}
   <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
    ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(owner.h)}<div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(named(owner.p))}</div></div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${esc(owner.h.id)}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
   <div class="card lately"><div class="h2 sh2">Lately</div>${feed.length?feed.map(feedItem).join(''):'<div class="small" style="padding:10px 0">Quiet in here. Share a habit and finish it to get things going.</div>'}<div class="small" style="margin-top:8px">Habits only show up here when their owner shares them.</div></div>
@@ -4348,6 +4354,7 @@ document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.targ
   else if(k==='name')SI.name=e.target.value;});
 /* Your face flies to the pick you tapped. A redraw on the way (the save coming back) carries on from where it was. */
 function voteFlight(){
+  if(ui.route!=='coven')ui.votePick=false; // an open card closes again when you leave
   const f=ui.voteFly;if(!f)return;const age=Date.now()-f.at,el=$app.querySelector('.vf .mine');
   if(!el||!el.animate||age>520||skyStill()){ui.voteFly=null;return;}
   const r=el.getBoundingClientRect(),x=f.x-r.x,y=f.y-r.y-scrollY;
@@ -4756,7 +4763,8 @@ document.addEventListener('click',e=>{
     case 'keep':ui.confirm=false;break;
     case 'archive':{const f=findHabit(id);f.h.archived=true;save('habits');ui.confirm=false;ui.draft=null;location.hash=HOME();return;}
     case 'unarch':{const f=findHabit(id);f.h.archived=false;save('habits');break;}
-    case 'vote':{const was=document.querySelector('.vf .mine')||document.querySelector('.strip .av'),from=was&&was.getBoundingClientRect();castVote(votingWeek(t),id);ui.voteFly=from?{x:from.x,y:from.y+scrollY,at:Date.now()}:null;break;}
+    case 'voteopen':ui.votePick=true;break;
+    case 'vote':{const was=document.querySelector('.vf .mine')||document.querySelector('.strip .av'),from=was&&was.getBoundingClientRect();castVote(votingWeek(t),id);ui.votePick=false;ui.voteFly=from?{x:from.x,y:from.y+scrollY,at:Date.now()}:null;break;}
     case 'namechange':ui.nameEdit={t:named(me),err:''};break;
     case 'namecancel':ui.nameEdit=null;break;
     case 'quietpref':prefSet('quiet',!prefOn('quiet'));render();return;

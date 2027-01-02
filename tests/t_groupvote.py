@@ -95,6 +95,7 @@ with sync_playwright() as pw:
     ck("everyone you know is on the picks, once", pg.evaluate(faces) == {'phone': '', 'walk': 'LE', 'tidy': 'O', 'water': 'K'}, pg.evaluate(faces))
     pg.locator('.wkpick[data-id=walk]').click(); pg.wait_for_timeout(700)
     if os.environ.get('SHOTS'): pg.screenshot(path='/tmp/gv_coven.png')
+    ck('the vote closes to one line', pg.locator('.wkline').count() == 1); pg.locator('.wkline').click(); pg.wait_for_timeout(200)
     ck('your face lands on it', pg.evaluate(faces)['walk'] == 'LEN', pg.evaluate(faces))
     t = pg.evaluate('window.__T')
     ck("the coven has the vote, and the older ones are untouched", vote(t, 'coven', 'Nina') == {**hist, NEXT: 'walk'}, vote(t, 'coven', 'Nina'))
