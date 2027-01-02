@@ -65,7 +65,7 @@ with sync_playwright() as pw:
         p.route('**/*',route); p.add_init_script(INIT); errs=[]; p.on('pageerror',lambda e: errs.append(str(e)))
         p.goto(BASE+'/index.html#today'); p.wait_for_selector('nav'); p.wait_for_timeout(700)
         ck(f'{w} the app script runs under the policy',p.evaluate("typeof render==='function' && !!document.querySelector('nav')"))
-        for hsh in ['#today','#sky','#coven','#standings','#photos','#habits','#me','#news','#signin','#today']:
+        for hsh in ['#today','#sky','#coven','#standings','#cover/x','#photos','#habits','#me','#news','#signin','#today']:
             p.evaluate(f"location.hash='{hsh}'"); p.wait_for_timeout(350)
         ck(f'{w} every main screen opens with nothing blocked',p.evaluate('window.__csp')==[],p.evaluate('window.__csp'))
         ck(f'{w} the brew file loads under the policy',p.evaluate("BREW_OK===true"))

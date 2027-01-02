@@ -68,10 +68,10 @@ with sync_playwright() as pw:
         page.goto('file://'+os.path.abspath(APP)+'#person/Nobody'); page.wait_for_selector('.mehead')
         ck(f'{w} unknown name shows Me',page.locator('#pf').count()==1)
         # standings rows
-        page.goto('file://'+os.path.abspath(APP)+'#standings'); page.wait_for_selector('.rank')
-        page.click('.rank a.av[href="#person/Kellye"]'); page.wait_for_selector('.mehead')
-        ck(f'{w} standings avatar opens profile',T(page,'.mehead .h1')=='Kellye')
-        page.click('.top a.link'); page.wait_for_selector('.rank')
+        page.goto('file://'+os.path.abspath(APP)+'#standings'); page.wait_for_selector('#race')
+        page.click('#race .rcol[data-p=Kellye] .fb'); page.click('.rmore a[href="#person/Kellye"]'); page.wait_for_selector('.mehead')
+        ck(f'{w} a string on Standings leads to their profile',T(page,'.mehead .h1')=='Kellye')
+        page.click('.top a.link'); page.wait_for_selector('#race')
         ck(f'{w} Back returns to Standings',page.evaluate('location.hash')=='#standings')
         ck(f'{w} no page errors',not errs)
         if w==390:

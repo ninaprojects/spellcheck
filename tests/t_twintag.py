@@ -41,7 +41,7 @@ with sync_playwright() as pw:
                         ck(f'{tag} 6 people: the twins tag clears the header on the swipe row',r['gap']>=2 and r['hit']=='vtag',r)
                     else: ck(f'{tag} 6 people: swipe row still shows the twins pill',False)
                 else:
-                    ck(f'{tag} without twins the row keeps its usual spacing',p.locator('.viberow.hastwin').count()==0 and p.evaluate("getComputedStyle(document.querySelector('.viberow')).marginTop")=='-8px',
+                    ck(f'{tag} without twins the row keeps its usual spacing',p.locator('.viberow.hastwin').count()==0 and p.evaluate("getComputedStyle(document.querySelector('.viberow')).marginTop")=='0px',
                        p.evaluate("getComputedStyle(document.querySelector('.viberow')).marginTop"))
                 ck(f'{tag} no sideways scroll',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
                 ck(f'{tag} no errors',not errs,errs); ctx.close()

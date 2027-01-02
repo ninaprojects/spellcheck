@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-LYXvfBYH4SwviUrANGrwtzWlBXaCOaTCf9fGn8U+ZOY=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qUeHXJOr38kpZUU31iPDx0Bj4xAdnVZvhYQs/ADdtb0=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -605,7 +605,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .pring{width:56px;height:56px}
 .pring b{width:44px;height:44px;font-size:18px}
 .pring::before{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px))}
-.viberow{margin-top:-8px;padding-top:0}
+.viberow{margin-top:0;padding-top:0}
 .viberow.hastwin{margin-top:6px} /* the twins tag floats 9px above its pill: room so the sticky header does not cover it (Dec 18 2026) */
 /* Dark mode: Midnight sky (Dec 12 2026, Nina approved). Dark mode is the night version of the brand: deep indigo at the top
    fading to near-black, a few static stars, the gold sky card like a moon, glowing progress, frosted bars.
@@ -998,10 +998,42 @@ a.gcard.go{display:block;text-decoration:none;color:inherit}
 @supports (animation-timeline:scroll()){.jhead::after{content:'';position:absolute;left:0;right:0;top:100%;height:44px;opacity:0;pointer-events:none;background:inherit;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);animation:jfade linear both;animation-timeline:scroll();animation-range:0 24px}@keyframes jfade{from{opacity:0}to{opacity:1}}}
 html:has(.jsky),body:has(.jsky){overflow-x:clip}body:has(.jsky)::before,body:has(.jsky)::after{display:none}
 html:has(.jsky[data-sky=morning]),body:has(.jsky[data-sky=morning]){background:#FFF0DC}html:has(.jsky[data-sky=afternoon]),body:has(.jsky[data-sky=afternoon]){background:#F2F8FD}html:has(.jsky[data-sky=evening]),body:has(.jsky[data-sky=evening]){background:#FBE6D6}html:has(.jsky[data-sky=late]),body:has(.jsky[data-sky=late]){background:#38448C}
-.mag{position:relative;width:100%;max-width:300px;aspect-ratio:3/4;margin:4px auto 10px;border-radius:14px;overflow:hidden;color:#fff;background:#3A2A5E;container-type:inline-size}
-.magp{position:absolute;inset:0;display:flex}.magp span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;font:italic 400 90cqw/1 'Instrument Serif',serif;color:#FBF6EC;background:linear-gradient(150deg,#6D5BB5,#B8607F)}.magp img{width:100%;height:100%;object-fit:cover}
-.mag::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(35,18,60,.62),rgba(35,18,60,.62) 20%,rgba(35,18,60,0) 44%,rgba(28,14,52,0) 48%,rgba(28,14,52,.7) 68%,rgba(28,14,52,.9) 90%)}
-.magm,.magw{position:absolute;z-index:1;left:0;right:0}.magm{top:3cqw;text-align:center;white-space:nowrap;font:400 calc(25cqw*var(--mz,1))/1 'Instrument Serif',serif}.magw{bottom:0;padding:6cqw}.magw i{display:block;font:600 max(10px,6.5cqw)/1.3 'Instrument Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase}.magw b{display:block;font:400 max(18px,14cqw)/1.02 'Instrument Serif',serif}
+/* One string (Nina, Jan 1, 2027: "Yes, this is the look"): Standings and the week's cover. Sizes in cqw are hundredths of the cover's width. */
+.mag{position:relative;width:100%;aspect-ratio:3/4;margin:4px 0 8px;border-radius:16px;overflow:hidden;color:#fff;background:#3A2A5E;container-type:inline-size}
+.magp{position:absolute;inset:0;display:flex}.magp span{position:relative;overflow:hidden;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;font:italic 400 96cqw/1 'Instrument Serif',serif;color:#FBF6EC;background:linear-gradient(150deg,#6D5BB5,#B8607F)}.magp img{width:100%;height:100%;object-fit:cover}
+.magp.two span+span{border-left:1px solid #F5D48E}.magp.two span{font-size:64cqw}.magp.two img{position:absolute;inset:0;filter:blur(5cqw);transform:scale(1.2)}
+.magp.two img+img{inset:auto;top:20cqw;left:50%;width:96cqw;height:96cqw;max-width:none;margin-left:-48cqw;filter:none;transform:none;-webkit-mask:linear-gradient(transparent,#000 14%,#000 84%,transparent);mask:linear-gradient(transparent,#000 14%,#000 84%,transparent)}
+.mag::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(35,18,60,.62),rgba(35,18,60,.5) 20%,rgba(35,18,60,0) 40%,rgba(28,14,52,0) 48%,rgba(28,14,52,.72) 72%,rgba(28,14,52,.94) 92%)}
+.magm,.magw{position:absolute;z-index:1;left:0;right:0}.magm{top:2cqw;text-align:center;white-space:nowrap;letter-spacing:-.025em;font:400 calc(26cqw*var(--mz,1))/1 'Instrument Serif',serif}.magw{bottom:0;padding:6cqw}.magw i{display:block;font:600 max(10px,3.2cqw)/1.3 'Instrument Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:1cqw}.magw b{display:block;letter-spacing:-.01em;text-wrap:balance;font:400 calc(1cqw*var(--bs,15))/1.02 'Instrument Serif',serif}.magw em{display:block;font:italic 400 6cqw/1.15 'Instrument Serif',serif;margin-top:1.5cqw}
+.mag.tri{background:radial-gradient(60cqw 50cqw at 16% 40%,rgba(125,104,216,.75),transparent 72%),radial-gradient(70cqw 56cqw at 88% 62%,rgba(190,92,140,.7),transparent 72%),linear-gradient(180deg,#2A2159,#4C2F6B 60%,#2A1540)}.mag.tri::after{display:none}
+.tri .mo{position:absolute;left:29cqw;top:33cqw;width:42cqw;height:42cqw;border-radius:50%;box-shadow:0 0 12cqw 1cqw rgba(255,240,225,.3)}.tri .ln{position:absolute;inset:0;width:100%;height:100%}
+.tri .f3{position:absolute;top:calc(85.5cqw - var(--f)/2);width:var(--f);height:var(--f);margin-left:calc(var(--f)/-2);border-radius:50%;overflow:hidden;display:grid;place-items:center;font:italic 400 calc(var(--f)*.55)/1 'Instrument Serif',serif;background:#FFFDF9;color:#1E1830;box-shadow:0 0 0 .5cqw #2A2159,0 0 0 1cqw #F5D48E}.tri .f3 img{width:100%;height:100%;object-fit:cover}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 8px}.wall a{color:inherit;text-decoration:none}.wall .mag{margin:0;border-radius:10px}.wall .magw em,.wall .magw i{display:none}.wall .magw b{font-size:max(12cqw,calc(1.13cqw*var(--bs,15)))}
+@keyframes magopen{from{clip-path:circle(8% at 50% 52%)}to{clip-path:circle(100% at 50% 52%)}}.magfirst .mag{animation:magopen .95s cubic-bezier(.6,0,.15,1) var(--t,0s) backwards}
+.topcov .feed{border-bottom:0}
+.race{--ease:cubic-bezier(.22,.8,.2,1);--th:#B98A2C;--glow:0 0 0 .5px rgba(70,56,40,.22),0 10px 34px rgba(150,110,60,.28);--dot:#746D61;position:relative;margin:0 -20px;overflow-x:clip;overflow-y:visible;transition:height .6s var(--ease)}
+@media (prefers-color-scheme:dark){.race{--th:#E9C77A;--glow:0 0 44px 6px rgba(255,240,225,.26);--dot:#CFC8EA}}
+.say{position:relative;min-height:84px;margin-top:4px;font:400 36px/1.14 'Instrument Serif',Georgia,serif;letter-spacing:-.005em;white-space:nowrap}.say div{overflow-x:clip;margin-right:-12px}.say em{display:block}.say em:first-child,.say.plain em{font-style:normal}
+.say .x{position:absolute;right:-12px;top:-52px;width:44px;height:44px;display:none;place-items:center;border:0;background:none;color:var(--text);padding:0}.say.foc .x{display:grid}
+.rstr{position:absolute;left:20px;right:20px;bottom:58px;height:0;transition:transform .6s var(--ease)}
+.rmoon{position:absolute;border-radius:50%;box-shadow:var(--glow);transition:opacity .35s}.rmoon img,.tri .mo img{width:100%;height:100%;display:block}
+.rtie{position:absolute;left:0;bottom:0;width:100%;overflow:visible;transition:opacity .3s}.rtie path{stroke:var(--th);stroke-width:1;vector-effect:non-scaling-stroke}
+.rcol{position:absolute;bottom:0;width:0;--k:1.03;--h:0;--l:0px;--f:58px;transition:left .6s var(--ease),opacity .35s,visibility .35s}
+.rcol .ro{position:absolute;left:-.5px;width:1px;bottom:0;height:calc(var(--h)*var(--k)*1px + var(--l) + 10px);background:linear-gradient(0deg,transparent,var(--th) 16px);transition:height .8s var(--ease)}
+.rcol .b{position:absolute;border-radius:50%;--z:calc(3.8px + 2.8px*var(--k));width:var(--z);height:var(--z);left:calc(var(--z)/-2);bottom:calc(var(--y)*var(--k)*1px + var(--j,0)*6.5px - var(--z)/2);background:radial-gradient(circle at 35% 30%,#FFF6DC 0,#F0C264 48%,#A8741A 100%);box-shadow:0 0 0 .5px rgba(110,70,10,.55);transition:transform .45s var(--ease),bottom .6s var(--ease),width .6s,height .6s,left .6s}
+.rcol .b.sm{--z:calc(1.3px + 1.8px*var(--k))}.rcol .b.hid{background:var(--bg);box-shadow:inset 0 0 0 1.2px var(--th);transform:scale(0)}.rcol.me .b.hid{transform:none}
+.rcol .fb{position:absolute;left:calc(var(--f)/-2);width:var(--f);height:var(--f);padding:2px;border:0;background:none;border-radius:50%;bottom:calc(var(--h)*var(--k)*1px + var(--l) + 7px);transition:bottom .8s var(--ease),transform .6s var(--ease);transform-origin:50% 100%}
+.rcol .fb::after{content:'';position:absolute;inset:min(0px,(var(--f) - 44px)/2)}.rcol .fb.on{box-shadow:0 0 0 1.5px var(--th)}
+.rcol .fb span{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:50%;background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line2);font:italic 400 calc(var(--f)*.48)/1 'Instrument Serif',serif}.rcol .fb img{width:100%;height:100%;object-fit:cover}
+.rcol .nm{position:absolute;top:0;width:var(--w);left:calc(var(--w)/-2);padding:10px 0 0;min-height:58px;text-align:center;font:500 13px/1.3 'Instrument Sans',sans-serif;transition:opacity .3s}.rcol .nm u{display:block;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcol .nm b{display:block;font:400 28px/1 'Instrument Serif',serif}.race.many .nm{font-size:12px}.race.many .nm b{font-size:24px}
+.rcol .dy{pointer-events:none;position:absolute;width:190px;left:-95px;height:24px;bottom:calc(var(--y)*var(--k)*1px - 12px);display:flex;justify-content:space-between;align-items:center;visibility:hidden;opacity:0;font:500 15px/1 'Instrument Sans',sans-serif;transition:opacity .3s}.dy b{font:400 26px/1 'Instrument Serif',serif;width:36px}.dy span{width:36px;text-align:right}
+.rcol .gh{position:absolute;left:-29px;width:58px;height:58px;padding:0;border:0;background:none;bottom:calc(var(--g)*1px + 7px);border-radius:50%;display:grid;place-items:center;color:var(--dot);transition:opacity .3s,visibility .3s}.gh .r{position:absolute;inset:0}
+.race.foc .rcol:not(.me),.race.foc .gh{opacity:0;visibility:hidden}.race.foc .rmoon,.race.foc .nm,.race.foc .rtie{opacity:0}.race.foc .me .dy{visibility:visible;opacity:1;transition-delay:.35s}.race.foc .me .fb{transform:scale(1.25);pointer-events:none}
+.rmore{position:absolute;left:20px;right:20px;bottom:0;text-align:center}.rmore p{margin:0;font-size:15px;line-height:1.4;text-wrap:balance}.rmore .q{display:block;font:400 25px/1.15 'Instrument Serif',serif;margin-bottom:5px}.rmore .pill{margin-top:16px}.rmore .link{margin-top:8px}
+@media (prefers-color-scheme:dark){.rmore .pill{background:#FFE3EE;color:#1E1830}}
+@keyframes rfade{from{opacity:0}}@keyframes rface{from{bottom:7px}}@keyframes rrope{from{height:10px}}@keyframes rbead{from{transform:scale(0)}}@keyframes rmoonup{from{opacity:0;transform:translateY(24px)}}
+.rmore{animation:rfade .6s .2s backwards}.say.chg div{animation:rfade .5s}.race.climb .fb{animation:rface .8s var(--ease) var(--t) backwards}.race.climb .ro{animation:rrope .8s var(--ease) var(--t) backwards}.race.climb .b:not(.hid){animation:rbead .45s var(--ease) calc(var(--t) + var(--d)) backwards}.race.climb .rmoon{animation:rmoonup .9s var(--ease) var(--t) backwards}.race.climb .rtie path{animation:rfade .8s calc(var(--t) + .5s) backwards}
+@media (prefers-reduced-motion:reduce){.race,.race *,.say *,.magfirst .mag{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1824,7 +1856,7 @@ function nav(){
   const t=ui.route==='charms'&&ui.boxTab==='me'?'me':ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
   const tab=(k,label,cls,extra='')=>`<a href="#${k}" data-tab="${k}"${cls}><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[k]}</svg><span>${label}</span>${extra}</a>`;
   const dot=notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':'';
-  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections','news','groups','people','group','newgroup'),dot)}</nav>`;
+  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo','cover'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections','news','groups','people','group','newgroup'),dot)}</nav>`;
 }
 /* Groups can be bigger than four: circle rows show up to five faces, then four and a "+N". */
 function capFaces(list){return list.length>5?[list.slice(0,4),list.length-4]:[list,0];}
@@ -2170,7 +2202,7 @@ document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(TY
 document.addEventListener('focusout',e=>{if(!(e.target.matches&&e.target.matches(TYPE_SEL)))return;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches(TYPE_SEL))return;document.body.classList.remove('typing');const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y);navPin();},300);});
 function navPin(){const n=document.querySelector('nav'),v=window.visualViewport;if(!n||!v)return;let off=0;if(!document.body.classList.contains('typing'))off=Math.round(v.offsetTop+v.height-window.innerHeight);const tf=off&&Math.abs(off)<=240?'translateY('+off+'px)':'';if(n.style.transform!==tf)n.style.transform=tf;}
 if(window.visualViewport&&navigator.maxTouchPoints>0){let vt=false;const q=()=>{if(vt)return;vt=true;requestAnimationFrame(()=>{vt=false;navPin();});};visualViewport.addEventListener('resize',q);visualViewport.addEventListener('scroll',q);window.addEventListener('scroll',q,{passive:true});}
-function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',charms:'habits',news:'me',groups:'me',people:'me',group:'me',newgroup:'me',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
+function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',cover:'coven',person:'coven',habits:'habits',habit:'habits',charms:'habits',news:'me',groups:'me',people:'me',group:'me',newgroup:'me',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
 function viewToday(){
   const t=todayK();const hsAll=myHabits(me);const hs=hsAll.filter(h=>!inCovenGroup(h));const hsGrp=hsAll.filter(inCovenGroup);const grpDue=hsGrp.filter(h=>counts(h,t)&&!pausedOn(h,t));
   const wk=weekStart(t);const ch=covenHabitFor(wk);
@@ -3337,8 +3369,7 @@ function buildFeed(){
   for(const g of myGroups())for(const j of g.joins||[]){if(!j.at||j.p===me||!PEOPLE.includes(j.p))continue;const k=dkey(new Date(j.at));if(k<JOIN_TEA_FROM||k<addDays(t,-13))continue;
     items.push({id:'gj:'+g.id+':'+j.u,at:k+'j',who:j.p,ms:j.at,grp:g.id,text:`${g.name} just got one better. Say hi to \u0001.`});}
   // last week's winner, as the new week starts. Not before everyone's check-ins are in, or it could show the wrong one
-  if(loaded)for(const g of myGroups().length?myGroups():[null])for(const w of [addDays(wk,-7),addDays(wk,-14)]){const k=addDays(w,7),c=k<addDays(t,-13)?null:weekCover(g,w);if(!c)continue;
-    items.push({id:'win:'+(g?g.id:'coven')+':'+w,at:k+'b',o:parse(k).getTime(),grp:g?g.id:undefined,who:c.won.length===1?c.won[0]:'The coven',cover:coverCard(c),body:`${c.won.map((p,i,a)=>`${i?i===a.length-1?' and ':', ':''}<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(named(p))}</b></a>`).join('')} took the week.`});}
+  if(loaded)for(const g of raceGroups())for(const w of [addDays(wk,-7),addDays(wk,-14)])if(addDays(w,7)>=addDays(t,-13)){const it=winItem(g,w);if(it)items.push(it);}
   // o: where a post with no saved time sorts (candles lit before Dec 21, 6pm saved none; a week's cover has none); it never shows as a time
   // newest day first; within a day, posts with a real time go first, newest to oldest, then the old kind order
   items.sort((a,b)=>{const da=String(a.at).slice(0,10),db=String(b.at).slice(0,10);if(da!==db)return db<da?-1:1;
@@ -3361,6 +3392,25 @@ const GL=[{k:'heart',g:'♡',l:'Heart swelling'},{k:'spell',g:'✦',l:'Spellboun
 const RXN={dead:['Deceased','<path d="M27.3 4.4C14 6.5 7.4 16.1 9.1 27C10 32.4 12.5 35.6 15.9 38.1C17.6 39.3 18.4 40.7 19 42.6C19.6 44.8 20.9 45.4 22.6 45.1L44.4 41.7C46 41.4 47.1 40.4 47 38.2C47 36.2 47.3 34.6 48.5 32.9C51 29.5 52.5 25.7 51.6 20.3C49.9 9.4 40.6 2.3 27.3 4.4ZM15.9 29.5C15.3 25.5 18.1 22.8 21.6 23C25.2 23.1 27.2 25.1 27.3 28.7C27.4 32.2 24.5 34.4 21.2 34.2C18.1 34 16.4 32.4 15.9 29.5ZM45.9 24.7C45.3 20.8 41.8 19.1 38.4 20.3C35.1 21.6 33.8 24.1 34.8 27.5C35.9 30.9 39.3 32 42.3 30.8C45.2 29.7 46.4 27.7 45.9 24.7ZM31.8 32.5L30.1 37.9L35 37.1ZM28.1 40.4L29 40.2L29.6 44L28.6 44.1ZM32.4 39.7L33.4 39.5L34 43.3L33 43.5ZM36.7 39L37.7 38.9L38.3 42.6L37.3 42.8Z"/><path d="M21.6 51.3C22.7 58.3 26.4 62.2 31.3 61.5L41.2 59.9C46.1 59.1 48.4 54.2 47.3 47.3L43.6 49.9L25.9 52.7Z"/>'],hype:['Let\'s gooo','<path d="M33 3.4C35.1 13.6 49.3 21.8 49.3 38.6C49.3 50.4 41.7 59.5 32 59.5C22.3 59.5 14.7 50.9 14.7 39.6C14.7 31 19.2 25.9 21.8 18.7C25.4 21.8 26.9 25.4 26.9 30C31.5 23.3 35.1 14.2 33 3.4ZM32.5 35.1C34 40.7 39.1 43.2 39.1 49.3C39.1 54.4 36.1 57.5 32 57.5C27.9 57.5 24.9 54.4 24.9 49.3C24.9 44.2 31 41.7 32.5 35.1Z"/>'],same:['Literally same','<path d="M27 57.5L12.5 57.5C8 48 10.5 37 15 30.5C12 27 11.5 21 13.5 9L18.5 14.5C20.2 14 21.8 14 23.5 14.5L29.5 10.5C29.5 21 28.5 27 25 30.5C29.5 37 30.5 48 27 57.5Z"/><path d="M12.5 57.5C2.5 56 2 46.5 7 42.5" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/><path d="M37 57.5L51.5 57.5C56 48 53.5 37 49 30.5C52 27 52.5 21 50.5 9L45.5 14.5C43.8 14 42.2 14 40.5 14.5L34.5 10.5C34.5 21 35.5 27 39 30.5C34.5 37 33.5 48 37 57.5Z"/><path d="M51.5 57.5C61.5 56 62 46.5 57 42.5" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/>'],proud:['You dropped this','<path d="M10.2 47.1L5 17.5C10.2 25.8 15.4 29.4 20.6 29.4C26.3 29.4 29.9 20.6 32 7.1C34.1 20.6 37.7 29.4 43.4 29.4C48.6 29.4 53.8 25.8 59 17.5L53.8 47.1Z"/><path d="M10.7 54.4L53.3 54.4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>']};
 function rxNew(id){return Object.keys(RXN).map(k=>{const who=PEOPLE.filter(p=>{const r=((D.rx[p]||{})[id]||{}).r;return Array.isArray(r)&&r.includes(k);});return who.length?`<span class="rxn" role="img" aria-label="${RXN[k][0]}: ${esc(list(who))}"><i><svg viewBox="0 0 64 64" fill="currentColor" fill-rule="evenodd" aria-hidden="true">${RXN[k][1]}</svg></i>${who.length}</span>`:'';}).join('');}
 function rxCount(id,k){return PEOPLE.filter(p=>((D.rx[p]||{})[id]||{})[k]).length;}
+/* The post of a week's cover, whatever its age. An older one is opened from the season's wall, on its own page (#cover/<group>:<Monday>). */
+function raceGroups(){const gs=myGroups();return gs.length?gs:[null];}
+function winItem(g,w){
+  const c=weekCover(g,w),k=addDays(w,7);if(!c)return null;
+  return {id:'win:'+(g?g.id:'coven')+':'+w,at:k+'b',o:parse(k).getTime(),grp:g?g.id:undefined,who:c.won.length===1?c.won[0]:'The coven',cover:coverCard(c),body:`${c.won.map((p,i,a)=>`${i?i===a.length-1?' and ':', ':''}<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(named(p))}</b></a>`).join('')} took the week.`};
+}
+/* On its Monday the cover is the first thing on The Tea, above the faces, and the first time this phone shows it, it opens out of a circle. */
+function topCovers(tg){
+  const t=todayK();if(!loaded||weekStart(t)!==t)return '';
+  return (tg?[tg]:raceGroups()).map(g=>winItem(g,addDays(t,-7))).filter(Boolean).map(it=>{
+    const key='h3-cover:'+me+':'+it.id.split(':')[1],was=ui.covAt&&ui.covAt[it.id];let ms=was?Date.now()-was:0,seen=it.id;
+    if(!was){try{seen=localStorage.getItem(key);localStorage.setItem(key,it.id);}catch(e){}if(seen!==it.id)(ui.covAt=ui.covAt||{})[it.id]=Date.now();}
+    return `<div class="topcov${seen!==it.id||was&&ms<950?' magfirst':''}" style="--t:-${ms}ms">${feedItem(it)}</div>`;}).join('');
+}
+function viewCover(arg){
+  const i=String(arg||'').lastIndexOf(':'),id=String(arg||'').slice(0,i),w=String(arg||'').slice(i+1),g=raceGroups().find(x=>(x?x.id:'coven')===id);
+  const it=loaded&&g!==undefined&&/^\d{4}-\d\d-\d\d$/.test(w)&&weekStart(w)===w&&addDays(w,7)<=todayK()?winItem(g,w):null;
+  return sub(['#standings','Back'])+`<div class="body">${it?feedItem(it):''}</div>`+nav();
+}
 function feedItem(it){
   // render who's name bold at the start: text contains \u0001 where the name goes
   let html;
@@ -3387,12 +3437,13 @@ function viewCoven(){
   const voteSheet=showOpts?`<div id="votesheet"><button class="scrim" data-act="votecancel" aria-label="Close"></button><div class="vs" role="dialog" aria-modal="true" aria-label="Next week's coven habit"><div class="label">Next week's coven habit</div><div class="serif vq">What are we doing next week?</div><div class="small">Pick one by Sunday, or we run it back like nothing happened.</div><div class="vlist" role="radiogroup">${opts}</div><div class="small">${tally}</div></div></div>`:'';
   const gl=groupsList();
   const tg=teaGroup();
-  const feed=tg?buildFeed().filter(it=>it.grp?it.grp===tg.id:(!PEOPLE.includes(it.who)||tg.people.includes(it.who))):buildFeed(); // a group narrows the feed to its people
+  const feed=buildFeed().filter(it=>!(it.cover&&String(it.at).slice(0,10)===t)).filter(it=>!tg||(it.grp?it.grp===tg.id:(!PEOPLE.includes(it.who)||tg.people.includes(it.who)))); // today's cover stands at the top (topCovers); a group narrows the feed to its people
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
-  ${vibeRow()}
   <div class="seg"><button class="on">The Tea</button><button data-go="standings">Standings</button><button data-go="photos">Photos</button></div>
   ${groupRow('teag',tg,true)}
+  ${topCovers(tg)}
+  ${vibeRow()}
   <div class="card bar vcard"><div class="h2 sh2">Next week's coven habit</div><div class="row"><div>${mine?`<div class="h2">You voted: ${esc(optName(mine))}</div><div class="small">${tally} Winner announced Sunday night.</div>`:`<div class="h2">What are we doing next week?</div><div class="small">${tally}</div>`}</div><button class="pill vote" data-act="reopen">${mine?'Change':'Vote'}</button></div></div>
   <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
    ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(owner.h)}<div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(named(owner.p))}</div></div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${esc(owner.h.id)}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
@@ -3445,11 +3496,15 @@ function weekCover(g,w){
   const st=weekStart(raceStart(g));if(w<st)return null;
   const rows=raceRows(g,w,addDays(w,6)),top=rows[0];if(!top||!top.pts)return null;
   const won=rows.filter(r=>r.rank===1).map(r=>r.p).sort((a,b)=>named(a).toLowerCase()<named(b).toLowerCase()?-1:1),next=rows.find(r=>r.rank>1)||{pts:0,checks:0};
-  return {w,won,n:Math.round((parse(w)-parse(st))/604800000)+1,by:top.pts-next.pts,more:top.checks-next.checks,mast:isCoven(g)?'The Coven':g.name};
+  return {w,won,n:Math.round((parse(w)-parse(st))/604800000)+1,by:top.pts-next.pts,more:top.checks-next.checks,all:won.length===1&&top.days===7,mast:isCoven(g)?'The Coven':g.name};
 }
 function coverCard(c){
-  const who=list(c.won),say=c.won.length>1?`${who}, tied.`:c.by?`${who}, by ${c.by}.`:`${who}, by ${c.more} ${c.more>1?'checks':'check'}.`;
-  return `<div class="mag" role="img" aria-label="${esc(c.mast)}, week ${c.n}. ${esc(say)}"><div class="magp">${c.won.map(p=>`<span>${avatarInner(p)}</span>`).join('')}</div><b class="magm"${c.mast.length>9?` style="--mz:${(9/c.mast.length).toFixed(2)}"`:''}>${esc(c.mast)}</b><div class="magw"><i>Week ${c.n}</i><b>${esc(say)}</b></div></div>`;
+  const who=list(c.won),n=c.won.length,say=n>1?`${who}, tied.`:c.by?`${who}, by ${c.by}.`:`${who}, by ${c.more} ${c.more>1?'checks':'check'}.`;
+  const line=n>2?'The Moon is not exclusive.':n>1?'The Moon is seeing them both.':c.all?'Showed up every day and looked good about it.':'The Moon asked for them by name.'; // the iPhone's RaceWords.line
+  const x=i=>50+(i-(n-1)/2)*Math.min(30,90/n),f=Math.min(25,90/n-3);
+  const art=n>2?`<svg class="ln" viewBox="0 0 300 400" aria-hidden="true">${c.won.map((p,i)=>`<path d="M${x(i)*3} 256L150 162" stroke="#F5D48E" stroke-width=".9"/>`).join('')}</svg><div class="mo"><img src="${joinMoon()}" alt=""></div>${c.won.map((p,i)=>`<div class="f3" style="left:${x(i)}cqw;--f:${f}cqw">${avatarInner(p)}</div>`).join('')}`
+    :`<div class="magp${n>1?' two':''}">${c.won.map(p=>{const a=avatarInner(p);return `<span>${a}${n>1&&a.startsWith('<img')?a:''}</span>`;}).join('')}</div>`;
+  return `<div class="mag${n>2?' tri':''}" role="img" aria-label="${esc(c.mast)}, week ${c.n}. ${esc(say)} ${esc(line)}">${art}<b class="magm"${c.mast.length>9?` style="--mz:${(9/c.mast.length).toFixed(2)}"`:''}>${esc(c.mast)}</b><div class="magw"><i>Week ${c.n}</i><b style="--bs:${Math.max(6.5,Math.min(n>2?11.6:15,205/say.length)).toFixed(1)}">${esc(say)}</b><em>${esc(line)}</em></div></div>`;
 }
 /* A Standings season ends with the real one: the next begins on the Monday on or after the equinox or solstice, so no week is split. The first
    runs from RACE_START to March 22, 2027. Named in Pacific standard time, so it turns the same day for everyone. SEASON_START itself never moves:
@@ -3462,25 +3517,107 @@ function raceSeason(k){
   let from=RACE_START;
   for(let y=2027;;y++)for(let q=0;q<4;q++){const d=sunTurn(y,q),w=weekStart(d),m=w===d?w:addDays(w,7);if(m>k)return from;from=m;}
 }
+/* THE ONE STRING (Nina, Jan 1, 2027: "Yes, this is the look"; drawing claude.ai/artifact/HNy21Kvcyfewg5LN2efJ9P). Every check that scores is a
+   bead at its own height, so a string is as tall as the score, and the Moon stands behind whoever leads. Tap a face and that string stretches where
+   it is: only the days they showed up, never a missed one. Opening and closing change the page that is there (raceOpen) and never call render(), or
+   nothing would move; a redraw in the middle draws it as it should stand (raceStage). Same rules as Race.headline, RaceLayout and SecretString in
+   the iPhone app. Words picked by Nina, Jan 1, 2027, except the ones marked DRAFT. */
+const RK=1.03;let _race=null;
+function raceDays(p,g,from){
+  const out=[],t=todayK(),m=weekStart(t);let y=0;
+  for(let i=0;i<7;i++){const k=addDays(m,i);if(k<from||k>t)continue;const r=pointsFor(p,k,k,g);if(!r.checks)continue;out.push({i,y,n:Math.min(r.checks,DAY_CHECKS),pts:r.pts});y+=r.pts;}
+  return out;
+}
+/* You are at 0 and did something in private: that habit's days, as they would score. The one done on the most days, the oldest when two are level. Only ever drawn for you. */
+function raceSecret(rows,from){
+  const mine=rows.find(r=>r.p===me);if(!mine||mine.checks)return null;
+  const t=todayK(),m=weekStart(t);let best=null;
+  for(const h of Object.values(D.habits[me]||{}).filter(h=>!h.shared&&!h.archived).sort((a,b)=>(a.created||0)-(b.created||0))){
+    const days=[];for(let i=0;i<7;i++){const k=addDays(m,i);if(k>=from&&k<=t&&isDone(me,h,k))days.push({i,y:days.length*20,n:1,pts:20});}
+    if(days.length&&days.length>(best?best.days.length:0))best={h,days};
+  }
+  return best;
+}
+const byName=(a,b)=>named(a).toLowerCase()<named(b).toLowerCase()?-1:1;
+function raceSay(rows){
+  const top=rows[0];if(!top||!top.pts)return ['Nobody has scored yet.','Somebody has to go first.'];
+  const lead=rows.filter(r=>r.rank===1).map(r=>r.p).sort(byName),next=rows.filter(r=>r.rank>1),gap=top.pts-(next[0]?next[0].pts:0);
+  if(lead.length>2)return ["It's a tie.",'The Moon is not exclusive.'];
+  if(lead.length>1)return [`${list(lead)} are tied.`,'The Moon is seeing them both.'];
+  const a=`${named(top.p)} has the Moon.`,n=next[0]?top.checks-next[0].checks:0;
+  if(next[0]&&!gap)return [a,`Extra credit: ${n} check${n>1?'s':''}.`];
+  return [a,gap<=30&&next.filter(r=>r.pts===next[0].pts).length===1?`${named(next[0].p)} is plotting. ${gap} points.`:`By ${gap}, if anyone asks.`];
+}
+function raceView(rg,rows,from){
+  const t=todayK(),col=rows.slice().sort((a,b)=>byName(a.p,b.p)),n=col.length,f=n>7?40:n>6?44:n>5?48:n>4?54:58,top=rows[0],lead=top&&top.pts?col.filter(r=>r.rank===1):[],tied=lead.length>1;
+  const near=lead.length?Math.max(0,...rows.filter(r=>r.pts===top.pts&&r.checks<top.checks).map(r=>r.checks)):0,lift=near?26:0; // ahead on checks alone: a little higher, a tiny bead for each, three at most
+  const sec=raceSecret(rows,from),dm=tied||n>4?150:184,fy=(top?top.pts:0)*RK+(tied?0:lift)+7+f/2;
+  const my=!lead.length?132:tied?Math.max(fy+(dm+f)/2+6,dm/2):Math.max(fy,dm/2),x=i=>(i+.5)/n*100,mx=lead.length?lead.reduce((a,r)=>a+x(col.indexOf(r)),0)/lead.length:50;
+  const H=Math.round(my+dm/2+16+58),on=p=>anyShared(p,t);
+  const beads=(ds,hid)=>ds.map(d=>Array.from({length:d.n},(_,k)=>`<i class="b${k?' sm':''}${hid?' hid':''}" style="--y:${d.y+20+5*k};--d:${(d.i*.14).toFixed(2)}s"></i>`).join('')+`<div class="dy" style="--y:${d.y+20}"><span>${SHORT_DOW[d.i]}</span><b>${hid?'':d.pts}</b></div>`).join('');
+  _race={H,rows:{},say:raceSay(rows)};
+  const cols=col.map((r,i)=>{const p=r.p,s=p===me?sec:null,ds=s?s.days:raceDays(p,rg,from),up=lead.includes(r)?lift:0,g=s?Math.max(s.days.length*20*RK,f+5):0;
+    _race.rows[p]={pts:r.pts,days:ds,sec:s,x:x(i)};
+    return `<div class="rcol" data-p="${esc(p)}" style="left:${x(i)}%;--f:${f}px;--w:min(86px,calc((min(100vw,480px) - 40px)/${n}));--h:${r.pts};--l:${up}px;--g:${g}"><div class="ro"></div>${beads(ds,!!s)}${up?Array.from({length:Math.min(3,r.checks-near)},(_,j)=>`<i class="b sm" style="--y:${r.pts};--j:${j+1};--d:.7s"></i>`).join(''):''}${s?`<button type="button" class="gh" data-act="ropen" data-p="${esc(p)}" aria-label="You've been doing it in private. Only you can see this."><svg class="r" width="58" height="58" aria-hidden="true"><circle cx="29" cy="29" r="28" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`:''}<button type="button" class="fb${on(p)?' on':''}" data-act="ropen" data-p="${esc(p)}" aria-label="${esc(named(p))}, ${r.pts} points"><span>${avatarInner(p)}</span></button><div class="nm" data-act="ropen" data-p="${esc(p)}" aria-hidden="true"><u>${esc(named(p))}</u><b>${r.pts}</b></div></div>`;}).join('');
+  if(!ui.climb&&lead.length)ui.climb=Date.now(); // once each time the page opens, and a redraw picks it up where it was
+  const ms=ui.climb?Date.now()-ui.climb:1e5;
+  return `<div id="race" class="race${n>4?' many':''}${ms<2200?' climb':''}" style="height:${H}px;--t:-${Math.min(ms,9e4)}ms"><div class="rstr">${tied?`<svg class="rtie" height="1" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">${lead.map(r=>`<path d="M${x(col.indexOf(r))} ${1-fy}L${mx} ${1-my}"/>`).join('')}</svg>`:''}<div class="rmoon" style="width:${dm}px;height:${dm}px;bottom:${my-dm/2}px;left:clamp(-14px,calc(${mx}% - ${dm/2}px),calc(100% - ${dm-14}px))"><img src="${joinMoon()}" alt=""></div>${cols}</div></div>`;
+}
+function raceSayHtml(a){return `<div><em><span>${esc(a[0])}</span></em><em><span>${esc(a[1]||'')||'&nbsp;'}</span></em></div>`;}
+function raceFit(){document.querySelectorAll('.say span').forEach(e=>{e.style.fontSize='';const w=e.offsetWidth,m=e.closest('.say').clientWidth;if(w>m)e.style.fontSize=(36*m/w).toFixed(1)+'px';});}
+/* Puts the race as ui.raceWho says: nobody, or the one whose string is open. Right after a redraw nothing moves; from a tap it glides. */
+function raceStage(tap){
+  const el=document.getElementById('race'),say=document.querySelector('.say');if(!say)return;
+  if(el&&_race){
+    const who=_race.rows[ui.raceWho]?ui.raceWho:null,r=who&&_race.rows[who],old=el.querySelector('.rmore');if(old)old.remove();
+    if(tap)el.classList.remove('climb');
+    el.classList.toggle('foc',!!r);say.classList.toggle('foc',!!r);
+    el.querySelectorAll('.rcol').forEach(c=>{const me1=c.dataset.p===who,q=_race.rows[c.dataset.p];c.classList.toggle('me',me1);if(!me1){c.style.left=q.x+'%';c.style.setProperty('--k',RK);c.style.setProperty('--h',q.pts);}});
+    if(r){
+      const c=el.querySelector('.rcol.me'),sec=r.sec,tot=sec?sec.days.length*20:r.pts,k=tot?Math.min(sec?1.5:2.3,(sec?110:230)/tot):1;
+      el.insertAdjacentHTML('beforeend',`<div class="rmore">${sec?`<p><span class="q">Ready to go public with ${esc(sec.h.name)}?</span>Your friends will see the days you've already done, too.</p><button type="button" class="pill" data-act="rshare" data-id="${esc(sec.h.id)}">Let them see it</button><button type="button" class="link" data-act="rclose">Keep it private</button>`:`<p>20 for showing up, 5 for each encore.</p><a class="link" href="${who===me?'#habits':'#person/'+esc(who)}">${who===me?'See your strings':'See more of '+esc(named(who))}</a>`}</div>`); // DRAFT: Let them see it, Keep it private, See your strings
+      const bot=el.querySelector('.rmore').offsetHeight+18;
+      c.style.left='50%';c.style.setProperty('--k',k);c.style.setProperty('--h',tot);
+      el.style.height=Math.round(bot+tot*k+100)+'px';el.querySelector('.rstr').style.transform=`translateY(${58-bot}px)`;
+      if(tap)setTimeout(()=>{if(ui.raceWho===who)clearNav(document.querySelector('#race .rmore'));},skyStill()?0:650);
+    }else{el.style.height=_race.H+'px';el.querySelector('.rstr').style.transform='';}
+    if(tap){say.querySelector('div').outerHTML=raceSayHtml(r?r.sec?["You've been doing it in private.",'Only you can see this.']:[`${named(who)}, ${r.pts} points`,r.days.length?`${r.days.length} day${r.days.length>1?'s':''} of showing off`:'']:_race.say);say.classList.add('chg');}
+    else if(r)say.querySelector('div').outerHTML=raceSayHtml(r.sec?["You've been doing it in private.",'Only you can see this.']:[`${named(who)}, ${r.pts} points`,r.days.length?`${r.days.length} day${r.days.length>1?'s':''} of showing off`:'']);
+  }
+  raceFit();if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(raceFit);
+}
+function raceOpen(p){
+  const was=ui.raceWho;if(p&&was)return;ui.raceWho=p||null;raceStage(true);
+  const el=document.querySelector(p?'.say .x':`#race .rcol[data-p="${CSS.escape(was||'')}"] .fb`);if(el)el.focus({preventScroll:true});
+}
+/* One yes shares that habit, as Who can see it does. Its beads turn gold, and then you climb. */
+function raceShare(id){
+  const f=findHabit(id);if(!f||f.p!==me)return;f.h.shared=true;save('habits');
+  const done=()=>{ui.raceWho=null;ui.climb=0;if(ui.route==='standings')render();};if(skyStill())return done();
+  const el=document.querySelector('#race .rmore');if(el)el.remove();
+  document.querySelectorAll('#race .me .hid').forEach((b,i)=>setTimeout(()=>b.classList.remove('hid'),i*220));setTimeout(done,1300);
+}
+document.addEventListener('click',e=>{if(ui.raceWho&&ui.route==='standings'&&e.target.closest('#race')&&!e.target.closest('.rmore,[data-act]'))raceOpen(null);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.raceWho&&ui.route==='standings')raceOpen(null);});
+function countWord(n){return ['','one','two','three','four','five','six','seven','eight','nine'][n]||String(n);}
+function seasonView(rg,rows,from){
+  const t=todayK(),cov=[];for(let w=weekStart(t);(w=addDays(w,-7))>=weekStart(raceStart(rg));){const c=weekCover(rg,w);if(c)cov.push(c);}
+  const top=rows[0],lead=top&&top.pts?rows.filter(r=>r.rank===1).map(r=>r.p).sort(byName):[],deep=lead.length===1?cov.filter(c=>c.w>=weekStart(from)&&c.won.includes(lead[0])).length:0;
+  const say=!lead.length?raceSay(rows):lead.length>2?['The season is a tie.','']:lead.length>1?[`${list(lead)}`,'are tied for the season.']:deep?[`${named(lead[0])} leads the season,`,`${countWord(deep)} cover${deep>1?'s':''} deep.`]:[`${named(lead[0])} leads the season.`,''];
+  const all=Math.max(1,Math.round((parse(t)-parse(from))/86400000)+1),gid=rg?rg.id:'coven';
+  return `<div class="say plain" role="heading" aria-level="2">${raceSayHtml(say)}</div>
+  ${cov.length?`<div class="wall">${cov.map(c=>`<a href="#cover/${encodeURIComponent(gid+':'+c.w)}">${coverCard(c)}</a>`).join('')}</div>`:''}
+  <div class="card">${rows.map(r=>`<a class="rank" href="${r.p===me?'#me':'#person/'+esc(r.p)}" style="color:inherit;text-decoration:none"><span class="av" style="overflow:hidden">${avatarInner(r.p)}</span><div style="flex:1;min-width:0"><div class="h2">${esc(named(r.p))}</div><div class="small">Showed up ${r.days} of ${all} days</div></div><div style="font:400 28px/1 'Instrument Serif',Georgia,serif">${r.pts}</div></a>`).join('')}</div>`;
+}
 function viewStandings(){
-  const t=todayK();const week=ui.standMode==='week';
-  const sg=standGroup(),rg=raceGroup(),st=raceStart(rg);
-  const open=week?weekStart(t):raceSeason(t),from=open>st?open:st;
-  const seasonDays=Math.max(1,Math.round((parse(t)-parse(from))/86400000)+1);
-  const rows=raceRows(rg,from,t).map(r=>{const p=r.p,sh=sharedHabits(p);const best=sh.length?Math.max(...sh.map(h=>streak(p,h))):0;
-    const dots=[];if(week){for(let i=0;i<7;i++){const k=addDays(weekStart(t),i);dots.push(k<=t&&k>=from&&pointsFor(p,k,k,rg).days>0);}}
-    return {...r,best,dots};});
-  const gap=rows.length>1?rows[0].pts-rows[1].pts:rows[0].pts,more=rows.length>1?rows[0].checks-rows[1].checks:0;
-  const cap=rows[0].pts===0?'Nobody has scored yet. Somebody has to go first.':gap===0&&more?`${esc(named(rows[0].p))} leads. Same points as ${esc(named(rows[1].p))}, ${more} more ${more>1?'checks':'check'}. Nobody is keeping score. Everybody is keeping score.`:gap===0?`${esc(named(rows[0].p))} and ${esc(named(rows[1].p))} are tied. Nobody is keeping score. Everybody is keeping score.`:`${esc(named(rows[0].p))} leads by ${gap}. Nobody is keeping score. Everybody is keeping score.`;
+  const t=todayK(),week=ui.standMode==='week',sg=standGroup(),rg=raceGroup(),st=raceStart(rg),open=week?weekStart(t):raceSeason(t),from=open>st?open:st,rows=raceRows(rg,from,t);
+  const race=week?raceView(rg,rows,from):'';
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
-  ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button class="on">Standings</button><button data-go="photos">Photos</button></div>
   ${groupRow('standg',sg,false)}
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
-  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${r.rank}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+esc(r.p)}" aria-label="${esc(named(r.p))}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+esc(r.p)}" style="text-decoration:none;color:inherit;display:block">${esc(named(r.p))}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
-  <div class="h2" style="font-size:15px">${cap}</div>
-  <div class="small">Points are just for fun. 20 for showing up, 5 for each encore. Showed up counts any day you did one thing. Only shared habits${isCoven(rg)?', the coven habit':''} and the spell count, so private habits stay private.</div></div>`+nav();
+  ${week?`<div class="say" aria-live="polite">${raceSayHtml(_race.say)}<button type="button" class="x" data-act="rclose" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>${race}`:seasonView(rg,rows,from)}</div>`+nav();
 }
 
 /* ---------- Habits tab: Your habits and Overall (both show only you) ---------- */
@@ -3763,6 +3900,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 function openPostFromPush(key){
   key=String(key||'');
   if(key.startsWith('pic:')){const sp=key.split(':');if(PEOPLE.includes(sp[1])&&sp[2]){location.hash='#photo/'+encodeURIComponent(sp[1]+'.'+sp.slice(2).join(':'));return;}}
+  if(key.startsWith('win:')&&addDays(key.slice(-10),7)<addDays(todayK(),-13)){location.hash='#cover/'+encodeURIComponent(key.slice(4));return;} // an older cover is no longer in the feed
   if(location.hash!=='#coven')location.hash='#coven';else route();
   if(!key)return;
   const safe=k=>k.replace(/[.#$\[\]\/]/g,'_'); // the Worker's safeKey swaps these in a post's id
@@ -3797,8 +3935,8 @@ function viewPhotos(){
   const body=list.length?Object.keys(months).sort().reverse().map(k=>`<div><div class="hsec" style="margin-bottom:6px">${esc(monthName(k))}</div><div class="pgrid">${months[k].map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.p+'.'+x.id)}" aria-label="Photo from ${esc(named(x.p))}"><img data-pic="${esc(x.p)}|${esc(x.id)}-t" alt="">${f==='all'?`<span class="who">${esc(named(x.p))}</span>`:''}</a>`).join('')}</div></div>`).join(''):`<div class="card"><div class="small">${f==='mine'?'You have not added a photo yet.':'No photos yet. Add the first one.'}</div></div>`;
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
-  ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button data-go="standings">Standings</button><button class="on">Photos</button></div>
+  ${vibeRow()}
   <button class="pill" data-act="picadd" data-id="">Add a photo</button>
   <div class="seg"><button class="${f==='all'?'on':''}" data-act="picf" data-v="all">Everyone</button><button class="${f==='mine'?'on':''}" data-act="picf" data-v="mine">Mine</button></div>
   ${body}</div>`+nav();
@@ -4070,6 +4208,7 @@ function route(){
   try{if(a)a=decodeURIComponent(a);}catch(x){}
   ui.route=r||'today';ui.arg=a||null;
   if(ui.route==='person'&&prev!=='person'&&prev!=='sky')ui.pback=prevHash;
+  if(ui.route==='standings'&&prev!=='standings'){ui.raceWho=null;ui.climb=0;}
   if(ui.route!=='sky'){if(prev==='sky'&&ui.skyBack)ui.sky=null;ui.skyBack=null;}
   if(ui.route==='today'||ui.route==='habits')ui.src=ui.route;
   if(ui.route==='people'&&prev!=='people'){ui.pplAsk=0;if(prev!=='group'&&prev!=='newgroup')ui.pplBack=prevHash;}
@@ -4372,6 +4511,7 @@ function render(){
       case 'standings':html=viewStandings();break;
       case 'photos':html=viewPhotos();break;
       case 'photo':html=viewPhoto(ui.arg);break;
+      case 'cover':html=viewCover(ui.arg);break;
       case 'habits':html=viewHabits();break;
       case 'me':html=viewMe();break;
       case 'person':html=PEOPLE.includes(ui.arg)&&ui.arg!==me?viewPerson(ui.arg):viewMe();break;
@@ -4381,7 +4521,7 @@ function render(){
   }
   if(me){newsCheck();html+=vibeSheet()+charmReveal()+newsSheet();}
   const swiped=($app.querySelector('.viberow.many')||{}).scrollLeft||0;
-  $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);updatePhead();navPin();if(swiped){const v=$app.querySelector('.viberow.many');if(v)v.scrollLeft=swiped;}
+  $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;raceStage();picFill($app);updatePhead();navPin();if(swiped){const v=$app.querySelector('.viberow.many');if(v)v.scrollLeft=swiped;}
   if(keep&&keep.id){const el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}}}
   skyStage();
   charmTrack();
@@ -4754,7 +4894,10 @@ document.addEventListener('click',e=>{
     case 'votecancel':ui.voteOpen=false;break;
     case 'rx':{const r=(D.rx[me]||(D.rx[me]={}));const o=(r[id]||(r[id]={}));o[b.dataset.k]=!o[b.dataset.k];save('rx');break;}
     case 'join':{const src=findHabit(id);if(!src)return;if(myHabits(me).some(h=>h.groupId===src.h.groupId))return;newHabit({name:src.h.name,type:src.h.type,target:src.h.target||1,unit:src.h.unit||'',step:src.h.step||1,days:src.h.days.slice(),shared:true,preset:src.h.preset||null,groupId:src.h.groupId,groupOwner:src.h.groupOwner});break;}
-    case 'stand':ui.standMode=b.dataset.v;break;
+    case 'stand':ui.standMode=b.dataset.v;ui.raceWho=null;ui.climb=0;break;
+    case 'ropen':raceOpen(b.dataset.p);return;
+    case 'rclose':raceOpen(null);return;
+    case 'rshare':raceShare(id);return;
     case 'curpick':{const f=b.dataset.f,r=(ui.curRes[f]||[])[+b.dataset.i];if(!r||!r.title)return;curSet(f,{t:String(r.title).slice(0,140),u:safeUrl(r.url),i:safeUrl(r.image),s:String(r.subtitle||'').slice(0,140)});ui.curEdit[f]=false;ui.curQ[f]='';ui.curRes[f]=null;break;}
     case 'curtyped':{const f=b.dataset.f,q=(ui.curQ[f]||'').trim();if(!q)return;curSet(f,{t:q.slice(0,140)});ui.curEdit[f]=false;ui.curQ[f]='';ui.curRes[f]=null;break;}
     case 'curedit':{const f=b.dataset.f;ui.curEdit[f]=true;ui.curQ[f]='';ui.curRes[f]=null;render();setTimeout(()=>{const x=document.getElementById('cur-'+f);if(x)x.focus();},0);return;}
@@ -4768,7 +4911,7 @@ document.addEventListener('click',e=>{
     case 'picadd':PicSheet.open({hid:b.dataset.id||null,day:todayK()});return;
     case 'picf':ui.picF=b.dataset.v;break;
     case 'teag':ui.teaG=b.dataset.v||null;break;
-    case 'standg':ui.standG=b.dataset.v;break;
+    case 'standg':ui.standG=b.dataset.v;ui.raceWho=null;ui.climb=0;break;
     case 'picdel':{const id=b.dataset.id;if(ui.picDel===id){picDel(id);delete (D.pic[me]||{})[id];save('pic');PD.delete(me+':'+id);PD.delete(me+':'+id+'-t');ui.picDel=null;location.hash='#photos';return;}ui.picDel=id;break;}
     case 'locopen':Loc.open(b.dataset.ctx,b.dataset.ctx==='viewer'?(ui.arg||'').slice((ui.arg||'').indexOf('.')+1):null);if(b.dataset.ctx==='viewer')render();return;
     case 'locpick':{const x=Loc.st&&Loc.st.items[+b.dataset.i];if(x)Loc.choose(x.v);return;}
