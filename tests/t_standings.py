@@ -116,6 +116,7 @@ with sync_playwright() as pw:
         go('#me'); go('#coven')
         ck(f'{w} on its Monday the cover comes first, and only once', ev("document.querySelector('.topcov').nextElementSibling.classList.contains('viberow')&&document.querySelectorAll('.feed[data-key^=\"win:coven:'+addDays(todayK(),-7)+'\"]').length===1") and pg.locator('.topcov.magfirst').count() == 1)
         ck(f'{w} three share it: three faces under one Moon', pg.locator('.topcov .tri .f3').count() == 3 and pg.locator('.topcov .ln path').count() == 3 and 'The Moon is not exclusive.' in pg.inner_text('.topcov'))
+        ck(f'{w} its Moon is the one of the Monday it came out', ev("document.querySelector('.topcov .mo img').src===joinMoon('2026-12-21')&&joinMoon('2026-12-21')!==joinMoon('2026-12-28')"))
         go('#me'); pg.wait_for_timeout(900); go('#coven'); ck(f'{w} it opens out of a circle one time', pg.locator('.topcov').count() == 1 and pg.locator('.topcov.magfirst').count() == 0)
         go('#standings'); pg.click('[data-act=stand][data-v=season]'); pg.wait_for_timeout(200)
         ck(f'{w} the season has every cover, newest first', ev("[...document.querySelectorAll('.wall .magw i')].map(x=>x.textContent)") == ['Week 2', 'Week 1'])
