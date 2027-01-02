@@ -966,16 +966,16 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
   await run('2026-12-30T04:00:00Z'); S('Lauren', 'log', { [DAY]: { m: 1 } }); await run('2026-12-30T05:30:00Z');
   check('local date: everyone is in still counts for the day that is ending', pushes.filter(x => lines('ALL').includes(x.title)).length === 4, pushes);
 
-  // The weekly vote and its shared habit belong to the coven only, for now (Nina, Dec 24, 2026)
+  // A weekly vote and a shared habit for each group (Nina, Jan 1, 2027). First: sagechicks has not voted yet.
   {
     const HABIT = W.H3_VOTE_NAMES.walk, WEEK = '2026-12-28', tick = { [DAY]: { ['_coven_' + WEEK]: 1 } };
     const votes = who => { for (const p of who) root.groups.coven.data[UIDS[p]] = { vote: JSON.stringify({ [WEEK]: 'walk' }) }; };
     const of = k => pushes.filter(x => x.k === k).map(x => x.to).sort().join();
     const inp = x => COPY.INP.some(l => l.body.replace(/\{who\}/g, 'Nina') === x.body);
     world(); votes(['Nina', 'Lauren']); await run('2026-12-28T01:00:00Z'); await run('2026-12-28T02:10:00Z');
-    check('coven vote: the Sunday reminder goes to the coven only', of('vote') === 'Carolina,Kellye', pushes);
+    check('group vote: one Sunday reminder to everyone who has not voted, in any group', of('vote') === 'Carolina,Erin,Kellye,Olivia', pushes);
     await run('2026-12-28T17:00:00Z');
-    check('coven vote: so does the result', of('result') === 'Carolina,Kellye,Lauren,Nina', pushes);
+    check('group vote: a group where nobody voted hears no result', of('result') === 'Carolina,Kellye,Lauren,Nina', pushes);
     await run(T); S('Nina', 'log', tick); await run(min(1));
     const named = pushes.filter(x => x.body.includes(HABIT)), rest = pushes.filter(x => !x.body.includes(HABIT));
     check('coven habit: the coven hears what Nina did, Lauren (in both groups) too', named.map(x => x.to).sort().join() === 'Carolina,Kellye,Lauren', pushes);
@@ -985,6 +985,28 @@ const plus = (iso, sec) => new Date(new Date(iso).getTime() + sec * 1000).toISOS
     check('coven habit, Tell friends I\'m in off: only the coven hears', to() === 'Carolina,Kellye,Lauren', pushes);
     world(); votes(['Nina']); await run(T); S('Erin', 'log', { [DAY]: { m: 1 } }); await run(min(1)); S('Nina', 'log', { [DAY]: { m: 1, ['_coven_' + WEEK]: 1 } }); await run(min(2));
     check('coven habit: a shared habit is still named to everyone', to() === 'Carolina,Erin,Kellye,Lauren,Olivia'.split(',').filter(x => x !== 'Lauren').join() && pushes.every(x => /Move/.test(x.body)), pushes);
+
+    // Both groups have a habit
+    const WATER = W.H3_VOTE_NAMES.water, SAT = '2026-12-28T01:00:00Z', MON = '2026-12-28T17:00:00Z';
+    const sage = (who, pick) => { for (const p of who) root.groups.sage.data[UIDS[p]] = { vote: JSON.stringify({ [WEEK]: pick }) }; };
+    const both = { [DAY]: { ['_coven_' + WEEK]: 1, ['_coven_' + WEEK + ':sage']: 1 } }, who = f => pushes.filter(f).map(x => x.to).sort().join();
+    world(); sage(['Lauren'], 'walk'); await run(SAT); await run('2026-12-28T02:10:00Z');
+    check('group vote: a vote in one group is enough, no reminder', of('vote') === 'Carolina,Erin,Kellye,Nina,Olivia', pushes);
+    world(); votes(['Nina', 'Lauren']); sage(['Nina', 'Lauren'], 'walk'); await run(SAT); await run(MON);
+    check('groups agree: one result each, one habit', of('result') === 'Carolina,Erin,Kellye,Lauren,Nina,Olivia' && pushes.filter(x => x.k === 'result').every(x => x.body.includes(HABIT) && !x.body.includes(HABIT + ' and')), pushes);
+    world(); votes(['Kellye']); sage(['Erin'], 'water'); await run(SAT); await run(MON);
+    const R = pushes.filter(x => x.k === 'result'), names = (p, a, b) => R.some(x => x.to === p && x.body.includes(HABIT) === a && x.body.includes(WATER) === b);
+    check('groups split: still one result each', R.length === 6 && new Set(R.map(x => x.to)).size === 6, R);
+    check('groups split: only the two in both hear both', names('Nina', true, true) && names('Lauren', true, true) && names('Kellye', true, false) && names('Carolina', true, false) && names('Erin', false, true) && names('Olivia', false, true), R);
+    check('groups split: the two are said together in a line that reads right', R.filter(x => x.to === 'Nina').every(x => x.body.startsWith(HABIT + ' and ' + WATER + ' won')), R);
+    world(); votes(['Nina']); sage(['Nina'], 'walk'); await run(T); S('Nina', 'log', both); await run(min(1));
+    check('groups agree: everyone hears what Nina did, once', who(x => x.body.includes(HABIT)) === 'Carolina,Erin,Kellye,Lauren,Olivia' && pushes.length === 5, pushes);
+    world(); votes(['Kellye']); sage(['Erin'], 'water'); await run(T); S('Nina', 'log', { [DAY]: { ['_coven_' + WEEK + ':sage']: 1 } }); await run(min(1));
+    check("groups split: sagechicks' habit is named to sagechicks only", who(x => x.body.includes(WATER)) === 'Erin,Lauren,Olivia' && who(x => inp(x)) === 'Carolina,Kellye' && pushes.length === 5, pushes);
+    world(); votes(['Kellye']); sage(['Erin'], 'water'); await run(T); S('Nina', 'log', both); await run(min(1));
+    check('groups split, both done: each group hears its own', who(x => x.body.includes(HABIT)) === 'Carolina,Kellye,Lauren' && who(x => x.body.includes(WATER)) === 'Erin,Olivia' && pushes.length === 5, pushes);
+    world(); votes(['Kellye']); root.groups.coven.members[UIDS.Nina].at = 99999; await run(SAT); await run(MON);
+    check("joining the coven last changes nothing about its vote", of('result') === 'Carolina,Kellye,Lauren,Nina', pushes);
   }
 
   // Sized lines
