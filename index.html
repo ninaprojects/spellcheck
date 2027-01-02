@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5NH5AHa0LoFM1Iiz2t23bk6mgtjbJRyIBFW/1IyM5UU=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/BxfDXuxXJZ+2UmV5n8s6hC1VmH3S5sNDF+K96muXvo=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1312,6 +1312,7 @@ function caughtUp(){
   if(w.length||posts.length){w.forEach(tickMerge);renderSoft();}
   if(!pending&&NX.check.length&&!['log','ts'].some(k=>!NX.parts[k]||NX.parts[k].n!==3||NX.parts[k].wait))NX.check.splice(0).forEach(c=>stampDone(c[0],c[1])); // done only once the other device's part is counted
   if(!pending)tidyParts();
+  if(!pending)tidyPics();
 }
 /* Moves entries that sit in the wrong part: a habit's history after its sharing was switched, and coven ticks from before Dec 21, 2026,
    which were saved as private. Added to the right part first, then taken out of the wrong one, so nothing is ever missing. When both
@@ -3321,7 +3322,7 @@ function buildFeed(){
     items.push({id,at:k+'c',who:p,ms:Date.parse(h.at),img:im||'',sq:h.f==='listening',sub:(sb&&(h.f==='listening'||h.f==='reading')&&sb!=='Book')?'by '+sb:'',text:fill(pick(CUR_LINES[h.f],id),{name:'\u0001'})+': '+h.t});}}
   for(const p of PEOPLE){for(const s of shrOf(p)){const k=s.at?dkey(new Date(s.at)):'';if(!k||k<addDays(t,-13))continue;
     items.push({id:'sh:'+p+':'+s.id,at:k+'s',who:p,ms:Date.parse(s.at),body:`<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(named(p))}</b></a> shared a read${tagsOf(s,s.l,p).length?' with '+namesHtml(tagsOf(s,s.l,p)):''}.${shrLink(s)}`});}}
-  for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||!m.sh||!m.day||m.day<addDays(t,-13))continue;
+  for(const p of PEOPLE){const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!picOpen(p,m)||!m.day||m.day<addDays(t,-13))continue;
     const pms=+m.at||0;
     items.push({id:'pic:'+p+':'+id,at:m.day+'p',who:p,ms:(pms&&dkey(new Date(pms))===m.day)?pms:undefined,body:`<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(named(p))}</b></a> added a photo${picTags(p,m).length?' with '+namesHtml(picTags(p,m)):''}.<a href="#photo/${encodeURIComponent(p+'.'+id)}"><img class="feedpic" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(named(p))}"></a>${m.cap?`<div style="margin-top:6px;overflow-wrap:anywhere">${mentionHtml(m.cap)}</div>`:''}${m.loc?`<div class="loc-row"><span class="loc-pill">${PIN_SVG(16)}<span class="loc-text">${esc(m.loc)}</span></span></div>`:''}`});}}
   for(const p of PEOPLE){for(const e of vibeList(p)){if(e.x)continue;const k=dkey(new Date(+e.at));if(k<addDays(t,-13))continue;
@@ -3583,8 +3584,26 @@ function shrCard(p){
 /* ---------- Photos: add from OOTD or the Photos page, view in Coven ---------- */
 const PD=new Map();
 function picKey(p,id){return 'recalData/h3-pic-'+p+'-'+id;}
-/* New mode: photo files live at pics/<uid>/shared|priv/<id> (the thumbnail is <id>-t). A photo's sharing is fixed when it
-   is added (its index entry's sh), so a file never has to move. */
+/* New mode: photo files live at pics/<uid>/shared|priv/<id> (the thumbnail is <id>-t), by the sh of its index entry. */
+/* A PHOTO GOES PRIVATE WITH ITS HABIT (Nina, Jan 1, 2027). picOpen: may friends see it. A friend's habit this phone cannot see is private.
+   Your own phone then moves it, one photo at a time: its files and its place in the index change in ONE write, so it is never lost and never
+   in both. hp marks a photo hidden this way, and only those come back when the habit is shared again: one added while the habit was private
+   stays yours. Reactions and comments stay where they are. Test: t_privphotos.py. */
+function picOpen(p,m){if(!m||!m.sh)return false;if(!m.hid)return true;const h=(D.habits[p]||{})[m.hid];return h?!!h.shared:p===me;}
+function tidyPics(){
+  const H=NX.parts.habits,P=NX.parts.pic,ix=D.pic[me]||{};
+  if(!DATA_NEW||!db||pending||NX.picBusy||!H||H.n!==3||H.wait||!P||P.n!==3)return;
+  const turn=id=>{const m=ix[id],h=m&&m.hid?(D.habits[me]||{})[m.hid]:null;return !h?0:m.sh&&!h.shared?-1:!m.sh&&m.hp&&h.shared?1:0;}; // -1 goes private, 1 comes back
+  const id=Object.keys(ix).find(turn);if(!id)return;
+  const way=turn(id),sh=way>0,files=[id,id+'-t'];NX.picBusy=true;
+  Promise.all(files.map(x=>db.ref(picNewKey(me,x,!sh)).once('value'))).then(sn=>{
+    if(D.pic[me]!==ix||turn(id)!==way||pending){NX.picBusy=false;setTimeout(caughtUp,0);return;} // something changed meanwhile: look again
+    const up={},was=ix[id],m=Object.assign({},was,{sh});if(sh)delete m.hp;else m.hp=1;
+    sn.forEach((x,i)=>{const v=x.val();if(typeof v==='string'){up[picNewKey(me,files[i],sh)]=v;up[picNewKey(me,files[i],!sh)]=null;}});
+    ix[id]=m;const [a,b]=splitOf('pic',ix);up[newPath('pic',me,'shared')]=JSON.stringify(a);up[newPath('pic',me,'priv')]=JSON.stringify(b);
+    return track(db.ref().update(up).then(()=>{NX.picBusy=false;cacheSet('pic',me,ix);if(oldCopy())return db.ref(keyFor('pic',me)).set(JSON.stringify(ix)).catch(()=>{});},e=>{if(ix[id]===m)ix[id]=was;throw e;}),true).then(renderSoft);
+  }).catch(e=>console.error(e)); // refused or unreadable: picBusy stays on, and the next open tries again
+}
 function picNewKey(p,id,sh){const u=NX.uidOf[p];return u?'pics/'+u+'/'+(sh?'shared':'priv')+'/'+id:null;}
 function picSh(p,id){if(p!==me)return true;const m=(D.pic[me]||{})[String(id).replace(/-t$/,'')];return m?!!m.sh:true;}
 function picToday(hid){const ix=D.pic[me]||{};const t=todayK();return Object.keys(ix).some(id=>ix[id]&&ix[id].hid===hid&&ix[id].day===t);}
@@ -3607,7 +3626,7 @@ function picDel(id){
   for(const x of [id,id+'-t']){if(oldCopy())db.ref(picKey(me,x)).remove().catch(()=>{});if(DATA_NEW){const nk=picNewKey(me,x,sh);if(nk)db.ref(nk).remove().catch(()=>{});}}
 }
 function picFill(root){(root||document).querySelectorAll('img[data-pic]:not([src])').forEach(im=>{const sp=im.dataset.pic.split('|');const k=sp[0]+':'+sp[1];if(PD.has(k)){im.src=PD.get(k);return;}picGet(sp[0],sp[1]).then(d=>{if(d&&im.isConnected&&!im.getAttribute('src'))im.src=d;});});}
-function picList(f){const out=[];for(const p of PEOPLE){if(f==='mine'&&p!==me)continue;const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||(!m.sh&&p!==me))continue;out.push({p,id,m});}}out.sort((a,b)=>(b.m.at||0)-(a.m.at||0));return out;}
+function picList(f){const out=[];for(const p of PEOPLE){if(f==='mine'&&p!==me)continue;const ix=D.pic[p]||{};for(const id in ix){const m=ix[id];if(!m||(p!==me&&!picOpen(p,m)))continue;out.push({p,id,m});}}out.sort((a,b)=>(b.m.at||0)-(a.m.at||0));return out;}
 function monthName(k){try{return parse(k+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'});}catch(e){return k;}}
 /* ---------- comments: on anything with reactions. Each person writes only her own record h3-cmt-<Person>: {feedId:[{id,t,at,o}]}. o is who the post is about, for the push. ---------- */
 const CMT_MAX=280;
@@ -3658,7 +3677,7 @@ function atPick(ctx,p){const x=TAGX[ctx];const el=document.getElementById(x&&x.i
 // keep the keyboard up: tapping a name must not take focus away from the text box
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.atlist button,.tagrow .tg'))e.preventDefault();});
 function picTags(p,m){return m?tagsOf(m,m.cap,p):[];}
-function taggedPics(p){const out=[];for(const q of PEOPLE){if(q===p)continue;const ix=D.pic[q]||{};for(const id in ix){const m=ix[id];if(m&&m.sh&&picTags(q,m).includes(p))out.push({q,id,m});}}return out.sort((a,b)=>(+b.m.at||0)-(+a.m.at||0));}
+function taggedPics(p){const out=[];for(const q of PEOPLE){if(q===p)continue;const ix=D.pic[q]||{};for(const id in ix){const m=ix[id];if(picOpen(q,m)&&picTags(q,m).includes(p))out.push({q,id,m});}}return out.sort((a,b)=>(+b.m.at||0)-(+a.m.at||0));}
 function taggedCard(p){const l=taggedPics(p);if(!l.length)return '';return `<div class="tagsec"><div class="hsec" style="margin:4px 0 8px">Tagged in</div><div class="pgrid">${l.map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.q+'.'+x.id)}" aria-label="Photo from ${esc(named(x.q))}"><img data-pic="${esc(x.q)}|${esc(x.id)}-t" alt=""><span class="who">from ${esc(named(x.q))}</span></a>`).join('')}</div></div>`;}
 function cmtsFor(id){const out=[];for(const p of PEOPLE){const l=(D.cmt[p]||{})[id];if(Array.isArray(l))l.forEach(c=>{if(c&&c.id&&c.t)out.push({p,id:c.id,t:String(c.t),at:+c.at||0});});}return out.sort((a,b)=>a.at-b.at);}
 function agoLabel(at){const m=Math.floor((Date.now()-at)/60000);if(m<1)return 'now';if(m<60)return m+'m';const h=Math.floor(m/60);if(h<24)return h+'h';const d=Math.floor(h/24);if(d===1)return 'Yesterday';if(d<7)return d+'d';try{return new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric'});}catch(e){return '';}}
@@ -3725,7 +3744,7 @@ function viewPhotos(){
 function viewPhoto(arg){
   const i=(arg||'').indexOf('.');const p=(arg||'').slice(0,i),id=(arg||'').slice(i+1);
   const m=PEOPLE.includes(p)?(D.pic[p]||{})[id]:null;
-  if(!m||(!m.sh&&p!==me))return sub(['#photos','Back'])+`<div class="body"><div class="card"><div class="small">That photo is not here anymore.</div></div></div>`+nav();
+  if(!m||(p!==me&&!picOpen(p,m)))return sub(['#photos','Back'])+`<div class="body"><div class="card"><div class="small">That photo is not here anymore.</div></div></div>`+nav();
   const own=p===me;const eid='pic:'+p+':'+id;
   return sub(['#photos','Back'])+`<div class="body">
   <img class="pview" data-pic="${esc(p)}|${esc(id)}" alt="${m.cap?esc(m.cap):'Photo from '+esc(named(p))}">
