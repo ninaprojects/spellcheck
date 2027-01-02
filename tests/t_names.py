@@ -101,7 +101,7 @@ with sync_playwright() as pw:
     ck('land: standings', land('standings') == '#standings')
     ck("land: a friend's page", land('person:uErin') == '#person/uErin' and pg.locator('.h1').first.inner_text() == 'Erin')
     ck('land: someone who left goes to The Tea', land('person:nobody') == '#coven')
-    ck('land: the vote is open', land('vote') == '#coven' and pg.evaluate('ui.voteOpen') is True)
+    ck('land: the vote is on screen', land('vote') == '#coven' and pg.evaluate(seen, '[data-land="vote"]'))
     ck('no page errors', not errs, errs); b.close()
 
     # ---------- recalData closed, and someone who was never in it ----------
