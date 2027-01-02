@@ -125,6 +125,18 @@ with sync_playwright() as pw:
         ck(f'{w} a cover on the wall opens its post', pg.locator(sl('.feed[data-key="win:coven:2026-12-07"]')).count() == 1 and pg.locator('[data-act=rx]').count() == 3 and pg.locator('nav a.on[data-tab=coven]').count() == 1)
         for bad in ('coven:2026-12-08', 'nobody:2026-12-07', 'x', 'coven:2027-12-27'):
             go('#cover/' + bad); ck(f'{w} no cover at {bad}', pg.locator('.mag').count() == 0)
+        # Safari with its own bar leaves less room (Jan 1, 2027, seen on a Mac): the whole race still fits over the tabs, and closing stays in reach
+        pg.set_viewport_size({'width': w, 'height': 690})
+        for name, js in (('one leader', "put('Kellye',k,5)"), ('a tie', "put('Kellye',k,5);put('Nina',k,5)"), ('ahead on checks', "put('Kellye',k,5);put('Nina',k,i?5:4)")):
+            ev("(()=>{for(const p of PEOPLE)D.log[p]={};D.log.Kellye={};const a=weekStart(todayK());for(let i=0,k=a;k<=todayK();i++,k=addDays(k,1)){" + js + "}ui.raceWho=null;ui.standMode='week';_raceRoom=0})()")
+            go('#me'); ev("scrollTo(0,0)"); go('#standings'); pg.wait_for_timeout(1500)
+            r = ev("(()=>{const b=e=>document.querySelector(e).getBoundingClientRect();return {names:Math.max(...[...document.querySelectorAll('.rcol .nm b')].map(e=>e.getBoundingClientRect().bottom)),nav:b('nav').top,moon:b('.rmoon').top,say:b('.say').bottom}})()")
+            ck(f'{w} {name}: every score is above the tabs on a short screen', r['names'] <= r['nav'] and r['moon'] >= r['say'], r)
+            pg.click('#race .rcol[data-p=Kellye] .fb'); pg.wait_for_timeout(1600)
+            r = ev("(()=>{const b=e=>document.querySelector(e).getBoundingClientRect();return {x:b('.say .x').top,head:b('.pghd').bottom,more:b('.rmore').bottom,nav:b('nav').top}})()")
+            ck(f'{w} {name}: an open string fits, and its X is under the header, not behind it', r['x'] >= r['head'] and r['more'] <= r['nav'], r)
+            ck(f'{w} {name}: no ring around the X after a tap', not ev("document.querySelector('.say .x').matches(':focus-visible')"))
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(700)
         ck(f'{w} no errors', not errs, errs); ctx.close()
     b.close()
 print(f'{checks} checks, {fails} failed'); raise SystemExit(1 if fails else 0)

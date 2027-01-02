@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yjGKDc8CsWb+bwL3RkNf9pjIBvqq3jhGRbbBWa6HAP4=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-P6TYFlL/E5uLcySKeFDVoAi/h0ZhYrTK5R4X3SUY2ow=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -1014,7 +1014,7 @@ html:has(.jsky[data-sky=morning]),body:has(.jsky[data-sky=morning]){background:#
 .race{--ease:cubic-bezier(.22,.8,.2,1);--th:#B98A2C;--glow:0 0 0 .5px rgba(70,56,40,.22),0 10px 34px rgba(150,110,60,.28);--dot:#746D61;position:relative;margin:0 -20px;overflow-x:clip;overflow-y:visible;transition:height .6s var(--ease)}
 @media (prefers-color-scheme:dark){.race{--th:#E9C77A;--glow:0 0 44px 6px rgba(255,240,225,.26);--dot:#CFC8EA}}
 .say{position:relative;min-height:84px;margin-top:4px;font:400 36px/1.14 'Instrument Serif',Georgia,serif;letter-spacing:-.005em;white-space:nowrap}.say div{overflow-x:clip;margin-right:-12px}.say em{display:block}.say em:first-child,.say.plain em{font-style:normal}
-.say .x{position:absolute;right:-12px;top:-52px;width:44px;height:44px;display:none;place-items:center;border:0;background:none;color:var(--text);padding:0}.say.foc .x{display:grid}
+.say .x{position:absolute;right:-12px;top:-52px;width:44px;height:44px;display:none;place-items:center;border:0;background:none;color:var(--text);padding:0}.say.foc .x{display:grid}.say .x:focus{outline:none}.say .x:focus-visible{box-shadow:inset 0 0 0 1.5px var(--sec);border-radius:50%}
 .rstr{position:absolute;left:20px;right:20px;bottom:58px;height:0;transition:transform .6s var(--ease)}
 .rmoon{position:absolute;border-radius:50%;box-shadow:var(--glow);transition:opacity .35s}.rmoon img,.tri .mo img{width:100%;height:100%;display:block}
 .rtie{position:absolute;left:0;bottom:0;width:100%;overflow:visible;transition:opacity .3s}.rtie path{stroke:var(--th);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -3541,7 +3541,16 @@ function raceSeason(k){
    it is: only the days they showed up, never a missed one. Opening and closing change the page that is there (raceOpen) and never call render(), or
    nothing would move; a redraw in the middle draws it as it should stand (raceStage). Same rules as Race.headline, RaceLayout and SecretString in
    the iPhone app. Words picked by Nina, Jan 1, 2027, except the ones marked DRAFT. */
-const RK=1.03;let _race=null;
+let RK=1.03,_race=null,_raceRoom=0; // RK: points of screen for one point of score. _raceRoom: what is free between the headline and the tabs
+/* The whole race stands above the tabs, scores too, also in Safari with its own bar: the strings get shorter first, or the Moon smaller first when it
+   hangs above a tie. A screen with no room even for the smallest keeps a middle size and scrolls. `rest` is everything else in the height. */
+function raceSize(pts,rest,dm,tied){
+  const free=_raceRoom-86-rest,steps=tied?[[1.03,dm],[1.03,110],[.55,110],[.55,64],[.35,64]]:[[1.03,dm],[.6,dm],[.6,110],[.35,110]],need=([k,d])=>pts*k+(tied?d:d/2);
+  if(!_raceRoom||need(steps[0])<=free)return steps[0];
+  const i=steps.findIndex(x=>need(x)<=free);if(i<0)return steps[2];
+  const a=steps[i-1],b=steps[i],u=(free-need(b))/(need(a)-need(b));
+  return [b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u];
+}
 function raceDays(p,g,from){
   const out=[],t=todayK(),m=weekStart(t);let y=0;
   for(let i=0;i<7;i++){const k=addDays(m,i);if(k<from||k>t)continue;const r=pointsFor(p,k,k,g);if(!r.checks)continue;out.push({i,y,n:Math.min(r.checks,DAY_CHECKS),pts:r.pts});y+=r.pts;}
@@ -3570,11 +3579,11 @@ function raceSay(rows){
 function raceView(rg,rows,from){
   const t=todayK(),col=rows.slice().sort((a,b)=>byName(a.p,b.p)),n=col.length,f=n>7?40:n>6?44:n>5?48:n>4?54:58,top=rows[0],lead=top&&top.pts?col.filter(r=>r.rank===1):[],tied=lead.length>1;
   const near=lead.length?Math.max(0,...rows.filter(r=>r.pts===top.pts&&r.checks<top.checks).map(r=>r.checks)):0,lift=near?26:0; // ahead on checks alone: a little higher, a tiny bead for each, three at most
-  const sec=raceSecret(rows,from),dm=tied||n>4?150:184,fy=(top?top.pts:0)*RK+(tied?0:lift)+7+f/2;
-  const my=!lead.length?132:tied?Math.max(fy+(dm+f)/2+6,dm/2):Math.max(fy,dm/2),x=i=>(i+.5)/n*100,mx=lead.length?lead.reduce((a,r)=>a+x(col.indexOf(r)),0)/lead.length:50;
+  const sec=raceSecret(rows,from),[k,dm]=raceSize(top?top.pts:0,tied?f+13:lift+7+f/2,tied||n>4?150:184,tied),fy=(RK=k)*(top?top.pts:0)+(tied?0:lift)+7+f/2;
+  const my=!lead.length?Math.max(dm/2,_raceRoom?Math.min(132,_raceRoom-80-dm/2):132):tied?Math.max(fy+(dm+f)/2+6,dm/2):Math.max(fy,dm/2),x=i=>(i+.5)/n*100,mx=lead.length?lead.reduce((a,r)=>a+x(col.indexOf(r)),0)/lead.length:50;
   const H=Math.round(my+dm/2+16+58),on=p=>anyShared(p,t);
   const beads=(ds,hid)=>ds.map(d=>Array.from({length:d.n},(_,k)=>`<i class="b${k?' sm':''}${hid?' hid':''}" style="--y:${d.y+20+5*k};--d:${(d.i*.14).toFixed(2)}s"></i>`).join('')+`<div class="dy" style="--y:${d.y+20}"><span>${SHORT_DOW[d.i]}</span><b>${hid?'':d.pts}</b></div>`).join('');
-  _race={H,rows:{},say:raceSay(rows)};
+  _race={H,rows:{},say:raceSay(rows),args:[rg,rows,from]};
   const cols=col.map((r,i)=>{const p=r.p,s=p===me?sec:null,ds=s?s.days:raceDays(p,rg,from),up=lead.includes(r)?lift:0,g=s?Math.max(s.days.length*20*RK,f+5):0;
     _race.rows[p]={pts:r.pts,days:ds,sec:s,x:x(i)};
     return `<div class="rcol" data-p="${esc(p)}" style="left:${x(i)}%;--f:${f}px;--w:min(86px,calc((min(100vw,480px) - 40px)/${n}));--h:${r.pts};--l:${up}px;--g:${g}"><div class="ro"></div>${beads(ds,!!s)}${up?Array.from({length:Math.min(3,r.checks-near)},(_,j)=>`<i class="b sm" style="--y:${r.pts};--j:${j+1};--d:.7s"></i>`).join(''):''}${s?`<button type="button" class="gh" data-act="ropen" data-p="${esc(p)}" aria-label="You've been doing it in private. Only you can see this."><svg class="r" width="58" height="58" aria-hidden="true"><circle cx="29" cy="29" r="28" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`:''}<button type="button" class="fb${on(p)?' on':''}" data-act="ropen" data-p="${esc(p)}" aria-label="${esc(named(p))}, ${r.pts} points"><span>${avatarInner(p)}</span></button><div class="nm" data-act="ropen" data-p="${esc(p)}" aria-hidden="true"><u>${esc(named(p))}</u><b>${r.pts}</b></div></div>`;}).join('');
@@ -3585,29 +3594,39 @@ function raceView(rg,rows,from){
 function raceSayHtml(a){return `<div><em><span>${esc(a[0])}</span></em><em><span>${esc(a[1]||'')||'&nbsp;'}</span></em></div>`;}
 function raceFit(){document.querySelectorAll('.say span').forEach(e=>{e.style.fontSize='';const w=e.offsetWidth,m=e.closest('.say').clientWidth;if(w>m)e.style.fontSize=(36*m/w).toFixed(1)+'px';});}
 /* Puts the race as ui.raceWho says: nobody, or the one whose string is open. Right after a redraw nothing moves; from a tap it glides. */
+function pageTop(e){let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y;}
 function raceStage(tap){
-  const el=document.getElementById('race'),say=document.querySelector('.say');if(!say)return;
+  let el=document.getElementById('race');const say=document.querySelector('.say');if(!say)return;
   if(el&&_race){
+    const n=document.querySelector('nav'),room=n?n.offsetTop-pageTop(el):0; // before you scroll: Safari's own bar goes away then, and the race must not jump
+    if(!tap&&n&&(!_raceRoom||window.scrollY<8)&&Math.abs(room-_raceRoom)>1){_raceRoom=room;el.outerHTML=raceView(..._race.args);el=document.getElementById('race');}
     const who=_race.rows[ui.raceWho]?ui.raceWho:null,r=who&&_race.rows[who],old=el.querySelector('.rmore');if(old)old.remove();
     if(tap)el.classList.remove('climb');
     el.classList.toggle('foc',!!r);say.classList.toggle('foc',!!r);
     el.querySelectorAll('.rcol').forEach(c=>{const me1=c.dataset.p===who,q=_race.rows[c.dataset.p];c.classList.toggle('me',me1);if(!me1){c.style.left=q.x+'%';c.style.setProperty('--k',RK);c.style.setProperty('--h',q.pts);}});
     if(r){
-      const c=el.querySelector('.rcol.me'),sec=r.sec,tot=sec?sec.days.length*20:r.pts,k=tot?Math.min(sec?1.5:2.3,(sec?110:230)/tot):1;
+      const c=el.querySelector('.rcol.me'),sec=r.sec,tot=sec?sec.days.length*20:r.pts,most=tot?Math.min(sec?1.5:2.3,(sec?110:230)/tot):1;
       el.insertAdjacentHTML('beforeend',`<div class="rmore">${sec?`<p><span class="q">Ready to go public with ${esc(sec.h.name)}?</span>Your friends will see the days you've already done, too.</p><button type="button" class="pill" data-act="rshare" data-id="${esc(sec.h.id)}">Let them see it</button><button type="button" class="link" data-act="rclose">Keep it private</button>`:`<p>20 for showing up, 5 for each encore.</p><a class="link" href="${who===me?'#habits':'#person/'+esc(who)}">${who===me?'See your strings':'See more of '+esc(named(who))}</a>`}</div>`); // DRAFT: Let them see it, Keep it private, See your strings
       const bot=el.querySelector('.rmore').offsetHeight+18;
+      const k=Math.min(most,Math.max(1.15,_raceRoom?(_raceRoom-bot-106)/(tot||1):9)); // as large as fits, but its days never stand on top of each other
       c.style.left='50%';c.style.setProperty('--k',k);c.style.setProperty('--h',tot);
       el.style.height=Math.round(bot+tot*k+100)+'px';el.querySelector('.rstr').style.transform=`translateY(${58-bot}px)`;
-      if(tap)setTimeout(()=>{if(ui.raceWho===who)clearNav(document.querySelector('#race .rmore'));},skyStill()?0:650);
+      if(tap)setTimeout(()=>{if(ui.raceWho===who)raceClear();},skyStill()?0:650);
     }else{el.style.height=_race.H+'px';el.querySelector('.rstr').style.transform='';}
     if(tap){say.querySelector('div').outerHTML=raceSayHtml(r?r.sec?["You've been doing it in private.",'Only you can see this.']:[`${named(who)}, ${r.pts} points`,r.days.length?`${r.days.length} day${r.days.length>1?'s':''} of showing off`:'']:_race.say);say.classList.add('chg');}
     else if(r)say.querySelector('div').outerHTML=raceSayHtml(r.sec?["You've been doing it in private.",'Only you can see this.']:[`${named(who)}, ${r.pts} points`,r.days.length?`${r.days.length} day${r.days.length>1?'s':''} of showing off`:'']);
   }
   raceFit();if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(raceFit);
 }
-function raceOpen(p){
+/* Scrolls what stands under an open string above the tabs, but never so far that the way to close it goes under the header. */
+function raceClear(){
+  const e=document.querySelector('#race .rmore'),x=document.querySelector('.say .x'),h=document.querySelector('.pghd'),n=document.querySelector('nav');if(!e||!x||!n)return;
+  const by=Math.min(e.getBoundingClientRect().bottom-n.getBoundingClientRect().top+10,x.getBoundingClientRect().top-(h?h.offsetHeight:0)-4);
+  if(by>0)window.scrollBy({top:by,behavior:skyStill()?'auto':'smooth'});
+}
+function raceOpen(p,key){
   const was=ui.raceWho;if(p&&was)return;ui.raceWho=p||null;raceStage(true);
-  const el=document.querySelector(p?'.say .x':`#race .rcol[data-p="${CSS.escape(was||'')}"] .fb`);if(el)el.focus({preventScroll:true});
+  const el=document.querySelector(p?'.say .x':`#race .rcol[data-p="${CSS.escape(was||'')}"] .fb`);if(el)el.focus({preventScroll:true,focusVisible:!!key}); // the ring around it is for a keyboard, not for a tap
 }
 /* One yes shares that habit, as Who can see it does. Its beads turn gold, and then you climb. */
 function raceShare(id){
@@ -3617,7 +3636,7 @@ function raceShare(id){
   document.querySelectorAll('#race .me .hid').forEach((b,i)=>setTimeout(()=>b.classList.remove('hid'),i*220));setTimeout(done,1300);
 }
 document.addEventListener('click',e=>{if(ui.raceWho&&ui.route==='standings'&&e.target.closest('#race')&&!e.target.closest('.rmore,[data-act]'))raceOpen(null);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.raceWho&&ui.route==='standings')raceOpen(null);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.raceWho&&ui.route==='standings')raceOpen(null,true);});
 function countWord(n){return ['','one','two','three','four','five','six','seven','eight','nine'][n]||String(n);}
 function seasonView(rg,rows,from){
   const t=todayK(),cov=[];for(let w=weekStart(t);(w=addDays(w,-7))>=weekStart(raceStart(rg));){const c=weekCover(rg,w);if(c)cov.push(c);}
@@ -4919,8 +4938,8 @@ document.addEventListener('click',e=>{
     case 'rx':{const r=(D.rx[me]||(D.rx[me]={}));const o=(r[id]||(r[id]={}));o[b.dataset.k]=!o[b.dataset.k];save('rx');break;}
     case 'join':{const src=findHabit(id);if(!src)return;if(myHabits(me).some(h=>h.groupId===src.h.groupId))return;newHabit({name:src.h.name,type:src.h.type,target:src.h.target||1,unit:src.h.unit||'',step:src.h.step||1,days:src.h.days.slice(),shared:true,preset:src.h.preset||null,groupId:src.h.groupId,groupOwner:src.h.groupOwner});break;}
     case 'stand':ui.standMode=b.dataset.v;ui.raceWho=null;ui.climb=0;break;
-    case 'ropen':raceOpen(b.dataset.p);return;
-    case 'rclose':raceOpen(null);return;
+    case 'ropen':raceOpen(b.dataset.p,e.detail===0);return;
+    case 'rclose':raceOpen(null,e.detail===0);return;
     case 'rshare':raceShare(id);return;
     case 'curpick':{const f=b.dataset.f,r=(ui.curRes[f]||[])[+b.dataset.i];if(!r||!r.title)return;curSet(f,{t:String(r.title).slice(0,140),u:safeUrl(r.url),i:safeUrl(r.image),s:String(r.subtitle||'').slice(0,140)});ui.curEdit[f]=false;ui.curQ[f]='';ui.curRes[f]=null;break;}
     case 'curtyped':{const f=b.dataset.f,q=(ui.curQ[f]||'').trim();if(!q)return;curSet(f,{t:q.slice(0,140)});ui.curEdit[f]=false;ui.curQ[f]='';ui.curRes[f]=null;break;}
