@@ -122,7 +122,7 @@ with sync_playwright() as pw:
     ck("a friend's Today gives Nina the gold ring", pg.locator('.strip .av.on[href="#person/Nina"]').count() == 1)
     ck("a friend never sees the private habit", 'Secret thing' not in pg.content() and pg.evaluate("JSON.stringify([D.habits.Nina,D.log.Nina])").find('"b"') < 0)
     ck('Standings: Nina has the same score on both phones', pg.evaluate("pointsFor('Nina','2026-11-05',todayK()).pts") == mine and mine > before, (before, mine))
-    ck('The Tea does not post coven ticks (Nina, Dec 21, 2026)', not any('_coven_' in i for i in pg.evaluate('buildFeed().map(x=>String(x.id))')) and pg.evaluate("buildFeed().filter(x=>x.who==='Nina').length") == 0)
+    ck('The Tea does not post coven ticks (Nina, Dec 21, 2026)', not any('_coven_' in i for i in pg.evaluate('buildFeed().map(x=>String(x.id))')) and pg.evaluate("buildFeed().filter(x=>x.who==='Nina'&&!x.id.startsWith('win:')).length") == 0) # a won week is a post of its own
     # Kellye ticks too: everyone is done
     pg.locator(COV).first.click(); pg.wait_for_timeout(500)
     ck('when everyone ticks, the waiting line clears', 'Both are done today.' in pg.locator('.covdeck').inner_text(), pg.locator('.covdeck').inner_text())

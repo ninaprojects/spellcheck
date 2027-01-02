@@ -88,7 +88,7 @@ def shot(pg, name):
         pg.add_style_tag(content='*{animation:none!important;transition:none!important}')
         pg.screenshot(path=os.path.join(SHOTS, name + '.png'))
 def lately(pg): return pg.evaluate("(document.querySelector('.lately')||{}).innerText||''")
-def rows(pg): return pg.evaluate("[...document.querySelectorAll('.rank a.h2')].map(a=>a.textContent)")
+def rows(pg): return pg.evaluate("[...document.querySelectorAll('#race .nm u')].map(a=>a.textContent)")
 def grow(pg): return pg.evaluate("[...document.querySelectorAll('.seg.grow button')].map(b=>b.textContent+(b.classList.contains('on')?'*':''))")
 
 with sync_playwright() as pw:

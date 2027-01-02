@@ -29,12 +29,12 @@ with sync_playwright() as pw:
         for w in (360,390,430):
             t=f'{scheme} {w}'
             ctx,p,errs=mk(b,w,scheme,'standings')
-            r=p.evaluate("[...document.querySelectorAll('.rank a.av')].map(a=>[a.classList.contains('on'),getComputedStyle(a).fontStyle])")
+            r=p.evaluate("[...document.querySelectorAll('#race .fb')].map(a=>[a.classList.contains('on'),getComputedStyle(a.firstChild).fontStyle])")
             ck(f'{t} Standings: nobody has the gold ring before anyone showed up, monograms are italic',r and all(not on and fs=='italic' for on,fs in r),r)
             p.goto(p.url.split('#')[0]+'#today'); p.wait_for_timeout(400)
             p.locator('.deck:not(.covdeck) .htile').first.click(position={'x':20,'y':20}); p.wait_for_timeout(300)
             p.goto(p.url.split('#')[0]+'#standings'); p.wait_for_timeout(400)
-            r=p.evaluate("Object.fromEntries([...document.querySelectorAll('.rank a.av')].map(a=>[a.getAttribute('aria-label').split(\"'\")[0],a.classList.contains('on')]))")
+            r=p.evaluate("Object.fromEntries([...document.querySelectorAll('#race .fb')].map(a=>[a.getAttribute('aria-label').split(',')[0],a.classList.contains('on')]))")
             ck(f'{t} Standings: only whoever showed up today gets the gold ring',r=={'Nina':True,'Kellye':False,'Lauren':False,'Carolina':False},r)
             ck(f'{t} standings no errors',not errs,errs); ctx.close()
             # Spill it

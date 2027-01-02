@@ -5,7 +5,7 @@
 <!-- Content security policy (Dec 18, 2026; tools/csp-hash.mjs, tests/t_csp.py). The browser runs only the app's own script
      (by its sha256 fingerprint: after ANY change to the script run node tools/csp-hash.mjs) and talks only to the services listed.
      A change that adds an outside service adds its address here in the same pull request. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-JnFQA9s9BlX4D3TSJZFKyCPFF3xNdo6tmH0ley2nPBk=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-gKMvZikoaP7isEf/AAp9soNAmeq2fMwU04gbPbaowPY=' https://www.gstatic.com/firebasejs/10.13.0/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.firebaseio.com https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.1/ 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://spellcheck.nnirema.workers.dev https://api.bigdatacloud.net https://overpass-api.de https://overpass.kumi.systems https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/; img-src 'self' data: blob: https://i.scdn.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://cast-and-check.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://open.spotify.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A1A1A">
 <meta name="color-scheme" content="light dark">
@@ -590,7 +590,7 @@ nav a.on{box-shadow:inset 0 3px 0 var(--ac)}
 .pring{width:56px;height:56px}
 .pring b{width:44px;height:44px;font-size:18px}
 .pring::before{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px))}
-.viberow{margin-top:-8px;padding-top:0}
+.viberow{margin-top:0;padding-top:0}
 .viberow.hastwin{margin-top:6px} /* the twins tag floats 9px above its pill: room so the sticky header does not cover it (Dec 18 2026) */
 /* Dark mode: Midnight sky (Dec 12 2026, Nina approved). Dark mode is the night version of the brand: deep indigo at the top
    fading to near-black, a few static stars, the gold sky card like a moon, glowing progress, frosted bars.
@@ -990,6 +990,42 @@ a.gcard.go{display:block;text-decoration:none;color:inherit}
 @supports (animation-timeline:scroll()){.jhead::after{content:'';position:absolute;left:0;right:0;top:100%;height:44px;opacity:0;pointer-events:none;background:inherit;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);animation:jfade linear both;animation-timeline:scroll();animation-range:0 24px}@keyframes jfade{from{opacity:0}to{opacity:1}}}
 html:has(.jsky),body:has(.jsky){overflow-x:clip}body:has(.jsky)::before,body:has(.jsky)::after{display:none}
 html:has(.jsky[data-sky=morning]),body:has(.jsky[data-sky=morning]){background:#FFF0DC}html:has(.jsky[data-sky=afternoon]),body:has(.jsky[data-sky=afternoon]){background:#F2F8FD}html:has(.jsky[data-sky=evening]),body:has(.jsky[data-sky=evening]){background:#FBE6D6}html:has(.jsky[data-sky=late]),body:has(.jsky[data-sky=late]){background:#38448C}
+/* One string (Nina, Jan 1, 2027: "Yes, this is the look"): Standings and the week's cover. Sizes in cqw are hundredths of the cover's width. */
+.mag{position:relative;width:100%;aspect-ratio:3/4;margin:4px 0 8px;border-radius:16px;overflow:hidden;color:#fff;background:#3A2A5E;container-type:inline-size}
+.magp{position:absolute;inset:0;display:flex}.magp span{position:relative;overflow:hidden;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;font:italic 400 96cqw/1 'Instrument Serif',serif;color:#FBF6EC;background:linear-gradient(150deg,#6D5BB5,#B8607F)}.magp img{width:100%;height:100%;object-fit:cover}
+.magp.two span+span{border-left:1px solid #F5D48E}.magp.two span{font-size:64cqw}.magp.two img{position:absolute;inset:0;filter:blur(5cqw);transform:scale(1.2)}
+.magp.two img+img{inset:auto;top:20cqw;left:50%;width:96cqw;height:96cqw;max-width:none;margin-left:-48cqw;filter:none;transform:none;-webkit-mask:linear-gradient(transparent,#000 14%,#000 84%,transparent);mask:linear-gradient(transparent,#000 14%,#000 84%,transparent)}
+.mag::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(35,18,60,.62),rgba(35,18,60,.5) 20%,rgba(35,18,60,0) 40%,rgba(28,14,52,0) 48%,rgba(28,14,52,.72) 72%,rgba(28,14,52,.94) 92%)}
+.magm,.magw{position:absolute;z-index:1;left:0;right:0}.magm{top:2cqw;text-align:center;white-space:nowrap;letter-spacing:-.025em;font:400 calc(26cqw*var(--mz,1))/1 'Instrument Serif',serif}.magw{bottom:0;padding:6cqw}.magw i{display:block;font:600 max(10px,3.2cqw)/1.3 'Instrument Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:1cqw}.magw b{display:block;letter-spacing:-.01em;text-wrap:balance;font:400 calc(1cqw*var(--bs,15))/1.02 'Instrument Serif',serif}.magw em{display:block;font:italic 400 6cqw/1.15 'Instrument Serif',serif;margin-top:1.5cqw}
+.mag.tri{background:radial-gradient(60cqw 50cqw at 16% 40%,rgba(125,104,216,.75),transparent 72%),radial-gradient(70cqw 56cqw at 88% 62%,rgba(190,92,140,.7),transparent 72%),linear-gradient(180deg,#2A2159,#4C2F6B 60%,#2A1540)}.mag.tri::after{display:none}
+.tri .mo{position:absolute;left:29cqw;top:33cqw;width:42cqw;height:42cqw;border-radius:50%;box-shadow:0 0 12cqw 1cqw rgba(255,240,225,.3)}.tri .ln{position:absolute;inset:0;width:100%;height:100%}
+.tri .f3{position:absolute;top:calc(85.5cqw - var(--f)/2);width:var(--f);height:var(--f);margin-left:calc(var(--f)/-2);border-radius:50%;overflow:hidden;display:grid;place-items:center;font:italic 400 calc(var(--f)*.55)/1 'Instrument Serif',serif;background:#FFFDF9;color:#1E1830;box-shadow:0 0 0 .5cqw #2A2159,0 0 0 1cqw #F5D48E}.tri .f3 img{width:100%;height:100%;object-fit:cover}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 8px}.wall a{color:inherit;text-decoration:none}.wall .mag{margin:0;border-radius:10px}.wall .magw em,.wall .magw i{display:none}.wall .magw b{font-size:max(12cqw,calc(1.13cqw*var(--bs,15)))}
+@keyframes magopen{from{clip-path:circle(8% at 50% 52%)}to{clip-path:circle(100% at 50% 52%)}}.magfirst .mag{animation:magopen .95s cubic-bezier(.6,0,.15,1) var(--t,0s) backwards}
+.topcov .feed{border-bottom:0}
+.race{--ease:cubic-bezier(.22,.8,.2,1);--th:#B98A2C;--glow:0 0 0 .5px rgba(70,56,40,.22),0 10px 34px rgba(150,110,60,.28);--dot:#746D61;position:relative;margin:0 -20px;overflow-x:clip;overflow-y:visible;transition:height .6s var(--ease)}
+@media (prefers-color-scheme:dark){.race{--th:#E9C77A;--glow:0 0 44px 6px rgba(255,240,225,.26);--dot:#CFC8EA}}
+.say{position:relative;min-height:84px;margin-top:4px;font:400 36px/1.14 'Instrument Serif',Georgia,serif;letter-spacing:-.005em;white-space:nowrap}.say div{overflow-x:clip;margin-right:-12px}.say em{display:block}.say em:first-child,.say.plain em{font-style:normal}
+.say .x{position:absolute;right:-12px;top:-52px;width:44px;height:44px;display:none;place-items:center;border:0;background:none;color:var(--text);padding:0}.say.foc .x{display:grid}.say .x:focus{outline:none}.say .x:focus-visible{box-shadow:inset 0 0 0 1.5px var(--sec);border-radius:50%}
+.rstr{position:absolute;left:20px;right:20px;bottom:58px;height:0;transition:transform .6s var(--ease)}
+.rmoon{position:absolute;border-radius:50%;box-shadow:var(--glow);transition:opacity .35s}.rmoon img,.tri .mo img{width:100%;height:100%;display:block}
+.rtie{position:absolute;left:0;bottom:0;width:100%;overflow:visible;transition:opacity .3s}.rtie path{stroke:var(--th);stroke-width:1;vector-effect:non-scaling-stroke}
+.rcol{position:absolute;bottom:0;width:0;--k:1.03;--h:0;--l:0px;--f:58px;transition:left .6s var(--ease),opacity .35s,visibility .35s}
+.rcol .ro{position:absolute;left:-.5px;width:1px;bottom:0;height:calc(var(--h)*var(--k)*1px + var(--l) + 10px);background:linear-gradient(0deg,transparent,var(--th) 16px);transition:height .8s var(--ease)}
+.rcol .b{position:absolute;border-radius:50%;--z:calc(3.8px + 2.8px*var(--k));width:var(--z);height:var(--z);left:calc(var(--z)/-2);bottom:calc(var(--y)*var(--k)*1px + var(--j,0)*6.5px - var(--z)/2);background:radial-gradient(circle at 35% 30%,#FFF6DC 0,#F0C264 48%,#A8741A 100%);box-shadow:0 0 0 .5px rgba(110,70,10,.55);transition:transform .45s var(--ease),bottom .6s var(--ease),width .6s,height .6s,left .6s}
+.rcol .b.sm{--z:calc(1.3px + 1.8px*var(--k))}.rcol .b.hid{background:var(--bg);box-shadow:inset 0 0 0 1.2px var(--th);transform:scale(0)}.rcol.me .b.hid{transform:none}
+.rcol .fb{position:absolute;left:calc(var(--f)/-2);width:var(--f);height:var(--f);padding:2px;border:0;background:none;border-radius:50%;bottom:calc(var(--h)*var(--k)*1px + var(--l) + 7px);transition:bottom .8s var(--ease),transform .6s var(--ease);transform-origin:50% 100%}
+.rcol .fb::after{content:'';position:absolute;inset:min(0px,(var(--f) - 44px)/2)}.rcol .fb.on{box-shadow:0 0 0 1.5px var(--th)}
+.rcol .fb span{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:50%;background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line2);font:italic 400 calc(var(--f)*.48)/1 'Instrument Serif',serif}.rcol .fb img{width:100%;height:100%;object-fit:cover}
+.rcol .nm{position:absolute;top:0;width:var(--w);left:calc(var(--w)/-2);padding:10px 0 0;min-height:58px;text-align:center;font:500 13px/1.3 'Instrument Sans',sans-serif;transition:opacity .3s}.rcol .nm u{display:block;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcol .nm b{display:block;font:400 28px/1 'Instrument Serif',serif}.race.many .nm{font-size:12px}.race.many .nm b{font-size:24px}
+.rcol .dy{pointer-events:none;position:absolute;width:190px;left:-95px;height:24px;bottom:calc(var(--y)*var(--k)*1px - 12px);display:flex;justify-content:space-between;align-items:center;visibility:hidden;opacity:0;font:500 15px/1 'Instrument Sans',sans-serif;transition:opacity .3s}.dy b{font:400 26px/1 'Instrument Serif',serif;width:36px}.dy span{width:36px;text-align:right}
+.rcol .gh{position:absolute;left:-29px;width:58px;height:58px;padding:0;border:0;background:none;bottom:calc(var(--g)*1px + 7px);border-radius:50%;display:grid;place-items:center;color:var(--dot);transition:opacity .3s,visibility .3s}.gh .r{position:absolute;inset:0}
+.race.foc .rcol:not(.me),.race.foc .gh{opacity:0;visibility:hidden}.race.foc .rmoon,.race.foc .nm,.race.foc .rtie{opacity:0}.race.foc .me .dy{visibility:visible;opacity:1;transition-delay:.35s}.race.foc .me .fb{transform:scale(1.25);pointer-events:none}
+.rmore{position:absolute;left:20px;right:20px;bottom:0;text-align:center}.rmore p{margin:0;font-size:15px;line-height:1.4;text-wrap:balance}.rmore .q{display:block;font:400 25px/1.15 'Instrument Serif',serif;margin-bottom:5px}.rmore .pill{margin-top:16px}.rmore .link{margin-top:8px}
+@media (prefers-color-scheme:dark){.rmore .pill{background:#FFE3EE;color:#1E1830}}
+@keyframes rfade{from{opacity:0}}@keyframes rface{from{bottom:7px}}@keyframes rrope{from{height:10px}}@keyframes rbead{from{transform:scale(0)}}@keyframes rmoonup{from{opacity:0;transform:translateY(24px)}}
+.rmore{animation:rfade .6s .2s backwards}.say.chg div{animation:rfade .5s}.race.climb .fb{animation:rface .8s var(--ease) var(--t) backwards}.race.climb .ro{animation:rrope .8s var(--ease) var(--t) backwards}.race.climb .b:not(.hid){animation:rbead .45s var(--ease) calc(var(--t) + var(--d)) backwards}.race.climb .rmoon{animation:rmoonup .9s var(--ease) var(--t) backwards}.race.climb .rtie path{animation:rfade .8s calc(var(--t) + .5s) backwards}
+@media (prefers-reduced-motion:reduce){.race,.race *,.say *,.magfirst .mag{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1090,8 +1126,8 @@ const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slic
 /* ---------- state ---------- */
 let me=null;
 try{me=localStorage.getItem('h3-whoami');}catch(e){}
-const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{},vibe:{},up:{}}; // each: {Person: data}
-const KINDS=['habits','log','prof','vote','rx','qa','photo','cur','shr','pic','cmt','ts','vibe','up'];
+const D={habits:{},log:{},prof:{},vote:{},rx:{},qa:{},photo:{},cur:{},shr:{},pic:{},cmt:{},ts:{},vibe:{},up:{},weeks:{}}; // each: {Person: data}
+const KINDS=['habits','log','prof','vote','rx','qa','photo','cur','shr','pic','cmt','ts','vibe','up','weeks'];
 function setPeople(list){PEOPLE=list;_mentRe=null;PEOPLE.forEach(p=>KINDS.forEach(k=>{if(!D[k][p])D[k][p]=k==='shr'?[]:{};}));}
 /* NAMES ARE LABELS (roadmap step 6, Dec 23, 2026). Everyone has a permanent key, and every record, post id, tag and reaction uses it: the
    coven's four keep their first names as keys forever, everyone else's key is their account id. What people see is named(key), from
@@ -1322,6 +1358,7 @@ function caughtUp(){
   if(w.length||posts.length){w.forEach(tickMerge);renderSoft();}
   if(!pending&&NX.check.length&&!['log','ts'].some(k=>!NX.parts[k]||NX.parts[k].n!==3||NX.parts[k].wait))NX.check.splice(0).forEach(c=>stampDone(c[0],c[1])); // done only once the other device's part is counted
   if(!pending)tidyParts();
+  if(!pending)keepWeeks();
   if(!pending)tidyPics();
   evenVotes();
 }
@@ -1364,7 +1401,7 @@ function startSync(){
     const c=cacheGet(kind,p);if(c)D[kind][p]=c;
     if(kind==='habits'&&p===me)NX.hb=copyOf(D.habits[me]); // what this phone last had: saveHabits saves only what changed since
     if(kind==='pic'&&p===me)NX.pc=copyOf(D.pic[me]); // the same for savePics
-    if(!db||(kind==='up'&&!DATA_NEW))return;
+    if(!db||((kind==='up'||kind==='weeks')&&!DATA_NEW))return;
     if(!DATA_NEW){
       db.ref(keyFor(kind,p)).on('value',s=>{if(p===me&&pending)return;applyRemote(kind,p,s.val());},e=>console.error(e));
       return;
@@ -1384,6 +1421,7 @@ function startSync(){
     const pth=newPath(kind,p);if(!pth)return;
     const one=p===me&&ONEPOST[kind];if(one)NX.was[kind]=copyOf(D[kind][me]);
     db.ref(pth).on('value',sn=>{
+      if(kind==='weeks'&&p===me){NX.weeksIn=true;setTimeout(caughtUp,0);}
       if(one){let v=null;try{v=JSON.parse(sn.val()||'null');}catch(e){return;}NX.heard[kind]=v;if(pending){NX.wait[kind]=true;return;}if(v)NX.was[kind]=copyOf(v);if(kind==='vote')setTimeout(evenVotes,0);}
       if(p===me&&pending)return;applyRemote(kind,p,sn.val());
     },e=>console.error(e));
@@ -1407,7 +1445,7 @@ async function newBoot(){
     for(const g of gids){const m=(await db.ref('groups/'+g+'/members').once('value')).val()||{};for(const x in m)if(!uids.includes(x))uids.push(x);
       let info={};try{info=(await db.ref('groups/'+g+'/info').once('value')).val()||{};}catch(e){}
       const mm=m[u.uid]||{};
-      gm.push({id:g,name:String(info.name||'').trim()||g,raw:typeof info.name==='string'?info.name:'',by:info.by||'',code:mm.code||'',seat:mm.seat||'',ats:Object.fromEntries(Object.keys(m).map(x=>[x,+(m[x]||{}).at||0])),uids:Object.keys(m).sort((a,b)=>(+(m[a]||{}).seat||9)-(+(m[b]||{}).seat||9))});}
+      gm.push({id:g,name:String(info.name||'').trim()||g,raw:typeof info.name==='string'?info.name:'',by:info.by||'',began:+info.at||0,code:mm.code||'',seat:mm.seat||'',ats:Object.fromEntries(Object.keys(m).map(x=>[x,+(m[x]||{}).at||0])),uids:Object.keys(m).sort((a,b)=>(+(m[a]||{}).seat||9)-(+(m[b]||{}).seat||9))});}
     const uidOf={[handle]:u.uid},people=[handle],names={};
     for(const x of uids){if(x===u.uid)continue;let n=null;try{n=(await db.ref('users/'+x+'/shared/name').once('value')).val();}catch(e){}
       n=typeof n==='string'?cleanName(n):'';if(!n)continue; // no name yet: their account is not finished
@@ -1417,7 +1455,7 @@ async function newBoot(){
     names[handle]=cleanName(mine);Object.assign(NAMES,names);
     NX.uid=u.uid;NX.gids=gids;NX.home=gids.includes('coven')?'coven':gids[0];NX.uidOf=uidOf;
     const nameOfUid={};for(const n in uidOf)nameOfUid[uidOf[n]]=n;
-    NX.groups=gm.map(g=>({id:g.id,name:g.name,raw:g.raw,by:g.by,code:g.code,seat:g.seat,uids:g.uids,people:g.uids.map(x=>nameOfUid[x]).filter(Boolean),
+    NX.groups=gm.map(g=>({id:g.id,name:g.name,raw:g.raw,by:g.by,began:g.began,code:g.code,seat:g.seat,uids:g.uids,people:g.uids.map(x=>nameOfUid[x]).filter(Boolean),
       joins:g.uids.filter(x=>x!==g.by&&nameOfUid[x]).map(x=>({u:x,p:nameOfUid[x],at:g.ats[x]}))}));
     if(!INVITES_ON)try{NX.admin=(await db.ref('admins/'+u.uid).once('value')).val()===true;}catch(e){} // who may invite while the hold is on
     me=handle;setPeople(people);DATA_NEW=true;
@@ -1872,7 +1910,7 @@ function nav(){
   const t=ui.route==='charms'&&ui.boxTab==='me'?'me':ui.route;const on=(...r)=>r.includes(t)?' class="on"':'';
   const tab=(k,label,cls,extra='')=>`<a href="#${k}" data-tab="${k}"${cls}><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[k]}</svg><span>${label}</span>${extra}</a>`;
   const dot=notifNeedsAction()?'<i class="pdot" aria-label="Notifications are off"></i>':needsClaim()?'<i class="pdot" aria-label="Claim your name"></i>':'';
-  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections','news','groups','people','group','newgroup'),dot)}</nav>`;
+  return `<nav>${tab('today','Today',on('today','sky',...(ui.src==='habits'?[]:['habit','charms','edit','add'])))}${tab('coven','Coven',on('coven','standings','person','photos','photo','cover'))}${tab('habits','Habits',on('habits',...(ui.src==='habits'?['habit','charms','edit','add']:[])))}${tab('me','Me',on('me','connections','news','groups','people','group','newgroup'),dot)}</nav>`;
 }
 /* Groups can be bigger than four: circle rows show up to five faces, then four and a "+N". */
 function capFaces(list){return list.length>5?[list.slice(0,4),list.length-4]:[list,0];}
@@ -2021,7 +2059,7 @@ const JSKY={morning:[[12,'26%',240,'#7FB2F5'],[84,'46%',220,'#FFC2D6'],[16,'62%'
   late:[[12,'34%',220,'#825AFF'],[82,'40%',200,'#468CFF'],[18,'66%',240,'#AA6EFF'],[76,'76%',220,'#3CAAD2']]};
 function skyHour(){const h=new Date().getHours();return h>=5&&h<12?'morning':h>=12&&h<17?'afternoon':h>=17&&h<21?'evening':'late';}
 let _jmoon={};
-function joinMoon(){const k=todayK();if(_jmoon.k!==k)_jmoon={k,src:skyMoonCanvas(84,((moonLon(k)-skyLon('Sun',skyNoonJd(k)))%360+360)%360,2).toDataURL()};return _jmoon.src;}
+function joinMoon(k){k=k||todayK();return _jmoon[k]=_jmoon[k]||skyMoonCanvas(84,((moonLon(k)-skyLon('Sun',skyNoonJd(k)))%360+360)%360,2).toDataURL();}
 function joinShellSky(main,bottom){
   const t=skyHour();let n=7,stars='';const r=()=>(n=n*16807%2147483647)/2147483647;
   if(t==='evening'||t==='late')for(let i=0;i<24;i++)stars+=`<i class="st" style="left:${(r()*100).toFixed(1)}%;top:${(r()*34).toFixed(1)}%;width:${(1+r()*1.3).toFixed(1)}px;aspect-ratio:1;opacity:${(.35+r()*.5).toFixed(2)}"></i>`;
@@ -2218,7 +2256,7 @@ document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(TY
 document.addEventListener('focusout',e=>{if(!(e.target.matches&&e.target.matches(TYPE_SEL)))return;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches(TYPE_SEL))return;document.body.classList.remove('typing');const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y);navPin();},300);});
 function navPin(){const n=document.querySelector('nav'),v=window.visualViewport;if(!n||!v)return;let off=0;if(!document.body.classList.contains('typing'))off=Math.round(v.offsetTop+v.height-window.innerHeight);const tf=off&&Math.abs(off)<=240?'translateY('+off+'px)':'';if(n.style.transform!==tf)n.style.transform=tf;}
 if(window.visualViewport&&navigator.maxTouchPoints>0){let vt=false;const q=()=>{if(vt)return;vt=true;requestAnimationFrame(()=>{vt=false;navPin();});};visualViewport.addEventListener('resize',q);visualViewport.addEventListener('scroll',q);window.addEventListener('scroll',q,{passive:true});}
-function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',person:'coven',habits:'habits',habit:'habits',charms:'habits',news:'me',groups:'me',people:'me',group:'me',newgroup:'me',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
+function tabOf(r){return {coven:'coven',standings:'coven',photos:'coven',photo:'coven',cover:'coven',person:'coven',habits:'habits',habit:'habits',charms:'habits',news:'me',groups:'me',people:'me',group:'me',newgroup:'me',edit:'habits',add:'habits',me:'me',connections:'me'}[r]||'today';}
 function viewToday(){
   const t=todayK();const hsAll=myHabits(me);const hs=hsAll.filter(h=>!inCovenGroup(h));const hsGrp=hsAll.filter(inCovenGroup);const grpDue=hsGrp.filter(h=>counts(h,t)&&!pausedOn(h,t));
   const wk=weekStart(t);const wh=weekHabits(wk);
@@ -2662,6 +2700,10 @@ function charmStep(d){const tr=$app.querySelector('.chtrack');if(!tr)return;cons
    before a release is new, not catching up, so she is never shown it. To add a release: put a new entry at the TOP with a new id and
    the day it ships. Never change an id that has shipped. ---------- */
 const WHATS_NEW=[
+ {id:'2027-01-04-race',k:'2027-01-04',h:'Clean slate, same gorgeous people',items:[
+  {art:'gem7',t:'Standings starts fresh',s:"Everyone's at zero. Your first check of the day is 20 points, the next two are 5 each. After that you're just showing off."},
+  {art:'crescent',t:'Tap a face',s:"See every day they showed up. Nobody counts the rest."},
+  {art:'heart',t:'Win the week, get the cover',s:"Every Monday, last week's winner lands on top of The Tea. Practice your angles."}]},
  {id:'2027-01-one-vote',k:'2027-01-02',h:'Peer pressure, now with faces',items:[
   {s:"Next week's habit is one tap on The Tea now. Your face lands on your pick, right next to everyone else's."}]},
  {id:'2026-12-22-vibes',k:'2026-12-22',h:'New day, new nonsense',items:[
@@ -3392,7 +3434,9 @@ function buildFeed(){
   // someone took their seat in one of your groups (new data mode; founders and joins before Release A are left out)
   for(const g of myGroups())for(const j of g.joins||[]){if(!j.at||j.p===me||!PEOPLE.includes(j.p))continue;const k=dkey(new Date(j.at));if(k<JOIN_TEA_FROM||k<addDays(t,-13))continue;
     items.push({id:'gj:'+g.id+':'+j.u,at:k+'j',who:j.p,ms:j.at,grp:g.id,text:`${g.name} just got one better. Say hi to \u0001.`});}
-  // o: where a post with no saved time sorts (candles lit before Dec 21, 6pm saved none); it never shows as a time
+  // last week's winner, as the new week starts. Not before everyone's check-ins are in, or it could show the wrong one
+  if(loaded)for(const g of raceGroups())for(const w of [addDays(wk,-7),addDays(wk,-14)])if(addDays(w,7)>=addDays(t,-13)){const it=winItem(g,w);if(it)items.push(it);}
+  // o: where a post with no saved time sorts (candles lit before Dec 21, 6pm saved none; a week's cover has none); it never shows as a time
   // newest day first; within a day, posts with a real time go first, newest to oldest, then the old kind order
   items.sort((a,b)=>{const da=String(a.at).slice(0,10),db=String(b.at).slice(0,10);if(da!==db)return db<da?-1:1;
     const ma=+a.ms||+a.o||0,mb=+b.ms||+b.o||0;if(ma!==mb)return mb-ma;return b.at<a.at?-1:1;});
@@ -3414,6 +3458,25 @@ const GL=[{k:'heart',g:'♡',l:'Heart swelling'},{k:'spell',g:'✦',l:'Spellboun
 const RXN={dead:['Deceased','<path d="M27.3 4.4C14 6.5 7.4 16.1 9.1 27C10 32.4 12.5 35.6 15.9 38.1C17.6 39.3 18.4 40.7 19 42.6C19.6 44.8 20.9 45.4 22.6 45.1L44.4 41.7C46 41.4 47.1 40.4 47 38.2C47 36.2 47.3 34.6 48.5 32.9C51 29.5 52.5 25.7 51.6 20.3C49.9 9.4 40.6 2.3 27.3 4.4ZM15.9 29.5C15.3 25.5 18.1 22.8 21.6 23C25.2 23.1 27.2 25.1 27.3 28.7C27.4 32.2 24.5 34.4 21.2 34.2C18.1 34 16.4 32.4 15.9 29.5ZM45.9 24.7C45.3 20.8 41.8 19.1 38.4 20.3C35.1 21.6 33.8 24.1 34.8 27.5C35.9 30.9 39.3 32 42.3 30.8C45.2 29.7 46.4 27.7 45.9 24.7ZM31.8 32.5L30.1 37.9L35 37.1ZM28.1 40.4L29 40.2L29.6 44L28.6 44.1ZM32.4 39.7L33.4 39.5L34 43.3L33 43.5ZM36.7 39L37.7 38.9L38.3 42.6L37.3 42.8Z"/><path d="M21.6 51.3C22.7 58.3 26.4 62.2 31.3 61.5L41.2 59.9C46.1 59.1 48.4 54.2 47.3 47.3L43.6 49.9L25.9 52.7Z"/>'],hype:['Let\'s gooo','<path d="M33 3.4C35.1 13.6 49.3 21.8 49.3 38.6C49.3 50.4 41.7 59.5 32 59.5C22.3 59.5 14.7 50.9 14.7 39.6C14.7 31 19.2 25.9 21.8 18.7C25.4 21.8 26.9 25.4 26.9 30C31.5 23.3 35.1 14.2 33 3.4ZM32.5 35.1C34 40.7 39.1 43.2 39.1 49.3C39.1 54.4 36.1 57.5 32 57.5C27.9 57.5 24.9 54.4 24.9 49.3C24.9 44.2 31 41.7 32.5 35.1Z"/>'],same:['Literally same','<path d="M27 57.5L12.5 57.5C8 48 10.5 37 15 30.5C12 27 11.5 21 13.5 9L18.5 14.5C20.2 14 21.8 14 23.5 14.5L29.5 10.5C29.5 21 28.5 27 25 30.5C29.5 37 30.5 48 27 57.5Z"/><path d="M12.5 57.5C2.5 56 2 46.5 7 42.5" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/><path d="M37 57.5L51.5 57.5C56 48 53.5 37 49 30.5C52 27 52.5 21 50.5 9L45.5 14.5C43.8 14 42.2 14 40.5 14.5L34.5 10.5C34.5 21 35.5 27 39 30.5C34.5 37 33.5 48 37 57.5Z"/><path d="M51.5 57.5C61.5 56 62 46.5 57 42.5" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/>'],proud:['You dropped this','<path d="M10.2 47.1L5 17.5C10.2 25.8 15.4 29.4 20.6 29.4C26.3 29.4 29.9 20.6 32 7.1C34.1 20.6 37.7 29.4 43.4 29.4C48.6 29.4 53.8 25.8 59 17.5L53.8 47.1Z"/><path d="M10.7 54.4L53.3 54.4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>']};
 function rxNew(id){return Object.keys(RXN).map(k=>{const who=PEOPLE.filter(p=>{const r=((D.rx[p]||{})[id]||{}).r;return Array.isArray(r)&&r.includes(k);});return who.length?`<span class="rxn" role="img" aria-label="${RXN[k][0]}: ${esc(list(who))}"><i><svg viewBox="0 0 64 64" fill="currentColor" fill-rule="evenodd" aria-hidden="true">${RXN[k][1]}</svg></i>${who.length}</span>`:'';}).join('');}
 function rxCount(id,k){return PEOPLE.filter(p=>((D.rx[p]||{})[id]||{})[k]).length;}
+/* The post of a week's cover, whatever its age. An older one is opened from the season's wall, on its own page (#cover/<group>:<Monday>). */
+function raceGroups(){const gs=myGroups();return gs.length?gs:[null];}
+function winItem(g,w){
+  const c=weekCover(g,w),k=addDays(w,7);if(!c)return null;
+  return {id:'win:'+(g?g.id:'coven')+':'+w,at:k+'b',o:parse(k).getTime(),grp:g?g.id:undefined,who:c.won.length===1?c.won[0]:'The coven',cover:coverCard(c),body:`${c.won.map((p,i,a)=>`${i?i===a.length-1?' and ':', ':''}<a href="${p===me?'#me':'#person/'+esc(p)}" style="color:inherit;text-decoration:none"><b>${esc(named(p))}</b></a>`).join('')} took the week.`};
+}
+/* On its Monday the cover is the first thing on The Tea, above the faces, and the first time this phone shows it, it opens out of a circle. */
+function topCovers(tg){
+  const t=todayK();if(!loaded||weekStart(t)!==t)return '';
+  return (tg?[tg]:raceGroups()).map(g=>winItem(g,addDays(t,-7))).filter(Boolean).map(it=>{
+    const key='h3-cover:'+me+':'+it.id.split(':')[1],was=ui.covAt&&ui.covAt[it.id];let ms=was?Date.now()-was:0,seen=it.id;
+    if(!was){try{seen=localStorage.getItem(key);localStorage.setItem(key,it.id);}catch(e){}if(seen!==it.id)(ui.covAt=ui.covAt||{})[it.id]=Date.now();}
+    return `<div class="topcov${seen!==it.id||was&&ms<950?' magfirst':''}" style="--t:-${ms}ms">${feedItem(it)}</div>`;}).join('');
+}
+function viewCover(arg){
+  const i=String(arg||'').lastIndexOf(':'),id=String(arg||'').slice(0,i),w=String(arg||'').slice(i+1),g=raceGroups().find(x=>(x?x.id:'coven')===id);
+  const it=loaded&&g!==undefined&&/^\d{4}-\d\d-\d\d$/.test(w)&&weekStart(w)===w&&addDays(w,7)<=todayK()?winItem(g,w):null;
+  return sub(['#standings','Back'])+`<div class="body">${it?feedItem(it):''}</div>`+nav();
+}
 function feedItem(it){
   // render who's name bold at the start: text contains \u0001 where the name goes
   let html;
@@ -3423,7 +3486,7 @@ function feedItem(it){
   const joinable=it.join&&it.join.groupOwner!==me&&!myHabits(me).some(h=>h.groupId===it.join.groupId);
   const right=it.join?(joinable?`<button class="chip" data-act="join" data-id="${esc(it.join.id)}">Join</button>`:`<span class="done">${it.join.groupOwner===me?'Yours':'✓ In'}</span>`):`<div class="rx">${GL.map(g=>{const on=((D.rx[me]||{})[it.id]||{})[g.k];const n=rxCount(it.id,g.k);return `<button class="${on?'on':''}" aria-pressed="${!!on}" aria-label="${g.l}" data-act="rx" data-id="${esc(it.id)}" data-k="${g.k}">${g.g}${n?' '+n:''}</button>`;}).join('')}${rxNew(it.id)}</div>`;
   const inner=`${html}${it.sub?`<div class="small fsub">${esc(it.sub)}</div>`:''}${it.bonus?`<div class="bonus">${esc(it.bonus)}</div>`:''}<div class="small fts">${esc(stampLabel(String(it.at).slice(0,10),it.ms))}</div>`;
-  return `<div class="feed" data-key="${esc(it.id)}">${it.img?`<div class="fbody fcov"><img class="fimg${it.sq?' sq':''}" src="${esc(it.img)}" alt=""><div>${inner}</div></div>`:it.ico?`<div class="fbody">${iconEx(it.ico,'sm'+(it.dn?' dn':''))}<div>${inner}</div></div>`:`<div>${inner}</div>`}<div class="rxrow">${right}${cmtLink(it.id,PEOPLE.includes(it.who)?it.who:(it.join&&it.join.groupOwner)||'')}</div>${cmtBlock(it.id)}</div>`;
+  return `<div class="feed" data-key="${esc(it.id)}">${it.cover?`${it.cover}<div>${inner}</div>`:it.img?`<div class="fbody fcov"><img class="fimg${it.sq?' sq':''}" src="${esc(it.img)}" alt=""><div>${inner}</div></div>`:it.ico?`<div class="fbody">${iconEx(it.ico,'sm'+(it.dn?' dn':''))}<div>${inner}</div></div>`:`<div>${inner}</div>`}<div class="rxrow">${right}${cmtLink(it.id,PEOPLE.includes(it.who)?it.who:(it.join&&it.join.groupOwner)||'')}</div>${cmtBlock(it.id)}</div>`;
 }
 function groupsList(){
   const g={};PEOPLE.forEach(p=>myHabits(p).forEach(h=>{if(h.groupId&&h.shared){(g[h.groupId]=g[h.groupId]||[]).push({p,h});}}));
@@ -3438,12 +3501,13 @@ function viewCoven(){
   }).join('');
   const gl=groupsList();
   const tg=teaGroup();
-  const feed=tg?buildFeed().filter(it=>it.grp?it.grp===tg.id:(!PEOPLE.includes(it.who)||tg.people.includes(it.who))):buildFeed(); // a group narrows the feed to its people
+  const feed=buildFeed().filter(it=>!(it.cover&&String(it.at).slice(0,10)===t)).filter(it=>!tg||(it.grp?it.grp===tg.id:(!PEOPLE.includes(it.who)||tg.people.includes(it.who)))); // today's cover stands at the top (topCovers); a group narrows the feed to its people
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
-  ${vibeRow()}
   <div class="seg"><button class="on">The Tea</button><button data-go="standings">Standings</button><button data-go="photos">Photos</button></div>
   ${groupRow('teag',tg,true)}
+  ${topCovers(tg)}
+  ${vibeRow()}
   ${voteGroups().length?`<div class="card bar vcard" data-land="vote"><div class="wkbox"><div class="h2">What are we doing next week?</div><div class="wkpicks" role="radiogroup" aria-label="What are we doing next week?">${picks}</div><div class="wksay" aria-live="polite">${mo?`<b>${esc(mo.name)}</b>${esc(mo.desc)}`:'Pick one by Sunday, or we run it back like nothing happened.'}</div></div></div>`:''}
   <div class="card bar"><div class="row"><div class="h2 sh2">Group habits</div><a class="link" href="#add" data-act="startgroup">Start one</a></div>
    ${gl.length?gl.map(g=>{const first=g[0];const inn=g.some(x=>x.p===me);const owner=g.find(x=>x.h.groupOwner===x.p)||first;return `<div class="habit"><div style="display:flex;align-items:center;gap:12px;min-width:0">${habitIcon(owner.h)}<div><div class="h2">${esc(first.h.name)}</div><div class="small">${g.map(x=>initial(x.p)).join(' ')} · Started by ${esc(named(owner.p))}</div></div></div>${inn?'<span class="done">✓ In</span>':`<button class="chip" data-act="join" data-id="${esc(owner.h.id)}">Join</button>`}</div>`;}).join(''):'<div class="small">No group habits yet. Start one and anyone can join.</div>'}</div>
@@ -3451,35 +3515,194 @@ function viewCoven(){
   </div>`+nav();
 }
 
-/* A group's weekly habit counts in that group's standings only, so one tap for two groups never scores twice. */
+/* STANDINGS RULES (Nina, Dec 31, 2026; the iPhone app's Data/Race.swift does the same, so change both together). A day scores its first
+   three checks, 20 for the first and 5 for each of the next two, so 30 a day and 210 a week at most, and showing up beats a few big days. Level on points: whoever has more checks is ahead. Still level: a tie.
+   A group's weekly habit scores only in that group's race, so one tap for two groups never scores twice. A group counts from the day it was started. Nothing here is saved. */
+/* The Monday the race goes live: everybody starts level and no older week has a cover (Nina, Dec 31, 2026: "Start fresh at launch"). January 4, 2027
+   (Nina, Jan 1, 2027), the same day as Race.launch in the iPhone app. Never move it once that day has come. */
+const RACE_START='2027-01-04';
+const DAY_CHECKS=3;
+function raceGroup(){return standGroup()||myGroups()[0]||null;}
+function raceStart(g){const k=!isCoven(g)&&g.began?dkey(new Date(g.began)):'';return k>RACE_START?k:RACE_START;}
+/* A FINISHED WEEK KEEPS ITS POINTS (Nina, Jan 1, 2027: "Keep the points"). Sharing a habit, making one private or changing a goal never changes
+   a week that is over. Each person's own app saves how many of their shared habits were done on each day of it, Monday first, once, as
+   users/<uid>/shared/weeks = {"<its Monday>":[n,n,n,n,n,n,n]}: numbers only, never which habit, and never written again. The week you are in is
+   counted live, and so are the weekly spell and the coven habit, which are always shared. The iPhone app does the same (Data/KeptWeeks.swift). */
+function habitChecks(p,k){const l=(D.log[p]||{})[k]||{};let n=0;for(const id in l){if(!l[id]||id.startsWith('_'))continue;const f=findHabit(id);if(f&&f.p===p&&f.h.shared&&isDone(p,f.h,k))n++;}return n;}
+function keepWeeks(){
+  if(!DATA_NEW||!db||pending||NX.weeksOff||!NX.weeksIn||['habits','log'].some(k=>!NX.parts[k]||NX.parts[k].n!==3||NX.parts[k].wait))return;
+  const have=D.weeks[me]||{},due=[];for(let w=weekStart(RACE_START);addDays(w,7)<=todayK();w=addDays(w,7))if(!have[w])due.push(w);
+  if(!due.length)return;
+  const made=Object.fromEntries(due.map(w=>[w,[0,1,2,3,4,5,6].map(i=>habitChecks(me,addDays(w,i)))]));let now=null;
+  NX.weeksOff=true; // once at a time. A refused or unreadable one waits for the next open
+  track(changePart('weeks',undefined,v=>{for(const w in made)if(!v[w])v[w]=made[w];now=copyOf(v);}).then(()=>{D.weeks[me]=now;cacheSet('weeks',me,now);NX.weeksOff=false;}),true).catch(()=>{});
+}
 function pointsFor(p,from,to,g){
-  let pts=0,days=0;
+  let pts=0,days=0,checks=0;
   let k=from;while(k<=to){
-    let day=false;const l=(D.log[p]||{})[k]||{};
-    for(const id in l){if(!l[id])continue;if(id.startsWith('_')){if(!id.startsWith('_coven_')||(id.includes(':')?!!g&&id.endsWith(':'+g.id):isCoven(g))){pts++;day=true;}continue;}const f=findHabit(id);if(f&&f.p===p&&f.h.shared&&isDone(p,f.h,k)){pts++;day=true;}}
-    if(day)days++;k=addDays(k,1);
+    const kept=(D.weeks[p]||{})[weekStart(k)],l=(D.log[p]||{})[k]||{};let n=Array.isArray(kept)?+kept[wd(k)]||0:habitChecks(p,k);
+    for(const id in l)if(l[id]&&id.startsWith('_')&&(!id.startsWith('_coven_')||(id.includes(':')?!!g&&id.endsWith(':'+g.id):isCoven(g))))n++;
+    if(n)days++;checks+=n;pts+=n?20+5*(Math.min(n,DAY_CHECKS)-1):0;k=addDays(k,1);
   }
-  return {pts:pts*10,days};
+  return {pts,days,checks};
+}
+/* Everyone in a group over some days, first to last. People level on points and checks share a rank. */
+function raceRows(g,from,to){
+  const st=raceStart(g),a=from>st?from:st;
+  const rows=(g?g.people:PEOPLE).map(p=>({p,...pointsFor(p,a,to,g)})).sort((a,b)=>b.pts-a.pts||b.checks-a.checks||b.days-a.days||hash(a.p)-hash(b.p));
+  for(const r of rows)r.rank=1+rows.filter(x=>x.pts>r.pts||x.pts===r.pts&&x.checks>r.checks).length;
+  return rows;
+}
+/* The winner of a finished week as a magazine cover, a post in The Tea (Nina, Dec 31, 2026; the iPhone app's Race.covers and WeekCover do the
+   same, with the same post id). Worked out each time, never saved. w is the week's Monday. */
+function weekCover(g,w){
+  const st=weekStart(raceStart(g));if(w<st)return null;
+  const rows=raceRows(g,w,addDays(w,6)),top=rows[0];if(!top||!top.pts)return null;
+  const won=rows.filter(r=>r.rank===1).map(r=>r.p).sort((a,b)=>named(a).toLowerCase()<named(b).toLowerCase()?-1:1),next=rows.find(r=>r.rank>1)||{pts:0,checks:0};
+  return {w,won,n:Math.round((parse(w)-parse(st))/604800000)+1,by:top.pts-next.pts,more:top.checks-next.checks,all:won.length===1&&top.days===7,mast:isCoven(g)?'The Coven':g.name};
+}
+function coverCard(c){
+  const who=list(c.won),n=c.won.length,say=n>1?`${who}, tied.`:c.by?`${who}, by ${c.by}.`:`${who}, by ${c.more} ${c.more>1?'checks':'check'}.`;
+  const line=n>2?'The Moon is not exclusive.':n>1?'The Moon is seeing them both.':c.all?'Showed up every day and looked good about it.':'The Moon asked for them by name.'; // the iPhone's RaceWords.line
+  const x=i=>50+(i-(n-1)/2)*Math.min(30,90/n),f=Math.min(25,90/n-3);
+  const art=n>2?`<svg class="ln" viewBox="0 0 300 400" aria-hidden="true">${c.won.map((p,i)=>`<path d="M${x(i)*3} 256L150 162" stroke="#F5D48E" stroke-width=".9"/>`).join('')}</svg><div class="mo"><img src="${joinMoon(addDays(c.w,7))}" alt=""></div>${c.won.map((p,i)=>`<div class="f3" style="left:${x(i)}cqw;--f:${f}cqw">${avatarInner(p)}</div>`).join('')}`
+    :`<div class="magp${n>1?' two':''}">${c.won.map(p=>{const a=avatarInner(p);return `<span>${a}${n>1&&a.startsWith('<img')?a:''}</span>`;}).join('')}</div>`;
+  return `<div class="mag${n>2?' tri':''}" role="img" aria-label="${esc(c.mast)}, week ${c.n}. ${esc(say)} ${esc(line)}">${art}<b class="magm"${c.mast.length>9?` style="--mz:${(9/c.mast.length).toFixed(2)}"`:''}>${esc(c.mast)}</b><div class="magw"><i>Week ${c.n}</i><b style="--bs:${Math.max(6.5,Math.min(n>2?11.6:15,205/say.length)).toFixed(1)}">${esc(say)}</b><em>${esc(line)}</em></div></div>`;
+}
+/* A Standings season ends with the real one: the next begins on the Monday on or after the equinox or solstice, so no week is split. The first
+   runs from RACE_START to March 22, 2027. Named in Pacific standard time, so it turns the same day for everyone. SEASON_START itself never moves:
+   streaks and the brew count from it. The day comes from Meeus, Astronomical Algorithms, chapter 27, mean values. */
+function sunTurn(y,q){
+  const c=[[2451623.80984,365242.37404,.05169],[2451716.56767,365241.62603,.00325],[2451810.21715,365242.01767,-.11575],[2451900.05952,365242.74049,-.06223]][q],t=(y-2000)/1000;
+  return new Date((c[0]+c[1]*t+c[2]*t*t-2440587.5)*86400000-28800000).toISOString().slice(0,10);
+}
+function raceSeason(k){
+  let from=RACE_START;
+  for(let y=2027;;y++)for(let q=0;q<4;q++){const d=sunTurn(y,q),w=weekStart(d),m=w===d?w:addDays(w,7);if(m>k)return from;from=m;}
+}
+/* THE ONE STRING (Nina, Jan 1, 2027: "Yes, this is the look"; drawing claude.ai/artifact/HNy21Kvcyfewg5LN2efJ9P). Every check that scores is a
+   bead at its own height, so a string is as tall as the score, and the Moon stands behind whoever leads. Tap a face and that string stretches where
+   it is: only the days they showed up, never a missed one. Opening and closing change the page that is there (raceOpen) and never call render(), or
+   nothing would move; a redraw in the middle draws it as it should stand (raceStage). Same rules as Race.headline, RaceLayout and SecretString in
+   the iPhone app. Words picked by Nina, Jan 1, 2027. */
+let RK=1.03,_race=null,_raceRoom=0; // RK: points of screen for one point of score. _raceRoom: what is free between the headline and the tabs
+/* The whole race stands above the tabs, scores too, also in Safari with its own bar: the strings get shorter first, or the Moon smaller first when it
+   hangs above a tie. A screen with no room even for the smallest keeps a middle size and scrolls. `rest` is everything else in the height. */
+function raceSize(pts,rest,dm,tied){
+  const free=_raceRoom-86-rest,steps=tied?[[1.03,dm],[1.03,110],[.55,110],[.55,64],[.35,64]]:[[1.03,dm],[.6,dm],[.6,110],[.35,110]],need=([k,d])=>pts*k+(tied?d:d/2);
+  if(!_raceRoom||need(steps[0])<=free)return steps[0];
+  const i=steps.findIndex(x=>need(x)<=free);if(i<0)return steps[2];
+  const a=steps[i-1],b=steps[i],u=(free-need(b))/(need(a)-need(b));
+  return [b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u];
+}
+function raceDays(p,g,from){
+  const out=[],t=todayK(),m=weekStart(t);let y=0;
+  for(let i=0;i<7;i++){const k=addDays(m,i);if(k<from||k>t)continue;const r=pointsFor(p,k,k,g);if(!r.checks)continue;out.push({i,y,n:Math.min(r.checks,DAY_CHECKS),pts:r.pts});y+=r.pts;}
+  return out;
+}
+/* You are at 0 and did something in private: that habit's days, as they would score. The one done on the most days, the oldest when two are level. Only ever drawn for you. */
+function raceSecret(rows,from){
+  const mine=rows.find(r=>r.p===me);if(!mine||mine.checks)return null;
+  const t=todayK(),m=weekStart(t);let best=null;
+  for(const h of Object.values(D.habits[me]||{}).filter(h=>!h.shared&&!h.archived).sort((a,b)=>(a.created||0)-(b.created||0))){
+    const days=[];for(let i=0;i<7;i++){const k=addDays(m,i);if(k>=from&&k<=t&&isDone(me,h,k))days.push({i,y:days.length*20,n:1,pts:20});}
+    if(days.length&&days.length>(best?best.days.length:0))best={h,days};
+  }
+  return best;
+}
+const byName=(a,b)=>named(a).toLowerCase()<named(b).toLowerCase()?-1:1;
+/* The days before it starts: check-ins don't score yet, so the page says when they will. */
+const raceSoon=()=>[`It starts ${parse(RACE_START).toLocaleDateString('en-US',{month:'long',day:'numeric'})}.`,"Everyone's tied. Savor it."];
+function raceSay(rows){
+  if(todayK()<RACE_START)return raceSoon();
+  const top=rows[0];if(!top||!top.pts)return ['Nobody has scored yet.','Somebody has to go first.'];
+  const lead=rows.filter(r=>r.rank===1).map(r=>r.p).sort(byName),next=rows.filter(r=>r.rank>1),gap=top.pts-(next[0]?next[0].pts:0);
+  if(lead.length>2)return ["It's a tie.",'The Moon is not exclusive.'];
+  if(lead.length>1)return [`${list(lead)} are tied.`,'The Moon is seeing them both.'];
+  const a=`${named(top.p)} has the Moon.`,n=next[0]?top.checks-next[0].checks:0;
+  if(next[0]&&!gap)return [a,`Extra credit: ${n} check${n>1?'s':''}.`];
+  return [a,gap<=30&&next.filter(r=>r.pts===next[0].pts).length===1?`${named(next[0].p)} is plotting. ${gap} points.`:`By ${gap}, if anyone asks.`];
+}
+function raceView(rg,rows,from){
+  const t=todayK(),col=rows.slice().sort((a,b)=>byName(a.p,b.p)),n=col.length,f=n>7?40:n>6?44:n>5?48:n>4?54:58,top=rows[0],lead=top&&top.pts?col.filter(r=>r.rank===1):[],tied=lead.length>1;
+  const near=lead.length?Math.max(0,...rows.filter(r=>r.pts===top.pts&&r.checks<top.checks).map(r=>r.checks)):0,lift=near?26:0; // ahead on checks alone: a little higher, a tiny bead for each, three at most
+  const sec=raceSecret(rows,from),[k,dm]=raceSize(top?top.pts:0,tied?f+13:lift+7+f/2,tied||n>4?150:184,tied),fy=(RK=k)*(top?top.pts:0)+(tied?0:lift)+7+f/2;
+  const my=!lead.length?Math.max(dm/2,_raceRoom?Math.min(132,_raceRoom-80-dm/2):132):tied?Math.max(fy+(dm+f)/2+6,dm/2):Math.max(fy,dm/2),x=i=>(i+.5)/n*100,mx=lead.length?lead.reduce((a,r)=>a+x(col.indexOf(r)),0)/lead.length:50;
+  const H=Math.round(my+dm/2+16+58),on=p=>anyShared(p,t);
+  const beads=(ds,hid)=>ds.map(d=>Array.from({length:d.n},(_,k)=>`<i class="b${k?' sm':''}${hid?' hid':''}" style="--y:${d.y+20+5*k};--d:${(d.i*.14).toFixed(2)}s"></i>`).join('')+`<div class="dy" style="--y:${d.y+20}"><span>${SHORT_DOW[d.i]}</span><b>${hid?'':d.pts}</b></div>`).join('');
+  _race={H,rows:{},say:raceSay(rows),args:[rg,rows,from]};
+  const cols=col.map((r,i)=>{const p=r.p,s=p===me?sec:null,ds=s?s.days:raceDays(p,rg,from),up=lead.includes(r)?lift:0,g=s?Math.max(s.days.length*20*RK,f+5):0;
+    _race.rows[p]={pts:r.pts,days:ds,sec:s,x:x(i)};
+    return `<div class="rcol" data-p="${esc(p)}" style="left:${x(i)}%;--f:${f}px;--w:min(86px,calc((min(100vw,480px) - 40px)/${n}));--h:${r.pts};--l:${up}px;--g:${g}"><div class="ro"></div>${beads(ds,!!s)}${up?Array.from({length:Math.min(3,r.checks-near)},(_,j)=>`<i class="b sm" style="--y:${r.pts};--j:${j+1};--d:.7s"></i>`).join(''):''}${s?`<button type="button" class="gh" data-act="ropen" data-p="${esc(p)}" aria-label="You've been doing it in private. Only you can see this."><svg class="r" width="58" height="58" aria-hidden="true"><circle cx="29" cy="29" r="28" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`:''}<button type="button" class="fb${on(p)?' on':''}" data-act="ropen" data-p="${esc(p)}" aria-label="${esc(named(p))}, ${r.pts} points"><span>${avatarInner(p)}</span></button><div class="nm" data-act="ropen" data-p="${esc(p)}" aria-hidden="true"><u>${esc(named(p))}</u><b>${r.pts}</b></div></div>`;}).join('');
+  if(!ui.climb&&lead.length)ui.climb=Date.now(); // once each time the page opens, and a redraw picks it up where it was
+  const ms=ui.climb?Date.now()-ui.climb:1e5;
+  return `<div id="race" class="race${n>4?' many':''}${ms<2200?' climb':''}" style="height:${H}px;--t:-${Math.min(ms,9e4)}ms"><div class="rstr">${tied?`<svg class="rtie" height="1" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">${lead.map(r=>`<path d="M${x(col.indexOf(r))} ${1-fy}L${mx} ${1-my}"/>`).join('')}</svg>`:''}<div class="rmoon" style="width:${dm}px;height:${dm}px;bottom:${my-dm/2}px;left:${tied?'':`max(${mx-33/n}% - ${dm/2}px,min(${mx+33/n}% - ${dm/2}px,`}clamp(-14px,calc(${mx}% - ${dm/2}px),calc(100% - ${dm-14}px))${tied?'':'))'}"><img src="${joinMoon()}" alt=""></div>${cols}</div></div>`;
+}
+function raceSayHtml(a){return `<div><em><span>${esc(a[0])}</span></em><em><span>${esc(a[1]||'')||'&nbsp;'}</span></em></div>`;}
+function raceFit(){document.querySelectorAll('.say span').forEach(e=>{e.style.fontSize='';const w=e.offsetWidth,m=e.closest('.say').clientWidth;if(w>m)e.style.fontSize=(36*m/w).toFixed(1)+'px';});}
+/* Puts the race as ui.raceWho says: nobody, or the one whose string is open. Right after a redraw nothing moves; from a tap it glides. */
+function pageTop(e){let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y;}
+function raceStage(tap){
+  let el=document.getElementById('race');const say=document.querySelector('.say');if(!say)return;
+  if(el&&_race){
+    const n=document.querySelector('nav'),room=n?n.offsetTop-pageTop(el):0; // before you scroll: Safari's own bar goes away then, and the race must not jump
+    if(!tap&&n&&(!_raceRoom||window.scrollY<8)&&Math.abs(room-_raceRoom)>1){_raceRoom=room;el.outerHTML=raceView(..._race.args);el=document.getElementById('race');}
+    const who=_race.rows[ui.raceWho]?ui.raceWho:null,r=who&&_race.rows[who],old=el.querySelector('.rmore');if(old)old.remove();
+    if(tap)el.classList.remove('climb');
+    el.classList.toggle('foc',!!r);say.classList.toggle('foc',!!r);
+    el.querySelectorAll('.rcol').forEach(c=>{const me1=c.dataset.p===who,q=_race.rows[c.dataset.p];c.classList.toggle('me',me1);if(!me1){c.style.left=q.x+'%';c.style.setProperty('--k',RK);c.style.setProperty('--h',q.pts);}});
+    if(r){
+      const c=el.querySelector('.rcol.me'),sec=r.sec,tot=sec?sec.days.length*20:r.pts,most=tot?Math.min(sec?1.5:2.3,(sec?110:230)/tot):1;
+      el.insertAdjacentHTML('beforeend',`<div class="rmore">${sec?`<p><span class="q">Ready to go public with ${esc(sec.h.name)}?</span>Your friends will see the days you've already done, too.</p><button type="button" class="pill" data-act="rshare" data-id="${esc(sec.h.id)}">Put me in the race</button><button type="button" class="link" data-act="rclose">Stay mysterious</button>`:`<p>20 for showing up, 5 for each encore.</p><a class="link" href="${who===me?'#habits':'#person/'+esc(who)}">${who===me?'See your habits':'See more of '+esc(named(who))}</a>`}</div>`); 
+      const bot=el.querySelector('.rmore').offsetHeight+18;
+      const k=Math.min(most,Math.max(1.15,_raceRoom?(_raceRoom-bot-106)/(tot||1):9)); // as large as fits, but its days never stand on top of each other
+      c.style.left='50%';c.style.setProperty('--k',k);c.style.setProperty('--h',tot);
+      el.style.height=Math.round(bot+tot*k+100)+'px';el.querySelector('.rstr').style.transform=`translateY(${58-bot}px)`;
+      if(tap)setTimeout(()=>{if(ui.raceWho===who)raceClear();},skyStill()?0:650);
+    }else{el.style.height=_race.H+'px';el.querySelector('.rstr').style.transform='';}
+    if(tap){say.querySelector('div').outerHTML=raceSayHtml(r?r.sec?["You've been doing it in private.",'Only you can see this.']:[`${named(who)}, ${r.pts} points`,r.days.length?`${r.days.length} day${r.days.length>1?'s':''} of showing off`:'']:_race.say);say.classList.add('chg');}
+    else if(r)say.querySelector('div').outerHTML=raceSayHtml(r.sec?["You've been doing it in private.",'Only you can see this.']:[`${named(who)}, ${r.pts} points`,r.days.length?`${r.days.length} day${r.days.length>1?'s':''} of showing off`:'']);
+  }
+  raceFit();if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(raceFit);
+}
+/* Scrolls what stands under an open string above the tabs, but never so far that the way to close it goes under the header. */
+function raceClear(){
+  const e=document.querySelector('#race .rmore'),x=document.querySelector('.say .x'),h=document.querySelector('.pghd'),n=document.querySelector('nav');if(!e||!x||!n)return;
+  const by=Math.min(e.getBoundingClientRect().bottom-n.getBoundingClientRect().top+10,x.getBoundingClientRect().top-(h?h.offsetHeight:0)-4);
+  if(by>0)window.scrollBy({top:by,behavior:skyStill()?'auto':'smooth'});
+}
+function raceOpen(p,key){
+  const was=ui.raceWho;if(p&&was)return;ui.raceWho=p||null;raceStage(true);
+  const el=document.querySelector(p?'.say .x':`#race .rcol[data-p="${CSS.escape(was||'')}"] .fb`);if(el)el.focus({preventScroll:true,focusVisible:!!key}); // the ring around it is for a keyboard, not for a tap
+}
+/* One yes shares that habit, as Who can see it does. Its beads turn gold, and then you climb. */
+function raceShare(id){
+  const f=findHabit(id);if(!f||f.p!==me)return;f.h.shared=true;save('habits');
+  const done=()=>{ui.raceWho=null;ui.climb=0;if(ui.route==='standings')render();};if(skyStill())return done();
+  const el=document.querySelector('#race .rmore');if(el)el.remove();
+  document.querySelectorAll('#race .me .hid').forEach((b,i)=>setTimeout(()=>b.classList.remove('hid'),i*220));setTimeout(done,1300);
+}
+document.addEventListener('click',e=>{if(ui.raceWho&&ui.route==='standings'&&e.target.closest('#race')&&!e.target.closest('.rmore,[data-act]'))raceOpen(null);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.raceWho&&ui.route==='standings')raceOpen(null,true);});
+function countWord(n){return ['','one','two','three','four','five','six','seven','eight','nine'][n]||String(n);}
+function seasonView(rg,rows,from){
+  const t=todayK(),cov=[];for(let w=weekStart(t);(w=addDays(w,-7))>=weekStart(raceStart(rg));){const c=weekCover(rg,w);if(c)cov.push(c);}
+  const top=rows[0],lead=top&&top.pts?rows.filter(r=>r.rank===1).map(r=>r.p).sort(byName):[],deep=lead.length===1?cov.filter(c=>c.w>=weekStart(from)&&c.won.includes(lead[0])).length:0;
+  const say=!lead.length?raceSay(rows):lead.length>2?['The season is a tie.','']:lead.length>1?[`${list(lead)}`,'are tied for the season.']:deep?[`${named(lead[0])} leads the season,`,`${countWord(deep)} cover${deep>1?'s':''} deep.`]:[`${named(lead[0])} leads the season.`,''];
+  const all=Math.max(1,Math.round((parse(t)-parse(from))/86400000)+1),gid=rg?rg.id:'coven';
+  return `<div class="say plain" role="heading" aria-level="2">${raceSayHtml(say)}</div>
+  ${cov.length?`<div class="wall">${cov.map(c=>`<a href="#cover/${encodeURIComponent(gid+':'+c.w)}">${coverCard(c)}</a>`).join('')}</div>`:''}
+  <div class="card">${rows.map(r=>`<a class="rank" href="${r.p===me?'#me':'#person/'+esc(r.p)}" style="color:inherit;text-decoration:none"><span class="av" style="overflow:hidden">${avatarInner(r.p)}</span><div style="flex:1;min-width:0"><div class="h2">${esc(named(r.p))}</div>${t<RACE_START?'':`<div class="small">Showed up ${r.days} of ${all} day${all===1?'':'s'}</div>`}</div><div style="font:400 28px/1 'Instrument Serif',Georgia,serif">${r.pts}</div></a>`).join('')}</div>`;
 }
 function viewStandings(){
-  const t=todayK();const week=ui.standMode==='week';
-  const from=week?weekStart(t):SEASON_START;const to=week?addDays(weekStart(t),6)<t?addDays(weekStart(t),6):t:t;
-  const seasonDays=Math.max(1,Math.round((parse(t)-parse(SEASON_START))/86400000)+1);
-  const sg=standGroup(),rg=sg||myGroups()[0];
-  const rows=(sg?sg.people:PEOPLE).map(p=>{const r=pointsFor(p,from,to,rg);const sh=sharedHabits(p);const best=sh.length?Math.max(...sh.map(h=>streak(p,h))):0;
-    const dots=[];if(week){for(let i=0;i<7;i++){const k=addDays(weekStart(t),i);dots.push(k<=t&&pointsFor(p,k,k,rg).days>0);}}
-    return {p,pts:r.pts,days:r.days,best,dots};}).sort((a,b)=>b.pts-a.pts||b.days-a.days||hash(a.p)-hash(b.p));
-  const gap=rows[0].pts-rows[1].pts;
-  const cap=rows[0].pts===0?'Nobody has scored yet. Somebody has to go first.':gap===0?`${esc(named(rows[0].p))} and ${esc(named(rows[1].p))} are tied. Nobody is keeping score. Everybody is keeping score.`:`${esc(named(rows[0].p))} leads by ${gap}. Nobody is keeping score. Everybody is keeping score.`;
+  const t=todayK(),week=ui.standMode==='week',sg=standGroup(),rg=raceGroup(),st=raceStart(rg),open=week?weekStart(t):raceSeason(t),from=open>st?open:st,rows=raceRows(rg,from,t);
+  const race=week?raceView(rg,rows,from):'';
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
-  ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button class="on">Standings</button><button data-go="photos">Photos</button></div>
   ${groupRow('standg',sg,false)}
   <div class="seg"><button class="${week?'on':''}" data-act="stand" data-v="week">This week</button><button class="${!week?'on':''}" data-act="stand" data-v="season">Season</button></div>
-  <div class="card" style="padding:0 16px">${rows.map((r,i)=>`<div class="rank"><div class="h2" style="width:18px">${rows.findIndex(x=>x.pts===r.pts)+1}</div><a class="av${anyShared(r.p,todayK())?' on':''}" href="${r.p===me?'#me':'#person/'+esc(r.p)}" aria-label="${esc(named(r.p))}'s profile" style="text-decoration:none;overflow:hidden">${avatarInner(r.p)}</a><div style="flex:1"><a class="h2" href="${r.p===me?'#me':'#person/'+esc(r.p)}" style="text-decoration:none;color:inherit;display:block">${esc(named(r.p))}</a><div class="small" style="display:flex;gap:8px;align-items:center">${week?`<span aria-hidden="true">${r.dots.map(d=>`<i class="dot" style="width:8px;height:8px;margin-right:3px;background:${d?'var(--yellow)':'var(--line)'}"></i>`).join('')}</span><span>${r.days} of 7</span>`:`<span>Showed up ${r.days} of ${seasonDays} days</span>`}</div></div><div style="text-align:right"><div class="h2">${r.pts}</div><div class="small">${r.best} day streak</div></div></div>`).join('')}</div>
-  <div class="h2" style="font-size:15px">${cap}</div>
-  <div class="small">Points are just for fun. Showed up counts any day you did one thing. Only shared habits, the coven habit and the spell count, so private habits stay private.</div></div>`+nav();
+  ${week?`<div class="say" aria-live="polite">${raceSayHtml(_race.say)}<button type="button" class="x" data-act="rclose" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>${race}`:seasonView(rg,rows,from)}</div>`+nav();
 }
 
 /* ---------- Habits tab: Your habits and Overall (both show only you) ---------- */
@@ -3767,6 +3990,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 function openPostFromPush(key){
   key=String(key||'');
   if(key.startsWith('pic:')){const sp=key.split(':');if(PEOPLE.includes(sp[1])&&sp[2]){location.hash='#photo/'+encodeURIComponent(sp[1]+'.'+sp.slice(2).join(':'));return;}}
+  if(key.startsWith('win:')&&addDays(key.slice(-10),7)<addDays(todayK(),-13)){location.hash='#cover/'+encodeURIComponent(key.slice(4));return;} // an older cover is no longer in the feed
   if(location.hash!=='#coven')location.hash='#coven';else route();
   if(!key)return;
   const safe=k=>k.replace(/[.#$\[\]\/]/g,'_'); // the Worker's safeKey swaps these in a post's id
@@ -3800,8 +4024,8 @@ function viewPhotos(){
   const body=list.length?Object.keys(months).sort().reverse().map(k=>`<div><div class="hsec" style="margin-bottom:6px">${esc(monthName(k))}</div><div class="pgrid">${months[k].map(x=>`<a class="pcell" href="#photo/${encodeURIComponent(x.p+'.'+x.id)}" aria-label="Photo from ${esc(named(x.p))}"><img data-pic="${esc(x.p)}|${esc(x.id)}-t" alt="">${f==='all'?`<span class="who">${esc(named(x.p))}</span>`:''}</a>`).join('')}</div></div>`).join(''):`<div class="card"><div class="small">${f==='mine'?'You have not added a photo yet.':'No photos yet. Add the first one.'}</div></div>`;
   return topbar()+`<div class="body">
   ${pageHead('','Coven')}
-  ${vibeRow()}
   <div class="seg"><button data-go="coven">The Tea</button><button data-go="standings">Standings</button><button class="on">Photos</button></div>
+  ${vibeRow()}
   <button class="pill" data-act="picadd" data-id="">Add a photo</button>
   <div class="seg"><button class="${f==='all'?'on':''}" data-act="picf" data-v="all">Everyone</button><button class="${f==='mine'?'on':''}" data-act="picf" data-v="mine">Mine</button></div>
   ${body}</div>`+nav();
@@ -4073,6 +4297,7 @@ function route(){
   try{if(a)a=decodeURIComponent(a);}catch(x){}
   ui.route=r||'today';ui.arg=a||null;
   if(ui.route==='person'&&prev!=='person'&&prev!=='sky')ui.pback=prevHash;
+  if(ui.route==='standings'&&prev!=='standings'){ui.raceWho=null;ui.climb=0;}
   if(ui.route!=='sky'){if(prev==='sky'&&ui.skyBack)ui.sky=null;ui.skyBack=null;}
   if(ui.route==='today'||ui.route==='habits')ui.src=ui.route;
   if(ui.route==='people'&&prev!=='people'){ui.pplAsk=0;if(prev!=='group'&&prev!=='newgroup')ui.pplBack=prevHash;}
@@ -4382,6 +4607,7 @@ function render(){
       case 'standings':html=viewStandings();break;
       case 'photos':html=viewPhotos();break;
       case 'photo':html=viewPhoto(ui.arg);break;
+      case 'cover':html=viewCover(ui.arg);break;
       case 'habits':html=viewHabits();break;
       case 'me':html=viewMe();break;
       case 'person':html=PEOPLE.includes(ui.arg)&&ui.arg!==me?viewPerson(ui.arg):viewMe();break;
@@ -4391,7 +4617,7 @@ function render(){
   }
   if(me){newsCheck();html+=vibeSheet()+charmReveal()+newsSheet();}
   const swiped=($app.querySelector('.viberow.many')||{}).scrollLeft||0;
-  $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;picFill($app);updatePhead();navPin();if(swiped){const v=$app.querySelector('.viberow.many');if(v)v.scrollLeft=swiped;}
+  $app.innerHTML=html;$app.dataset.tab=tabOf(me?ui.route:'');$app.classList.toggle('enter',!!ui.enter);ui.enter=false;raceStage();picFill($app);updatePhead();navPin();if(swiped){const v=$app.querySelector('.viberow.many');if(v)v.scrollLeft=swiped;}
   if(keep&&keep.id){const el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.s);}catch(e){}}}
   skyStage();
   voteFlight();
@@ -4763,7 +4989,10 @@ document.addEventListener('click',e=>{
     case 'namesave':changeName();return;
     case 'rx':{const r=(D.rx[me]||(D.rx[me]={}));const o=(r[id]||(r[id]={}));o[b.dataset.k]=!o[b.dataset.k];save('rx');break;}
     case 'join':{const src=findHabit(id);if(!src)return;if(myHabits(me).some(h=>h.groupId===src.h.groupId))return;newHabit({name:src.h.name,type:src.h.type,target:src.h.target||1,unit:src.h.unit||'',step:src.h.step||1,days:src.h.days.slice(),shared:true,preset:src.h.preset||null,groupId:src.h.groupId,groupOwner:src.h.groupOwner});break;}
-    case 'stand':ui.standMode=b.dataset.v;break;
+    case 'stand':ui.standMode=b.dataset.v;ui.raceWho=null;ui.climb=0;break;
+    case 'ropen':raceOpen(b.dataset.p,e.detail===0);return;
+    case 'rclose':raceOpen(null,e.detail===0);return;
+    case 'rshare':raceShare(id);return;
     case 'curpick':{const f=b.dataset.f,r=(ui.curRes[f]||[])[+b.dataset.i];if(!r||!r.title)return;curSet(f,{t:String(r.title).slice(0,140),u:safeUrl(r.url),i:safeUrl(r.image),s:String(r.subtitle||'').slice(0,140)});ui.curEdit[f]=false;ui.curQ[f]='';ui.curRes[f]=null;break;}
     case 'curtyped':{const f=b.dataset.f,q=(ui.curQ[f]||'').trim();if(!q)return;curSet(f,{t:q.slice(0,140)});ui.curEdit[f]=false;ui.curQ[f]='';ui.curRes[f]=null;break;}
     case 'curedit':{const f=b.dataset.f;ui.curEdit[f]=true;ui.curQ[f]='';ui.curRes[f]=null;render();setTimeout(()=>{const x=document.getElementById('cur-'+f);if(x)x.focus();},0);return;}
@@ -4777,7 +5006,7 @@ document.addEventListener('click',e=>{
     case 'picadd':PicSheet.open({hid:b.dataset.id||null,day:todayK()});return;
     case 'picf':ui.picF=b.dataset.v;break;
     case 'teag':ui.teaG=b.dataset.v||null;break;
-    case 'standg':ui.standG=b.dataset.v;break;
+    case 'standg':ui.standG=b.dataset.v;ui.raceWho=null;ui.climb=0;break;
     case 'picdel':{const id=b.dataset.id;if(ui.picDel===id){picDel(id);delete (D.pic[me]||{})[id];save('pic');PD.delete(me+':'+id);PD.delete(me+':'+id+'-t');ui.picDel=null;location.hash='#photos';return;}ui.picDel=id;break;}
     case 'locopen':Loc.open(b.dataset.ctx,b.dataset.ctx==='viewer'?(ui.arg||'').slice((ui.arg||'').indexOf('.')+1):null);if(b.dataset.ctx==='viewer')render();return;
     case 'locpick':{const x=Loc.st&&Loc.st.items[+b.dataset.i];if(x)Loc.choose(x.v);return;}
