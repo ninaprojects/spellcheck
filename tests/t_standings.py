@@ -141,6 +141,7 @@ with sync_playwright() as pw:
         pre = ctx.new_page(); pre.on('pageerror', lambda e: errs.append(str(e)))
         pre.clock.install(time=datetime.datetime.combine(START, datetime.time(18, 30)) - datetime.timedelta(days=1))
         pre.route('**/*', lambda r: r.abort() if r.request.url.startswith('http') else r.continue_())
+        pre.add_init_script("localStorage.setItem('h3-whoami','Nina');localStorage.setItem('h3c-prof-Nina','{\"setup\":true}');")
         pre.goto('file://' + APP + '#standings'); pre.wait_for_timeout(500); pre.evaluate(SETUP)
         pre.evaluate("(()=>{for(let i=-6;i<0;i++)put('Kellye',addDays(RACE_START,i),3);render()})()"); pre.wait_for_timeout(300)
         t = pre.inner_text('.body')
